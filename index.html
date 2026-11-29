@@ -190,7 +190,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-29.10';
+var APP_VERSION='2026-11-29.11';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -293,7 +293,9 @@ async function pinKey(k){
 document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else{if(hiddenAt&&Date.now()-hiddenAt>lockMs()&&S.ready)lockNow();if(S.ready){checkUpdate(false);processRecurring()}}});
 
 /* ---------- onboarding ---------- */
-var SEED={expense:[['Food',false,[['Groceries',true],'Restaurants','Coffee','Delivery']],['Transport',true,['Fuel','Taxi & rides','Salik & parking','Car service']],['Essentials',true,['Rent','Utilities','Internet & phone','Healthcare','Personal care']],['Clothing',false,[]],['Education',false,['Tuition','Books & supplies','Courses','Exam fees']],['Entertainment',false,['Outings','Travel','Hobbies']],['Subscriptions',false,[]],['Other',false,['Fees & charges','Miscellaneous']]],
+var SEED={expense:[['Housing',true,['Rent','Utilities','Internet & phone','Maintenance']],['Food',false,[['Groceries',true],'Restaurants','Coffee','Delivery']],['Transport',true,['Fuel','Taxi & rides','Salik & parking','Car service']],
+  ['Healthcare',true,['Doctor','Pharmacy','Insurance','Gym']],['Education',false,['Tuition','Books & supplies','Courses','Exam fees']],['Family',false,['Family support','Events']],['Shopping',false,['Clothing','Electronics','Personal care','Gifts']],
+  ['Entertainment',false,['Subscriptions','Outings','Travel','Hobbies']],['Charity',false,['Sadaqah','Zakat','Donations']],['Other',false,['Fees & charges','Miscellaneous']]],
   income:[['Salary',false,[]],['Bonus',false,[]],['Allowance',false,[]],['Freelance',false,[]],['Investment income',false,['Dividends','Profit on sale']],['Other income',false,[]]]};
 function onboarding(){
   $('#tabbar').hidden=true;
@@ -367,7 +369,6 @@ function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
   var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
-  h+=my8Banner();
   var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(ub>0)parts.push(money(ub,base(),0)+' of bills still due this month');
   h+='<section class="hero"><span class="eyebrow">Safe to spend</span><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p>'+(parts.length?'In your accounts '+money(tb.sum,base(),0)+', minus '+parts.join(' and ')+'.':'All money in your accounts today. Money set aside in funds and bills due this month are taken off this.')+'</p></section>';
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button><div class="three"><div class="kpi k-inc"><span>Income ('+esc(base())+')</span><b>'+plain(ms.income,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(ms.spent,0)+'</b></div><div class="kpi k-left"><span>Left</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,0)+'</b></div></div>';
@@ -549,13 +550,37 @@ async function savePin(){
   if(!/^\d{4,6}$/.test(p)){e.textContent='Use 4 to 6 digits.';return}if(p!==p2){e.textContent='The two PINs do not match.';return}
   try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashPin(p,salt);await saveSettings({pin_salt:salt,pin_hash:h});closeSheet();render();toast('PIN saved')}catch(x){e.textContent=friendly(x)}}
 function openCats(){
+  var chip=function(act,id,label,extra){return '<button class="chip" data-act="'+act+'" data-id="'+esc(id)+'"'+(extra||'')+'>'+label+'</button>'};
   var rows=function(kind){return S.cats.filter(function(c){return !c.parent_id&&c.kind===kind}).sort(function(a,b){return a.sort-b.sort}).map(function(c){
     var subs=S.cats.filter(function(x){return x.parent_id===c.id}).sort(function(a,b){return a.sort-b.sort});
-    return '<div class="row" style="align-items:flex-start"><span class="r-main"><b>'+esc(c.name)+(c.archived?' <span class="pill">hidden</span>':'')+'</b><small style="white-space:normal">'+(subs.map(function(x){return esc(x.name)+(x.essential?' *':'')}).join(', ')||'No subcategories')+'</small></span>'+
-     (kind==='expense'?'<button class="chip" data-act="cat-ess" data-id="'+esc(c.id)+'" aria-pressed="'+!!c.essential+'">Essential</button>':'')+'<button class="chip" data-act="cat-arch" data-id="'+esc(c.id)+'">'+(c.archived?'Show':'Hide')+'</button></span></div>'}).join('')};
+    return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div class="row" style="align-items:center;flex-wrap:wrap;gap:6px"><span class="r-main"><b>'+esc(c.name)+(c.archived?' <span class="pill">hidden</span>':'')+'</b></span>'+
+     (kind==='expense'?chip('cat-ess',c.id,'Essential',' aria-pressed="'+!!c.essential+'"'):'')+chip('cat-ren',c.id,'Rename')+chip('cat-arch',c.id,c.archived?'Show':'Hide')+chip('cat-del',c.id,'Delete')+'</div>'+
+     subs.map(function(x){return '<div class="row" style="padding-left:16px;align-items:center;flex-wrap:wrap;gap:6px"><span class="r-main"><small>'+esc(x.name)+(x.archived?' (hidden)':'')+'</small></span>'+(kind==='expense'?chip('cat-ess',x.id,'Essential',' aria-pressed="'+!!x.essential+'"'):'')+chip('cat-ren',x.id,'Rename')+chip('cat-arch',x.id,x.archived?'Show':'Hide')+chip('cat-del',x.id,'Delete')+'</div>'}).join('')+'</div>'}).join('')};
   var pars=S.cats.filter(function(c){return !c.parent_id}).sort(function(a,b){return a.kind<b.kind?1:-1});
-  showSheet('<h2>Categories</h2><p class="sm muted">Essential categories count toward your emergency fund target. Subcategories marked * are essential too.</p><div class="card"><h2>Expenses</h2><div class="list">'+rows('expense')+'</div></div><div class="card"><h2>Income</h2><div class="list">'+rows('income')+'</div></div>'+
-   '<div class="card stackf"><h2>Add</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label><select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select></div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="my8">Use my 8 categories</button><button class="btn" data-act="close">Done</button>')}
+  showSheet('<h2>Categories</h2><p class="sm muted">Add, rename, hide or delete any category. Hide keeps it for old entries but takes it out of the picker. Essential categories count toward your emergency fund target.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
+   '<div class="card stackf"><h2>Add</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label><select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select></div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
+function openCatRename(id){var c=C(id);showSheet('<h2>Rename</h2><div class="field"><label for="kr-name">Name</label><input type="text" id="kr-name" maxlength="40" value="'+esc(c.name)+'"></div><div class="err" id="kr-err" role="alert"></div><div class="actions"><button class="btn" data-act="cats">Cancel</button><button class="btn primary" data-act="cat-ren-save" data-id="'+esc(id)+'">Save</button></div>')}
+async function saveCatRename(id){var n=$('#kr-name').value.trim();if(!n){$('#kr-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCats();toast('Renamed')}catch(e){$('#kr-err').textContent=friendly(e)}}
+function catFamily(id){var ids=[id];S.cats.forEach(function(c){if(c.parent_id===id)ids.push(c.id)});return ids}
+function openCatDel(id){var c=C(id),fam=catFamily(id),nTx=S.tx.filter(function(t){return fam.indexOf(t.category_id)>=0}).length,nRec=S.recs.filter(function(r){return fam.indexOf(r.category_id)>=0}).length,nBud=S.budgets.filter(function(b){return fam.indexOf(b.category_id)>=0}).length,nSub=fam.length-1;
+  var opts=S.cats.filter(function(x){return x.kind===c.kind&&fam.indexOf(x.id)<0&&!x.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
+  showSheet('<h2>Delete “'+esc(c.name)+'”?</h2><p class="muted">'+(nSub?nSub+' sub-categor'+(nSub===1?'y':'ies')+' inside it will be deleted too. ':'')+(nTx?nTx+' entr'+(nTx===1?'y uses':'ies use')+' it. ':'No entries use it. ')+(nRec?nRec+' recurring item'+(nRec===1?'':'s')+'. ':'')+(nBud?'Its budget will be removed. ':'')+'</p>'+
+   (nTx||nRec?'<div class="field"><label for="kd-to">Move those entries to</label><select id="kd-to"><option value="">No category</option>'+opts.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(catLabel(x.id))+'</option>'}).join('')+'</select></div>':'')+
+   '<div class="err" id="kd-err" role="alert"></div><div class="actions"><button class="btn" data-act="cats">Keep it</button><button class="btn danger" data-act="cat-del-go" data-id="'+esc(id)+'">Delete</button></div>')}
+async function delCat(id){var fam=catFamily(id),sel=$('#kd-to'),to=sel&&sel.value||null,err=$('#kd-err');
+  try{
+    for(var i=0;i<fam.length;i++){var r=await sb.from('transactions').update({category_id:to}).eq('category_id',fam[i]);if(r.error)throw r.error;
+      if(S.recsOk){var r2_=await sb.from('recurring').update({category_id:to}).eq('category_id',fam[i]);if(r2_.error)throw r2_.error}}
+    await deleteRow('categories',id);
+    S.tx=S.tx.map(function(t){return fam.indexOf(t.category_id)>=0?Object.assign({},t,{category_id:to}):t});
+    S.recs=S.recs.map(function(r){return fam.indexOf(r.category_id)>=0?Object.assign({},r,{category_id:to}):r});
+    S.budgets=S.budgets.filter(function(b){return fam.indexOf(b.category_id)<0});S.cats=S.cats.filter(function(c){return fam.indexOf(c.id)<0});
+    openCats();render();toast('Category deleted')}
+  catch(e){if(err)err.textContent=friendly(e)}}
+async function delFund(id,t){var f=fnd(id),b=fundBal(id);
+  if(!t.dataset.armed){t.dataset.armed='1';t.textContent=b>0?'Tap again. '+money(b,base(),0)+' becomes free money':'Tap again to delete';return}
+  try{await deleteRow('funds',id);S.funds=S.funds.filter(function(x){return x.id!==id});S.fmoves=S.fmoves.filter(function(m){return m.fund_id!==id});S.splits=S.splits.filter(function(s){return s.fund_id!==id});closeSheet();render();toast('Fund deleted')}
+  catch(e){toast(friendly(e))}}
 async function catAdd(){
   var name=$('#k-name').value.trim(),p=$('#k-parent').value,e=$('#k-err');if(!name){e.textContent='Enter a name.';return}
   var row=p==='expense'||p==='income'?{name:name,kind:p,sort:S.cats.filter(function(c){return !c.parent_id&&c.kind===p}).length}:{name:name,kind:C(p).kind,parent_id:p,sort:S.cats.filter(function(c){return c.parent_id===p}).length};
@@ -798,7 +823,7 @@ function openFundEdit(id){var f=id?fnd(id):null;S.form={fundEdit:id||null,kind:f
    '<div class="field" id="fe-emw"'+(S.form.kind==='emergency'?'':' hidden')+'><label for="fe-months">Months of essential spending to aim for</label><input type="text" id="fe-months" inputmode="numeric" value="'+esc((S.settings&&S.settings.emergency_months)||6)+'"></div>'+
    '<div class="field"><label for="fe-target">Target amount ('+esc(base())+', optional)</label><input type="text" id="fe-target" inputmode="decimal" value="'+(f&&+f.target_amount?esc(+f.target_amount):'')+'"></div>'+
    '<div class="field"><label for="fe-date">Deadline (optional)</label><input type="date" id="fe-date" value="'+esc(f&&f.target_date||'')+'"></div>'+
-   '<div class="err" id="fe-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="fund-save">Save</button></div>'+(f?'<button class="btn danger" data-act="fund-archive" data-id="'+esc(f.id)+'">Archive this fund</button>':''))}
+   '<div class="err" id="fe-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="fund-save">Save</button></div>'+(f?'<div class="actions"><button class="btn" data-act="fund-archive" data-id="'+esc(f.id)+'">Archive this fund</button><button class="btn danger" data-act="fund-del" data-id="'+esc(f.id)+'">Delete this fund</button></div>':''))}
 async function saveFund(){var id=S.form.fundEdit,name=$('#fe-name').value.trim(),err=$('#fe-err'),kind=S.form.kind;
   if(!name){err.textContent='Give the fund a name.';return}
   var tv=$('#fe-target').value.trim(),target=tv===''?null:num(tv);if(tv!==''&&!(target>0)){err.textContent='Target must be more than zero, or leave it empty.';return}
@@ -1374,26 +1399,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='af-amt')affordCalc()});
 
 /* ---------- v10: history, statements, category detail, your 8 categories ---------- */
-var MY8=SEED.expense;
 S.gopen={};S.sopen={};S.sm=today().slice(0,7);S.stab='cat';S.cd=null;
-function my8Needed(){var f=false;try{f=localStorage.getItem('fcc-my8')==='1'}catch(e){}if(f)return false;
-  var tops=S.cats.filter(function(c){return c.kind==='expense'&&!c.parent_id&&!c.archived});if(!S.cats.length)return false;
-  return tops.length>8||MY8.some(function(w){return !tops.some(function(c){return c.name.toLowerCase()===w[0].toLowerCase()})})}
-function my8Banner(){return my8Needed()?'<div class="note info"><span><b>Use your 8 categories?</b> Food, Transport, Essentials, Clothing, Education, Entertainment, Subscriptions and Other, like the budget app. Old categories are hidden, not deleted.</span><button class="btn primary" data-act="my8">Yes</button><button class="btn" data-act="my8-no">Not now</button></div>':''}
-async function applyMy8(){
-  try{
-    var tops=S.cats.filter(function(c){return c.kind==='expense'&&!c.parent_id}),keep={};
-    for(var i=0;i<MY8.length;i++){var w=MY8[i],ex=tops.find(function(c){return c.name.toLowerCase()===w[0].toLowerCase()});
-      if(ex){keep[ex.id]=1;if(ex.archived||ex.sort!==i){var u=await updateRow('categories',ex.id,{archived:false,sort:i});S.cats=S.cats.map(function(c){return c.id===u.id?u:c})}}
-      else{var ins=(await insertRows('categories',[{name:w[0],kind:'expense',essential:w[1],sort:i}]))[0];S.cats=S.cats.concat(ins);keep[ins.id]=1;
-        var kids=w[2].map(function(n,j){return {name:Array.isArray(n)?n[0]:n,kind:'expense',parent_id:ins.id,essential:Array.isArray(n)?n[1]:false,sort:j}});
-        if(kids.length)S.cats=S.cats.concat(await insertRows('categories',kids))}}
-    var rest=S.cats.filter(function(c){return c.kind==='expense'&&!c.parent_id&&!keep[c.id]&&!c.archived});
-    for(var j=0;j<rest.length;j++){var a=await updateRow('categories',rest[j].id,{archived:true,sort:100+j});S.cats=S.cats.map(function(c){return c.id===a.id?a:c})}
-    try{localStorage.setItem('fcc-my8','1')}catch(e){}
-    closeSheet();render();toast('Now using your 8 categories')}
-  catch(e){toast(friendly(e))}}
-
 /* --- helpers --- */
 function xq(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 function stSort(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}
@@ -1470,7 +1476,6 @@ async function stShare(){var m=S.sm,t=stText(m),title='Statement '+fmtMonth(m);
 function elapsedPct(){var n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();return n.getDate()/dim*100}
 
 var YACT={
-  my8:function(){applyMy8()},'my8-no':function(){try{localStorage.setItem('fcc-my8','1')}catch(e){}render()},
   history:function(){go('history')},
   'sm-open':function(t){S.sm=t.dataset.m;S.stab='cat';go('statement')},
   'sm-prev':function(){S.sm=shiftMonth(S.sm,-1);render()},'sm-next':function(){if(S.sm<today().slice(0,7)){S.sm=shiftMonth(S.sm,1);render()}},
@@ -1506,7 +1511,7 @@ var ACT={
   'pin-signout':function(){signOut()},signout:function(){signOut()},
   cats:function(){openCats()},'cat-add':function(){catAdd()},
   'cat-ess':function(t){var c=C(t.dataset.id);catPatch(c.id,{essential:!c.essential})},'cat-arch':function(t){var c=C(t.dataset.id);catPatch(c.id,{archived:!c.archived})},
-  deleted:function(){openDeleted()},
+  deleted:function(){openDeleted()},'cat-ren':function(t){openCatRename(t.dataset.id)},'cat-ren-save':function(t){saveCatRename(t.dataset.id)},'cat-del':function(t){openCatDel(t.dataset.id)},'cat-del-go':function(t){delCat(t.dataset.id)},'fund-del':function(t){delFund(t.dataset.id,t)},
   restore:async function(t){try{var u=await updateRow('transactions',t.dataset.id,{deleted_at:null});S.tx=S.tx.map(function(x){return x.id===u.id?u:x});openDeleted();render()}catch(e){toast(friendly(e))}},
   purge:async function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again';return}try{await deleteRow('transactions',t.dataset.id);S.tx=S.tx.filter(function(x){return x.id!==t.dataset.id});openDeleted()}catch(e){toast(friendly(e))}},
   'export-json':exportJson,'export-csv':exportCsv
