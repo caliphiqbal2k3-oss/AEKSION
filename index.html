@@ -101,6 +101,7 @@ input[type=text],input[type=number],input[type=date],input[type=search],input[ty
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .btn.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
 .btn:disabled{opacity:.5}
+.catgroup{border-bottom:1px solid var(--line);padding:4px 0}.catgroup:last-child{border-bottom:0}.row.sub{padding-left:22px;font-size:14px}.row.sub .r-main>span{font-weight:500}.chev{color:var(--muted);font-size:20px;line-height:1}
 .actions{display:flex;gap:10px;flex-wrap:wrap}.actions .btn{flex:1}
 .stackf{display:flex;flex-direction:column;gap:14px}
 .note{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);border-radius:12px;padding:10px 14px;font-size:14px}
@@ -190,7 +191,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-29.11';
+var APP_VERSION='2026-11-29.12';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -462,11 +463,27 @@ function txHtml(){
       var sel=top(f.category_id),subs=sel?S.cats.filter(function(c){return c.parent_id===sel.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}):[];
       h+='<div><div class="lbl" style="margin-bottom:6px">Category'+(f.refund?' (what was refunded)':'')+'</div><div class="chips">'+tops.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(sel&&sel.id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>';
       if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
-  h+='<div class="two"><div class="field"><label for="f-desc">Description</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off"></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div></div>';
+  h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
   h+='<div class="field"><label for="f-notes">Note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
   if(ed)h+='<div class="actions"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   return h}
+function descLabel(f){
+  if(f.kind==='transfer')return ['Note','e.g. Moving to savings'];
+  if(f.kind==='income'&&!f.refund)return ['Where did it come from?','e.g. Salary, gift, freelance job'];
+  var tp=top(f.category_id),n=tp?tp.name.toLowerCase():'';
+  if(/food|grocer|restaurant|dining/.test(n))return ['What did you eat?','e.g. Chicken biryani, coffee, groceries'];
+  if(/essential|housing|health|clothing|shopping|family/.test(n))return ['What did you buy?','e.g. Soap, shirt, medicine'];
+  if(/transport/.test(n))return ['What was it for?','e.g. Taxi to university, fuel'];
+  if(/subscription/.test(n))return ['Which subscription?','e.g. Netflix, iCloud'];
+  if(/entertain/.test(n))return ['What was it?','e.g. Cinema, game'];
+  if(/educ/.test(n))return ['What was it for?','e.g. Book, course fee'];
+  if(/charity/.test(n))return ['Who or what for?','e.g. Mosque, sadaqah'];
+  if(/other/.test(n))return ['What was it for? (required)','Write what it was'];
+  return ['Description','What was it for?']}
+function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_id),m={};
+  liveTx().forEach(function(t){if(!t.description||t.is_adjustment||t.kind!==(f.kind==='income'&&f.refund?'income':f.kind))return;var x=top(t.category_id);if((tp?(x&&x.id===tp.id):!x)){m[t.description]=(m[t.description]||0)+1}});
+  return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
   if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;
   if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v}
@@ -550,23 +567,31 @@ async function savePin(){
   if(!/^\d{4,6}$/.test(p)){e.textContent='Use 4 to 6 digits.';return}if(p!==p2){e.textContent='The two PINs do not match.';return}
   try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashPin(p,salt);await saveSettings({pin_salt:salt,pin_hash:h});closeSheet();render();toast('PIN saved')}catch(x){e.textContent=friendly(x)}}
 function openCats(){
-  var chip=function(act,id,label,extra){return '<button class="chip" data-act="'+act+'" data-id="'+esc(id)+'"'+(extra||'')+'>'+label+'</button>'};
+  var tag=function(c){var t=[];if(c.essential)t.push('Essential');if(c.archived)t.push('Hidden');return t.join(' · ')};
   var rows=function(kind){return S.cats.filter(function(c){return !c.parent_id&&c.kind===kind}).sort(function(a,b){return a.sort-b.sort}).map(function(c){
     var subs=S.cats.filter(function(x){return x.parent_id===c.id}).sort(function(a,b){return a.sort-b.sort});
-    return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div class="row" style="align-items:center;flex-wrap:wrap;gap:6px"><span class="r-main"><b>'+esc(c.name)+(c.archived?' <span class="pill">hidden</span>':'')+'</b></span>'+
-     (kind==='expense'?chip('cat-ess',c.id,'Essential',' aria-pressed="'+!!c.essential+'"'):'')+chip('cat-ren',c.id,'Rename')+chip('cat-arch',c.id,c.archived?'Show':'Hide')+chip('cat-del',c.id,'Delete')+'</div>'+
-     subs.map(function(x){return '<div class="row" style="padding-left:16px;align-items:center;flex-wrap:wrap;gap:6px"><span class="r-main"><small>'+esc(x.name)+(x.archived?' (hidden)':'')+'</small></span>'+(kind==='expense'?chip('cat-ess',x.id,'Essential',' aria-pressed="'+!!x.essential+'"'):'')+chip('cat-ren',x.id,'Rename')+chip('cat-arch',x.id,x.archived?'Show':'Hide')+chip('cat-del',x.id,'Delete')+'</div>'}).join('')+'</div>'}).join('')};
+    return '<div class="catgroup"><button class="row" data-act="cat-edit" data-id="'+esc(c.id)+'"><span class="r-main"><b>'+esc(c.name)+'</b><small>'+esc([tag(c),subs.length?subs.length+' inside':''].filter(Boolean).join(' · '))+'</small></span><span class="chev" aria-hidden="true">›</span></button>'+
+     subs.map(function(x){return '<button class="row sub" data-act="cat-edit" data-id="'+esc(x.id)+'"><span class="r-main"><span>'+esc(x.name)+'</span>'+(tag(x)?'<small>'+esc(tag(x))+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'}).join('')+'</div>'}).join('')};
   var pars=S.cats.filter(function(c){return !c.parent_id}).sort(function(a,b){return a.kind<b.kind?1:-1});
-  showSheet('<h2>Categories</h2><p class="sm muted">Add, rename, hide or delete any category. Hide keeps it for old entries but takes it out of the picker. Essential categories count toward your emergency fund target.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
-   '<div class="card stackf"><h2>Add</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label><select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select></div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
-function openCatRename(id){var c=C(id);showSheet('<h2>Rename</h2><div class="field"><label for="kr-name">Name</label><input type="text" id="kr-name" maxlength="40" value="'+esc(c.name)+'"></div><div class="err" id="kr-err" role="alert"></div><div class="actions"><button class="btn" data-act="cats">Cancel</button><button class="btn primary" data-act="cat-ren-save" data-id="'+esc(id)+'">Save</button></div>')}
-async function saveCatRename(id){var n=$('#kr-name').value.trim();if(!n){$('#kr-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCats();toast('Renamed')}catch(e){$('#kr-err').textContent=friendly(e)}}
+  showSheet('<h2>Categories</h2><p class="sm muted">Tap a category to rename, hide or delete it, or to add something inside it.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
+   '<div class="card stackf"><h2>Add a category</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label><select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select></div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
+function openCatEdit(id){var c=C(id);if(!c){openCats();return}var isTop=!c.parent_id,subs=S.cats.filter(function(x){return x.parent_id===id});
+  showSheet('<h2>'+esc(c.name)+'</h2><p class="sm muted">'+(isTop?'Main category':'Inside '+esc(C(c.parent_id)?C(c.parent_id).name:''))+' · '+(c.kind==='income'?'Income':'Expense')+'</p>'+
+   '<div class="field"><label for="kc-name">Name</label><input type="text" id="kc-name" maxlength="40" value="'+esc(c.name)+'"></div><div class="err" id="kc-err" role="alert"></div>'+
+   '<div class="actions"><button class="btn primary" data-act="ce-save" data-id="'+esc(id)+'">Save name</button></div>'+
+   '<div class="card stackf" style="box-shadow:none"><div class="actions">'+(c.kind==='expense'?'<button class="chip" data-act="ce-ess" data-id="'+esc(id)+'" aria-pressed="'+!!c.essential+'">Essential</button>':'')+'<button class="chip" data-act="ce-arch" data-id="'+esc(id)+'">'+(c.archived?'Show again':'Hide')+'</button></div>'+
+   (c.kind==='expense'?'<p class="sm muted">Essential means it counts toward your emergency fund target. Hide keeps old entries but removes it from the picker.</p>':'<p class="sm muted">Hide keeps old entries but removes it from the picker.</p>')+'</div>'+
+   (isTop?'<div class="card stackf" style="box-shadow:none"><div class="field"><label for="kc-sub">Add something inside '+esc(c.name)+'</label><input type="text" id="kc-sub" maxlength="40" placeholder="e.g. Groceries"></div><button class="btn" data-act="ce-addsub" data-id="'+esc(id)+'">Add inside</button></div>':'')+
+   '<div class="actions"><button class="btn" data-act="cats">Back</button><button class="btn danger" data-act="cat-del" data-id="'+esc(id)+'">Delete</button></div>')}
+async function ceSave(id){var n=$('#kc-name').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id);toast('Saved')}catch(e){$('#kc-err').textContent=friendly(e)}}
+async function cePatch(id,p){try{var u=await updateRow('categories',id,p);S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id)}catch(e){toast(friendly(e))}}
+async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);openCats();toast('Added')}catch(e){$('#kc-err').textContent=friendly(e)}}
 function catFamily(id){var ids=[id];S.cats.forEach(function(c){if(c.parent_id===id)ids.push(c.id)});return ids}
 function openCatDel(id){var c=C(id),fam=catFamily(id),nTx=S.tx.filter(function(t){return fam.indexOf(t.category_id)>=0}).length,nRec=S.recs.filter(function(r){return fam.indexOf(r.category_id)>=0}).length,nBud=S.budgets.filter(function(b){return fam.indexOf(b.category_id)>=0}).length,nSub=fam.length-1;
   var opts=S.cats.filter(function(x){return x.kind===c.kind&&fam.indexOf(x.id)<0&&!x.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
   showSheet('<h2>Delete “'+esc(c.name)+'”?</h2><p class="muted">'+(nSub?nSub+' sub-categor'+(nSub===1?'y':'ies')+' inside it will be deleted too. ':'')+(nTx?nTx+' entr'+(nTx===1?'y uses':'ies use')+' it. ':'No entries use it. ')+(nRec?nRec+' recurring item'+(nRec===1?'':'s')+'. ':'')+(nBud?'Its budget will be removed. ':'')+'</p>'+
    (nTx||nRec?'<div class="field"><label for="kd-to">Move those entries to</label><select id="kd-to"><option value="">No category</option>'+opts.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(catLabel(x.id))+'</option>'}).join('')+'</select></div>':'')+
-   '<div class="err" id="kd-err" role="alert"></div><div class="actions"><button class="btn" data-act="cats">Keep it</button><button class="btn danger" data-act="cat-del-go" data-id="'+esc(id)+'">Delete</button></div>')}
+   '<div class="err" id="kd-err" role="alert"></div><div class="actions"><button class="btn" data-act="cat-edit" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="cat-del-go" data-id="'+esc(id)+'">Delete</button></div>')}
 async function delCat(id){var fam=catFamily(id),sel=$('#kd-to'),to=sel&&sel.value||null,err=$('#kd-err');
   try{
     for(var i=0;i<fam.length;i++){var r=await sb.from('transactions').update({category_id:to}).eq('category_id',fam[i]);if(r.error)throw r.error;
@@ -808,6 +833,7 @@ function vPlan(){var tabs=[['funds','Funds'],['budgets','Budgets'],['bills','Bil
    (S.ptab==='budgets'?budgetsBody():S.ptab==='split'?splitBody():S.ptab==='bills'?billsBody():fundsBody())}
 function fundsBody(){var fs=activeFunds(),tot=fundsTotal(),h='';
   h+='<div class="card stackf"><h2>Set aside</h2><div class="two3"><div><small class="muted">In funds</small><b class="big num">'+money(tot,base(),0)+'</b></div><div><small class="muted">Free to spend</small><b class="big num '+(freeMoney()<0?'neg':'')+'">'+money(freeMoney(),base(),0)+'</b></div></div><p class="sm muted">Funds are labels on money you already have. Moving money into a fund is not spending and not income.</p></div>';
+  h+=fs.length>1?'<button class="btn primary" data-act="xfer-open" style="width:100%">Move money between funds</button>':(fs.length===1?'<p class="sm muted">Create a second fund and you can move money between funds here.</p>':'');
   h+=emergencyCard();
   h+=fs.length?fs.map(fundCard).join(''):'<div class="card"><p class="muted sm">No funds yet. Create one for each purpose: emergency, travel, a car, school fees.</p></div>';
   h+='<div class="actions"><button class="btn primary" data-act="fund-add">New fund</button>'+(fs.length>1?'<button class="btn" data-act="xfer-open">Move between funds</button>':'')+'</div>';return h}
@@ -1511,7 +1537,7 @@ var ACT={
   'pin-signout':function(){signOut()},signout:function(){signOut()},
   cats:function(){openCats()},'cat-add':function(){catAdd()},
   'cat-ess':function(t){var c=C(t.dataset.id);catPatch(c.id,{essential:!c.essential})},'cat-arch':function(t){var c=C(t.dataset.id);catPatch(c.id,{archived:!c.archived})},
-  deleted:function(){openDeleted()},'cat-ren':function(t){openCatRename(t.dataset.id)},'cat-ren-save':function(t){saveCatRename(t.dataset.id)},'cat-del':function(t){openCatDel(t.dataset.id)},'cat-del-go':function(t){delCat(t.dataset.id)},'fund-del':function(t){delFund(t.dataset.id,t)},
+  deleted:function(){openDeleted()},'cat-edit':function(t){openCatEdit(t.dataset.id)},'ce-save':function(t){ceSave(t.dataset.id)},'ce-ess':function(t){var c=C(t.dataset.id);cePatch(c.id,{essential:!c.essential})},'ce-arch':function(t){var c=C(t.dataset.id);cePatch(c.id,{archived:!c.archived})},'ce-addsub':function(t){ceAddSub(t.dataset.id)},'cat-del':function(t){openCatDel(t.dataset.id)},'cat-del-go':function(t){delCat(t.dataset.id)},'fund-del':function(t){delFund(t.dataset.id,t)},
   restore:async function(t){try{var u=await updateRow('transactions',t.dataset.id,{deleted_at:null});S.tx=S.tx.map(function(x){return x.id===u.id?u:x});openDeleted();render()}catch(e){toast(friendly(e))}},
   purge:async function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again';return}try{await deleteRow('transactions',t.dataset.id);S.tx=S.tx.filter(function(x){return x.id!==t.dataset.id});openDeleted()}catch(e){toast(friendly(e))}},
   'export-json':exportJson,'export-csv':exportCsv
