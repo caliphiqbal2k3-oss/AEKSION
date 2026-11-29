@@ -193,6 +193,8 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
   body.side .wrap:is([data-view=activity],[data-view=history],[data-view=statement]){display:flex}
 }
 @media (min-width:1400px){body.side .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}body.side .wrap:is([data-view=reports],[data-view=settings])>.card{grid-column:auto}}
+.cmp{margin-top:12px}.cmp-h{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}.cmp-h span{text-align:right;font-variant-numeric:tabular-nums}.bar{height:8px;border-radius:4px;background:var(--surface2);margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.hc-s{font-weight:700;width:28px;text-align:center;flex:none}.hc-s.ok{color:var(--accent)}.hc-s.warn{color:var(--warn)}.hc-s.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -218,7 +220,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.16';
+var APP_VERSION='2026-11-30.17';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -256,7 +258,7 @@ function monthStats(month){
   var sp=r2(spent-refunds);return {income:r2(income),spent:sp,net:r2(income-sp),cats:list}}
 
 /* ---------- data layer ---------- */
-function friendly(e){var m=(e&&e.message)||'';if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database has not given this app permission yet. This is a database setting, not a problem with your data.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
+function friendly(e){var m=(e&&e.message)||'';if(/^You are offline/.test(m))return m;if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database has not given this app permission yet. This is a database setting, not a problem with your data.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
 async function fetchAll(t){var out=[];for(var i=0;;i+=1000){var r=await sb.from(t).select('*').order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break}return out}
 async function insertRows(t,rows){var r=await sb.from(t).insert(rows).select();if(r.error)throw r.error;return r.data}
 async function updateRow(t,id,patch){var r=await sb.from(t).update(patch).eq('id',id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved');return r.data[0]}
@@ -274,13 +276,13 @@ async function loadAll(){
 async function boot(){
   applyTheme();
   if(!window.supabase){$('#app').innerHTML='<div class="center"><h1>Cannot start</h1><p class="muted">A required file did not load. Check your internet connection and reload.</p></div>';return}
-  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);guardWrites();
   try{var r=await sb.auth.getSession();S.session=r.data&&r.data.session||null}catch(e){S.session=null}
-  if(!S.session){showLogin();return}
+  if(!S.session){if(await offlineBoot())return;showLogin();return}
   await startApp()}
 async function startApp(){
   $('#app').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  try{await loadAll();S.ready=true;S.err=null;setTimeout(processRecurring,600)}catch(e){S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
+  try{var t0=Date.now();await loadAll();S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600)}catch(e){if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
   render();checkUpdate(false);offerPin();registerSW()}
 function showLogin(msg){
@@ -294,7 +296,7 @@ function showLogin(msg){
       if(r.error){$('#lerr').textContent='That email or password is not right.';b.disabled=false;b.textContent='Sign in';return}
       S.session=r.data.session;await startApp()}
     catch(x){$('#lerr').textContent=friendly(x);b.disabled=false;b.textContent='Sign in'}})}
-async function signOut(){try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.recs=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
+async function signOut(){try{await idbDel('snap')}catch(e){}S.offline=false;try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.recs=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
 
 /* ---------- theme ---------- */
 function applyTheme(){var t=null;try{t=localStorage.getItem('fcc-theme')}catch(e){}var r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
@@ -363,7 +365,7 @@ function render(){
   renderTabs();
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   $('#app').setAttribute('data-view',S.view);
-  $('#app').innerHTML=(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
+  $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){var g=document.createElement('button');g.className='icon-btn cogbtn';g.setAttribute('data-go','settings');g.setAttribute('aria-label','Settings');g.innerHTML=ic('cog',20);ph.appendChild(g)}}
   clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500)}
 var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-act="mprev" aria-label="Previous month">‹</button><span>'+fmtMonth(S.month)+'</span><button class="icon-btn" data-act="mnext" aria-label="Next month"'+(S.month>=today().slice(0,7)?' disabled':'')+'>›</button></div>'};
@@ -398,7 +400,7 @@ function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
   var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
-  var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(ub>0)parts.push(money(ub,base(),0)+' of bills still due this month');
+  h+=backupNudge();var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(ub>0)parts.push(money(ub,base(),0)+' of bills still due this month');
   h+='<section class="hero"><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Safe to spend <span aria-hidden="true">\u24D8</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'In your accounts '+money(tb.sum,base(),0)+', minus '+parts.join(' and ')+'.':'All money in your accounts today. Money set aside in funds and bills due this month are taken off this.')+'</p><div class="hero-sub"><span>'+(S.month===today().slice(0,7)?'Spent this month':'Spent in '+esc(fmtMonth(S.month)))+'</span><b>'+money(ms.spent,base(),0)+'</b></div></section>';
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button><div class="three"><div class="kpi k-inc"><span>Income ('+esc(base())+')</span><b>'+plain(ms.income,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(ms.spent,0)+'</b></div><div class="kpi k-left"><span>Left</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,0)+'</b></div></div>';
   h+=homePlanBits()+homeBills();
@@ -443,11 +445,12 @@ function vSettings(){
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
   h+='<div class="card stackf"><h2>Lock</h2><p class="sm muted">'+(s.pin_hash?'PIN lock is on. The app locks when you leave it for a minute.':'Add a PIN so nobody can open the app on your phone.')+'</p><div class="actions"><button class="btn" data-act="pin-set">'+(s.pin_hash?'Change PIN':'Set PIN')+'</button>'+(s.pin_hash?'<button class="btn" data-act="pin-off">Remove PIN</button>':'')+'</div>'+(s.pin_hash?lockSeg():'')+'</div>';
   h+='<div class="card stackf"><h2>Display</h2><div class="seg" role="group" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
+  h+=backupCard();
   h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button></div>'+
-    '<div class="actions"><button class="btn" data-act="export-json">Export backup</button><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
+    '<div class="actions"><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
     '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past spending without typing each one.</p><div class="actions"><button class="btn" data-act="import">Import from budget app</button><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
   h+='<div class="card stackf"><h2>Reminders</h2><p class="sm muted">Get a nudge for bills, money owed, budgets and month end.</p><button class="btn" data-act="reminders">Set up reminders</button></div>';
-  h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><button class="btn" data-act="check-update">Check for updates</button></div>';
+  h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><div class="actions"><button class="btn" data-act="check-update">Check for updates</button><button class="btn" data-act="health">Health check</button></div></div>';
   h+='<div class="card stackf"><h2>Account</h2><p class="sm muted">'+esc(S.session&&S.session.user&&S.session.user.email||'')+'</p><button class="btn" data-act="signout">Sign out</button></div>';
   return h}
 
@@ -460,6 +463,7 @@ function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'<
 /* --- entry form --- */
 function lastAccount(){var t=liveTx().sort(txSort)[0];var a=t&&acc(t.account_id);return a&&!a.archived?a.id:(activeAccounts()[0]||{}).id||''}
 function openTx(id,dup){
+  if(S.offline&&!id){toast('You are offline. Adding entries needs internet.');return}
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
@@ -1176,6 +1180,7 @@ function vReports(){
   h+='<div class="card"><h2>Income and spending</h2>'+barsSvg(st.buckets)+'</div>';
   var tot=st.cats.reduce(function(s,x){return s+x.amount},0),pc={};pv.cats.forEach(function(x){pc[x.id]=x.amount});
   h+='<div class="card"><h2>Where the money went</h2>'+(st.cats.length?donut(st.cats,tot)+'<div class="list" style="margin-top:8px">'+st.cats.map(function(x){var c=C(x.id);return '<button class="row" data-act="cat-detail" data-id="'+esc(x.id)+'" data-s="'+st.r.s+'" data-e="'+st.r.e+'"><span class="r-main"><b>'+esc(c?c.name:'No category')+'</b><small>'+Math.round(x.amount/tot*100)+'% of spending · tap to see every entry</small></span><span class="amt">'+plain(x.amount,0)+delta(x.amount,pc[x.id])+'</span></button>'}).join('')+'</div>':'<p class="muted sm">No spending in this period.</p>')+'</div>';
+  h+=rpExtra(a,rp,st,pv);
   if(st.big.length)h+='<div class="card"><h2>Biggest expenses</h2><div class="list">'+st.big.map(txRow).join('')+'</div></div>';
   var fm={};S.fmoves.filter(function(m){return m.date>=st.r.s&&m.date<=st.r.e}).forEach(function(m){fm[m.fund_id]=(fm[m.fund_id]||0)+(m.kind==='in'?+m.amount:-m.amount)});
   var fl=Object.keys(fm).filter(function(k){return fnd(k)&&Math.abs(fm[k])>0.004});
@@ -1237,7 +1242,7 @@ function lockMs(){var v='1';try{v=localStorage.getItem('fcc-lock')||'1'}catch(e)
 
 /* ---------- export ---------- */
 function download(name,text,type){var b=new Blob([text],{type:type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000)}
-function exportJson(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;download('finance-backup-'+today()+'.json',JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,recurring:S.recs},null,2),'application/json');toast('Backup downloaded')}
+function exportJson(){backupNow()}
 function exportCsv(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   var rows=[['Date','Type','Amount','Currency','Rate','Amount in '+base(),'Category','Description','Account','To account','Note']].concat(liveTx().sort(txSort).map(function(t){var a=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,t.amount,a?a.currency:'',t.rate,t.amount_base,t.kind==='transfer'?'':catLabel(t.category_id),t.description,a?a.name:'',to?to.name:'',t.notes]}));
   download('transactions-'+today()+'.csv','﻿'+rows.map(function(r){return r.map(q).join(',')}).join('\n'),'text/csv');toast('File downloaded')}
@@ -1654,7 +1659,152 @@ function rmCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PUSH_SQL).then(done,fb);else fb()}
 var ZACT={'hero-info':function(t){var n=$('#hero-note');if(!n)return;n.hidden=!n.hidden;t.setAttribute('aria-expanded',String(!n.hidden))},reminders:function(){openReminders()},'rm-open':function(){openReminders()},'rm-on':function(){rmOn()},'rm-off':function(){rmOff()},'rm-test':function(){rmTest()},'rm-tog':function(t){rmTog(t.dataset.k)},'rm-copy':function(){rmCopy()},'rm-retry':function(){openReminders()}};
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.rm==='time')rmTime(t.value)});
-Object.assign(ACT,ZACT);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
+
+/* ---------- v17: backup, health check, offline viewing, more charts ---------- */
+var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
+function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function daysSince(d){if(!d)return null;return Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/86400000)}
+function niceDate(d){var p=d.slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function backupText(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;
+  return JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,recurring:S.recs},null,2)}
+async function backupNow(){
+  var name='finance-backup-'+today()+'.json',txt=backupText();
+  try{var f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Finance backup'});lsSet(LB_KEY,today());toast('Backup saved');if(S.view==='settings'||S.view==='home')render();return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  download(name,txt,'application/json');lsSet(LB_KEY,today());toast('Backup downloaded. Put it in your Finance Backups folder.');if(S.view==='settings'||S.view==='home')render()}
+function backupCard(){var lb=lsGet(LB_KEY),d=daysSince(lb);
+  return '<div class="card stackf"><h2>Backup</h2><p class="sm"><b>'+(lb?'Last backup: '+esc(niceDate(lb))+(d>0?' ('+d+' day'+(d===1?'':'s')+' ago)':' (today)'):'No backup made on this phone yet')+'</b></p>'+
+   '<p class="sm muted">Make one at the end of every month. Save each file in the same place: Files, iCloud Drive, then a folder named <b>Finance Backups</b>. The date is already in the file name.</p>'+
+   '<div class="actions"><button class="btn primary" data-act="export-json">Back up now</button></div></div>'}
+function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),d=daysSince(lb);if(lb&&d<30)return '';
+  var later=lsGet(BK_LATER);if(later&&daysSince(later)<7)return '';
+  return '<div class="note"><span><b>Time for a backup.</b> '+(lb?'The last one was '+d+' days ago.':'You have not made one yet.')+'</span><span class="actions" style="flex:none"><button class="btn primary" data-act="export-json">Back up now</button><button class="btn" data-act="bk-later">Later</button></span></div>'}
+
+/* ----- offline copy (IndexedDB) ----- */
+function idbOpen(){return new Promise(function(res,rej){if(!window.indexedDB){rej(new Error('no idb'));return}var r=indexedDB.open('fcc',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbGet(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbSet(k,v){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+function idbDel(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+function snapData(){return {uid:S.session&&S.session.user&&S.session.user.id,email:S.session&&S.session.user&&S.session.user.email||'',saved_at:new Date().toISOString(),n:S.tx.length,d:{settings:S.settings,accounts:S.accounts,cats:S.cats,tx:S.tx,invs:S.invs,assets:S.assets,debts:S.debts,snaps:S.snaps,funds:S.funds,fmoves:S.fmoves,budgets:S.budgets,splits:S.splits,loans:S.loans,lpay:S.lpay,recs:S.recs,loansOk:S.loansOk,recsOk:S.recsOk}}}
+var snapTimer=null;
+function saveSnap(now){if(S.offline||!S.ready||!S.session)return;clearTimeout(snapTimer);var go=function(){if(S.offline)return;idbSet('snap',snapData()).catch(function(e){try{console.warn('offline copy not saved',e&&e.name,e&&e.message)}catch(x){}})};if(now)go();else snapTimer=setTimeout(go,1500)}
+function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.cats=d.cats;S.tx=d.tx;S.invs=d.invs;S.assets=d.assets;S.debts=d.debts;S.snaps=d.snaps;S.funds=d.funds;S.fmoves=d.fmoves;S.budgets=d.budgets;S.splits=d.splits;S.loans=d.loans;S.lpay=d.lpay;S.recs=d.recs;S.loansOk=d.loansOk;S.recsOk=d.recsOk;S.offline=true;S.snapAt=sn.saved_at}
+function isNetErr(e){var m=(e&&e.message)||'';return navigator.onLine===false||/Failed to fetch|NetworkError|Load failed|network/i.test(m)}
+async function offlineStart(e){
+  if(!isNetErr(e))return false;
+  try{var sn=await idbGet('snap');if(!sn||!S.session||sn.uid!==S.session.user.id)return false;applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){return false}}
+async function offlineBoot(){
+  var tok=false;try{for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){tok=true;break}}}catch(e){}
+  if(!tok)return false;
+  try{var sn=await idbGet('snap');if(!sn||!sn.uid)return false;S.session={user:{id:sn.uid,email:sn.email||''}};applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){S.session=null;return false}}
+function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. Changes are off until you are online again.</span><button class="btn" data-act="go-online">Try again</button></div>'}
+function guardWrites(){var orig=sb.from.bind(sb);
+  sb.from=function(t){var q=orig(t);if(!S.offline)return q;
+    var blocked=function(){var r={data:null,error:{message:'You are offline. Changes need internet.'}},th={then:function(a,b){return Promise.resolve(r).then(a,b)}};['select','eq','order','range'].forEach(function(k){th[k]=function(){return th}});return th};
+    ['insert','update','upsert','delete'].forEach(function(k){q[k]=blocked});return q}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSnap(true)});
+
+/* ----- health check ----- */
+async function runHealth(){
+  var rows=[],add=function(st,t,d){rows.push({st:st,t:t,d:d||''})};
+  add('ok','App',APP_VERSION+(isStandalone()?'. Opened from the Home Screen.':'. Opened in the browser.'));
+  if(S.offline){add('warn','Connection','You are offline. Showing the copy saved on '+niceDate(S.snapAt||today())+'.')}
+  else{
+    var t0=Date.now();
+    try{var r=await sb.from('settings').select('user_id').range(0,0);if(r.error)throw r.error;add('ok','Connection to your database','Working ('+(Date.now()-t0)+' ms).')}catch(e){add('bad','Connection to your database',friendly(e))}
+    var tabs=['accounts','categories','transactions','funds','fund_moves','budgets','recurring','loans','loan_payments','investments','assets','liabilities','net_worth_snapshots','salary_split','push_prefs','push_subscriptions'],bad=[],miss=[];
+    await Promise.all(tabs.map(async function(t){try{var q=await sb.from(t).select('id').range(0,0);if(q.error){(q.error.code==='42P01'?miss:bad).push(t)}}catch(e){bad.push(t)}}));
+    if(!bad.length&&!miss.length)add('ok','Your data tables','All '+tabs.length+' can be read.');
+    else{if(miss.length)add('bad','Missing tables',miss.join(', ')+'. The setup script for these has not been run.');if(bad.length)add('bad','Tables that cannot be read',bad.join(', ')+'. This is usually a permission problem in Supabase.')}}
+  add('ok','Your records',S.tx.length+' entries in '+S.accounts.length+' account'+(S.accounts.length===1?'':'s')+(S.loadMs?'. Loaded in '+S.loadMs+' ms.':'.'));
+  if(!pushSupported()){add('warn','Reminders on this phone',isIos()&&!isStandalone()?'Open the app from the Home Screen icon to use reminders.':'This browser cannot show reminders.')}
+  else if(window.Notification.permission==='denied')add('bad','Reminders on this phone','Notifications are blocked in your phone settings.');
+  else if(window.Notification.permission!=='granted')add('warn','Reminders on this phone','Not turned on yet. Open Settings, Reminders.');
+  else{var sub=null;try{var reg=await navigator.serviceWorker.getRegistration();sub=reg?await reg.pushManager.getSubscription():null}catch(e){}
+    if(!sub)add('warn','Reminders on this phone','Allowed, but this phone is not signed up. Open Reminders and tap Turn on.');
+    else if(S.offline)add('ok','Reminders on this phone','Signed up on this phone.');
+    else{try{var q2=await sb.from('push_subscriptions').select('endpoint').eq('endpoint',sub.endpoint);if(q2.error)throw q2.error;
+        if(q2.data&&q2.data.length)add('ok','Reminders on this phone','Signed up and saved in your database.');else add('bad','Reminders on this phone','Allowed, but not saved in your database. Turn reminders off and on again.')}
+      catch(e){add('warn','Reminders on this phone','Could not check: '+friendly(e))}}}
+  if(!S.offline){
+    try{var tok=(await sb.auth.getSession()).data.session.access_token;
+      var fr=await fetch(SUPABASE_URL+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:SUPABASE_KEY},body:'{}'});
+      if(fr.status===400)add('ok','Reminder function','Reachable and answering.');
+      else if(fr.status===404)add('bad','Reminder function','Not found in Supabase. It has to be named send-reminders.');
+      else if(fr.status===401)add('bad','Reminder function','It refused the request. Check that Verify JWT is switched off for it.');
+      else add('warn','Reminder function','Answered with code '+fr.status+'.')}
+    catch(e){add('warn','Reminder function','Could not reach it. Check your internet.')}}
+  try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.':'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
+  if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this phone.':'Not saved yet. Close and open the app once more.')}
+  var lb=lsGet(LB_KEY),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
+  return rows}
+async function openHealth(){
+  showSheet('<h2>Health check</h2><p class="muted">Checking…</p>');
+  var rows=await runHealth();S.health=rows;
+  var bad=rows.filter(function(r){return r.st==='bad'}).length,warn=rows.filter(function(r){return r.st==='warn'}).length;
+  showSheet('<h2>Health check</h2><div class="note'+(bad?' bad':warn?'':' info')+'"><span><b>'+(bad?bad+' thing'+(bad===1?'':'s')+' need fixing':warn?'Working, with '+warn+' to look at':'Everything is working')+'</b></span></div><div class="list">'+
+    rows.map(function(r){return '<div class="row"><span class="r-main"><b>'+esc(r.t)+'</b><small>'+esc(r.d)+'</small></span><span class="hc-s '+r.st+'" aria-label="'+r.st+'">'+(r.st==='ok'?'✓':r.st==='warn'?'!':'✕')+'</span></div>'}).join('')+'</div>'+
+    '<div class="actions"><button class="btn" data-act="hc-copy">Copy report</button><button class="btn" data-act="hc-run">Check again</button><button class="btn" data-act="close">Close</button></div>')}
+function hcCopy(){var t='Finance Control Centre health check, '+new Date().toLocaleString('en-GB')+'\n'+(S.health||[]).map(function(r){return (r.st==='ok'?'OK   ':r.st==='warn'?'WARN ':'FAIL ')+r.t+': '+r.d}).join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){toast('Could not copy')});else toast('Could not copy')}
+
+/* ----- more charts for Reports ----- */
+var kf2=function(v){return v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v))};
+function spendBy(s,e,keyFn){var o={};liveTx().forEach(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}var k=keyFn(t);o[k]=(o[k]||0)+v});return o}
+function dim2(ym){return new Date(+ym.slice(0,4),+ym.slice(5),0).getDate()}
+function niceTop(max){max=Math.max(max,1);var mag=Math.pow(10,Math.floor(Math.log10(max))),u=mag/2;return Math.ceil(max/u)*u}
+function compareCard(st,pv,rp){
+  var cur={},prv={};st.cats.forEach(function(x){cur[x.id]=x.amount});pv.cats.forEach(function(x){prv[x.id]=x.amount});
+  if(!(pv.spent>0)||!(st.spent>0))return '';
+  var ids=Object.keys(Object.assign({},cur,prv)).sort(function(x,y){return Math.max(cur[y]||0,prv[y]||0)-Math.max(cur[x]||0,prv[x]||0)}).slice(0,6);
+  var mx=Math.max.apply(null,ids.map(function(k){return Math.max(cur[k]||0,prv[k]||0)}).concat([1])),w=rp==='month'?'last month':rp==='quarter'?'last quarter':'last year';
+  return '<div class="card"><h2>Compared with '+w+'</h2>'+ids.map(function(k){var c=cur[k]||0,p=prv[k]||0,cat=C(k),d=p>0?Math.round((c-p)/p*100):null;
+    return '<div class="cmp"><div class="cmp-h"><b>'+esc(cat?cat.name:'No category')+'</b><span>'+money(c,base(),0)+' <small class="muted">vs '+money(p,base(),0)+'</small>'+(d!==null&&d!==0?' <small class="'+(d>0?'neg':'pos')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+'%</small>':'')+'</span></div><div class="bar"><i style="width:'+(c/mx*100)+'%;background:var(--p1)"></i></div><div class="bar"><i style="width:'+(p/mx*100)+'%;background:var(--p8);opacity:.55"></i></div></div>'}).join('')+
+    '<div class="legend2"><span><i style="background:var(--p1)"></i>This '+(rp==='month'?'month':rp)+'</span><span><i style="background:var(--p8);opacity:.55"></i>'+w.charAt(0).toUpperCase()+w.slice(1)+'</span></div></div>'}
+function weekdayCard(st){
+  var m=spendBy(st.r.s,st.r.e,function(t){return (new Date(t.date+'T00:00:00').getDay()+6)%7}),names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],cnt=[0,0,0,0,0,0,0];
+  var d0=new Date(st.r.s+'T00:00:00'),d1=new Date(Math.min(new Date(st.r.e.slice(0,7)+'-'+dim2(st.r.e.slice(0,7))+'T00:00:00').getTime(),new Date(today()+'T00:00:00').getTime()));
+  for(var d=new Date(d0);d<=d1;d.setDate(d.getDate()+1))cnt[(d.getDay()+6)%7]++;
+  var vals=names.map(function(n,i){return cnt[i]?r2((m[i]||0)/cnt[i]):0});
+  if(vals.every(function(v){return v<=0}))return '';
+  var mx=Math.max.apply(null,vals),top=niceTop(mx),W=340,H=150,pl=38,pb=22,pt=8,ph=H-pb-pt,gw=(W-pl)/7,bw=Math.min(22,gw*.55),hi=vals.indexOf(mx),yv=function(v){return pt+ph-v/top*ph};
+  var o='<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img" aria-label="Average spending by weekday">';
+  [0,.5,1].forEach(function(f){var y=yv(top*f);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+kf2(top*f)+'</text>'});
+  vals.forEach(function(v,i){var cx=pl+gw*i+gw/2;o+='<rect x="'+(cx-bw/2)+'" y="'+yv(v)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(v))+'" rx="3" style="fill:var(--p1);opacity:'+(i===hi?1:.5)+'"><title>'+names[i]+' '+plain(v,0)+'</title></rect><text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle" class="axis">'+names[i]+'</text>'});
+  return '<div class="card"><h2>Spending by weekday</h2>'+o+'</svg><p class="sm muted">Average per day. You spend the most on <b>'+['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][hi]+'</b> ('+money(mx,base(),0)+' on average).</p></div>'}
+function trendCard(){
+  var end=today().slice(0,7),ms=[],i;for(i=11;i>=0;i--)ms.push(shiftMonth(end,-i));
+  var sp=spendBy(ms[0]+'-01',end+'-31',function(t){return t.date.slice(0,7)}),vals=ms.map(function(m){return r2(Math.max(0,sp[m]||0))}),f=0;
+  while(f<vals.length&&vals[f]<=0)f++;
+  if(vals.length-f<2)return '';
+  ms=ms.slice(f);vals=vals.slice(f);
+  var done=vals.slice(0,-1),avg=done.length?r2(done.reduce(function(a,b){return a+b},0)/done.length):0,mx=Math.max.apply(null,vals.concat([avg,1])),top=niceTop(mx),W=340,H=170,pl=38,pb=24,pt=8,ph=H-pb-pt,n=ms.length,gw=(W-pl)/n,bw=Math.min(20,gw*.6),yv=function(v){return pt+ph-v/top*ph};
+  var o='<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img" aria-label="Spending in the last months">';
+  [0,.5,1].forEach(function(f2){var y=yv(top*f2);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+kf2(top*f2)+'</text>'});
+  vals.forEach(function(v,i2){var cx=pl+gw*i2+gw/2,last=i2===n-1;o+='<rect x="'+(cx-bw/2)+'" y="'+yv(v)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(v))+'" rx="3" style="fill:var(--p1);opacity:'+(last?.5:1)+'"><title>'+mShort(ms[i2])+' '+plain(v,0)+(last?' so far':'')+'</title></rect>';if(n<=7||i2%2===(n-1)%2)o+='<text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" class="axis">'+mShort(ms[i2])+'</text>'});
+  if(done.length)o+='<line x1="'+pl+'" x2="'+W+'" y1="'+yv(avg)+'" y2="'+yv(avg)+'" style="stroke:var(--p3);stroke-width:1.5;stroke-dasharray:4 3"/>';
+  return '<div class="card"><h2>Spending, last '+n+' months</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>Spent</span>'+(done.length?'<span><i style="background:var(--p3)"></i>Average '+money(avg,base(),0)+' a month</span>':'')+'</div><p class="sm muted">The lighter bar is this month so far.</p></div>'}
+function paceCard(a){
+  var cm=a,pm=shiftMonth(a,-1),isCur=cm===today().slice(0,7),dc=dim2(cm),dp=dim2(pm),upto=isCur?+today().slice(8):dc;
+  var c=spendBy(cm+'-01',cm+'-31',function(t){return +t.date.slice(8)}),p=spendBy(pm+'-01',pm+'-31',function(t){return +t.date.slice(8)});
+  var ca=[],pa=[],s=0,d;for(d=1;d<=upto;d++){s+=c[d]||0;ca.push(r2(s))}s=0;for(d=1;d<=dp;d++){s+=p[d]||0;pa.push(r2(s))}
+  if(!(ca[ca.length-1]>0)&&!(pa[pa.length-1]>0))return '';
+  var days=Math.max(dc,dp),mx=Math.max.apply(null,ca.concat(pa).concat([1])),top=niceTop(mx),W=340,H=170,pl=38,pb=22,pt=8,pr=8,pw=W-pl-pr,ph=H-pb-pt,xv=function(day){return pl+(day-1)/(days-1)*pw},yv=function(v){return pt+ph-v/top*ph};
+  var pts=function(arr){return arr.map(function(v,i){return xv(i+1).toFixed(1)+','+yv(v).toFixed(1)}).join(' ')};
+  var o='<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img" aria-label="Total spent so far, this month and last month">';
+  [0,.5,1].forEach(function(f2){var y=yv(top*f2);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+kf2(top*f2)+'</text>'});
+  [1,8,15,22,days].forEach(function(day){o+='<text x="'+xv(day)+'" y="'+(H-6)+'" text-anchor="middle" class="axis">'+day+'</text>'});
+  o+='<polyline points="'+pts(pa)+'" fill="none" style="stroke:var(--p8);stroke-width:2;stroke-dasharray:5 4;opacity:.8"/>';
+  if(ca.length)o+='<polyline points="'+pts(ca)+'" fill="none" style="stroke:var(--p1);stroke-width:2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+xv(ca.length)+'" cy="'+yv(ca[ca.length-1])+'" r="4" style="fill:var(--p1)"/>';
+  var pAt=pa[Math.min(upto,dp)-1]||0,cNow=ca[ca.length-1]||0;
+  return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,base(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,base(),0)+'</b>.</p></div>'}
+function rpExtra(a,rp,st,pv){return (rp==='month'?paceCard(a):'')+compareCard(st,pv,rp)+weekdayCard(st)+trendCard()}
+var ZACT2={'bk-later':function(){lsSet(BK_LATER,today());render()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
+if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.snap=function(){return idbSet('snap',snapData())}}
+
+Object.assign(ACT,ZACT);Object.assign(ACT,ZACT2);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
 document.addEventListener('click',function(e){
   var p=e.target.closest('[data-pin]');if(p){pinKey(p.dataset.pin);return}
   var t=e.target.closest('[data-act],[data-go]');if(!t)return;
