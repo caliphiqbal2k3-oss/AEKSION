@@ -167,6 +167,30 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 .steps{padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:0}
 .hero-num.neg{-webkit-text-fill-color:#FFB0A2}
 .seg button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:13.5px}
+
+/* ---------- big screens: sidebar and two columns ---------- */
+@media (min-width:768px){
+  body.side{padding-left:calc(228px + 28px)}
+  body.side .tabbar{top:0;bottom:0;right:auto;left:0;width:228px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:88px 14px 20px max(14px,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--line)}
+  body.side .tabbar::before{content:'Finance Control Centre';position:absolute;top:28px;left:20px;right:14px;font-family:var(--font-display);font-size:20px;line-height:1.15;color:var(--ink)}
+  body.side .tabbar button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:11px 14px;border-radius:10px}
+  body.side .tabbar button:hover{background:var(--surface2)}
+  body.side .tabbar button[aria-current="page"]{background:var(--surface2)}
+  body.side .tabbar .plus{order:-1;width:auto;height:auto;margin:0 0 12px;padding:12px 14px;border-radius:12px;justify-content:center;box-shadow:none}
+  body.side .tabbar .plus::after{content:'Add entry';font-size:15px;font-weight:600}
+  .pagehead h1{font-size:34px}
+  .sheet{max-width:620px}
+  .toast{bottom:32px}
+  .hero-num{font-size:52px}
+}
+@media (min-width:1000px){
+  body.side .wrap{max-width:1120px;padding-block:32px 60px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  body.side .wrap>*{grid-column:1/-1}
+  body.side .wrap:is([data-view=home],[data-view=plan],[data-view=wealth],[data-view=reports],[data-view=settings])>.card{grid-column:auto}
+  body.side .wrap:is([data-view=activity],[data-view=history],[data-view=statement])>*{max-width:860px}
+  body.side .wrap:is([data-view=activity],[data-view=history],[data-view=statement]){display:flex}
+}
+@media (min-width:1400px){body.side .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}body.side .wrap:is([data-view=reports],[data-view=settings])>.card{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -192,7 +216,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-29.13';
+var APP_VERSION='2026-11-29.14';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -256,9 +280,9 @@ async function startApp(){
   $('#app').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try{await loadAll();S.ready=true;S.err=null;setTimeout(processRecurring,600)}catch(e){S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
-  render();checkUpdate(false);offerPin()}
+  render();checkUpdate(false);offerPin();registerSW()}
 function showLogin(msg){
-  $('#tabbar').hidden=true;
+  $('#tabbar').hidden=true;document.body.classList.remove('side');
   $('#app').innerHTML='<form class="center" id="loginform" autocomplete="on">'+LOGO(72)+'<h1>Finance Control Centre</h1><p class="muted">Private to you. Sign in to continue.</p>'+
     '<div class="field"><label for="em">Email</label><input type="email" id="em" name="email" autocomplete="username" inputmode="email" required></div>'+
     '<div class="field"><label for="pw">Password</label><input type="password" id="pw" name="password" autocomplete="current-password" required></div>'+
@@ -300,7 +324,7 @@ var SEED={expense:[['Housing',true,['Rent','Utilities','Internet & phone','Maint
   ['Entertainment',false,['Subscriptions','Outings','Travel','Hobbies']],['Charity',false,['Sadaqah','Zakat','Donations']],['Other',false,['Fees & charges','Miscellaneous']]],
   income:[['Salary',false,[]],['Bonus',false,[]],['Allowance',false,[]],['Freelance',false,[]],['Investment income',false,['Dividends','Profit on sale']],['Other income',false,[]]]};
 function onboarding(){
-  $('#tabbar').hidden=true;
+  $('#tabbar').hidden=true;document.body.classList.remove('side');
   $('#app').innerHTML='<div class="center">'+LOGO(72)+'<h1>Welcome</h1><p class="muted">Let us set up your first account. This is a place where money sits, like your bank account or a cash wallet. You can add more later.</p>'+
    '<div class="field"><label for="o-name">Account name</label><input type="text" id="o-name" value="Main account" maxlength="60"></div>'+
    '<div class="two"><div class="field"><label for="o-cur">Currency</label><select id="o-cur" data-chg="o-cur">'+CURRENCIES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
@@ -331,11 +355,12 @@ var ic=function(n,s){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height
 function renderTabs(){
   var t=function(v,l,i){return '<button data-go="'+v+'" '+(S.view===v?'aria-current="page"':'')+'>'+ic(i)+'<span>'+l+'</span></button>'};
   $('#tabbar').innerHTML=t('home','Home','home')+t('activity','Activity','list')+'<button class="plus" data-act="add" aria-label="Add entry">'+ic('plus',26)+'</button>'+t('plan','Plan','plan')+t('wealth','Wealth','trend');
-  $('#tabbar').hidden=false}
+  $('#tabbar').hidden=false;document.body.classList.add('side')}
 function render(){
   if(!S.settings||!S.accounts.length){onboarding();return}
   renderTabs();
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
+  $('#app').setAttribute('data-view',S.view);
   $('#app').innerHTML=(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){var g=document.createElement('button');g.className='icon-btn cogbtn';g.setAttribute('data-go','settings');g.setAttribute('aria-label','Settings');g.innerHTML=ic('cog',20);ph.appendChild(g)}}
   clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500)}
@@ -419,6 +444,7 @@ function vSettings(){
   h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button></div>'+
     '<div class="actions"><button class="btn" data-act="export-json">Export backup</button><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
     '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past spending without typing each one.</p><div class="actions"><button class="btn" data-act="import">Import from budget app</button><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
+  h+='<div class="card stackf"><h2>Reminders</h2><p class="sm muted">Get a nudge for bills, money owed, budgets and month end.</p><button class="btn" data-act="reminders">Set up reminders</button></div>';
   h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><button class="btn" data-act="check-update">Check for updates</button></div>';
   h+='<div class="card stackf"><h2>Account</h2><p class="sm muted">'+esc(S.session&&S.session.user&&S.session.user.email||'')+'</p><button class="btn" data-act="signout">Sign out</button></div>';
   return h}
@@ -1543,7 +1569,90 @@ var ACT={
   purge:async function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again';return}try{await deleteRow('transactions',t.dataset.id);S.tx=S.tx.filter(function(x){return x.id!==t.dataset.id});openDeleted()}catch(e){toast(friendly(e))}},
   'export-json':exportJson,'export-csv':exportCsv
 };
-Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
+/* ---------- v14 reminders ---------- */
+var VAPID_PUBLIC='BPjAXZrn1k5RCXqpwL23-sUP7MRKth_GWApAmwh8q5L9tW_Q0L0X_LeTrBJfBs57oYp51CqG4KW-7h38UloLSu8';
+var PUSH_SQL="-- Finance Control Centre: reminders setup (run once in Supabase SQL Editor)\ncreate table if not exists push_prefs (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null unique default auth.uid() references auth.users(id) on delete cascade,\n  bills boolean not null default true,\n  owed boolean not null default true,\n  budget boolean not null default true,\n  daily boolean not null default false,\n  monthend boolean not null default true,\n  daily_time text not null default '21:00',\n  tz text not null default 'Asia/Dubai',\n  last_sent jsonb not null default '{}'::jsonb,\n  created_at timestamptz not null default now()\n);\ncreate table if not exists push_subscriptions (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  endpoint text not null unique,\n  p256dh text not null,\n  auth text not null,\n  user_agent text,\n  created_at timestamptz not null default now()\n);\nalter table push_prefs enable row level security;\nalter table push_subscriptions enable row level security;\ndrop policy if exists \"owner only\" on push_prefs;\ndrop policy if exists \"owner only\" on push_subscriptions;\ncreate policy \"owner only\" on push_prefs for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ncreate policy \"owner only\" on push_subscriptions for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\nrevoke all on push_prefs from anon;\nrevoke all on push_subscriptions from anon;\ngrant select, insert, update, delete on push_prefs to authenticated;\ngrant select, insert, update, delete on push_subscriptions to authenticated;\n";
+var RM={prefs:null,sub:null,ok:true,busy:false,note:''};
+var RM_KEYS=[['bills','Bills due','Before a bill or subscription is due'],['owed','Money owed','Loans you gave or took that are due or late'],['budget','Budget warnings','When a category reaches 80% and 100% of its budget'],['daily','Daily check','Asks if you logged today (you choose the time)'],['monthend','Month end','When last month\u2019s statement is ready']];
+function pushSupported(){return !!(navigator.serviceWorker&&window.PushManager&&window.Notification)}
+function isIos(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function isStandalone(){return navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)}
+function u8FromB64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function registerSW(){if(navigator.serviceWorker&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}
+function rmTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Dubai'}catch(e){return 'Asia/Dubai'}}
+async function rmLoad(){
+  var r=await sb.from('push_prefs').select('*');
+  if(r.error){if(r.error.code==='42P01'||/does not exist|schema cache/i.test(r.error.message||'')){RM.ok=false;RM.prefs=null;RM.sub=null;return}throw r.error}
+  RM.ok=true;RM.prefs=r.data&&r.data[0]||null;
+  if(!RM.prefs){var u=await sb.from('push_prefs').upsert({user_id:S.session.user.id,tz:rmTz()}).select();if(u.error)throw u.error;RM.prefs=u.data[0]}
+  else if(RM.prefs.tz!==rmTz()){var p=await sb.from('push_prefs').update({tz:rmTz()}).eq('id',RM.prefs.id).select();if(!p.error&&p.data&&p.data[0])RM.prefs=p.data[0]}
+  RM.sub=null;
+  if(pushSupported()&&window.Notification.permission==='granted'){try{var reg=await navigator.serviceWorker.getRegistration();RM.sub=reg?await reg.pushManager.getSubscription():null}catch(e){}}}
+function rmStatus(){
+  if(!pushSupported())return isIos()&&!isStandalone()?'<div class="note"><span><b>One more step on iPhone.</b> Tap the Share button in Safari, choose <b>Add to Home Screen</b>, then open the app from that new icon and come back here. This needs iOS 16.4 or newer.</span></div>':'<div class="note"><span>This browser cannot show reminders.</span></div>';
+  if(window.Notification.permission==='denied')return '<div class="note bad"><span><b>Notifications are blocked.</b> Turn them on for this app in your phone\u2019s Settings, then come back.</span></div>';
+  if(RM.sub)return '<div class="note info"><span><b>On.</b> This phone will get the reminders you switch on below.</span></div>';
+  return '<div class="note"><span>Reminders are <b>off</b> on this phone.</span></div>'}
+function rmHtml(){
+  if(!RM.ok)return '<h2>Reminders</h2><div class="stackf"><p class="sm">Reminders need two new tables in your database. It takes about a minute:</p><ol class="sm steps"><li>Tap <b>Copy setup script</b>.</li><li>Open Supabase, then <b>SQL Editor</b>, then <b>New query</b>.</li><li>Paste, then tap <b>Run</b>. It should say Success.</li><li>Come back and tap <b>I did it</b>.</li></ol><div class="actions"><button class="btn primary" data-act="rm-copy">Copy setup script</button><button class="btn" data-act="rm-retry">I did it</button></div><button class="btn" data-act="close">Close</button></div>';
+  var p=RM.prefs||{},h='<h2>Reminders</h2><div class="stackf">'+rmStatus();
+  var can=pushSupported()&&window.Notification.permission!=='denied';
+  if(can&&!RM.sub)h+='<button class="btn primary" data-act="rm-on"'+(RM.busy?' disabled':'')+'>'+(RM.busy?'Turning on\u2026':'Turn on reminders on this phone')+'</button>';
+  h+='<div class="lbl">What to remind me about</div>';
+  h+=RM_KEYS.map(function(k){return '<div class="row" style="align-items:center"><div style="flex:1;min-width:0"><b>'+k[1]+'</b><div class="sm muted">'+k[2]+'</div></div><button class="chip" data-act="rm-tog" data-k="'+k[0]+'" aria-pressed="'+(!!p[k[0]])+'">'+(p[k[0]]?'On':'Off')+'</button></div>'}).join('');
+  h+='<div class="field"><label for="rm-time">Daily check time</label><input type="time" id="rm-time" data-rm="time" value="'+esc(p.daily_time||'21:00')+'"></div>';
+  if(RM.note)h+='<p class="sm" id="rm-note">'+esc(RM.note)+'</p>';
+  h+='<p class="sm muted">These are gentle nudges, not alarms. iPhone sometimes delays them by a few minutes.</p>';
+  h+='<div class="actions">'+(RM.sub?'<button class="btn" data-act="rm-test">Send test</button><button class="btn" data-act="rm-off">Turn off on this phone</button>':'')+'<button class="btn" data-act="close">Close</button></div></div>';
+  return h}
+function rmDraw(){if(!$('#scrim').hidden)$('#sheet').innerHTML=rmHtml()}
+async function openReminders(){RM.note='';showSheet('<h2>Reminders</h2><p class="muted">Loading\u2026</p>');
+  try{await rmLoad();rmDraw()}catch(e){showSheet('<h2>Reminders</h2><p class="err">'+esc(friendly(e))+'</p><button class="btn" data-act="close">Close</button>')}}
+async function rmOn(){
+  if(RM.busy)return;RM.busy=true;RM.note='';rmDraw();
+  try{
+    var perm=await window.Notification.requestPermission();
+    if(perm!=='granted'){RM.note=perm==='denied'?'Notifications were not allowed.':'No answer given, so reminders stay off.';return}
+    var reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;reg=(await navigator.serviceWorker.getRegistration())||reg;
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8FromB64u(VAPID_PUBLIC)});
+    var j=sub.toJSON();
+    await sb.from('push_subscriptions').delete().eq('endpoint',j.endpoint);
+    var r=await sb.from('push_subscriptions').insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:(navigator.userAgent||'').slice(0,200)}).select();
+    if(r.error)throw r.error;
+    RM.sub=sub;RM.note='Done. Tap Send test to check it works.'}
+  catch(e){RM.note='Could not turn on: '+friendly(e)}
+  finally{RM.busy=false;rmDraw()}}
+async function rmOff(){
+  try{var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
+    if(sub){var ep=sub.endpoint;await sub.unsubscribe();await sb.from('push_subscriptions').delete().eq('endpoint',ep)}
+    RM.sub=null;RM.note='Reminders are off on this phone.'}
+  catch(e){RM.note='Could not turn off: '+friendly(e)}
+  rmDraw()}
+async function rmTog(k){
+  var p=RM.prefs;if(!p)return;var v=!p[k];p[k]=v;rmDraw();
+  var r=await sb.from('push_prefs').update((function(o){o[k]=v;return o})({})).eq('id',p.id).select();
+  if(r.error||!r.data||!r.data.length){p[k]=!v;RM.note='Could not save that. Try again.';rmDraw()}}
+async function rmTime(v){
+  var p=RM.prefs;if(!p||!/^\d\d:\d\d$/.test(v))return;var old=p.daily_time;p.daily_time=v;
+  var r=await sb.from('push_prefs').update({daily_time:v}).eq('id',p.id).select();
+  if(r.error||!r.data||!r.data.length){p.daily_time=old;RM.note='Could not save the time.';rmDraw()}else toast('Time saved')}
+async function rmTest(){
+  RM.note='Sending\u2026';rmDraw();
+  try{var tok=(await sb.auth.getSession()).data.session.access_token;
+    var r=await fetch(SUPABASE_URL+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:SUPABASE_KEY},body:JSON.stringify({test:true})});
+    var j={};try{j=await r.json()}catch(e){}
+    if(r.status===404)RM.note='The reminder function is not set up in Supabase yet (setup step 3).';
+    else if(!r.ok)RM.note='Could not send: '+(j.error||('error '+r.status));
+    else RM.note=j.sent?'Sent. It should appear in a few seconds.':'Nothing was delivered. Try turning reminders off and on again.'}
+  catch(e){RM.note='Could not reach Supabase. Check your internet.'}
+  rmDraw()}
+function rmCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')};
+  var fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="10" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(PUSH_SQL)+'</textarea><button class="btn" data-act="rm-open">Back</button>');var t=$('#sqlbox');if(t){t.focus();t.select()}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PUSH_SQL).then(done,fb);else fb()}
+var ZACT={reminders:function(){openReminders()},'rm-open':function(){openReminders()},'rm-on':function(){rmOn()},'rm-off':function(){rmOff()},'rm-test':function(){rmTest()},'rm-tog':function(t){rmTog(t.dataset.k)},'rm-copy':function(){rmCopy()},'rm-retry':function(){openReminders()}};
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.rm==='time')rmTime(t.value)});
+Object.assign(ACT,ZACT);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
 document.addEventListener('click',function(e){
   var p=e.target.closest('[data-pin]');if(p){pinKey(p.dataset.pin);return}
   var t=e.target.closest('[data-act],[data-go]');if(!t)return;
