@@ -1713,15 +1713,15 @@ async function bkSave(){var b=S.bk;if(!b)return;try{await navigator.share({files
 function bkDl(){var b=S.bk;if(!b)return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your Finance Backups folder.')}
 async function backupNow(){openBackup()}
 function lastDayOf(y,m){return new Date(y,m,0).getDate()}
-function bkDueMonth(){var q=today().split('-'),y=+q[0],m=+q[1],d=+q[2];if(d===lastDayOf(y,m))return y+'-'+pad2(m);m--;if(m<1){m=12;y--}return y+'-'+pad2(m)}
+function bkDue(){var q=today().split('-'),y=+q[0],m=+q[1],d=+q[2];if(d!==lastDayOf(y,m)){m--;if(m<1){m=12;y--}}return {ym:y+'-'+pad2(m),date:y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}}
 function bkNext(){var q=today().split('-'),y=+q[0],m=+q[1];return y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}
 function backupCard(){var lb=lsGet(LB_KEY),d=daysSince(lb);
   return '<div class="card stackf"><h2>Backup</h2><p class="sm"><b>'+(lb?'Last backup: '+esc(niceDate(lb))+(d>0?' ('+d+' day'+(d===1?'':'s')+' ago)':' (today)'):'No backup made on this phone yet')+'</b></p>'+
-   '<p class="sm muted">Make one on the last day of every month. The file is locked with a password you choose. Save each one in the same place: your <b>Finance Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
+   '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>Finance Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
    '<p class="sm muted">Next backup day: <b>'+esc(niceDate(bkNext()))+'</b>.</p>'+
    '<div class="actions"><button class="btn primary" data-act="export-json">Back up now</button></div></div>'}
-function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),m=bkDueMonth();if(lb&&lb>=m+'-01')return '';
-  var mn=new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'});
+function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),m=bkDue();if(lb&&lb>=m.date)return '';
+  var mn=new Date(+m.ym.slice(0,4),+m.ym.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'});
   return '<div class="note"><span><b>Monthly backup.</b> Your '+mn+' backup is not made yet'+(lb?' (last one: '+esc(niceDate(lb))+')':'')+'. This stays here until you do it.</span><span class="actions" style="flex:none"><button class="btn primary" data-act="export-json">Back up now</button></span></div>'}
 
 /* ----- offline copy (IndexedDB) ----- */

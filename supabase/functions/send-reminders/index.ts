@@ -124,7 +124,7 @@ function buildReminders(data, prefs, now) {
 
   if (prefs.backup === true && ls.backup !== L.ym && L.day === new Date(Date.UTC(+L.ym.slice(0, 4), +L.ym.slice(5, 7), 0)).getUTCDate()) {
     const bt = String(prefs.backup_time || '21:00').split(':'), bat = (+bt[0]) * 60 + (+bt[1] || 0);
-    if (L.mins >= bat && !(prefs.last_backup && String(prefs.last_backup) >= L.ym + '-01')) {
+    if (L.mins >= bat && !(prefs.last_backup && String(prefs.last_backup) >= L.date)) {
       msgs.push({ title: 'Time for your monthly backup', body: 'Open the app, then Settings, then Back up now. It takes a few seconds.', tag: 'backup' }); ls.backup = L.ym;
     }
   }
