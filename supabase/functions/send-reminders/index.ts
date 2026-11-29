@@ -57,7 +57,7 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 function lines(arr) { return arr.length > 3 ? arr.slice(0, 3).join('\n') + '\n+' + (arr.length - 3) + ' more' : arr.join('\n'); }
 
 /* data: {accounts,categories,recurring,loans,loan_payments,budgets,transactions,base}
-   prefs: {bills,owed,budget,daily,monthend,daily_time,tz,last_sent}
+   prefs: {bills,owed,budget,daily,monthend,backup,backup_time,last_backup,daily_time,tz,last_sent}
    returns {messages:[{title,body,tag}], lastSent} */
 function buildReminders(data, prefs, now) {
   const L = localParts(now, prefs.tz), ls = Object.assign({}, prefs.last_sent || {}), msgs = [];
@@ -122,6 +122,13 @@ function buildReminders(data, prefs, now) {
     }
   }
 
+  if (prefs.backup === true && ls.backup !== L.ym && L.day === new Date(Date.UTC(+L.ym.slice(0, 4), +L.ym.slice(5, 7), 0)).getUTCDate()) {
+    const bt = String(prefs.backup_time || '21:00').split(':'), bat = (+bt[0]) * 60 + (+bt[1] || 0);
+    if (L.mins >= bat && !(prefs.last_backup && String(prefs.last_backup) >= L.ym + '-01')) {
+      msgs.push({ title: 'Time for your monthly backup', body: 'Open the app, then Settings, then Back up now. It takes a few seconds.', tag: 'backup' }); ls.backup = L.ym;
+    }
+  }
+
   if (prefs.daily && ls.daily !== L.date) {
     const t = String(prefs.daily_time || '21:00').split(':'), at = (+t[0]) * 60 + (+t[1] || 0);
     if (L.mins >= at) {
@@ -131,6 +138,7 @@ function buildReminders(data, prefs, now) {
   }
   return { messages: msgs, lastSent: ls };
 }
+
 
 /* ---------------- Supabase Edge Function ---------------- */
 import { createClient } from "npm:@supabase/supabase-js@2";

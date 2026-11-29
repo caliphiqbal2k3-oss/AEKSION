@@ -21,6 +21,9 @@ create table if not exists push_subscriptions (
   user_agent text,
   created_at timestamptz not null default now()
 );
+alter table push_prefs add column if not exists backup boolean not null default true;
+alter table push_prefs add column if not exists backup_time text not null default '21:00';
+alter table push_prefs add column if not exists last_backup text;
 alter table push_prefs enable row level security;
 alter table push_subscriptions enable row level security;
 drop policy if exists "owner only" on push_prefs;
@@ -31,5 +34,3 @@ revoke all on push_prefs from anon;
 revoke all on push_subscriptions from anon;
 grant select, insert, update, delete on push_prefs to authenticated;
 grant select, insert, update, delete on push_subscriptions to authenticated;
-grant usage on schema public to service_role;
-grant all on all tables in schema public to service_role;
