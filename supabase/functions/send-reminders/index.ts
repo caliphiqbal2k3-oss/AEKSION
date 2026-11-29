@@ -124,7 +124,10 @@ function buildReminders(data, prefs, now) {
 
   if (prefs.daily && ls.daily !== L.date) {
     const t = String(prefs.daily_time || '21:00').split(':'), at = (+t[0]) * 60 + (+t[1] || 0);
-    if (L.mins >= at && !live.some((x) => !x.is_adjustment && x.date === L.date)) { msgs.push({ title: 'Did you log today?', body: 'Nothing recorded yet today. It takes a few seconds.', tag: 'daily' }); ls.daily = L.date; }
+    if (L.mins >= at) {
+      const n = live.filter((x) => !x.is_adjustment && x.date === L.date).length;
+      msgs.push({ title: 'Did you log today?', body: n ? 'You have logged ' + plural(n, 'entry').replace('entrys', 'entries') + ' today. Anything else to add?' : 'Nothing recorded yet today. It takes a few seconds.', tag: 'daily' }); ls.daily = L.date;
+    }
   }
   return { messages: msgs, lastSent: ls };
 }
