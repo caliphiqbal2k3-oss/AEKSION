@@ -31,3 +31,4 @@ revoke all on push_prefs from anon;
 revoke all on push_subscriptions from anon;
 grant select, insert, update, delete on push_prefs to authenticated;
 grant select, insert, update, delete on push_subscriptions to authenticated;
+grant all on push_prefs, push_subscriptions to service_role;
