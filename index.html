@@ -160,6 +160,9 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 .cats{flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px;font-size:14px}.cats div{display:flex;align-items:center;gap:8px;min-width:0}.cats i{width:10px;height:10px;border-radius:3px;flex:none}.cats span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cats b{font-weight:500}
 .bmini{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.bmini:last-child{margin-bottom:0}.bmini .b-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px}.bmini b{font-weight:500}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.steps{padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:0}
+.hero-num.neg{-webkit-text-fill-color:#FFB0A2}
+.seg button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -185,9 +188,9 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-29.5';
+var APP_VERSION='2026-11-29.6';
 var sb=null;
-var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
+var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
 var CURRENCIES=['AED','PKR','USD'];
 
@@ -233,9 +236,9 @@ async function saveSettings(patch){
   var r=await sb.from('settings').upsert(row).select();if(r.error)throw r.error;
   S.settings=Object.assign({},S.settings||{},r.data[0])}
 async function loadAll(){
-  var res=await Promise.all([fetchAll('accounts'),fetchAll('categories'),fetchAll('transactions'),sb.from('settings').select('*'),fetchAll('investments'),fetchAll('assets'),fetchAll('liabilities'),fetchAll('net_worth_snapshots'),fetchAll('funds'),fetchAll('fund_moves'),fetchAll('budgets'),fetchAll('salary_split')]);
+  var res=await Promise.all([fetchAll('accounts'),fetchAll('categories'),fetchAll('transactions'),sb.from('settings').select('*'),fetchAll('investments'),fetchAll('assets'),fetchAll('liabilities'),fetchAll('net_worth_snapshots'),fetchAll('funds'),fetchAll('fund_moves'),fetchAll('budgets'),fetchAll('salary_split'),fetchAll('loans').catch(function(){return null}),fetchAll('loan_payments').catch(function(){return null})]);
   S.accounts=res[0].sort(function(a,b){return a.sort-b.sort||(a.created_at<b.created_at?-1:1)});S.cats=res[1];S.tx=res[2];
-  if(res[3].error)throw res[3].error;S.settings=res[3].data&&res[3].data[0]||null;S.invs=res[4];S.assets=res[5];S.debts=res[6];S.snaps=res[7];S.funds=res[8];S.fmoves=res[9];S.budgets=res[10];S.splits=res[11]}
+  if(res[3].error)throw res[3].error;S.settings=res[3].data&&res[3].data[0]||null;S.invs=res[4];S.assets=res[5];S.debts=res[6];S.snaps=res[7];S.funds=res[8];S.fmoves=res[9];S.budgets=res[10];S.splits=res[11];S.loansOk=res[12]!==null&&res[13]!==null;S.loans=res[12]||[];S.lpay=res[13]||[]}
 
 /* ---------- boot, login ---------- */
 async function boot(){
@@ -261,7 +264,7 @@ function showLogin(msg){
       if(r.error){$('#lerr').textContent='That email or password is not right.';b.disabled=false;b.textContent='Sign in';return}
       S.session=r.data.session;await startApp()}
     catch(x){$('#lerr').textContent=friendly(x);b.disabled=false;b.textContent='Sign in'}})}
-async function signOut(){try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
+async function signOut(){try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
 
 /* ---------- theme ---------- */
 function applyTheme(){var t=null;try{t=localStorage.getItem('fcc-theme')}catch(e){}var r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
@@ -336,7 +339,7 @@ var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-
 function txRow(t){
   var a=acc(t.account_id),cur=a?a.currency:base(),to=t.to_account_id?acc(t.to_account_id):null,tr=t.kind==='transfer',inc=t.kind==='income';
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));
-  var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':'Adjustment'):esc(catLabel(t.category_id)))+' · '+esc(a?a.name:'')+(t.is_refund?' · Refund':'');
+  var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+esc(a?a.name:'')+(t.is_refund?' · Refund':'');
   var amt=tr?money(t.amount,cur):(inc?'+':'−')+money(t.amount,cur);
   var second=(!tr&&cur!==base())?'<small>'+money(t.amount_base,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
   return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
@@ -364,14 +367,15 @@ function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
   var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
-  var ft=fundsTotal();h+='<section class="hero"><span class="eyebrow">Safe to spend</span><div class="hero-num">'+money(r2(tb.sum-ft),base(),0)+'</div><p>'+(ft>0?'In your accounts '+money(tb.sum,base(),0)+', minus '+money(ft,base(),0)+' set aside in funds. Upcoming bills will be taken off later.':'All money in your accounts today. Money you set aside in funds is taken off this.')+'</p></section>';
+  var ft=fundsTotal();h+='<section class="hero"><span class="eyebrow">Safe to spend</span><div class="hero-num'+(tb.sum-ft<0?' neg':'')+'">'+money(r2(tb.sum-ft),base(),0)+'</div><p>'+(ft>0?'In your accounts '+money(tb.sum,base(),0)+', minus '+money(ft,base(),0)+' set aside in funds. Upcoming bills will be taken off later.':'All money in your accounts today. Money you set aside in funds is taken off this.')+'</p></section>';
   h+='<div class="three"><div class="kpi k-inc"><span>Income ('+esc(base())+')</span><b>'+plain(ms.income,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(ms.spent,0)+'</b></div><div class="kpi k-left"><span>Left</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,0)+'</b></div></div>';
   h+=homePlanBits();
-  var w0=worth(),tot=Math.max(1,w0.cash+w0.inv+w0.other),seg=[['Cash',w0.cash,'var(--p1)'],['Investments',w0.inv,'var(--p2)'],['Other assets',w0.other,'var(--p3)']];
+  var w0=worth(),tot=Math.max(1,w0.cash+w0.inv+w0.other+w0.owed),seg=[['Cash',w0.cash,'var(--p1)'],['Investments',w0.inv,'var(--p2)'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)']];
   h+='<button class="nwhero" data-act="wtab" data-v="networth"><span class="eyebrow">Net worth</span><span class="hero-num" style="font-size:clamp(32px,9vw,44px)">'+money(w0.netWorth,base(),0)+'</span><span class="hero-split"><span><small>Assets</small><b>'+money(w0.assets,base(),0)+'</b></span><span><small>Debts</small><b>'+money(w0.liab,base(),0)+'</b></span></span>'+
     '<span class="stack" role="img" aria-label="Assets by type">'+seg.map(function(x){return '<i style="width:'+Math.max(0,x[1]/tot*100).toFixed(1)+'%;background:'+x[2]+'"></i>'}).join('')+'</span><span class="legend">'+seg.filter(function(x){return x[1]>0}).map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+plain(x[1],0)+'</span>'}).join('')+'</span></button>';
   h+='<div class="card"><h2>Income and spending, 6 months</h2>'+chart6()+'</div>';
   h+='<div class="card"><h2>Where it went this month</h2>'+(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'</div>';
+  h+=homeLoans();
   var br=budgetRows(today().slice(0,7)).slice(0,4);
   if(br.length)h+='<div class="card"><h2>Budgets<button class="linkbtn" data-act="goplan" data-v="budgets">All</button></h2>'+br.map(function(x){return '<div class="bmini"><div class="b-top"><b>'+esc(x.c.name)+'</b><span class="pill '+bcls(x.pct)+'">'+(x.pct>100?'Over by '+plain(x.sp-x.lim,0):Math.round(x.pct)+'% used')+'</span></div><div class="bar"><i class="'+bcls(x.pct)+'" style="width:'+Math.min(100,x.pct).toFixed(0)+'%"></i></div></div>'}).join('')+'</div>';
   var fs=activeFunds().slice(0,4);
@@ -417,13 +421,13 @@ function vSettings(){
 function showSheet(html){$('#sheet').innerHTML=html;$('#scrim').hidden=false;$('#sheet').scrollTop=0}
 function closeSheet(){$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
 function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(action?'<button id="tact">'+esc(action)+'</button>':'');t.hidden=false;
-  if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:2800)}
+  if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:(msg.length>40?6000:2800))}
 
 /* --- entry form --- */
 function lastAccount(){var t=liveTx().sort(txSort)[0];var a=t&&acc(t.account_id);return a&&!a.archived?a.id:(activeAccounts()[0]||{}).id||''}
 function openTx(id,dup){
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
-  if(t&&t.investment_id&&t.is_adjustment){toast('Change this from the Investments page');return}
+  if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
   if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment};
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
   else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
@@ -475,13 +479,15 @@ async function saveTx(){
   else if(!f.adjustment){if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
   btn.disabled=true;btn.textContent='Saving…';
   try{
-    var isNew=!f.id,pre=0;if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}
+    var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}
     var saved=f.id?await updateRow('transactions',f.id,row):(await insertRows('transactions',[row]))[0];
     if(f.id)S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t});else S.tx.push(saved);
     if(a.currency!==base()&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
     closeSheet();render();
     var bn=isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id?budgetNote(row,pre):'';
-    if(bn)toast(bn);
+    var fa=freeMoney(),ow=isNew&&row.kind==='expense'&&!row.is_adjustment&&fa<0&&fa<freeBefore?'Your free money is now '+money(fa,base(),0)+'. This uses money you set aside in funds.':'';
+    if(ow)toast(bn?ow+' '+bn:ow);
+    else if(bn)toast(bn);
     else if(isNew&&row.kind==='income'&&!row.is_refund&&!row.is_adjustment&&activeRules().length&&activeFunds().length)toast('Saved','Split salary',function(){openApply(r2(row.amount*row.rate))});
     else toast('Saved')}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Save'}}
@@ -566,8 +572,8 @@ function worth(){
   var b=balances(),tb=totalBase(b);
   var inv=r2(openInvs().reduce(function(s,v){return s+(+v.quantity||0)*(+v.current_price||0)},0));
   var other=r2(S.assets.reduce(function(s,a){return s+(+a.value||0)},0)),debt=r2(S.debts.reduce(function(s,d){return s+(+d.balance||0)},0));
-  var assets=r2(tb.sum+inv+other);
-  return {cash:tb.sum,inv:inv,other:other,assets:assets,liab:debt,netWorth:r2(assets-debt),missing:tb.missing}}
+  var lt=loanTotals(),assets=r2(tb.sum+inv+other+lt.owed),liab=r2(debt+lt.owe);
+  return {cash:tb.sum,inv:inv,other:other,owed:lt.owed,owe:lt.owe,assets:assets,liab:liab,netWorth:r2(assets-liab),missing:tb.missing}}
 var snapT=0;
 async function maybeSnapshot(){
   if(!S.ready||!S.settings||!S.accounts.length||!S.session)return;
@@ -585,9 +591,9 @@ function spark(points){
   var labels=points.map(function(p,i){return (points.length<=6||(last-i)%2===0)?'<text x="'+X(i).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" style="fill:var(--muted);font-size:10px">'+esc(p.l)+'</text>':''}).join('');
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Net worth by month" style="display:block"><path d="'+area+'" style="fill:var(--accent-soft);stroke:none"/><path d="'+line+'" style="fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round"/><circle cx="'+X(last).toFixed(1)+'" cy="'+Y(vals[last]).toFixed(1)+'" r="4" style="fill:var(--accent)"/>'+labels+'</svg>'}
 function vWealth(){
-  var tabs=[['networth','Net worth'],['accounts','Accounts'],['investments','Investments']];
+  var tabs=[['networth','Net worth'],['accounts','Accounts'],['investments','Investments'],['loans','Loans']];
   return '<div class="pagehead"><div><h1>Wealth</h1></div></div><div class="seg" role="group" aria-label="Section">'+tabs.map(function(t){return '<button data-act="wtab" data-v="'+t[0]+'" aria-pressed="'+(S.wtab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>'+
-    (S.wtab==='accounts'?accountsBody():S.wtab==='investments'?invBody():nwBody())}
+    (S.wtab==='accounts'?accountsBody():S.wtab==='investments'?invBody():S.wtab==='loans'?loansBody():nwBody())}
 function nwBody(){
   var w=worth(),h='';
   if(w.missing.length)h+='<div class="note"><span>Set the '+esc(w.missing.join(', '))+' exchange rate in Settings so those balances count.</span></div>';
@@ -598,8 +604,9 @@ function nwBody(){
   h+='<div class="card"><h2>What you own<button class="linkbtn" data-act="simple" data-k="assets">Add other asset</button></h2><div class="list">'+
     '<button class="row" data-act="wtab" data-v="accounts"><span class="r-main"><b>Cash and accounts</b><small>'+activeAccounts().length+' accounts</small></span><span class="amt">'+money(w.cash,base(),0)+'</span></button>'+
     '<button class="row" data-act="wtab" data-v="investments"><span class="r-main"><b>Investments</b><small>'+openInvs().length+' holdings, at today\'s value</small></span><span class="amt">'+money(w.inv,base(),0)+'</span></button>'+
+    (w.owed>0?'<button class="row" data-act="wtab" data-v="loans"><span class="r-main"><b>Owed to you</b><small>Money you lent</small></span><span class="amt">'+money(w.owed,base(),0)+'</span></button>':'')+
     S.assets.map(function(a){return '<button class="row" data-act="simple" data-k="assets" data-id="'+esc(a.id)+'"><span class="r-main"><b>'+esc(a.name)+'</b><small>Other asset</small></span><span class="amt">'+money(a.value,base(),0)+'</span></button>'}).join('')+'</div></div>';
-  h+='<div class="card"><h2>What you owe<button class="linkbtn" data-act="simple" data-k="liabilities">Add debt</button></h2>'+(S.debts.length?'<div class="list">'+S.debts.map(function(d){return '<button class="row" data-act="simple" data-k="liabilities" data-id="'+esc(d.id)+'"><span class="r-main"><b>'+esc(d.name)+'</b>'+(+d.min_payment>0?'<small>Pays '+money(d.min_payment,base(),0)+' a month</small>':'')+'</span><span class="amt">'+money(d.balance,base(),0)+'</span></button>'}).join('')+'</div>':'<p class="muted sm">No debts recorded.</p>')+'</div>';
+  h+='<div class="card"><h2>What you owe<button class="linkbtn" data-act="simple" data-k="liabilities">Add debt</button></h2>'+(S.debts.length||w.owe>0?'<div class="list">'+(w.owe>0?'<button class="row" data-act="wtab" data-v="loans"><span class="r-main"><b>Borrowed from people</b><small>Money you owe</small></span><span class="amt">'+money(w.owe,base(),0)+'</span></button>':'')+S.debts.map(function(d){return '<button class="row" data-act="simple" data-k="liabilities" data-id="'+esc(d.id)+'"><span class="r-main"><b>'+esc(d.name)+'</b>'+(+d.min_payment>0?'<small>Pays '+money(d.min_payment,base(),0)+' a month</small>':'')+'</span><span class="amt">'+money(d.balance,base(),0)+'</span></button>'}).join('')+'</div>':'<p class="muted sm">No debts recorded.</p>')+'</div>';
   h+='<p class="sm muted">Money set aside in funds is not added on top. It already sits inside your accounts and investments.</p>';
   return h}
 function invBody(){
@@ -890,6 +897,81 @@ var PACT={
   'bud-add':function(){openBudget(null)},bud:function(t){openBudget(t.dataset.id)},'bud-save':function(){saveBudget()},'bud-del':function(){delBudget()}
 };
 
+/* ---------- loans: money lent and money owed ---------- */
+var LOANS_SQL="-- FINANCE APP: money lent and owed. Run once.\ncreate table public.loans (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  direction text not null check (direction in ('lent','borrowed')),\n  person text not null,\n  amount numeric(16,2) not null check (amount > 0),\n  date date not null default current_date,\n  due_date date,\n  note text,\n  created_at timestamptz not null default now()\n);\ncreate table public.loan_payments (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  loan_id uuid not null references public.loans(id) on delete cascade,\n  amount numeric(16,2) not null check (amount > 0),\n  date date not null default current_date,\n  transaction_id uuid references public.transactions(id) on delete set null,\n  created_at timestamptz not null default now()\n);\nalter table public.transactions add column loan_id uuid references public.loans(id) on delete set null;\ncreate index on public.loan_payments (loan_id);\nalter table public.loans enable row level security;\nalter table public.loan_payments enable row level security;\ncreate policy \"owner only\" on public.loans for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ncreate policy \"owner only\" on public.loan_payments for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\nrevoke all on public.loans from anon;\nrevoke all on public.loan_payments from anon;\ngrant select, insert, update, delete on public.loans to authenticated;\ngrant select, insert, update, delete on public.loan_payments to authenticated;\n";
+var loanPaid=function(id){return r2(S.lpay.filter(function(p){return p.loan_id===id}).reduce(function(s,p){return s+(+p.amount)},0))};
+var loanLeft=function(l){return Math.max(0,r2(+l.amount-loanPaid(l.id)))};
+var openLoans=function(dir){return S.loans.filter(function(l){return (!dir||l.direction===dir)&&loanLeft(l)>0})};
+function loanTotals(){var a=0,b=0;S.loans.forEach(function(l){var r=loanLeft(l);if(l.direction==='lent')a+=r;else b+=r});return {owed:r2(a),owe:r2(b)}}
+function dueInfo(l){if(!l.due_date)return {txt:'No due date',cls:'',days:99999};var d=Math.round((new Date(l.due_date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);
+  if(d<0)return {txt:'Overdue by '+(-d)+' day'+(d===-1?'':'s'),cls:'bad',days:d};if(d===0)return {txt:'Due today',cls:'warn',days:0};if(d<=7)return {txt:'Due in '+d+' day'+(d===1?'':'s'),cls:'warn',days:d};return {txt:'Due '+fmtDay(l.due_date),cls:'',days:d}}
+var byDue=function(a,b){return dueInfo(a).days-dueInfo(b).days};
+function loanRow(l){var di=dueInfo(l),left=loanLeft(l);
+  return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(l.person)+'</b><small class="'+(di.cls==='bad'?'neg':'')+'">'+esc(left>0?di.txt:'Fully paid')+(left>0&&left<+l.amount?' · of '+plain(l.amount,0):'')+'</small></span><span class="amt">'+money(left,base())+'</span></button>'}
+function loansBody(){
+  if(!S.loansOk)return '<div class="card stackf"><h2>One setup step</h2><p class="sm">Lending needs two new tables in your database. It takes about a minute:</p><ol class="sm steps"><li>Tap <b>Copy setup script</b> below.</li><li>Open your Supabase project, then <b>SQL Editor</b>, then <b>New query</b>.</li><li>Paste, then tap <b>Run</b>. It should say Success.</li><li>Come back here and tap <b>I did it</b>.</li></ol><div class="actions"><button class="btn primary" data-act="copy-sql">Copy setup script</button><button class="btn" data-act="retry">I did it</button></div></div>';
+  var t=loanTotals(),lent=openLoans('lent').sort(byDue),bor=openLoans('borrowed').sort(byDue),done=S.loans.filter(function(l){return loanLeft(l)===0});
+  var h='<div class="three"><div class="kpi k-inc"><span>Owed to you</span><b>'+plain(t.owed,0)+'</b></div><div class="kpi k-out"><span>You owe</span><b>'+plain(t.owe,0)+'</b></div><div class="kpi k-left"><span>Net</span><b class="'+(t.owed-t.owe<0?'neg':'pos')+'">'+plain(r2(t.owed-t.owe),0)+'</b></div></div>';
+  h+='<button class="btn primary" data-act="loan-add">Add a loan</button>';
+  h+='<div class="card"><h2>People who owe you</h2><div class="list">'+(lent.length?lent.map(loanRow).join(''):'<p class="muted sm">Nobody owes you money.</p>')+'</div></div>';
+  h+='<div class="card"><h2>People you owe</h2><div class="list">'+(bor.length?bor.map(loanRow).join(''):'<p class="muted sm">You do not owe anyone.</p>')+'</div></div>';
+  if(done.length)h+='<div class="card"><h2>Finished</h2><div class="list">'+done.map(function(l){return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(l.person)+'</b><small>'+(l.direction==='lent'?'You lent':'You borrowed')+' '+plain(l.amount,0)+'</small></span><span class="pill">Paid</span></button>'}).join('')+'</div></div>';
+  return h}
+function homeLoans(){if(!S.loansOk)return '';var o=openLoans().sort(byDue);if(!o.length)return '';var t=loanTotals();
+  return '<div class="card"><h2>Money lent and owed<button class="linkbtn" data-act="wtab" data-v="loans">All</button></h2><div class="two3"><div><small class="muted">Owed to you</small><b class="big num">'+plain(t.owed,0)+'</b></div><div><small class="muted">You owe</small><b class="big num">'+plain(t.owe,0)+'</b></div></div><div class="list" style="margin-top:8px">'+o.slice(0,4).map(function(l){var di=dueInfo(l);
+    return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(l.person)+'</b><small>'+(l.direction==='lent'?'owes you':'you owe')+'</small></span><span class="amt">'+plain(loanLeft(l),0)+(di.cls?'<small><span class="pill '+di.cls+'">'+esc(di.txt)+'</span></small>':'')+'</span></button>'}).join('')+'</div></div>'}
+function openLoanForm(id){var l=id?S.loans.find(function(x){return x.id===id}):null;S.form={loanEdit:id||null,ldir:'lent',lmode:'new'};
+  showSheet('<h2>'+(l?'Edit loan':'Add a loan')+'</h2>'+(!l?'<div class="seg" role="group" aria-label="Direction"><button data-act="l-dir" data-v="lent" aria-pressed="true">I lent money</button><button data-act="l-dir" data-v="borrowed" aria-pressed="false">I borrowed money</button></div>':'')+
+   '<div class="field"><label for="l-person">Person</label><input type="text" id="l-person" maxlength="80" value="'+esc(l?l.person:'')+'" placeholder="Name"></div>'+
+   '<div class="field"><label for="l-amt">Amount ('+esc(base())+')</label><input type="text" id="l-amt" class="bigamt" inputmode="decimal" value="'+(l?esc(+l.amount):'')+'"></div>'+
+   '<div class="two"><div class="field"><label for="l-date">Date</label><input type="date" id="l-date" value="'+esc(l?l.date:today())+'"></div><div class="field"><label for="l-due">Pay back by (optional)</label><input type="date" id="l-due" value="'+esc(l&&l.due_date||'')+'"></div></div>'+
+   (!l?'<div class="seg" role="group" aria-label="When"><button data-act="l-mode" data-v="new" aria-pressed="true">Money moves now</button><button data-act="l-mode" data-v="old" aria-pressed="false">It already happened</button></div><p class="sm muted" id="l-help">The money leaves your account today. It is not counted as spending.</p><div class="field" id="l-acct-wrap"><label for="l-acct" id="l-acct-l">Take it from</label><select id="l-acct">'+accOptions(lastAccount())+'</select></div>':'')+
+   '<div class="field"><label for="l-note">Note (optional)</label><input type="text" id="l-note" maxlength="200" value="'+esc(l&&l.note||'')+'"></div>'+
+   '<div class="err" id="l-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="loan-save">Save</button></div>')}
+function lHelp(){var f=S.form,lent=f.ldir==='lent',el=$('#l-help');if(!el)return;
+  el.textContent=f.lmode==='old'?'Only records it. Your account balances do not change.':(lent?'The money leaves your account today. It is not counted as spending.':'The money arrives in your account today. It is not counted as income.');
+  var w=$('#l-acct-wrap');if(w){w.hidden=f.lmode==='old';$('#l-acct-l').textContent=lent?'Take it from':'Put it into'}}
+async function saveLoan(){var f=S.form,id=f.loanEdit,err=$('#l-err'),person=$('#l-person').value.trim(),amt=num($('#l-amt').value),date=$('#l-date').value,due=$('#l-due').value||null,note=$('#l-note').value.trim()||null;
+  if(!person){err.textContent='Write the person\'s name.';return}if(!(amt>0)){err.textContent='Enter the amount.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}
+  if(due&&due<date){err.textContent='The pay-back date is before the loan date.';return}
+  var row={person:person,amount:r2(amt),date:date,due_date:due,note:note};
+  if(id){if(r2(amt)<loanPaid(id)){err.textContent='Already paid back more than this.';return}
+    try{var u=await updateRow('loans',id,row);S.loans=S.loans.map(function(x){return x.id===id?u:x});closeSheet();render();toast('Saved')}catch(e){err.textContent=friendly(e)}return}
+  row.direction=f.ldir;var acct=f.lmode==='new'?$('#l-acct').value:'';if(f.lmode==='new'&&!acct){err.textContent='Choose the account.';return}
+  try{var n=(await insertRows('loans',[row]))[0];
+    if(acct){try{var t=await insertRows('transactions',[{kind:f.ldir==='lent'?'expense':'income',account_id:acct,amount:r2(amt),rate:1,date:date,description:(f.ldir==='lent'?'Lent to ':'Borrowed from ')+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(t)}
+      catch(e2){try{await deleteRow('loans',n.id)}catch(e3){}throw e2}}
+    S.loans=S.loans.concat(n);closeSheet();render();toast('Saved')}catch(e){err.textContent=friendly(e)}}
+function openLoan(id){var l=S.loans.find(function(x){return x.id===id});if(!l)return;S.form={loanId:id};var left=loanLeft(l),pays=S.lpay.filter(function(p){return p.loan_id===id}).sort(function(a,b){return a.date<b.date?1:-1}),lent=l.direction==='lent',di=dueInfo(l);
+  showSheet('<h2>'+esc(l.person)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':'You still owe')+'</span><div class="hero-num" style="font-size:36px">'+money(left,base())+'</div><p>'+(lent?'You lent ':'You borrowed ')+money(l.amount,base())+' on '+esc(fmtDay(l.date))+(left>0?' · '+esc(di.txt):' · fully paid')+'</p></div>'+
+   '<div class="bar"><i style="width:'+Math.min(100,loanPaid(id)/+l.amount*100).toFixed(0)+'%"></i></div>'+(l.note?'<p class="sm muted">'+esc(l.note)+'</p>':'')+
+   '<div class="actions">'+(left>0?'<button class="btn primary" data-act="loan-pay">'+(lent?'They paid me':'I paid them')+'</button>':'')+'<button class="btn" data-act="loan-edit" data-id="'+esc(id)+'">Edit</button></div>'+
+   '<div class="card" style="box-shadow:none"><h2>Payments</h2><div class="list">'+(pays.length?pays.map(function(p){return '<div class="row"><span class="r-main"><b>'+money(p.amount,base())+'</b><small>'+esc(fmtDay(p.date))+'</small></span><button class="icon-btn" data-act="pay-del" data-id="'+esc(p.id)+'" aria-label="Delete this payment">✕</button></div>'}).join(''):'<p class="muted sm">No payments yet.</p>')+'</div></div>'+
+   '<button class="btn danger" data-act="loan-del">Delete this loan</button><button class="btn" data-act="close">Close</button>')}
+function openLoanPay(){var id=S.form.loanId,l=S.loans.find(function(x){return x.id===id}),lent=l.direction==='lent';S.form={loanId:id,pay:true};
+  showSheet('<h2>'+(lent?'Payment from ':'Payment to ')+esc(l.person)+'</h2><div class="field"><label for="lp-amt">Amount ('+esc(base())+')</label><input type="text" id="lp-amt" class="bigamt" inputmode="decimal" value="'+esc(loanLeft(l))+'"></div>'+
+   '<div class="field"><label for="lp-date">Date</label><input type="date" id="lp-date" value="'+today()+'"></div>'+
+   '<div class="field"><label for="lp-acct">'+(lent?'Money arrives in':'Money leaves from')+'</label><select id="lp-acct">'+accOptions(lastAccount(),'Do not change any account')+'</select></div>'+
+   '<p class="sm muted">'+(lent?'It is not counted as income.':'It is not counted as spending.')+'</p><div class="err" id="lp-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pay-save">Save</button></div>')}
+async function savePay(){var id=S.form.loanId,l=S.loans.find(function(x){return x.id===id}),err=$('#lp-err'),amt=num($('#lp-amt').value),date=$('#lp-date').value,acct=$('#lp-acct').value;
+  if(!(amt>0)){err.textContent='Enter the amount.';return}if(amt>loanLeft(l)+0.001){err.textContent='That is more than the '+money(loanLeft(l),base())+' still left.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}
+  try{var tid=null;if(acct){var t=(await insertRows('transactions',[{kind:l.direction==='lent'?'income':'expense',account_id:acct,amount:r2(amt),rate:1,date:date,description:(l.direction==='lent'?'Payment from ':'Paid back ')+l.person,is_adjustment:true,loan_id:id}]))[0];S.tx.push(t);tid=t.id}
+    try{var p=(await insertRows('loan_payments',[{loan_id:id,amount:r2(amt),date:date,transaction_id:tid}]))[0];S.lpay=S.lpay.concat(p)}
+    catch(e2){if(tid){try{await deleteRow('transactions',tid);S.tx=S.tx.filter(function(x){return x.id!==tid})}catch(e3){}}throw e2}
+    render();openLoan(id);toast(loanLeft(l)===0?'Fully paid':'Saved')}catch(e){err.textContent=friendly(e)}}
+async function delPay(pid,btn){if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Sure?';return}var p=S.lpay.find(function(x){return x.id===pid});if(!p)return;
+  try{if(p.transaction_id){await deleteRow('transactions',p.transaction_id);S.tx=S.tx.filter(function(x){return x.id!==p.transaction_id})}await deleteRow('loan_payments',pid);S.lpay=S.lpay.filter(function(x){return x.id!==pid});render();openLoan(p.loan_id)}catch(e){toast(friendly(e))}}
+async function delLoan(btn){if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap again to delete the loan and its payments';return}var id=S.form.loanId;
+  try{var ids=S.tx.filter(function(t){return t.loan_id===id}).map(function(t){return t.id});for(var i=0;i<ids.length;i++)await deleteRow('transactions',ids[i]);await deleteRow('loans',id);
+    S.tx=S.tx.filter(function(t){return t.loan_id!==id});S.lpay=S.lpay.filter(function(p){return p.loan_id!==id});S.loans=S.loans.filter(function(l){return l.id!==id});closeSheet();render();toast('Loan deleted')}catch(e){toast(friendly(e))}}
+function copySql(){var done=function(){toast('Copied. Now paste it in Supabase.')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(LOANS_SQL).then(done,fallbackSql);else fallbackSql()}
+function fallbackSql(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="10" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(LOANS_SQL)+'</textarea><button class="btn" data-act="close">Close</button>');var t=$('#sqlbox');if(t){t.focus();t.select()}}
+var LACT={'loan-add':function(){openLoanForm(null)},loan:function(t){openLoan(t.dataset.id)},'loan-edit':function(t){openLoanForm(t.dataset.id)},'loan-save':function(){saveLoan()},
+  'l-dir':function(t){S.form.ldir=t.dataset.v;document.querySelectorAll('[data-act=l-dir]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});lHelp()},
+  'l-mode':function(t){S.form.lmode=t.dataset.v;document.querySelectorAll('[data-act=l-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});lHelp()},
+  'loan-pay':function(){openLoanPay()},'pay-save':function(){savePay()},'pay-del':function(t){delPay(t.dataset.id,t)},'loan-del':function(t){delLoan(t)},'copy-sql':function(){copySql()}};
+
 /* ---------- updates ---------- */
 var lastCheck=0;
 function baseUrl(){return location.origin+location.pathname}
@@ -926,7 +1008,7 @@ function lockMs(){var v='1';try{v=localStorage.getItem('fcc-lock')||'1'}catch(e)
 
 /* ---------- export ---------- */
 function download(name,text,type){var b=new Blob([text],{type:type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000)}
-function exportJson(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;download('finance-backup-'+today()+'.json',JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits},null,2),'application/json');toast('Backup downloaded')}
+function exportJson(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;download('finance-backup-'+today()+'.json',JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay},null,2),'application/json');toast('Backup downloaded')}
 function exportCsv(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   var rows=[['Date','Type','Amount','Currency','Rate','Amount in '+base(),'Category','Description','Account','To account','Note']].concat(liveTx().sort(txSort).map(function(t){var a=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,t.amount,a?a.currency:'',t.rate,t.amount_base,t.kind==='transfer'?'':catLabel(t.category_id),t.description,a?a.name:'',to?to.name:'',t.notes]}));
   download('transactions-'+today()+'.csv','﻿'+rows.map(function(r){return r.map(q).join(',')}).join('\n'),'text/csv');toast('File downloaded')}
@@ -959,7 +1041,7 @@ var ACT={
   purge:async function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again';return}try{await deleteRow('transactions',t.dataset.id);S.tx=S.tx.filter(function(x){return x.id!==t.dataset.id});openDeleted()}catch(e){toast(friendly(e))}},
   'export-json':exportJson,'export-csv':exportCsv
 };
-Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
+Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
 document.addEventListener('click',function(e){
   var p=e.target.closest('[data-pin]');if(p){pinKey(p.dataset.pin);return}
   var t=e.target.closest('[data-act],[data-go]');if(!t)return;
