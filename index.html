@@ -62,6 +62,7 @@ h1,h2,h3,p{margin:0}
 .hero .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--hero-mute)}
 .hero-num{font-family:var(--font-display);font-size:clamp(38px,11vw,54px);line-height:1.05;font-variant-numeric:tabular-nums}
 .hero p{color:var(--hero-mute);font-size:13px}
+.hero-sub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);font-size:14px;color:var(--hero-mute)}.hero-sub b{color:var(--hero-ink);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;box-shadow:var(--shadow)}
 .kpi span{display:block;font-size:12px;color:var(--muted);font-weight:500}
@@ -216,7 +217,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-29.14';
+var APP_VERSION='2026-11-30.15';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -397,7 +398,7 @@ function vHome(){
   var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
   var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(ub>0)parts.push(money(ub,base(),0)+' of bills still due this month');
-  h+='<section class="hero"><span class="eyebrow">Safe to spend</span><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p>'+(parts.length?'In your accounts '+money(tb.sum,base(),0)+', minus '+parts.join(' and ')+'.':'All money in your accounts today. Money set aside in funds and bills due this month are taken off this.')+'</p></section>';
+  h+='<section class="hero"><span class="eyebrow">Safe to spend</span><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p>'+(parts.length?'In your accounts '+money(tb.sum,base(),0)+', minus '+parts.join(' and ')+'.':'All money in your accounts today. Money set aside in funds and bills due this month are taken off this.')+'</p><div class="hero-sub"><span>'+(S.month===today().slice(0,7)?'Spent this month':'Spent in '+esc(fmtMonth(S.month)))+'</span><b>'+money(ms.spent,base(),0)+'</b></div></section>';
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button><div class="three"><div class="kpi k-inc"><span>Income ('+esc(base())+')</span><b>'+plain(ms.income,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(ms.spent,0)+'</b></div><div class="kpi k-left"><span>Left</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,0)+'</b></div></div>';
   h+=homePlanBits()+homeBills();
   var w0=worth(),tot=Math.max(1,w0.cash+w0.inv+w0.other+w0.owed),seg=[['Cash',w0.cash,'var(--p1)'],['Investments',w0.inv,'var(--p2)'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)']];
@@ -1507,7 +1508,7 @@ function vStatement(){
     h+=d.cats.map(function(c){var k=m+c.id,op=!!S.sopen[k];
       return '<div class="card"><button class="row" data-act="st-cat" data-k="'+esc(k)+'" style="width:100%"><span class="r-main"><b>'+(op?'▾ ':'▸ ')+esc(c.name)+'</b><small>'+c.items.length+' item'+(c.items.length===1?'':'s')+' · '+Math.round(Math.max(0,c.sum)/tot*100)+'% of spending</small></span><span class="amt">'+plain(c.sum,2)+'</span></button>'+(op?groupedHtml(c.items,'st'+k):'')+'</div>'}).join('');
     if(d.refunds>0)h+='<p class="sm muted">Spent = category totals. Refunds of '+money(d.refunds,base())+' are already taken off the categories they belong to.</p>'}
-  else h+='<div class="card">'+dayList(d.rows.filter(function(t){return !(t.is_adjustment||t.kind==='transfer')}))+'</div>';
+  else h+='<div class="card">'+dayList(d.rows.filter(function(t){return !(t.is_adjustment||t.kind==='transfer')}).reverse())+'</div>';
   if(S.stab==='cat'&&d.incItems.length)h+='<div class="card"><h2>Money received · '+money(d.income,base())+'</h2><div class="list">'+d.incItems.map(txRow).join('')+'</div></div>';
   if(d.other.length)h+='<div class="card"><h2>Not counted as spending or income</h2><p class="sm muted">Transfers between your accounts and balance fixes. They move money around but are not spending.</p><div class="list">'+d.other.map(txRow).join('')+'</div></div>';
   h+='<div class="actions"><button class="btn" data-act="sm-csv">Download CSV</button><button class="btn primary" data-act="sm-share">Share statement</button></div>';
