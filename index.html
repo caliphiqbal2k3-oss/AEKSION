@@ -389,7 +389,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.31';
+var APP_VERSION='2026-11-30.32';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -559,9 +559,11 @@ function drawLock(msg){
 async function pinKey(k){
   if(k==='back'){lockBuf=lockBuf.slice(0,-1);drawLock('');return}
   if(k==='go'){if(lockBuf.length<4){drawLock('Enter at least 4 digits.');return}
+    if(S.encSnap){try{var dr=await decSnap(S.encSnap,lockBuf);S.offKey=dr.key;S.offSalt=dr.salt;applySnap(dr.sn);S.encSnap=null;S.ready=true;S.err=null;S.failedPins=0;lockBuf='';$('#lock').hidden=true;render();return}
+      catch(e){S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;S.encSnap=null;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}}
     var okp=await verifyHash(lockBuf,S.settings.pin_salt,S.settings.pin_hash);
     if(okp){if(String(S.settings.pin_hash).indexOf('v2:')!==0){try{var ns=b64e(crypto.getRandomValues(new Uint8Array(16)));var nh=await hashV2(lockBuf,ns);await saveSettings({pin_salt:ns,pin_hash:nh})}catch(e){}}
-      S.failedPins=0;lockBuf='';$('#lock').hidden=true;return}
+      try{await offKeyFor(lockBuf)}catch(e){}S.failedPins=0;lockBuf='';$('#lock').hidden=true;saveSnap(true);return}
     S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}
   if(lockBuf.length<6){lockBuf+=k;drawLock('')}}
 document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else{var away=hiddenAt?Date.now()-hiddenAt:0;if(hiddenAt&&away>lockMs()&&S.ready)lockNow();if(S.ready){checkUpdate(false);processRecurring();if(away>30000)softRefresh()}}});
@@ -883,7 +885,7 @@ function openPin(){showSheet('<h2>'+(S.settings.pin_hash?'Change PIN':'Set PIN')
 async function savePin(){
   var p=$('#n-pin').value,p2=$('#n-pin2').value,e=$('#n-err');
   if(!/^\d{4,6}$/.test(p)){e.textContent='Use 4 to 6 digits.';return}if(p!==p2){e.textContent='The two PINs do not match.';return}
-  try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashV2(p,salt);await saveSettings({pin_salt:salt,pin_hash:h});closeSheet();render();toast('PIN saved')}catch(x){e.textContent=friendly(x)}}
+  try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashV2(p,salt);await saveSettings({pin_salt:salt,pin_hash:h});try{await offKeyFor(p)}catch(e){}saveSnap(true);closeSheet();render();toast('PIN saved')}catch(x){e.textContent=friendly(x)}}
 function openCats(){
   var tag=function(c){var t=[];if(c.essential)t.push('Essential');if(c.archived)t.push('Hidden');return t.join(' · ')};
   var rows=function(kind){return S.cats.filter(function(c){return !c.parent_id&&c.kind===kind}).sort(function(a,b){return a.sort-b.sort}).map(function(c){
@@ -1858,7 +1860,7 @@ var ACT={
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
   theme:function(t){try{localStorage.setItem('fcc-theme',t.dataset.v)}catch(e){}applyTheme();render()},
   'pin-set':function(){openPin()},'sw-open':function(){openSecret()},'sw-save':function(){saveSecret()},'pin-save':function(){savePin()},
-  'pin-off':async function(){try{await saveSettings({pin_salt:null,pin_hash:null});render();toast('PIN removed')}catch(e){toast(friendly(e))}},
+  'pin-off':async function(){try{await saveSettings({pin_salt:null,pin_hash:null});S.offKey=null;saveSnap(true);render();toast('PIN removed')}catch(e){toast(friendly(e))}},
   'pin-signout':function(){signOut()},signout:function(){signOut()},
   cats:function(){openCats()},'cat-add':function(){catAdd()},
   'cat-ess':function(t){var c=C(t.dataset.id);catPatch(c.id,{essential:!c.essential})},'cat-arch':function(t){var c=C(t.dataset.id);catPatch(c.id,{archived:!c.archived})},
@@ -2016,16 +2018,26 @@ function idbSet(k,v){return idbOpen().then(function(db){return new Promise(funct
 function idbDel(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
 function snapData(){return {uid:S.session&&S.session.user&&S.session.user.id,email:S.session&&S.session.user&&S.session.user.email||'',saved_at:new Date().toISOString(),n:S.tx.length,d:{settings:S.settings,accounts:S.accounts,cats:S.cats,tx:S.tx,invs:S.invs,assets:S.assets,debts:S.debts,snaps:S.snaps,funds:S.funds,fmoves:S.fmoves,budgets:S.budgets,splits:S.splits,loans:S.loans,lpay:S.lpay,recs:S.recs,loansOk:S.loansOk,recsOk:S.recsOk}}}
 var snapTimer=null;
-function saveSnap(now){if(S.offline||!S.ready||!S.session)return;clearTimeout(snapTimer);var go=function(){if(S.offline)return;idbSet('snap',snapData()).catch(function(e){try{console.warn('offline copy not saved',e&&e.name,e&&e.message)}catch(x){}})};if(now)go();else snapTimer=setTimeout(go,1500)}
+async function offDerive(pin,saltB64){var enc=new TextEncoder();var base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(saltB64),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function offKeyFor(pin){var sl=b64e(crypto.getRandomValues(new Uint8Array(16)));S.offKey=await offDerive(pin,sl);S.offSalt=sl}
+async function encSnap(sd){var iv=crypto.getRandomValues(new Uint8Array(12));var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},S.offKey,new TextEncoder().encode(JSON.stringify(sd.d)));
+  return {uid:sd.uid,email:sd.email,saved_at:sd.saved_at,n:sd.n,enc:{salt:S.offSalt,iv:b64e(iv),ct:b64e(new Uint8Array(ct))}}}
+async function decSnap(sn,pin){var key=await offDerive(pin,sn.enc.salt);var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(sn.enc.iv)},key,b64d(sn.enc.ct));
+  var o=Object.assign({},sn);o.d=JSON.parse(new TextDecoder().decode(pt));delete o.enc;return {sn:o,key:key,salt:sn.enc.salt}}
+function saveSnap(now){if(S.offline||!S.ready||!S.session)return;clearTimeout(snapTimer);var go=function(){if(S.offline)return;
+  var sd=snapData(),pr;if(S.settings&&S.settings.pin_hash){if(!S.offKey)return;pr=encSnap(sd)}else pr=Promise.resolve(sd);
+  pr.then(function(x){return idbSet('snap',x)}).catch(function(e){try{console.warn('offline copy not saved',e&&e.name,e&&e.message)}catch(x){}})};if(now)go();else snapTimer=setTimeout(go,1500)}
 function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.cats=d.cats;S.tx=d.tx;S.invs=d.invs;S.assets=d.assets;S.debts=d.debts;S.snaps=d.snaps;S.funds=d.funds;S.fmoves=d.fmoves;S.budgets=d.budgets;S.splits=d.splits;S.loans=d.loans;S.lpay=d.lpay;S.recs=d.recs;S.loansOk=d.loansOk;S.recsOk=d.recsOk;S.offline=true;S.snapAt=sn.saved_at}
 function isNetErr(e){var m=(e&&e.message)||'';return navigator.onLine===false||/Failed to fetch|NetworkError|Load failed|network/i.test(m)}
 async function offlineStart(e){
   if(!isNetErr(e))return false;
-  try{var sn=await idbGet('snap');if(!sn||!S.session||sn.uid!==S.session.user.id)return false;applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){return false}}
+  try{var sn=await idbGet('snap');if(!sn||!S.session||sn.uid!==S.session.user.id)return false;if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){return false}}
 async function offlineBoot(){
   var tok=false;try{for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){tok=true;break}}}catch(e){}
   if(!tok)return false;
-  try{var sn=await idbGet('snap');if(!sn||!sn.uid)return false;S.session={user:{id:sn.uid,email:sn.email||''}};applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){S.session=null;return false}}
+  try{var sn=await idbGet('snap');if(!sn||!sn.uid)return false;S.session={user:{id:sn.uid,email:sn.email||''}};if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){S.session=null;return false}}
+function lockEnc(){$('#tabbar').hidden=true;$('#app').innerHTML='';lockBuf='';drawLock('');$('#lock').hidden=false}
 function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. Changes are off until you are online again.</span><button class="btn" data-act="go-online">Try again</button></div>'}
 function guardWrites(){var orig=sb.from.bind(sb);
   sb.from=function(t){var q=orig(t);if(!S.offline)return q;
@@ -2063,7 +2075,7 @@ async function runHealth(){
       else if(fr.status===401)add('bad','Reminder function','It refused the request. Check that Verify JWT is switched off for it.');
       else add('warn','Reminder function','Answered with code '+fr.status+'.')}
     catch(e){add('warn','Reminder function','Could not reach it. Check your internet.')}}
-  try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.':'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
+  try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.'+(sn.enc?' Locked with your PIN.':(S.settings&&S.settings.pin_hash?'':' Not locked: set a PIN to lock it.')):'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
   if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this phone.':'Not saved yet. Close and open the app once more.')}
   var lb=lsGet(LB_KEY),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
   return rows}
