@@ -63,6 +63,7 @@ h1,h2,h3,p{margin:0}
 .hero-num{font-family:var(--font-display);font-size:clamp(38px,11vw,54px);line-height:1.05;font-variant-numeric:tabular-nums}
 .hero p{color:var(--hero-mute);font-size:13px}
 .hero-i{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;cursor:pointer;display:inline-flex;gap:6px;align-self:flex-start}.hero-i span{opacity:.7}.hero-note{margin-top:2px}
+.hero-sub span b{color:#fff;font-weight:600;margin-left:4px}
 .hero-sub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);font-size:14px;color:var(--hero-mute)}.hero-sub b{color:var(--hero-ink);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;box-shadow:var(--shadow)}
@@ -221,7 +222,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.19';
+var APP_VERSION='2026-11-30.20';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -258,6 +259,8 @@ function monthStats(month){
   var list=Object.keys(cat).map(function(k){return {id:k,amount:r2(cat[k])}}).filter(function(x){return x.amount>0}).sort(function(a,b){return b.amount-a.amount});
   var sp=r2(spent-refunds);return {income:r2(income),spent:sp,net:r2(income-sp),cats:list}}
 
+function daySpent(d){var s=0,rf=0;liveTx().forEach(function(t){if(t.date!==d||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;if(t.kind==='income'){if(t.is_refund)rf+=v}else s+=v});return r2(Math.max(0,s-rf))}
+function monthName(m){return new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'})}
 /* ---------- data layer ---------- */
 function friendly(e){var m=(e&&e.message)||'';if(/^You are offline/.test(m))return m;if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database has not given this app permission yet. This is a database setting, not a problem with your data.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
 async function fetchAll(t){var out=[];for(var i=0;;i+=1000){var r=await sb.from(t).select('*').order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break}return out}
@@ -402,9 +405,9 @@ function allowFor(m){var v=+allowMap()[m];return v>0?v:0}
 function lastAllow(){var m=allowMap(),ks=Object.keys(m).filter(function(k){return +m[k]>0}).sort();return ks.length?+m[ks[ks.length-1]]:0}
 function allowReady(){return !!S.settings&&S.settings.allowance!==undefined}
 function homeAllowance(){var m=today().slice(0,7),a=allowFor(m),last=lastAllow();
-  if(!a)return '<div class="card"><h2>Monthly allowance</h2><p class="sm muted">'+(last>0?'New month. Set the most you allow yourself to spend in '+esc(fmtMonth(m))+'. Last time it was '+money(last,base(),0)+'.':'The most you allow yourself to spend this month. You set it once a month, and it starts fresh every month.')+'</p><div class="actions">'+(last>0?'<button class="btn primary" data-act="allow-same">Use '+money(last,base(),0)+' again</button><button class="btn" data-act="allow-open">Set a new amount</button>':'<button class="btn primary" data-act="allow-open">Set my allowance</button>')+'</div></div>';
+  if(!a)return '<div class="card"><h2>Monthly allowance \u00B7 '+esc(monthName(m))+'</h2><p class="sm muted">'+(last>0?'New month. Set the most you allow yourself to spend in '+esc(fmtMonth(m))+'. Last time it was '+money(last,base(),0)+'.':'The most you allow yourself to spend this month. You set it once a month, and it starts fresh every month.')+'</p><div class="actions">'+(last>0?'<button class="btn primary" data-act="allow-same">Use '+money(last,base(),0)+' again</button><button class="btn" data-act="allow-open">Set a new amount</button>':'<button class="btn primary" data-act="allow-open">Set my allowance</button>')+'</div></div>';
   var sp=monthStats(m).spent,left=r2(a-sp),pc=a>0?sp/a*100:0,over=left<0;
-  return '<div class="card allow"><h2>Monthly allowance<button class="linkbtn" data-act="allow-open">Change</button></h2><div class="al-num'+(over?' neg':'')+'">'+(over?'Over by '+money(-left,base(),0):money(left,base(),0)+' <small>left</small>')+'</div><div class="bar"><i class="'+bcls(pc)+'" style="width:'+Math.min(100,Math.max(0,pc)).toFixed(0)+'%"></i></div><div class="al-sub"><span>Allowance <b>'+money(a,base(),0)+'</b></span><span>Spent <b>'+money(sp,base(),0)+'</b></span></div></div>'}
+  return '<div class="card allow"><h2>Monthly allowance \u00B7 '+esc(monthName(m))+'<button class="linkbtn" data-act="allow-open">Change</button></h2><div class="al-num'+(over?' neg':'')+'">'+(over?'Over by '+money(-left,base(),0):money(left,base(),0)+' <small>left</small>')+'</div><div class="bar"><i class="'+bcls(pc)+'" style="width:'+Math.min(100,Math.max(0,pc)).toFixed(0)+'%"></i></div><div class="al-sub"><span>Allowance <b>'+money(a,base(),0)+'</b></span><span>Spent <b>'+money(sp,base(),0)+'</b></span></div></div>'}
 function cashNote(){var fm=freeMoney();if(fm>=0)return '';var any=activeFunds().some(function(f){return fundBal(f.id)>0});
   return '<div class="note bad"><span><b>Cash in hand is below zero ('+money(fm,base(),0)+').</b> Your funds say more is set aside than you really have.'+(any?' Take the difference out of a fund to fix it.':' No fund has money to take, so add income or check your balances.')+'</span>'+(any?'<button class="btn primary" data-act="cover-open">Cover from a fund</button>':'')+'</div>'}
 function openAllow(){var m=today().slice(0,7);if(!allowReady()){openAllowSetup();return}
@@ -426,7 +429,7 @@ function vHome(){
   var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
   h+=backupNudge();var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');
-  h+='<section class="hero"><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">\u24D8</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+'</p>'+(ub>0?'<div class="hero-sub"><span>Bills still due this month</span><b>'+money(ub,base(),0)+'</b></div>':'')+'</section>';
+  h+='<section class="hero"><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">\u24D8</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+' "In all accounts" is the total money in every account, funds included.</p><div class="hero-sub"><span>Today <b>'+money(daySpent(today()),base(),0)+'</b></span><span>In all accounts <b>'+money(tb.sum,base(),0)+'</b></span></div>'+(ub>0?'<div class="hero-sub"><span>Bills still due this month</span><b>'+money(ub,base(),0)+'</b></div>':'')+'</section>';
   h+=cashNote()+homeAllowance();
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button>';
   h+=homePlanBits()+homeBills();
