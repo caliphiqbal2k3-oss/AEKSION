@@ -24,7 +24,8 @@ async function setup(p,bal){await p.fill('#em','a@b.c');await p.fill('#pw','good
  await add({name:'Netflix',amt:50,cat:'Entertainment › Subscriptions',next:iso(0),auto:false,sub:true});
  await bills();let t=await p.txt();ok(t.toLowerCase().includes('due now')&&t.includes('Netflix'),'non-automatic bill appears under Due now');
  ok((await bal()).includes('AED 9,000.00'),'reminder items are not added by themselves');
- await p.click('[data-go=home]');await p.click('[data-act=hero-info]');t=await p.txt('.hero');ok(t.includes('AED 9,000')&&t.includes('Bills still due this month')&&t.includes('AED 50'),'cash in hand shows bills still due separately: '+t.replace(/\s+/g,' '));
+ const due=await p.evaluate(()=>{const m=new Date().toLocaleDateString('en-CA').slice(0,7);return window.__db.recurring.filter(r=>r.kind!=='income'&&String(r.next_date).slice(0,7)===m).reduce((s,r)=>s+(+r.amount),0)});
+ await p.click('[data-go=home]');await p.click('[data-act=hero-info]');t=await p.txt('.hero');ok(t.includes('AED 9,000')&&t.includes('Bills still due this month')&&t.includes('AED '+due.toLocaleString('en-US')),'cash in hand shows bills still due separately: '+t.replace(/\s+/g,' '));
  t=await p.txt();ok(t.includes('Netflix'),'Home lists it under Coming up');
  await bills();await p.click('[data-act=rec-post]');await p.waitForTimeout(300);ok((await bal()).includes('AED 8,950.00'),'"I paid it" adds the expense');
  ok(!(await (async()=>{await bills();return (await p.txt()).toLowerCase().includes('due now')})()),'Due now clears after paying');

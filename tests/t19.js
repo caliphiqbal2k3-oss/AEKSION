@@ -29,7 +29,7 @@ t=await txt('.hero');const exp=await p.evaluate(()=>{const d=new Date().toLocale
 ok(new RegExp('Today AED '+exp.replace(',','[,]')+'\\b').test(t)&&/In all accounts AED/.test(t),'hero shows Today and In all accounts: '+t+' expected today '+exp);
 const mn=await p.evaluate(()=>new Date().toLocaleDateString('en-GB',{month:'long'}));t=await txt('.allow');ok(/monthly allowance\s+/i.test(t)&&t.toLowerCase().includes(mn.toLowerCase()),'allowance card names the month: '+t.slice(0,60));
 // over allowance
-await p.evaluate(m=>{window.__db.settings[0].allowance[m]=100},m);await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt('.allow');ok(/\bover\b/.test(t)&&/exceeded your monthly allowance/.test(t),'over allowance shows over: '+t);
+await p.evaluate(m=>{const sp=window.__db.transactions.filter(x=>String(x.date).slice(0,7)===m&&x.kind==='expense'&&!x.is_adjustment&&!x.deleted_at).reduce((s,x)=>s+(+x.amount_base||+x.amount*(+x.rate||1)),0);window.__db.settings[0].allowance[m]=Math.max(1,Math.floor(sp/2))},m);await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt('.allow');ok(/\bover\b/.test(t)&&/exceeded your monthly allowance/.test(t),'over allowance shows over: '+t);
 ok((await p.locator('#cv-amt').count())===0,'no prompt for overspending the allowance');
 // new month: only an older month saved
 await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-10':2500}});await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt();ok(/New month/.test(t)&&/Use AED 2,500 again/.test(t),'new month offers last allowance: ');
