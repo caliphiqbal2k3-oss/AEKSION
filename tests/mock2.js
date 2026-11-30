@@ -1,5 +1,5 @@
 window.supabase={createClient:function(){
-  var db={settings:[],accounts:[],categories:[],transactions:[],investments:[],assets:[],liabilities:[],net_worth_snapshots:[],funds:[],fund_moves:[],budgets:[],salary_split:[],loans:[],loan_payments:[],loan_extras:[],loan_receipts:[],recurring:[],push_prefs:[],push_subscriptions:[]};var session=null;var uid='user-1';if(window.__preMeta)session={user:{id:uid,email:'a@b.c',user_metadata:window.__preMeta}};
+  var db={settings:[],accounts:[],categories:[],transactions:[],investments:[],assets:[],liabilities:[],net_worth_snapshots:[],funds:[],fund_moves:[],budgets:[],salary_split:[],loans:[],loan_payments:[],loan_extras:[],loan_receipts:[],investment_purchases:[],recurring:[],push_prefs:[],push_subscriptions:[]};var session=null;var uid='user-1';if(window.__preMeta)session={user:{id:uid,email:'a@b.c',user_metadata:window.__preMeta}};
   var uuid=function(){return crypto.randomUUID()};
   window.__db=db;
   function Q(t){this.t=t;this.op='select';this.f=[];this.rg=null}
@@ -17,6 +17,7 @@ window.supabase={createClient:function(){
     var t=this.t,rows=db[t],self=this;
     if(window.__netdown)return {data:null,error:{message:'Failed to fetch'}};
     if(window.__noPush&&(t==='push_prefs'||t==='push_subscriptions'))return {data:null,error:{message:'relation does not exist',code:'42P01'}};
+    if(window.__noPurch&&t==='investment_purchases'&&this.op==='select')return {data:null,error:{message:'relation does not exist',code:'42P01'}};
     if(window.__noExtras&&(t==='loan_extras'||t==='loan_receipts')&&this.op==='select')return {data:null,error:{message:'relation does not exist',code:'42P01'}};
     if(window.__noLoans&&(t==='loans'||t==='loan_payments')&&this.op==='select')return {data:null,error:{message:'relation does not exist',code:'42P01'}};
     if(window.__failSelect&&this.op==='select')return {data:null,error:{message:'permission denied for table accounts',code:'42501'}};

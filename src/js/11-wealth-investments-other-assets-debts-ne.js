@@ -1,5 +1,5 @@
 /* ---------- wealth: investments, other assets, debts, net worth ---------- */
-var TYPES={stock:'Stock',etf:'ETF',gold:'Gold',sukuk:'Sukuk',bond:'Bond',realestate:'Real estate',other:'Other'};
+var TYPES={stock:'Stock',etf:'ETF',fund:'Mutual fund',gold:'Gold',sukuk:'Sukuk',bond:'Bond',realestate:'Real estate',other:'Other'};
 var openInvs=function(){return S.invs.filter(function(v){return v.status==='open'})};
 var ageDays=function(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)};
 var ageText=function(iso){var d=ageDays(iso);return d<=0?'today':d===1?'yesterday':d+' days ago'};
@@ -78,7 +78,7 @@ function openInvForm(id){
   showSheet('<h2>'+(v?'Edit investment':'Add investment')+'</h2><div id="invform" data-prev="inv" class="stackf">'+
    (!v?'<div class="seg" role="group" aria-label="How"><button data-act="inv-mode" data-v="own" aria-pressed="true">I already own it</button><button data-act="inv-mode" data-v="buy" aria-pressed="false">I am buying it now</button></div><p class="sm muted" id="mode-help">It will not change any account balance. Use this for things you bought before using the app.</p>':'')+
    '<div class="field"><label for="i-name">Name</label><input type="text" id="i-name" maxlength="80" value="'+esc(v?v.name:'')+'" placeholder="e.g. US stock ETF"></div>'+
-   '<div class="two"><div class="field"><label for="i-type">Type</label><select id="i-type">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(v&&v.type===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select></div>'+
+   '<div class="two"><div class="field"><label for="i-type">Type</label><select id="i-type">'+Object.keys(TYPES).filter(function(k){return k!=='fund'||S.purchOk||(v&&v.type==='fund')}).map(function(k){return '<option value="'+k+'"'+(v&&v.type===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="i-plat">Held at</label><input type="text" id="i-plat" list="plats" maxlength="60" value="'+esc(v?v.platform||'':'')+'" placeholder="Broker, bank, home"><datalist id="plats">'+plats.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div></div>'+
    '<div class="field"><label for="i-qty">Quantity (units, shares, grams)</label><input type="text" id="i-qty" inputmode="decimal" value="'+(v?esc(+v.quantity):'')+'" placeholder="e.g. 1.04"></div>'+
    '<div class="field"><label>What you paid ('+esc(base())+')</label>'+amtSeg('inv-pm','pm')+'<input type="text" id="i-bp" inputmode="decimal" value="'+(v?esc(+v.buy_price):'')+'" placeholder="Price of one unit"><input type="text" id="i-btot" inputmode="decimal" placeholder="Total you paid for all of it" hidden></div>'+
@@ -130,7 +130,7 @@ function openInv(id){
   showSheet('<h2>'+esc(v.name)+'</h2><p class="muted sm">'+esc(TYPES[v.type]||'Other')+(v.platform?' · '+esc(v.platform):'')+'</p><div class="list">'+
     row('Quantity',String(+v.quantity))+row('Bought',fmtDay(v.buy_date))+row('Paid per unit',money(v.buy_price,base()))+row('Fees',money(v.fees,base()))+row('Total paid',money(c.cost,base()))+
     (open?row('Price per unit now',money(v.current_price,base())+'<small>updated '+ageText(v.price_updated_at)+'</small>')+row('Worth today',money(c.value,base())):row('Sold',fmtDay(v.sold_date))+row('Sale price per unit',money(v.sold_price,base()))+row('Received after fees',money(c.proceeds,base())))+
-    pl+row('Dividends received',money(c.divs,base()))+row('Total return incl. dividends',sgn(r2(c.pl+c.divs),2),(c.pl+c.divs)<0?'neg':'pos')+'</div>'+(v.notes?'<p class="sm muted">'+esc(v.notes)+'</p>':'')+
+    pl+row('Dividends received',money(c.divs,base()))+row('Total return incl. dividends',sgn(r2(c.pl+c.divs),2),(c.pl+c.divs)<0?'neg':'pos')+'</div>'+purchSection(v)+(v.notes?'<p class="sm muted">'+esc(v.notes)+'</p>':'')+
     (open?'<div class="actions"><button class="btn primary" data-act="inv-more" data-id="'+esc(id)+'">'+moreWord(v)+'</button></div><div class="actions"><button class="btn" data-act="inv-price" data-id="'+esc(id)+'">Update price</button><button class="btn" data-act="inv-div" data-id="'+esc(id)+'">Record dividend</button></div><div class="actions"><button class="btn" data-act="inv-sell" data-id="'+esc(id)+'">Sell</button><button class="btn" data-act="inv-edit" data-id="'+esc(id)+'">Edit</button></div>':'')+
     '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn danger" data-act="inv-del" data-id="'+esc(id)+'">Delete</button></div>')}
 function openPrice(id){
@@ -172,7 +172,7 @@ async function saveSell(){
     if(acct&&proceeds>0){var t=await insertRows('transactions',[{kind:'income',account_id:acct,amount:proceeds,rate:1,date:date,description:'Sold '+v.name,is_adjustment:true,investment_id:soldId}]);S.tx=S.tx.concat(t)}
     closeSheet();render();toast('Sale recorded')}
   catch(e){err.textContent=friendly(e)}}
-async function deleteInv(id){try{await deleteRow('investments',id);S.invs=S.invs.filter(function(x){return x.id!==id});S.tx=S.tx.map(function(t){return t.investment_id===id?Object.assign({},t,{investment_id:null}):t});closeSheet();render();toast('Deleted')}catch(e){toast(friendly(e))}}
+async function deleteInv(id){try{await deleteRow('investments',id);S.invs=S.invs.filter(function(x){return x.id!==id});S.purch=(S.purch||[]).filter(function(p){return p.investment_id!==id});S.tx=S.tx.map(function(t){return t.investment_id===id?Object.assign({},t,{investment_id:null}):t});closeSheet();render();toast('Deleted')}catch(e){toast(friendly(e))}}
 /* other assets and debts */
 function openSimple(k,id){
   var isA=k==='assets',list=isA?S.assets:S.debts,it=id?list.find(function(x){return x.id===id}):null;S.form={simple:k,id:id||null};
