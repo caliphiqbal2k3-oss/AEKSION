@@ -11,9 +11,9 @@ function openTx(id,dup){
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
-  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment};
+  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment};
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
-  else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
+  else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',tag:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
   S.form=f;showSheet(txHtml());var el=$('#f-amount');if(el&&!id)el.focus()}
 function catFreq(){var cut=new Date();cut.setDate(cut.getDate()-90);var c=cut.toLocaleDateString('en-CA'),m={};liveTx().forEach(function(t){if(t.date>=c&&t.category_id){var tp=top(t.category_id);if(tp)m[tp.id]=(m[tp.id]||0)+1}});return m}
 function quickChips(){
@@ -42,6 +42,7 @@ function txHtml(){
       if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
   h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
   if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
+  h+=tagField(f);
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
   if(ed)h+='<div class="actions"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   return h}
@@ -63,7 +64,7 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
   if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;
-  if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v}
+  if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
   readForm();var f=S.form,err=$('#f-err'),btn=$('#f-save'),a=acc(f.account_id);
@@ -73,6 +74,7 @@ async function saveTx(){
   if(f.kind==='expense'&&!f.adjustment){var tpo=top(f.category_id);if(tpo&&tpo.name==='Other'&&!f.desc.trim()&&!f.notes.trim()){err.textContent='Write what it was for in Description, so Other never hides anything.';return}}
   var rate=1;if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};
+  if(tagsReady()&&f.kind!=='transfer'&&!f.adjustment)row.tag=canonTag(f.tag);
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}
