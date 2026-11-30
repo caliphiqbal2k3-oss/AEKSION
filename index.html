@@ -68,6 +68,7 @@ h1,h2,h3,p{margin:0}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0;box-shadow:var(--shadow)}
 .kpi span{display:block;font-size:12px;color:var(--muted);font-weight:500}
 .kpi b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.al-num{font-family:var(--font-display);font-size:clamp(30px,8vw,40px);line-height:1.1;margin:6px 0 10px;font-variant-numeric:tabular-nums}.al-num small{font-size:15px;color:var(--muted);font-family:inherit}.al-num.neg{color:var(--bad)}.al-sub{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-top:8px}.al-sub b{color:var(--ink)}
 .bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .catrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin-bottom:12px}
@@ -220,7 +221,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.18';
+var APP_VERSION='2026-11-30.19';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -395,13 +396,38 @@ function donut(cats,total){
   list.forEach(function(x){var len=x.amount/total*C;o+='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke-width="16" transform="rotate(-90 60 60)" stroke-dasharray="'+Math.max(0,len-(list.length>1?1.5:0)).toFixed(2)+' '+C.toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" style="stroke:'+col(x)+'"><title>'+esc(name(x))+' '+plain(x.amount,0)+'</title></circle>';off+=len});
   o+='<text x="60" y="58" text-anchor="middle" class="dn-v">'+plain(total,0)+'</text><text x="60" y="73" text-anchor="middle" class="axis">spent</text></svg>';
   return '<div class="donutwrap">'+o+'<div class="cats">'+list.map(function(x){return '<div><i style="background:'+col(x)+'"></i><span>'+esc(name(x))+'</span><b class="num">'+plain(x.amount,0)+'</b></div>'}).join('')+'</div></div>'}
+var ALLOW_SQL="alter table public.settings add column if not exists allowance jsonb not null default '{}'::jsonb;";
+function allowMap(){var a=S.settings&&S.settings.allowance;return a&&typeof a==='object'&&!Array.isArray(a)?a:{}}
+function allowFor(m){var v=+allowMap()[m];return v>0?v:0}
+function lastAllow(){var m=allowMap(),ks=Object.keys(m).filter(function(k){return +m[k]>0}).sort();return ks.length?+m[ks[ks.length-1]]:0}
+function allowReady(){return !!S.settings&&S.settings.allowance!==undefined}
+function homeAllowance(){var m=today().slice(0,7),a=allowFor(m),last=lastAllow();
+  if(!a)return '<div class="card"><h2>Monthly allowance</h2><p class="sm muted">'+(last>0?'New month. Set the most you allow yourself to spend in '+esc(fmtMonth(m))+'. Last time it was '+money(last,base(),0)+'.':'The most you allow yourself to spend this month. You set it once a month, and it starts fresh every month.')+'</p><div class="actions">'+(last>0?'<button class="btn primary" data-act="allow-same">Use '+money(last,base(),0)+' again</button><button class="btn" data-act="allow-open">Set a new amount</button>':'<button class="btn primary" data-act="allow-open">Set my allowance</button>')+'</div></div>';
+  var sp=monthStats(m).spent,left=r2(a-sp),pc=a>0?sp/a*100:0,over=left<0;
+  return '<div class="card allow"><h2>Monthly allowance<button class="linkbtn" data-act="allow-open">Change</button></h2><div class="al-num'+(over?' neg':'')+'">'+(over?'Over by '+money(-left,base(),0):money(left,base(),0)+' <small>left</small>')+'</div><div class="bar"><i class="'+bcls(pc)+'" style="width:'+Math.min(100,Math.max(0,pc)).toFixed(0)+'%"></i></div><div class="al-sub"><span>Allowance <b>'+money(a,base(),0)+'</b></span><span>Spent <b>'+money(sp,base(),0)+'</b></span></div></div>'}
+function cashNote(){var fm=freeMoney();if(fm>=0)return '';var any=activeFunds().some(function(f){return fundBal(f.id)>0});
+  return '<div class="note bad"><span><b>Cash in hand is below zero ('+money(fm,base(),0)+').</b> Your funds say more is set aside than you really have.'+(any?' Take the difference out of a fund to fix it.':' No fund has money to take, so add income or check your balances.')+'</span>'+(any?'<button class="btn primary" data-act="cover-open">Cover from a fund</button>':'')+'</div>'}
+function openAllow(){var m=today().slice(0,7);if(!allowReady()){openAllowSetup();return}
+  var cur=allowFor(m)||lastAllow()||'';S.form={allow:true};
+  showSheet('<h2>Monthly allowance</h2><p class="sm muted">The most you want to spend in '+esc(fmtMonth(m))+'. It is a plan, not money. When the month ends it starts fresh and you set a new one.</p><div class="field"><label for="al-amt">Amount ('+esc(base())+')</label><input type="text" id="al-amt" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(cur)+'"></div><div class="err" id="al-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="allow-save">Save</button></div>')}
+async function saveAllow(amt){var m=today().slice(0,7),err=$('#al-err');
+  if(!(amt>0&&amt<1e9)){if(err)err.textContent='Enter an amount above zero.';return}
+  try{var mp=Object.assign({},allowMap());mp[m]=r2(amt);await saveSettings({allowance:mp});closeSheet();render();toast('Allowance saved')}catch(e){if(err)err.textContent=friendly(e);else toast(friendly(e))}}
+function allowSame(){if(!allowReady()){openAllowSetup();return}saveAllow(lastAllow())}
+function openAllowSetup(){showSheet('<h2>One small step</h2><p class="sm muted">The monthly allowance needs one small change in your database. Tap <b>Copy setup script</b>. Open Supabase, then SQL Editor, then New query, paste it and tap Run. Then come back here and tap <b>I did it</b>.</p><div class="actions"><button class="btn primary" data-act="allow-copy">Copy setup script</button><button class="btn" data-act="allow-retry">I did it</button></div><div class="err" id="al-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Close</button></div>')}
+function allowCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')};
+  var fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="4" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(ALLOW_SQL)+'</textarea><button class="btn" data-act="allow-setup">Back</button>');var t=$('#sqlbox');if(t){t.focus();t.select()}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ALLOW_SQL).then(done,fb);else fb()}
+async function allowRetry(){var err=$('#al-err');try{var r=await sb.from('settings').select('*');if(r.error)throw r.error;var row=r.data&&r.data[0];
+  if(row&&row.allowance!==undefined){S.settings=Object.assign({},S.settings||{},row);closeSheet();render();openAllow()}else if(err)err.textContent='Not found yet. Run the script, wait a few seconds, then tap again.'}catch(e){if(err)err.textContent=friendly(e)}}
 var C_=function(id){return C(id)};
 function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
   var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
-  h+=backupNudge();var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(ub>0)parts.push(money(ub,base(),0)+' of bills still due this month');
-  h+='<section class="hero"><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Safe to spend <span aria-hidden="true">\u24D8</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'In your accounts '+money(tb.sum,base(),0)+', minus '+parts.join(' and ')+'.':'All money in your accounts today. Money set aside in funds and bills due this month are taken off this.')+'</p><div class="hero-sub"><span>'+(S.month===today().slice(0,7)?'Spent this month':'Spent in '+esc(fmtMonth(S.month)))+'</span><b>'+money(ms.spent,base(),0)+'</b></div></section>';
+  h+=backupNudge();var ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');
+  h+='<section class="hero"><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">\u24D8</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+'</p><div class="hero-sub"><span>'+(S.month===today().slice(0,7)?'Spent this month':'Spent in '+esc(fmtMonth(S.month)))+'</span><b>'+money(ms.spent,base(),0)+'</b></div>'+(ub>0?'<div class="hero-sub" style="margin-top:6px;padding-top:6px"><span>Bills still due this month</span><b>'+money(ub,base(),0)+'</b></div>':'')+'</section>';
+  h+=cashNote()+homeAllowance();
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button><div class="three"><div class="kpi k-inc"><span>Income ('+esc(base())+')</span><b>'+plain(ms.income,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(ms.spent,0)+'</b></div><div class="kpi k-left"><span>Left</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,0)+'</b></div></div>';
   h+=homePlanBits()+homeBills();
   var w0=worth(),tot=Math.max(1,w0.cash+w0.inv+w0.other+w0.owed),seg=[['Cash',w0.cash,'var(--p1)'],['Investments',w0.inv,'var(--p2)'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)']];
@@ -546,8 +572,8 @@ async function saveTx(){
     if(a.currency!==base()&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
     if(f.id)closeSheet();render();
     var bn=isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id?budgetNote(row,pre):'';
-    var fa=freeMoney(),ow=isNew&&row.kind==='expense'&&!row.is_adjustment&&fa<0&&fa<freeBefore?'Your free money is now '+money(fa,base(),0)+'. This uses money you set aside in funds.':'';
-    if(ow)toast(bn?ow+' '+bn:ow,activeFunds().some(function(f){return fundBal(f.id)>0})?'Cover from a fund':undefined,function(){openCover(-fa)});
+    var fa=freeMoney(),ow=isNew&&row.kind==='expense'&&!row.is_adjustment&&fa<0&&fa<freeBefore?'Your cash in hand is now '+money(fa,base(),0)+'. This uses money you set aside in funds.':'';
+    if(ow){var anyF=activeFunds().some(function(f){return fundBal(f.id)>0});if(anyF&&freeBefore>=0){if(bn)toast(bn);setTimeout(function(){openCover(-fa)},350)}else toast(bn?ow+' '+bn:ow,anyF?'Cover from a fund':undefined,function(){openCover(-fa)})}
     else if(bn)toast(bn);
     else if(isNew&&row.kind==='income'&&!row.is_refund&&!row.is_adjustment&&activeRules().length&&activeFunds().length)toast('Saved','Split salary',function(){openApply(r2(row.amount*row.rate))});
     else toast('Saved')}
@@ -636,7 +662,7 @@ async function delCat(id){var fam=catFamily(id),sel=$('#kd-to'),to=sel&&sel.valu
     openCats();render();toast('Category deleted')}
   catch(e){if(err)err.textContent=friendly(e)}}
 async function delFund(id,t){var f=fnd(id),b=fundBal(id);
-  if(!t.dataset.armed){t.dataset.armed='1';t.textContent=b>0?'Tap again. '+money(b,base(),0)+' becomes free money':'Tap again to delete';return}
+  if(!t.dataset.armed){t.dataset.armed='1';t.textContent=b>0?'Tap again. '+money(b,base(),0)+' goes back to your cash in hand':'Tap again to delete';return}
   try{await deleteRow('funds',id);S.funds=S.funds.filter(function(x){return x.id!==id});S.fmoves=S.fmoves.filter(function(m){return m.fund_id!==id});S.splits=S.splits.filter(function(s){return s.fund_id!==id});closeSheet();render();toast('Fund deleted')}
   catch(e){toast(friendly(e))}}
 async function catAdd(){
@@ -895,7 +921,7 @@ async function archiveFund(id){if(fundBal(id)!==0){toast('Move or take out the m
   try{var u=await updateRow('funds',id,{archived:true});S.funds=S.funds.map(function(x){return x.id===id?u:x});closeSheet();render();toast('Fund archived')}catch(e){toast(friendly(e))}}
 function openFundMove(mode){var id=S.form.fundId,f=fnd(id),b=fundBal(id);S.form={fundId:id,fm:mode};
   var others=activeFunds().filter(function(x){return x.id!==id});
-  showSheet('<h2>'+(mode==='in'?'Add money to ':mode==='out'?'Take money out of ':'Move money from ')+esc(f.name)+'</h2><p class="sm muted">'+(mode==='in'?'Free to spend now: '+money(freeMoney(),base()):'In this fund: '+money(b,base()))+'. The money stays in your accounts. This only changes what it is set aside for.</p>'+
+  showSheet('<h2>'+(mode==='in'?'Add money to ':mode==='out'?'Take money out of ':'Move money from ')+esc(f.name)+'</h2><p class="sm muted">'+(mode==='in'?'Cash in hand: '+money(freeMoney(),base()):'In this fund: '+money(b,base()))+'. The money stays in your accounts. This only changes what it is set aside for.</p>'+
    '<div class="field"><label for="fm-amt">Amount ('+esc(base())+')</label><input type="text" id="fm-amt" class="bigamt" inputmode="decimal" placeholder="0"></div>'+
    (mode==='move'?'<div class="field"><label for="fm-to">Move to</label><select id="fm-to">'+others.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join('')+'</select></div>':'')+
    '<div class="field"><label for="fm-date">Date</label><input type="date" id="fm-date" value="'+today()+'"></div>'+
@@ -904,7 +930,7 @@ function openFundMove(mode){var id=S.form.fundId,f=fnd(id),b=fundBal(id);S.form=
 async function saveFundMove(){var id=S.form.fundId,mode=S.form.fm,f=fnd(id),err=$('#fm-err'),amt=num($('#fm-amt').value),date=$('#fm-date').value,note=$('#fm-note').value.trim().slice(0,80);
   if(!(amt>0)){err.textContent='Enter an amount greater than zero.';return}amt=r2(amt);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose a date.';return}
-  if(mode==='in'&&amt>freeMoney()+0.001){err.textContent='That is more than your free money ('+money(freeMoney(),base())+').';return}
+  if(mode==='in'&&amt>freeMoney()+0.001){err.textContent='That is more than your cash in hand ('+money(freeMoney(),base())+').';return}
   if(mode!=='in'&&amt>fundBal(id)+0.001){err.textContent='This fund only has '+money(fundBal(id),base())+'.';return}
   try{var rows;
     if(mode==='move'){var to=fnd($('#fm-to').value);if(!to){err.textContent='Choose where to move it.';return}var g=crypto.randomUUID();
@@ -1135,7 +1161,7 @@ function homeBills(){var ds=dueSoon();if(!ds.length)return '';
   return '<div class="card"><h2>Coming up<button class="linkbtn" data-act="goplan" data-v="bills">All</button></h2><div class="list">'+ds.slice(0,4).map(function(r){var dt=dueText(r),exp=r.kind==='expense';return '<button class="row" data-act="goplan" data-v="bills"><span class="r-main"><b>'+esc(r.description||catLabel(r.category_id))+'</b><small>'+(r.auto_post?'Added automatically':'You add it')+'</small></span><span class="amt">'+(exp?'−':'+')+plain(r.amount,0)+'<small><span class="pill '+dt.c+'">'+esc(dt.t)+'</span></small></span></button>'}).join('')+'</div></div>'}
 /* cover an overspend from a fund */
 function openCover(short){var fs=activeFunds().filter(function(f){return fundBal(f.id)>0});if(!fs.length){toast('No fund has money to use');return}S.form={cover:true};
-  showSheet('<h2>Cover from a fund</h2><p class="sm muted">You spent '+money(short,base())+' more than your free money. Choose which fund pays for it. Nothing else moves.</p><div class="field"><label for="cv-fund">Take from</label><select id="cv-fund">'+fs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.name)+' ('+money(fundBal(f.id),base(),0)+')</option>'}).join('')+'</select></div>'+
+  showSheet('<h2>Cover from a fund</h2><p class="sm muted">Your cash in hand is '+money(short,base())+' below zero. Choose which fund covers it. The money stays in your accounts. Only what it is set aside for changes.</p><div class="field"><label for="cv-fund">Take from</label><select id="cv-fund">'+fs.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.name)+' ('+money(fundBal(f.id),base(),0)+')</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="cv-amt">Amount ('+esc(base())+')</label><input type="text" id="cv-amt" class="bigamt" inputmode="decimal" value="'+esc(short)+'"></div><div class="err" id="cv-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Not now</button><button class="btn primary" data-act="cover-save">Take it</button></div>')}
 async function saveCover(){var f=fnd($('#cv-fund').value),amt=num($('#cv-amt').value),err=$('#cv-err');if(!f)return;if(!(amt>0)){err.textContent='Enter the amount.';return}if(amt>fundBal(f.id)+0.001){err.textContent='This fund only has '+money(fundBal(f.id),base())+'.';return}
   try{var saved=await insertRows('fund_moves',[{fund_id:f.id,kind:'out',amount:r2(amt),date:today(),note:'Covered overspending'}]);S.fmoves=S.fmoves.concat(saved);closeSheet();render();toast('Taken from '+f.name)}catch(e){err.textContent=friendly(e)}}
@@ -1376,14 +1402,14 @@ function openAfford(){S.form={};
    '<div class="field"><label for="af-amt">Price ('+esc(base())+')</label><input type="text" id="af-amt" class="bigamt" inputmode="decimal" placeholder="0" autocomplete="off"></div><div id="af-out" class="stackf"></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="afford-add">Add as expense</button></div>');$('#af-amt').focus()}
 function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub);
-  if(!(p>0)){o.innerHTML='<p class="muted">Safe to spend now: <b>'+money(safe,base(),0)+'</b></p>';return}
+  if(!(p>0)){o.innerHTML='<p class="muted">Cash in hand after bills: <b>'+money(safe,base(),0)+'</b></p>';return}
   var left=r2(safe-p),dl=daysLeftInMonth(),cls,msg;
   if(p>tb.sum-ub){cls='note bad';msg='<b>No.</b> This is more than the money you can use this month, after bills. Your accounts hold '+money(tb.sum,base(),0)+' and bills due are '+money(ub,base(),0)+'.'}
   else if(left<0){cls='note bad';msg='<b>Not without touching your funds.</b> It would use '+money(-left,base(),0)+' of money you set aside in funds.'}
   else if(left<safe*0.15||left<50){cls='note';msg='<b>Yes, but it is tight.</b> You would have '+money(left,base(),0)+' left to spend.'}
   else{cls='note good';msg='<b>Yes.</b> You would still have '+money(left,base(),0)+' left to spend.'}
   var per=left>0?'<p class="sm muted">That is about '+money(left/dl,base(),0)+' a day for the '+dl+' days left this month.</p>':'';
-  o.innerHTML='<div class="'+cls+'"'+(cls==='note good'?' style="background:var(--accent-soft);border-color:var(--accent)"':'')+'><span>'+msg+'</span></div>'+per+'<p class="sm muted">Safe to spend now '+money(safe,base(),0)+'. After this '+money(left,base(),0)+'.</p>'}
+  o.innerHTML='<div class="'+cls+'"'+(cls==='note good'?' style="background:var(--accent-soft);border-color:var(--accent)"':'')+'><span>'+msg+'</span></div>'+per+'<p class="sm muted">Cash in hand after bills '+money(safe,base(),0)+'. After this '+money(left,base(),0)+'.</p>'}
 
 /* --- zakat numbers --- */
 function zakatData(){var b=balances(),w=worth(),rows=[];
@@ -1843,7 +1869,7 @@ function paceCard(a){
   var pAt=pa[Math.min(upto,dp)-1]||0,cNow=ca[ca.length-1]||0;
   return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,base(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,base(),0)+'</b>.</p></div>'}
 function rpExtra(a,rp,st,pv){return (rp==='month'?paceCard(a):'')+compareCard(st,pv,rp)+weekdayCard(st)+trendCard()}
-var ZACT2={'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
+var ZACT2={'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
 if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.snap=function(){return idbSet('snap',snapData())}}
 
 Object.assign(ACT,ZACT);Object.assign(ACT,ZACT2);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
