@@ -1,0 +1,52 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';require('fs').mkdirSync(dir+'out',{recursive:true});
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};const mock=fs.readFileSync(dir+'mock.js','utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/,r=>r.abort());await p.addInitScript({content:mock});await p.goto('file://'+dir+'../index.html');
+const txt=async s=>(await p.locator(s||'body').innerText()).replace(/ /g,' ');
+await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
+// seed: Sep, Oct, Nov of this year (assume current month is Nov 2026)
+const ym=await p.evaluate(()=>{const n=new Date();return [n.getFullYear(),n.getMonth()+1]});
+const mkd=(m,d)=>ym[0]+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+await p.evaluate(([mkd0])=>{},[0]);
+await p.evaluate(([y,mo])=>{const d=window.__db,acct=d.accounts[0].id,cat=n=>d.categories.find(c=>c.name===n&&!c.parent_id).id;let k=0;
+ const add=(m,day,kind,amt,c,desc,extra)=>d.transactions.push(Object.assign({id:'t'+(k++),user_id:'user-1',kind,account_id:acct,category_id:c?cat(c):null,date:y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0'),amount:amt,rate:1,amount_base:amt,description:desc,is_refund:false,is_adjustment:false,deleted_at:null,created_at:new Date().toISOString(),to_account_id:null},extra||{}));
+ add(mo-2,1,'income',10000,'Salary','Salary');add(mo-2,5,'expense',1000,'Food','F1');add(mo-2,9,'expense',500,'Transport','T1');
+ add(mo-1,1,'income',10000,'Salary','Salary');add(mo-1,5,'expense',1500,'Food','F2');add(mo-1,20,'expense',2000,'Housing','Rent');
+ add(mo,1,'income',10000,'Salary','Salary');add(mo,3,'expense',1800,'Food','F3');add(mo,10,'expense',300,'Transport','T2');add(mo,12,'income',200,'Food','Refund',{is_refund:true});add(mo,14,'income',999,null,'adj',{is_adjustment:true});
+ d.fund_moves.push({id:'fm1',fund_id:'zz',kind:'in',amount:700,date:y+'-'+String(mo).padStart(2,'0')+'-02',created_at:new Date().toISOString()});
+ d.funds.push({id:'zz',user_id:'user-1',name:'Travel',kind:'goal',target_amount:null,target_date:null,archived:false,sort:0,created_at:new Date().toISOString()});
+},ym);
+await p.click('[data-go=settings]');await p.click('[data-act=signout]');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#tabbar button');await p.click('[data-go=home]');
+await p.click('[data-go=reports]');await p.waitForTimeout(200);
+let t=await txt();
+ok(t.includes('Reports')&&/Income\s+10,000/i.test(t)&&/Spent\s+1,900/i.test(t)&&/Saved\s+8,100/i.test(t),'month: income 10,000, spent 1,900 (1,800+300−200 refund), saved 8,100: '+t.replace(/\s+/g,' ').slice(0,160));
+ok(t.includes('81%'),'savings rate 81%');
+ok(t.includes('Food')&&t.includes('1,600')&&t.includes('Transport'),'category totals after refund (Food 1,800−200=1,600)');
+ok(!t.includes('999'),'balance adjustments are left out');
+ok(await p.locator('svg.chart').count()>=1&&await p.locator('svg.donut').count()===1,'bar chart and ring chart drawn');
+ok(t.toLowerCase().includes('biggest expenses'),'biggest expenses listed');
+ok(t.includes('Travel')&&t.includes('+AED 700'),'fund money set aside shown');
+// quarter
+await p.click('[data-act=rperiod][data-v=quarter]');t=await txt();
+const q=Math.floor((ym[1]-1)/3)+1;ok(t.includes('Q'+q+' '+ym[0]),'quarter title');
+await p.click('[data-act=rperiod][data-v=month]');await p.click('[data-act=rprev]');t=await txt();ok(/Spent\s+3,500/i.test(t)&&/Saved\s+6,500/i.test(t),'previous month: spent 3,500, saved 6,500');
+// year
+await p.click('[data-act=rperiod][data-v=year]');t=await txt();ok(t.includes(String(ym[0]))&&/Income\s+30,000/i.test(t)&&/Spent\s+6,900/i.test(t),'year: income 30,000, spent 6,900: '+t.replace(/\s+/g,' ').slice(0,140));
+ok(await p.isDisabled('[data-act=rnext]'),'cannot go into the future');
+await p.click('[data-act=rprev]');t=await txt();ok(t.includes(String(ym[0]-1))&&t.toLowerCase().includes('nothing recorded'),'empty year shows a calm message');
+await p.click('[data-act=rperiod][data-v=month]');
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=rp-csv]')]);ok(dl.suggestedFilename().endsWith('.csv'),'CSV downloads: '+dl.suggestedFilename());
+await p.screenshot({path:dir+'out/shot-reports.png',fullPage:true});
+// move between funds
+await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=funds]');
+await p.click('[data-act=fund-add]');await p.fill('#fe-name','Emergency');await p.click('[data-act=fund-save]');await p.waitForTimeout(200);
+await p.click('[data-act=xfer-open]');await p.selectOption('#x-from',{label:'Travel (AED 700)'});await p.selectOption('#x-to',{index:1}).catch(()=>{});
+const tos=await p.evaluate(()=>[...document.querySelectorAll('#x-to option')].map(o=>o.textContent));
+await p.evaluate(()=>{const s=document.querySelector('#x-to');const o=[...s.options].find(x=>x.textContent.startsWith('Emergency'));s.value=o.value});
+await p.fill('#x-amt','300');await p.click('[data-act=xfer-save]');await p.waitForTimeout(300);
+const bal=await p.evaluate(()=>{const s={};window.__db.fund_moves.forEach(m=>s[m.fund_id]=(s[m.fund_id]||0)+(m.kind==='in'?m.amount:-m.amount));return s});
+const emg=await p.evaluate(()=>window.__db.funds.find(f=>f.name==='Emergency').id);ok(bal.zz===400&&bal[emg]===300,'moved 300 from Travel to Emergency: '+JSON.stringify(bal));
+await p.click('[data-act=xfer-open]');await p.selectOption('#x-from',{index:1});await p.evaluate(()=>{const f=document.querySelector('#x-from'),t=document.querySelector('#x-to');t.value=f.value});await p.fill('#x-amt','10');await p.click('[data-act=xfer-save]');await p.waitForTimeout(150);ok((await txt('#x-err')).includes('two different'),'same fund twice rejected');await p.click('[data-act=close]');
+await p.click('[data-act=xfer-open]');await p.fill('#x-amt','5000');await p.click('[data-act=xfer-save]');await p.waitForTimeout(150);ok((await txt('#x-err')).includes('only has'),'cannot move more than the fund holds');
+await p.click('[data-act=close]');
+console.log(errs.length?errs.join('\n'):'no page errors');console.log(fails?fails+' FAILED':'ALL PASSED');await b.close()})().catch(e=>{console.error('CRASH',e.message.split('\n').slice(0,6).join('\n'));process.exit(1)});

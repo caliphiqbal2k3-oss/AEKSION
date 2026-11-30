@@ -1,0 +1,40 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';require('fs').mkdirSync(dir+'out',{recursive:true});
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};const mock=fs.readFileSync(dir+'mock.js','utf8');
+async function boot(b,opts){opts=opts||{};const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(/offline copy/.test(m.text()))console.log('CONSOLE',m.text())});
+ await p.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/,r=>r.abort());
+ await p.route('**/functions/v1/send-reminders',r=>r.fulfill({status:opts.fn||400,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"error":"nothing to do"}'}));
+ await p.addInitScript({content:'window.__testHooks={};'});await p.addInitScript({content:mock});await p.goto('file://'+dir+'../index.html');
+ await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');await p.waitForSelector('[data-go=settings]');return p}
+const seed=(p,n)=>p.evaluate(n=>{const d=window.__db,a=d.accounts[0].id,cats=d.categories.filter(c=>c.kind==='expense'&&!c.parent_id);const now=new Date();let k=0;
+ for(let i=0;i<n;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(i%400));const ds=dt.toLocaleDateString('en-CA');const c=cats[i%cats.length];d.transactions.push({id:'s'+(k++),user_id:'user-1',kind:'expense',account_id:a,category_id:c.id,date:ds,amount:5+(i%37),rate:1,amount_base:5+(i%37),description:'Item '+i,notes:null,deleted_at:null,is_refund:false,is_adjustment:false,created_at:new Date().toISOString()})}},n);
+const rd=(p,l)=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('fcc',1);q.onsuccess=()=>{const g=q.result.transaction('kv').objectStore('kv').get('snap');g.onsuccess=()=>r(g.result?g.result.n:-1)}})).then(v=>console.log('  snap@'+l+'='+v));
+const relogin=async p=>{await p.click('[data-go=home]');await p.click('[data-go=settings]');await p.click('[data-act=signout]');await p.waitForSelector('#em');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#tabbar button');if(await p.locator('[data-act=pin-later]').count())await p.click('[data-act=pin-later]');await p.click('[data-go=home]')};
+(async()=>{const b=await chromium.launch();let p=await boot(b);const txt=async s=>(await p.locator(s||'body').innerText()).replace(/ /g,' ');
+await seed(p,40);await relogin(p);await p.waitForTimeout(1200);
+const check=async(date,lb,expect,label)=>{await p.clock.setFixedTime(new Date(date+'T09:00:00+04:00'));await p.evaluate(l=>{try{l?localStorage.setItem('fcc-lastbackup',l):localStorage.removeItem('fcc-lastbackup')}catch(e){}},lb);
+ await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(400);await p.click('[data-go=home]');const t=await txt();const m=t.match(/Your (\w+) backup is not made yet/);
+ ok(expect===null?!m:(m&&m[1]===expect),label+' -> '+(m?m[1]:'none'))};
+await check('2026-11-15','2026-11-02',null,'mid Nov, backed up 2 Nov (Oct covered)');
+await check('2026-11-15','2026-09-20','October','mid Nov, last backup in Sept -> October due');
+await check('2026-11-29','2026-10-31',null,'29 Nov, Oct backup done');
+await check('2026-11-30','2026-10-31','November','30 Nov, last in Oct -> November due');
+await check('2026-11-30','2026-11-30',null,'30 Nov after backing up');
+await check('2026-11-30','2026-11-12','November','30 Nov, earlier backup in the month does not count');await check('2026-12-01','2026-12-01',null,'1 Dec backup counts for November');await check('2026-12-31','2026-12-01','December','31 Dec, the 1 Dec backup was used for November');await check('2026-12-31','2026-12-31',null,'31 Dec backed up');
+await check('2026-12-01','2026-10-31','November','1 Dec still shows November');
+await check('2026-12-05','2026-10-31','November','5 Dec still shows November until backed up');
+await check('2027-02-28','2027-01-10','February','28 Feb last day of month (non-leap)');
+await check('2028-02-28','2028-01-10','January','28 Feb 2028 is not the last day, January still due');await check('2028-02-28','2028-01-31',null,'28 Feb 2028 not last day, Jan covered');
+await check('2028-02-29','2028-01-10','February','29 Feb 2028');
+// settings next backup day
+await p.clock.setFixedTime(new Date('2026-12-10T09:00:00+04:00'));await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(400);await p.click('[data-go=settings]');let t=await txt();ok(/Next backup day: 31 Dec 2026/.test(t),'next backup day is 31 Dec');
+// reminders screen before and after setup
+await p.click('[data-act=reminders]');await p.waitForSelector('#sheet .row');t=await txt('#sheet');ok(/One small step for the backup reminder/.test(t)&&!/Backup reminder time/.test(t),'asks for the small setup step when column is missing');
+await p.click('#sheet [data-act=close]');
+await p.evaluate(()=>{const r=window.__db.push_prefs[0];r.backup=true;r.backup_time='21:00';r.last_backup=null});
+await p.evaluate(()=>localStorage.setItem('fcc-lastbackup','2026-12-02'));
+await p.click('[data-act=reminders]');await p.waitForSelector('#rm-btime');t=await txt('#sheet');ok(/Backup day/.test(t)&&!/One small step/.test(t),'backup row appears after setup');
+ok(await p.evaluate(()=>window.__db.push_prefs[0].last_backup)==='2026-12-02','phone date synced to server');
+await p.click('[data-act=rm-tog][data-k=backup]');await p.waitForTimeout(200);ok(await p.evaluate(()=>window.__db.push_prefs[0].backup)===false,'switch saves');
+await p.fill('#rm-btime','22:15');await p.dispatchEvent('#rm-btime','change');await p.waitForTimeout(300);ok(await p.evaluate(()=>window.__db.push_prefs[0].backup_time)==='22:15','time saves');
+ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
+await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();

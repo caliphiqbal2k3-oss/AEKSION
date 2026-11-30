@@ -1,0 +1,20 @@
+/* PIN refine */
+.lock{--k:clamp(54px,calc((100dvh - 470px)/4.6),68px);justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+.lk-wave{opacity:.5;filter:drop-shadow(0 0 3px rgba(232,184,79,.3));width:50vw;max-width:230px}
+.lk-wave.bl{width:38vw;max-width:170px;opacity:.38}
+.lk-logo,.lk-logo .logo{width:44px;height:44px;border-radius:13px}
+.lk-logo{margin-bottom:clamp(10px,2vh,18px);box-shadow:0 0 0 1px rgba(60,100,130,.7),0 0 10px rgba(20,150,160,.18)}
+.lk-lock{margin:0 0 clamp(2px,.8vh,8px)}
+.lk-lock svg{width:104px;height:auto}
+.lock h1{font-size:clamp(26px,7.4vw,33px);margin:0 0 8px}
+.lk-sub{font-size:13.5px;margin:0 0 clamp(16px,3vh,28px)}
+.lock .dots{gap:clamp(14px,4.2vw,20px);height:16px}
+.lock .dots i{width:13px;height:13px;border:1.3px solid #D9B25A}
+.lock .dots i.on{background:#E8B84F;border-color:#E8B84F;box-shadow:0 0 7px rgba(232,184,79,.45)}
+.lock .err{min-height:16px;margin:6px 0 clamp(8px,1.8vh,18px);font-size:12.5px}
+.lock .pad{gap:clamp(12px,2.1vh,18px) clamp(16px,5vw,22px)}
+.lock .pad button{border:1px solid #2A4F66;background:linear-gradient(180deg,rgba(24,58,82,.42),rgba(8,28,44,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:calc(var(--k)*.4)}
+.lock .pad button:active{background:linear-gradient(180deg,rgba(40,86,112,.55),rgba(10,36,56,.7))}
+.lock .pad button.ok{background:linear-gradient(160deg,#EBD79A 0%,#D2AE59 55%,#B9923F 100%);color:#0A1A2C;font-size:calc(var(--k)*.31);box-shadow:0 0 14px rgba(201,162,74,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.lock .so{margin-top:clamp(18px,3.4vh,32px);font-size:15px;color:#1FCB9F}
+.lock .so svg{width:19px;height:19px}

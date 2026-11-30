@@ -1,0 +1,39 @@
+/* ---------- PIN lock ---------- */
+var b64e=function(u8){var s='';u8.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)};
+var b64d=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
+async function hashPin(pin,saltB64){var enc=new TextEncoder();var key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB64),iterations:150000,hash:'SHA-256'},key,256);return b64e(new Uint8Array(bits))}
+var HASH_IT=300000;
+async function hashV2(pin,saltB64){var enc=new TextEncoder();var key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB64),iterations:HASH_IT,hash:'SHA-256'},key,256);return 'v2:'+HASH_IT+':'+b64e(new Uint8Array(bits))}
+async function verifyHash(pin,saltB64,stored){if(!stored)return false;
+  if(String(stored).indexOf('v2:')===0){var pr=String(stored).split(':'),it=+pr[1]||HASH_IT;var enc=new TextEncoder();var key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+    var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB64),iterations:it,hash:'SHA-256'},key,256);return b64e(new Uint8Array(bits))===pr.slice(2).join(':')}
+  return (await hashPin(pin,saltB64))===stored}
+var lockBuf='',hiddenAt=0;
+function lockNow(){if(!S.settings||!S.settings.pin_hash)return;lockBuf='';drawLock('');$('#lock').hidden=false}
+var lockPrev=0;
+var LKW='<svg class="lk-wave tr" viewBox="0 0 220 200" aria-hidden="true"><defs><linearGradient id="lkv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="lkm" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="86"><rect width="150" height="86" fill="url(#lkv)"/></mask><linearGradient id="lkg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD875" stop-opacity="0"/><stop offset=".55" stop-color="#FFD875" stop-opacity=".95"/><stop offset="1" stop-color="#E8B84F" stop-opacity=".15"/></linearGradient></defs><path d="M20 0C70 20 90 90 140 110S200 120 220 118" fill="none" stroke="url(#lkg1)" stroke-width="1.6"/><path d="M40 0C90 25 105 80 150 100S205 100 220 98" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".7"/><path d="M60 0C108 30 120 75 160 90S210 84 220 82" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".45"/><path d="M0 8C60 30 90 110 150 130S205 150 220 152" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".5"/></svg>';
+var LKI={back:'<svg viewBox="0 0 28 22" width="28" height="22" fill="none" stroke="#F5F7FA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9L2 11z"/><path d="M13 8l6 6M19 8l-6 6"/></svg>',
+ out:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>',
+ lock:'<svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true"><defs><linearGradient id="lkg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD875"/><stop offset="1" stop-color="#B8862B"/></linearGradient><radialGradient id="lkg5" cx="75" cy="86" r="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E8B84F" stop-opacity=".03"/><stop offset=".6" stop-color="#E8B84F" stop-opacity=".05"/><stop offset=".9" stop-color="#E8B84F" stop-opacity=".2"/><stop offset="1" stop-color="#FFD875" stop-opacity=".3"/></radialGradient><radialGradient id="lkg3" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#E8B84F" stop-opacity=".13"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></radialGradient><linearGradient id="lkg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8B84F" stop-opacity="0"/><stop offset=".5" stop-color="#FFD875"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></linearGradient></defs><path d="M14 86A61 61 0 0 1 136 86Z" fill="url(#lkg5)" mask="url(#lkm)"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="#E8B84F" stroke-opacity=".10" stroke-width="7"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="#FFD875" stroke-opacity=".18" stroke-width="3.2"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="url(#lkg4)" stroke-width="1.5"/><g transform="translate(7.5 20) scale(.9)"><path d="M63 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lkg2)" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="38" height="31" rx="5" fill="url(#lkg2)"/><circle cx="75" cy="51" r="4" fill="#3a2705"/><rect x="73" y="52" width="4" height="9" rx="2" fill="#3a2705"/></g></svg>'};
+function drawLock(msg){
+  var isNew=lockBuf.length>lockPrev;lockPrev=lockBuf.length;var bad=/^Wrong/.test(msg||'');
+  $('#lock').innerHTML=LKW+LKW.replace('lk-wave tr','lk-wave bl').replace(/lkg1/g,'lkg1b')+'<div class="lk-logo">'+LOGO(50)+'</div><div class="lk-lock">'+LKI.lock+'</div><h1>Welcome back</h1><p class="lk-sub">Enter your PIN to access your finances</p><div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
+  '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-pin="'+n+'" aria-label="'+n+'">'+n+'</button>'}).join('')+'<button data-pin="back" aria-label="Delete">'+LKI.back+'</button><button data-pin="0" aria-label="0">0</button><button data-pin="go" aria-label="Unlock" class="ok">OK</button></div>'+
+  '<button class="linkbtn so" data-act="pin-signout">'+LKI.out+'<span>Sign out instead</span></button>'}
+async function pinKey(k){
+  if(k==='back'){lockBuf=lockBuf.slice(0,-1);drawLock('');return}
+  if(k==='go'){if(lockBuf.length<4){drawLock('Enter at least 4 digits.');return}
+    if(S.encSnap){try{var dr=await decSnap(S.encSnap,lockBuf);S.offKey=dr.key;S.offSalt=dr.salt;applySnap(dr.sn);S.encSnap=null;S.ready=true;S.err=null;S.failedPins=0;lockBuf='';$('#lock').hidden=true;render();return}
+      catch(e){S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;S.encSnap=null;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}}
+    var okp=await verifyHash(lockBuf,S.settings.pin_salt,S.settings.pin_hash);
+    if(okp){if(String(S.settings.pin_hash).indexOf('v2:')!==0){try{var ns=b64e(crypto.getRandomValues(new Uint8Array(16)));var nh=await hashV2(lockBuf,ns);await saveSettings({pin_salt:ns,pin_hash:nh})}catch(e){}}
+      try{await offKeyFor(lockBuf)}catch(e){}S.failedPins=0;lockBuf='';$('#lock').hidden=true;saveSnap(true);return}
+    S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}
+  if(lockBuf.length<6){lockBuf+=k;drawLock('')}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else{var away=hiddenAt?Date.now()-hiddenAt:0;if(hiddenAt&&away>lockMs()&&S.ready)lockNow();if(S.ready){checkUpdate(false);processRecurring();if(away>30000)softRefresh()}}});
+var refreshing=false;
+async function softRefresh(){if(refreshing||!S.ready||S.offline||S.form||!$('#scrim').hidden)return;refreshing=true;
+  try{var y=window.scrollY;await loadAll();if($('#scrim').hidden&&!S.form){render();window.scrollTo(0,y)}}catch(e){}refreshing=false}
+
