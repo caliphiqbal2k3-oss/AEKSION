@@ -389,7 +389,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.29';
+var APP_VERSION='2026-11-30.30';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -447,8 +447,12 @@ async function loadAll(){
 async function boot(){
   applyTheme();
   if(!window.supabase){$('#app').innerHTML='<div class="center"><h1>Cannot start</h1><p class="muted">A required file did not load. Check your internet connection and reload.</p></div>';return}
+  var recLink=/(^|[#&?])type=recovery/.test(location.hash+location.search),recBad=/error_code=|error=access_denied/.test(location.hash+location.search);
+  if(recLink){try{localStorage.setItem('fcc-recovering','1')}catch(e){}}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);guardWrites();
   try{var r=await sb.auth.getSession();S.session=r.data&&r.data.session||null}catch(e){S.session=null}
+  var recOn=false;try{recOn=localStorage.getItem('fcc-recovering')==='1'}catch(e){}
+  if(recOn){if(S.session){showRecovery();return}try{localStorage.removeItem('fcc-recovering')}catch(e){}if(recLink||recBad){try{history.replaceState(null,'',location.pathname)}catch(e){}showLogin('That reset link did not work or has expired. Ask for a new one.');return}}
   if(!S.session){if(await offlineBoot())return;showLogin();return}
   await startApp()}
 async function startApp(){
@@ -461,13 +465,64 @@ function showLogin(msg){
   $('#app').innerHTML='<form class="center" id="loginform" autocomplete="on">'+LOGO(72)+'<h1>Finance Control Centre</h1><p class="muted">Private to you. Sign in to continue.</p>'+
     '<div class="field"><label for="em">Email</label><input type="email" id="em" name="email" autocomplete="username" inputmode="email" required></div>'+
     '<div class="field"><label for="pw">Password</label><input type="password" id="pw" name="password" autocomplete="current-password" required></div>'+
-    '<div class="err" id="lerr" role="alert">'+esc(msg||'')+'</div><button class="btn primary" type="submit" id="lbtn">Sign in</button></form>';
+    '<div class="err" id="lerr" role="alert">'+esc(msg||'')+'</div><button class="btn primary" type="submit" id="lbtn">Sign in</button><button class="linkbtn" type="button" id="fpw">Forgot password?</button></form>';
+  $('#fpw').addEventListener('click',function(){showForgot($('#em').value.trim())});
   $('#loginform').addEventListener('submit',async function(e){e.preventDefault();var b=$('#lbtn');b.disabled=true;b.textContent='Signing in…';
     try{var r=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
       if(r.error){$('#lerr').textContent='That email or password is not right.';b.disabled=false;b.textContent='Sign in';return}
       S.session=r.data.session;await startApp()}
     catch(x){$('#lerr').textContent=friendly(x);b.disabled=false;b.textContent='Sign in'}})}
 async function signOut(){try{await idbDel('snap')}catch(e){}S.offline=false;try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.recs=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
+
+
+/* ---------- forgot password + secret word ---------- */
+var recMeta=function(){return (S.session&&S.session.user&&S.session.user.user_metadata)||{}};
+var recWord=function(w){return String(w||'').trim().toLowerCase()};
+function showForgot(email,msg,ok){
+  $('#tabbar').hidden=true;
+  $('#app').innerHTML='<form class="center" id="fpform">'+LOGO(72)+'<h1>Reset password</h1><p class="muted">Enter your email. If it matches your account, we send a reset link. You will also need your secret word.</p>'+
+   '<div class="field"><label for="fp-em">Email</label><input type="email" id="fp-em" autocomplete="username" inputmode="email" required value="'+esc(email||'')+'"></div>'+
+   '<div class="err" id="fp-err" role="alert"'+(ok?' style="color:var(--accent)"':'')+'>'+esc(msg||'')+'</div><button class="btn primary" type="submit" id="fp-btn">Send reset link</button><button class="linkbtn" type="button" id="fp-back">Back to sign in</button></form>';
+  $('#fp-back').addEventListener('click',function(){showLogin()});
+  $('#fpform').addEventListener('submit',async function(e){e.preventDefault();var b=$('#fp-btn');b.disabled=true;b.textContent='Sending…';
+    try{await sb.auth.resetPasswordForEmail($('#fp-em').value.trim(),{redirectTo:location.origin+location.pathname});
+      showForgot($('#fp-em').value.trim(),'If that email has an account, a reset link is on its way. Open it on this phone.',true)}
+    catch(x){$('#fp-err').textContent=friendly(x);b.disabled=false;b.textContent='Send reset link'}})}
+function recFails(){try{return JSON.parse(localStorage.getItem('fcc-rec-fail')||'{}')}catch(e){return {}}}
+function showRecovery(msg){
+  $('#tabbar').hidden=true;document.body.classList.remove('side');$('#lock').hidden=true;
+  var m=recMeta(),need=!!m.rec_hash;
+  if(need&&!S.recOk){
+    $('#app').innerHTML='<form class="center" id="recform">'+LOGO(72)+'<h1>Secret word</h1><p class="muted">Enter your secret word to continue.</p>'+
+     '<div class="field"><label for="rc-word">Secret word</label><input type="password" id="rc-word" autocomplete="off" autocapitalize="none" required></div>'+
+     '<div class="err" id="rc-err" role="alert">'+esc(msg||'')+'</div><button class="btn primary" type="submit" id="rc-btn">Continue</button><button class="linkbtn" type="button" id="rc-cancel">Cancel</button></form>';
+    $('#rc-cancel').addEventListener('click',cancelRecovery);
+    $('#recform').addEventListener('submit',async function(e){e.preventDefault();var f=recFails(),now=Date.now();
+      if(f.until&&now<f.until){$('#rc-err').textContent='Too many tries. Try again in '+Math.ceil((f.until-now)/60000)+' minutes.';return}
+      var h=await hashPin(recWord($('#rc-word').value),m.rec_salt);
+      if(h===m.rec_hash){try{localStorage.removeItem('fcc-rec-fail')}catch(x){}S.recOk=true;showRecovery();return}
+      var n=(f.n||0)+1,o={n:n};if(n>=5){o={n:0,until:now+15*60000}}try{localStorage.setItem('fcc-rec-fail',JSON.stringify(o))}catch(x){}
+      $('#rc-err').textContent=n>=5?'Too many tries. Try again in 15 minutes.':'That is not the secret word. '+(5-n)+' tries left.'});return}
+  $('#app').innerHTML='<form class="center" id="recform">'+LOGO(72)+'<h1>New password</h1><p class="muted">'+(need?'Choose a new password.':'No secret word was set on this account. Choose a new password.')+'</p>'+
+   '<div class="field"><label for="rc-p1">New password (at least 8 characters)</label><input type="password" id="rc-p1" autocomplete="new-password" required></div>'+
+   '<div class="field"><label for="rc-p2">Repeat new password</label><input type="password" id="rc-p2" autocomplete="new-password" required></div>'+
+   '<div class="err" id="rc-err" role="alert">'+esc(msg||'')+'</div><button class="btn primary" type="submit" id="rc-btn">Save new password</button><button class="linkbtn" type="button" id="rc-cancel">Cancel</button></form>';
+  $('#rc-cancel').addEventListener('click',cancelRecovery);
+  $('#recform').addEventListener('submit',async function(e){e.preventDefault();var p1=$('#rc-p1').value,p2=$('#rc-p2').value,er=$('#rc-err');
+    if(p1.length<8){er.textContent='Use at least 8 characters.';return}if(p1!==p2){er.textContent='The two passwords do not match.';return}
+    var b=$('#rc-btn');b.disabled=true;b.textContent='Saving…';
+    try{var r=await sb.auth.updateUser({password:p1});if(r&&r.error){er.textContent=friendly(r.error);b.disabled=false;b.textContent='Save new password';return}
+      try{localStorage.removeItem('fcc-recovering')}catch(x){}S.recOk=false;try{await sb.auth.signOut()}catch(x){}S.session=null;try{history.replaceState(null,'',location.pathname)}catch(x){}
+      showLogin('Password changed. Sign in with your new password.')}
+    catch(x){er.textContent=friendly(x);b.disabled=false;b.textContent='Save new password'}})}
+async function cancelRecovery(){try{localStorage.removeItem('fcc-recovering')}catch(e){}S.recOk=false;try{await sb.auth.signOut()}catch(e){}S.session=null;try{history.replaceState(null,'',location.pathname)}catch(e){}showLogin()}
+function openSecret(){var has=!!recMeta().rec_hash;
+  showSheet('<h2>'+(has?'Change secret word':'Set secret word')+'</h2><p class="sm muted">If you ever reset your password, the app asks for this word first. Pick something only you know and can remember. Not a name or birthday.</p><div class="field"><label for="sw-1">Secret word</label><input type="password" id="sw-1" autocomplete="off" autocapitalize="none"></div><div class="field"><label for="sw-2">Repeat secret word</label><input type="password" id="sw-2" autocomplete="off" autocapitalize="none"></div><div class="err" id="sw-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="sw-save">Save</button></div>')}
+async function saveSecret(){var a=recWord($('#sw-1').value),b=recWord($('#sw-2').value),e=$('#sw-err');
+  if(a.length<4){e.textContent='Use at least 4 characters.';return}if(a!==b){e.textContent='The two words do not match.';return}
+  try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashPin(a,salt);var r=await sb.auth.updateUser({data:{rec_salt:salt,rec_hash:h}});
+    if(r&&r.error){e.textContent=friendly(r.error);return}if(r&&r.data&&r.data.user)S.session.user=r.data.user;else S.session.user.user_metadata=Object.assign({},recMeta(),{rec_salt:salt,rec_hash:h});
+    closeSheet();render();toast('Secret word saved')}catch(x){e.textContent=friendly(x)}}
 
 /* ---------- theme ---------- */
 function applyTheme(){var t=null;try{t=localStorage.getItem('fcc-theme')}catch(e){}var r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
@@ -658,6 +713,7 @@ function vSettings(){
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
   h+='<div class="card stackf"><h2>Lock</h2><p class="sm muted">'+(s.pin_hash?'PIN lock is on. The app locks when you leave it for a minute.':'Add a PIN so nobody can open the app on your phone.')+'</p><div class="actions"><button class="btn" data-act="pin-set">'+(s.pin_hash?'Change PIN':'Set PIN')+'</button>'+(s.pin_hash?'<button class="btn" data-act="pin-off">Remove PIN</button>':'')+'</div>'+(s.pin_hash?lockSeg():'')+'</div>';
+  h+='<div class="card stackf"><h2>Secret word</h2><p class="sm muted">'+(recMeta().rec_hash?'A secret word is set. It is asked for if you ever reset your password.':'Set a secret word. It is asked for if you ever reset your password, so someone with only your email cannot get in.')+'</p><div class="actions"><button class="btn" data-act="sw-open">'+(recMeta().rec_hash?'Change secret word':'Set secret word')+'</button></div></div>';
   h+='<div class="card stackf"><h2>Display</h2><div class="seg" role="group" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   h+=backupCard();
   h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button></div>'+
@@ -1786,7 +1842,7 @@ var ACT={
   archive:async function(t){var a=acc(t.dataset.id);try{var u=await updateRow('accounts',a.id,{archived:!a.archived});S.accounts=S.accounts.map(function(x){return x.id===a.id?u:x});closeSheet();render()}catch(e){toast(friendly(e))}},
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
   theme:function(t){try{localStorage.setItem('fcc-theme',t.dataset.v)}catch(e){}applyTheme();render()},
-  'pin-set':function(){openPin()},'pin-save':function(){savePin()},
+  'pin-set':function(){openPin()},'sw-open':function(){openSecret()},'sw-save':function(){saveSecret()},'pin-save':function(){savePin()},
   'pin-off':async function(){try{await saveSettings({pin_salt:null,pin_hash:null});render();toast('PIN removed')}catch(e){toast(friendly(e))}},
   'pin-signout':function(){signOut()},signout:function(){signOut()},
   cats:function(){openCats()},'cat-add':function(){catAdd()},
