@@ -1,6 +1,6 @@
 /* ---------- boot, login ---------- */
 async function boot(){
-  applyTheme();
+  applyTheme();applyText();
   if(!window.supabase){$('#app').innerHTML='<div class="center"><h1>Cannot start</h1><p class="muted">A required file did not load. Check your internet connection and reload.</p></div>';return}
   var recLink=/(^|[#&?])type=recovery/.test(location.hash+location.search),recBad=/error_code=|error=access_denied/.test(location.hash+location.search);
   if(recLink){try{localStorage.setItem('fcc-recovering','1')}catch(e){}}

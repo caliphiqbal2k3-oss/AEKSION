@@ -1,0 +1,25 @@
+/* v34: charts in the navy+gold look, clearer focus outlines */
+:root{--chS:#D9B061}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--chS:#BF8A2C}}
+:root[data-theme="light"]{--chS:#BF8A2C}
+.chart rect[style*="--p1"]{fill:var(--chS)!important}
+.legend2 i[style*="--p1"]{background:var(--chS)!important}
+.chart rect{rx:5}
+.chart .grid{stroke-dasharray:2 4;opacity:.7}
+.donut circle{stroke-width:12}
+.dn-v{font-size:17px;font-weight:700}
+/* focus outlines: always visible for keyboard / switch users */
+button:focus-visible,a:focus-visible,[role=button]:focus-visible,.row:focus-visible,.seg button:focus-visible{outline:2px solid var(--chS);outline-offset:2px;border-radius:10px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--chS);outline-offset:1px}
+#lock button:focus-visible{outline:2px solid #E3C06E;outline-offset:3px}
+/* bigger text: keep the large money numbers inside their cards */
+html[data-text="large"] .hero-num{font-size:34px!important}
+html[data-text="larger"] .hero-num{font-size:28px!important}
+html[data-text="large"] .hero-sub .hs b,html[data-text="larger"] .hero-sub .hs b{font-size:15px}
+html[data-text] .hero-sub{flex-wrap:wrap;gap:10px}
+html[data-text] .hero-sub .vl{display:none}
+html[data-text] .hero-sub .hs,html[data-text] .cs-top>div{min-width:0}
+html[data-text] .hero-sub .hs b,html[data-text] .hero-num{overflow-wrap:anywhere}
+html[data-text] .stmt{white-space:normal;height:auto;padding:10px 12px;line-height:1.25}
+html[data-text] .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}
+html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padding-right:8px}

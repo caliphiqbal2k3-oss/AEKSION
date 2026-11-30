@@ -347,6 +347,31 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[typ
 .lock .pad button.ok{background:linear-gradient(160deg,#EBD79A 0%,#D2AE59 55%,#B9923F 100%);color:#0A1A2C;font-size:calc(var(--k)*.31);box-shadow:0 0 14px rgba(201,162,74,.28),inset 0 1px 0 rgba(255,255,255,.35)}
 .lock .so{margin-top:clamp(18px,3.4vh,32px);font-size:15px;color:#1FCB9F}
 .lock .so svg{width:19px;height:19px}
+/* v34: charts in the navy+gold look, clearer focus outlines */
+:root{--chS:#D9B061}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--chS:#BF8A2C}}
+:root[data-theme="light"]{--chS:#BF8A2C}
+.chart rect[style*="--p1"]{fill:var(--chS)!important}
+.legend2 i[style*="--p1"]{background:var(--chS)!important}
+.chart rect{rx:5}
+.chart .grid{stroke-dasharray:2 4;opacity:.7}
+.donut circle{stroke-width:12}
+.dn-v{font-size:17px;font-weight:700}
+/* focus outlines: always visible for keyboard / switch users */
+button:focus-visible,a:focus-visible,[role=button]:focus-visible,.row:focus-visible,.seg button:focus-visible{outline:2px solid var(--chS);outline-offset:2px;border-radius:10px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--chS);outline-offset:1px}
+#lock button:focus-visible{outline:2px solid #E3C06E;outline-offset:3px}
+/* bigger text: keep the large money numbers inside their cards */
+html[data-text="large"] .hero-num{font-size:34px!important}
+html[data-text="larger"] .hero-num{font-size:28px!important}
+html[data-text="large"] .hero-sub .hs b,html[data-text="larger"] .hero-sub .hs b{font-size:15px}
+html[data-text] .hero-sub{flex-wrap:wrap;gap:10px}
+html[data-text] .hero-sub .vl{display:none}
+html[data-text] .hero-sub .hs,html[data-text] .cs-top>div{min-width:0}
+html[data-text] .hero-sub .hs b,html[data-text] .hero-num{overflow-wrap:anywhere}
+html[data-text] .stmt{white-space:normal;height:auto;padding:10px 12px;line-height:1.25}
+html[data-text] .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}
+html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padding-right:8px}
 </style>
 </head>
 <body>
@@ -372,7 +397,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.33';
+var APP_VERSION='2026-11-30.34';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -428,7 +453,7 @@ async function loadAll(){
 
 /* ---------- boot, login ---------- */
 async function boot(){
-  applyTheme();
+  applyTheme();applyText();
   if(!window.supabase){$('#app').innerHTML='<div class="center"><h1>Cannot start</h1><p class="muted">A required file did not load. Check your internet connection and reload.</p></div>';return}
   var recLink=/(^|[#&?])type=recovery/.test(location.hash+location.search),recBad=/error_code=|error=access_denied/.test(location.hash+location.search);
   if(recLink){try{localStorage.setItem('fcc-recovering','1')}catch(e){}}
@@ -513,6 +538,9 @@ async function saveSecret(){var a=recWord($('#sw-1').value),b=recWord($('#sw-2')
 
 /* ---------- theme ---------- */
 function applyTheme(){var t=null;try{t=localStorage.getItem('fcc-theme')}catch(e){}var r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
+var TEXTS={normal:1,large:1.12,larger:1.25};
+function textNow(){try{return localStorage.getItem('fcc-text')||'normal'}catch(e){return 'normal'}}
+function applyText(){var z=TEXTS[textNow()]||1;var r=document.documentElement;r.style.zoom=z===1?'':String(z);if(z===1)r.removeAttribute('data-text');else r.setAttribute('data-text',textNow())}
 var themeNow=function(){try{return localStorage.getItem('fcc-theme')||'system'}catch(e){return 'system'}};
 
 /* ---------- PIN lock ---------- */
@@ -599,7 +627,9 @@ function render(){
   $('#app').setAttribute('data-view',S.view);
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){var g=document.createElement('button');g.className='icon-btn cogbtn';g.setAttribute('data-go','settings');g.setAttribute('aria-label','Settings');g.innerHTML=ic('cog',20);ph.appendChild(g)}}
-  clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500)}
+  a11y();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500)}
+var A11Y={home:'Home',activity:'Activity',plan:'Plan',wealth:'Wealth',settings:'Settings',reports:'Reports',add:'Add an entry',close:'Close'};
+function a11y(){document.querySelectorAll('button,[role=button],a').forEach(function(e){if(e.getAttribute('aria-label')||(e.textContent||'').trim())return;var k=e.dataset.go||e.dataset.act;e.setAttribute('aria-label',A11Y[k]||(k?String(k).replace(/-/g,' '):'Button'))});document.querySelectorAll('svg:not([aria-hidden]):not([role])').forEach(function(s){s.setAttribute('aria-hidden','true')});document.querySelectorAll('.progress,.bar').forEach(function(p){if(!p.getAttribute('role')&&p.querySelector('i,span')){p.setAttribute('role','img');if(!p.getAttribute('aria-label'))p.setAttribute('aria-label','Progress bar')}})}
 var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-act="mprev" aria-label="Previous month">‹</button><span>'+fmtMonth(S.month)+'</span><button class="icon-btn" data-act="mnext" aria-label="Next month"'+(S.month>=today().slice(0,7)?' disabled':'')+'>›</button></div>'};
 function txRow(t){
   var a=acc(t.account_id),cur=a?a.currency:base(),to=t.to_account_id?acc(t.to_account_id):null,tr=t.kind==='transfer',inc=t.kind==='income';
@@ -683,7 +713,7 @@ function vHome(){
   if(br.length)h+='<div class="card"><h2>Budgets<button class="linkbtn" data-act="goplan" data-v="budgets">All</button></h2>'+br.map(function(x){return '<div class="bmini"><div class="b-top"><b>'+esc(x.c.name)+'</b><span class="pill '+bcls(x.pct)+'">'+(x.pct>100?'Over by '+plain(x.sp-x.lim,0):Math.round(x.pct)+'% used')+'</span></div><div class="bar"><i class="'+bcls(x.pct)+'" style="width:'+Math.min(100,x.pct).toFixed(0)+'%"></i></div></div>'}).join('')+'</div>';
   var fs=activeFunds().slice(0,4);
   if(fs.length)h+='<div class="card fundsC"><h2>Funds<button class="linkbtn" data-act="goplan" data-v="funds">All</button></h2>'+fs.map(function(f,i){var bl=fundBal(f.id),t=+f.target_amount||0;return '<div class="bmini"><div class="b-top"><b><span class="ftile">'+VIC2.coin+'</span>'+esc(f.name)+'</b><span class="num">'+(t>0?plain(bl,0)+' / '+plain(t,0):plain(bl,0))+'</span></div>'+(t>0?'<div class="bar"><i style="width:'+Math.min(100,bl/t*100).toFixed(0)+'%;background:var(--p'+((i%6)+1)+')"></i></div>':'')+'</div>'}).join('')+'</div>';
-  var recent=liveTx().sort(txSort).slice(0,6);
+  var recent=liveTx().sort(txSort).slice(0,4);
   h+='<div class="card"><h2>Recent<button class="linkbtn" data-go="activity">See all</button></h2><div class="list">'+(recent.length?recent.map(txRow).join(''):'<p class="muted sm">Nothing yet.</p>')+'</div></div>';
   h+='<div class="card"><h2>Accounts<button class="linkbtn" data-act="wtab" data-v="accounts">Manage</button></h2><div class="list">'+activeAccounts().map(function(a){return '<div class="row"><span class="r-main"><b>'+esc(a.name)+'</b></span><span class="amt">'+money(b[a.id],a.currency)+(a.currency!==base()&&rateFor(a.currency)?'<small>'+money(b[a.id]*rateFor(a.currency),base())+'</small>':'')+'</span></div>'}).join('')+'</div></div>';
   return h}
@@ -714,7 +744,7 @@ function vSettings(){
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
   h+='<div class="card stackf"><h2>Lock</h2><p class="sm muted">'+(s.pin_hash?'PIN lock is on. The app locks when you leave it for a minute.':'Add a PIN so nobody can open the app on your phone.')+'</p><div class="actions"><button class="btn" data-act="pin-set">'+(s.pin_hash?'Change PIN':'Set PIN')+'</button>'+(s.pin_hash?'<button class="btn" data-act="pin-off">Remove PIN</button>':'')+'</div>'+(s.pin_hash?lockSeg():'')+'</div>';
   h+='<div class="card stackf"><h2>Secret word</h2><p class="sm muted">'+(recMeta().rec_hash?'A secret word is set. It is asked for if you ever reset your password.':'Set a secret word. It is asked for if you ever reset your password, so someone with only your email cannot get in.')+'</p><div class="actions"><button class="btn" data-act="sw-open">'+(recMeta().rec_hash?'Change secret word':'Set secret word')+'</button></div></div>';
-  h+='<div class="card stackf"><h2>Display</h2><div class="seg" role="group" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
+  h+='<div class="card stackf"><h2>Display</h2><div class="seg" role="group" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Text size (this device)</p><div class="seg" role="group" aria-label="Text size">'+[['normal','Normal'],['large','Large'],['larger','Largest']].map(function(t){return '<button data-act="textsize" data-v="'+t[0]+'" aria-pressed="'+(textNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   h+=backupCard();
   h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button></div>'+
     '<div class="actions"><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
@@ -1841,6 +1871,7 @@ var ACT={
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},
   archive:async function(t){var a=acc(t.dataset.id);try{var u=await updateRow('accounts',a.id,{archived:!a.archived});S.accounts=S.accounts.map(function(x){return x.id===a.id?u:x});closeSheet();render()}catch(e){toast(friendly(e))}},
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
+  textsize:function(t){try{localStorage.setItem('fcc-text',t.dataset.v)}catch(e){}applyText();render()},
   theme:function(t){try{localStorage.setItem('fcc-theme',t.dataset.v)}catch(e){}applyTheme();render()},
   'pin-set':function(){openPin()},'sw-open':function(){openSecret()},'sw-save':function(){saveSecret()},'pin-save':function(){savePin()},
   'pin-off':async function(){try{await saveSettings({pin_salt:null,pin_hash:null});S.offKey=null;saveSnap(true);render();toast('PIN removed')}catch(e){toast(friendly(e))}},
