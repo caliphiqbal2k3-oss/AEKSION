@@ -343,6 +343,27 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[typ
 .lock .pad button.ok{border:0;color:#1a1204;font-weight:700;font-size:calc(var(--k)*.34);background:radial-gradient(circle at 38% 28%,#FFE79A 0%,#E8B84F 48%,#B8862B 100%);box-shadow:0 0 22px rgba(232,184,79,.5),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 8px rgba(120,80,10,.35)}
 .lock .pad button.ok:active{transform:scale(.93)}
 .lock .so{margin-top:clamp(14px,3vh,28px);display:flex;align-items:center;gap:10px;color:#00D6A0;font-size:16px;background:none;border:0;padding:8px 12px}
+
+/* PIN refine */
+.lock{--k:clamp(54px,calc((100dvh - 470px)/4.6),68px);justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+.lk-wave{opacity:.5;filter:drop-shadow(0 0 3px rgba(232,184,79,.3));width:50vw;max-width:230px}
+.lk-wave.bl{width:38vw;max-width:170px;opacity:.38}
+.lk-logo,.lk-logo .logo{width:44px;height:44px;border-radius:13px}
+.lk-logo{margin-bottom:clamp(10px,2vh,18px);box-shadow:0 0 0 1px rgba(60,100,130,.7),0 0 10px rgba(20,150,160,.18)}
+.lk-lock{margin:0 0 clamp(2px,.8vh,8px)}
+.lk-lock svg{width:104px;height:auto}
+.lock h1{font-size:clamp(26px,7.4vw,33px);margin:0 0 8px}
+.lk-sub{font-size:13.5px;margin:0 0 clamp(16px,3vh,28px)}
+.lock .dots{gap:clamp(14px,4.2vw,20px);height:16px}
+.lock .dots i{width:13px;height:13px;border:1.3px solid #D9B25A}
+.lock .dots i.on{background:#E8B84F;border-color:#E8B84F;box-shadow:0 0 7px rgba(232,184,79,.45)}
+.lock .err{min-height:16px;margin:6px 0 clamp(8px,1.8vh,18px);font-size:12.5px}
+.lock .pad{gap:clamp(12px,2.1vh,18px) clamp(16px,5vw,22px)}
+.lock .pad button{border:1px solid #2A4F66;background:linear-gradient(180deg,rgba(24,58,82,.42),rgba(8,28,44,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:calc(var(--k)*.4)}
+.lock .pad button:active{background:linear-gradient(180deg,rgba(40,86,112,.55),rgba(10,36,56,.7))}
+.lock .pad button.ok{background:linear-gradient(160deg,#EBD79A 0%,#D2AE59 55%,#B9923F 100%);color:#0A1A2C;font-size:calc(var(--k)*.31);box-shadow:0 0 14px rgba(201,162,74,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.lock .so{margin-top:clamp(18px,3.4vh,32px);font-size:15px;color:#1FCB9F}
+.lock .so svg{width:19px;height:19px}
 </style>
 </head>
 <body>
@@ -368,7 +389,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.27';
+var APP_VERSION='2026-11-30.28';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -463,7 +484,7 @@ var lockPrev=0;
 var LKW='<svg class="lk-wave tr" viewBox="0 0 220 200" aria-hidden="true"><defs><linearGradient id="lkg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD875" stop-opacity="0"/><stop offset=".55" stop-color="#FFD875" stop-opacity=".95"/><stop offset="1" stop-color="#E8B84F" stop-opacity=".15"/></linearGradient></defs><path d="M20 0C70 20 90 90 140 110S200 120 220 118" fill="none" stroke="url(#lkg1)" stroke-width="1.6"/><path d="M40 0C90 25 105 80 150 100S205 100 220 98" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".7"/><path d="M60 0C108 30 120 75 160 90S210 84 220 82" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".45"/><path d="M0 8C60 30 90 110 150 130S205 150 220 152" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".5"/></svg>';
 var LKI={back:'<svg viewBox="0 0 28 22" width="28" height="22" fill="none" stroke="#F5F7FA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9L2 11z"/><path d="M13 8l6 6M19 8l-6 6"/></svg>',
  out:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>',
- lock:'<svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true"><defs><linearGradient id="lkg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD875"/><stop offset="1" stop-color="#B8862B"/></linearGradient><radialGradient id="lkg3" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#E8B84F" stop-opacity=".28"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></radialGradient><linearGradient id="lkg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8B84F" stop-opacity="0"/><stop offset=".5" stop-color="#FFD875"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></linearGradient></defs><ellipse cx="75" cy="44" rx="60" ry="38" fill="url(#lkg3)"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="url(#lkg4)" stroke-width="1.6"/><path d="M63 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lkg2)" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="38" height="31" rx="5" fill="url(#lkg2)"/><circle cx="75" cy="51" r="4" fill="#3a2705"/><rect x="73" y="52" width="4" height="9" rx="2" fill="#3a2705"/></svg>'};
+ lock:'<svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true"><defs><linearGradient id="lkg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD875"/><stop offset="1" stop-color="#B8862B"/></linearGradient><radialGradient id="lkg3" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#E8B84F" stop-opacity=".13"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></radialGradient><linearGradient id="lkg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8B84F" stop-opacity="0"/><stop offset=".5" stop-color="#FFD875"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></linearGradient></defs><ellipse cx="75" cy="44" rx="60" ry="38" fill="url(#lkg3)"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="url(#lkg4)" stroke-width="1.6"/><path d="M63 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lkg2)" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="38" height="31" rx="5" fill="url(#lkg2)"/><circle cx="75" cy="51" r="4" fill="#3a2705"/><rect x="73" y="52" width="4" height="9" rx="2" fill="#3a2705"/></svg>'};
 function drawLock(msg){
   var isNew=lockBuf.length>lockPrev;lockPrev=lockBuf.length;var bad=/^Wrong/.test(msg||'');
   $('#lock').innerHTML=LKW+LKW.replace('lk-wave tr','lk-wave bl').replace(/lkg1/g,'lkg1b')+'<div class="lk-logo">'+LOGO(50)+'</div><div class="lk-lock">'+LKI.lock+'</div><h1>Welcome back</h1><p class="lk-sub">Enter your PIN to access your finances</p><div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
