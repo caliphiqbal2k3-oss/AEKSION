@@ -17,6 +17,8 @@ function worth(){
   var other=r2(S.assets.reduce(function(s,a){return s+(+a.value||0)},0)),debt=r2(S.debts.reduce(function(s,d){return s+(+d.balance||0)},0));
   var lt=loanTotals(),assets=r2(tb.sum+inv+other+lt.owed),liab=r2(debt+lt.owe);
   return {cash:tb.sum,inv:inv,other:other,owed:lt.owed,owe:lt.owe,assets:assets,liab:liab,netWorth:r2(assets-liab),missing:tb.missing}}
+function realMoney(w){return r2(w.cash+w.owed-w.liab)}
+function realLine(w){return '<span class="nw-real"><span>Cash and money lent'+(w.liab>0?', after debts':'')+'</span><b>'+money(realMoney(w),base(),0)+'</b></span>'}
 var snapT=0;
 async function maybeSnapshot(){
   if(!S.ready||!S.settings||!S.accounts.length||!S.session)return;
@@ -41,7 +43,7 @@ function nwBody(){
   var w=worth(),h='';
   if(w.missing.length)h+='<div class="note"><span>Set the '+esc(w.missing.join(', '))+' exchange rate in Settings so those balances count.</span></div>';
   var snaps=S.snaps.slice().sort(function(a,b){return a.month<b.month?-1:1}).slice(-12),prev=snaps.filter(function(s){return s.month<today().slice(0,7)+'-01'}).pop();
-  h+='<section class="hero"><span class="eyebrow">Net worth</span><div class="hero-num">'+money(w.netWorth,base(),0)+'</div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:6px"><div><span class="sm" style="color:var(--hero-mute)">Assets</span><br><b>'+money(w.assets,base(),0)+'</b></div><div><span class="sm" style="color:var(--hero-mute)">Debts</span><br><b>'+money(w.liab,base(),0)+'</b></div></div>'+
+  h+='<section class="hero"><span class="eyebrow">Net worth</span><div class="hero-num">'+money(w.netWorth,base(),0)+'</div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:6px"><div><span class="sm" style="color:var(--hero-mute)">Assets</span><br><b>'+money(w.assets,base(),0)+'</b></div><div><span class="sm" style="color:var(--hero-mute)">Debts</span><br><b>'+money(w.liab,base(),0)+'</b></div></div>'+realLine(w)+
     (prev?'<p>'+sgn(w.netWorth-prev.net_worth)+' since '+mShort(prev.month.slice(0,7))+'</p>':'')+'</section>';
   h+='<div class="card"><h2>History</h2>'+spark(snaps.map(function(s){return {l:mShort(s.month.slice(0,7)),v:+s.net_worth}}))+'</div>';
   h+='<div class="card"><h2>What you own<button class="linkbtn" data-act="simple" data-k="assets">Add other asset</button></h2><div class="list">'+

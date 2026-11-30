@@ -395,6 +395,10 @@ html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padd
 /* v38: people */
 .chips{margin-top:6px}.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+/* v39: cash and money lent line on the net worth cards */
+.nw-real{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.16);padding-top:10px;margin-top:2px}
+.nw-real>span{font-size:13px;opacity:.78}.nw-real>b{font-size:17px}
+.hero .nw-real{margin-top:10px}
 </style>
 </head>
 <body>
@@ -420,7 +424,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-01.38';
+var APP_VERSION='2026-12-01.39';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -727,7 +731,7 @@ function vHome(){
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button>';
   h+=homePlanBits()+homeBills();
   var w0=worth(),tot=Math.max(1,w0.cash+w0.inv+w0.other+w0.owed),seg=[['Cash',w0.cash,'var(--p1)'],['Investments',w0.inv,'var(--p2)'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)']];
-  h+='<button class="nwhero" data-act="wtab" data-v="networth">'+VIC.tsw+'<span class="eyebrow">Net worth</span><span class="hero-num" style="font-size:clamp(32px,9vw,44px)">'+money(w0.netWorth,base(),0)+'</span><span class="hero-split"><span><small>Assets</small><b>'+money(w0.assets,base(),0)+'</b></span><i class="vl"></i><span><small>Debts</small><b>'+money(w0.liab,base(),0)+'</b></span></span>'+
+  h+='<button class="nwhero" data-act="wtab" data-v="networth">'+VIC.tsw+'<span class="eyebrow">Net worth</span><span class="hero-num" style="font-size:clamp(32px,9vw,44px)">'+money(w0.netWorth,base(),0)+'</span><span class="hero-split"><span><small>Assets</small><b>'+money(w0.assets,base(),0)+'</b></span><i class="vl"></i><span><small>Debts</small><b>'+money(w0.liab,base(),0)+'</b></span></span>'+realLine(w0)+
     '<span class="stack" role="img" aria-label="Assets by type">'+seg.map(function(x){return '<i style="width:'+Math.max(0,x[1]/tot*100).toFixed(1)+'%;background:'+x[2]+'"></i>'}).join('')+'</span><span class="legend">'+seg.filter(function(x){return x[1]>0}).map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+plain(x[1],0)+'</span>'}).join('')+'</span></button>';
   h+='<div class="card"><h2>Income and spending, 6 months</h2>'+chart6()+'</div>';
   h+='<div class="card"><h2>Where it went this month</h2>'+(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'<button class="btn stmt" data-act="sm-open" data-m="'+today().slice(0,7)+'" style="margin-top:10px"><span class="si">'+VIC2.doc+'</span>Open this month\'s full statement<span class="sc">'+VIC2.chev+'</span></button></div>';
@@ -990,6 +994,8 @@ function worth(){
   var other=r2(S.assets.reduce(function(s,a){return s+(+a.value||0)},0)),debt=r2(S.debts.reduce(function(s,d){return s+(+d.balance||0)},0));
   var lt=loanTotals(),assets=r2(tb.sum+inv+other+lt.owed),liab=r2(debt+lt.owe);
   return {cash:tb.sum,inv:inv,other:other,owed:lt.owed,owe:lt.owe,assets:assets,liab:liab,netWorth:r2(assets-liab),missing:tb.missing}}
+function realMoney(w){return r2(w.cash+w.owed-w.liab)}
+function realLine(w){return '<span class="nw-real"><span>Cash and money lent'+(w.liab>0?', after debts':'')+'</span><b>'+money(realMoney(w),base(),0)+'</b></span>'}
 var snapT=0;
 async function maybeSnapshot(){
   if(!S.ready||!S.settings||!S.accounts.length||!S.session)return;
@@ -1014,7 +1020,7 @@ function nwBody(){
   var w=worth(),h='';
   if(w.missing.length)h+='<div class="note"><span>Set the '+esc(w.missing.join(', '))+' exchange rate in Settings so those balances count.</span></div>';
   var snaps=S.snaps.slice().sort(function(a,b){return a.month<b.month?-1:1}).slice(-12),prev=snaps.filter(function(s){return s.month<today().slice(0,7)+'-01'}).pop();
-  h+='<section class="hero"><span class="eyebrow">Net worth</span><div class="hero-num">'+money(w.netWorth,base(),0)+'</div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:6px"><div><span class="sm" style="color:var(--hero-mute)">Assets</span><br><b>'+money(w.assets,base(),0)+'</b></div><div><span class="sm" style="color:var(--hero-mute)">Debts</span><br><b>'+money(w.liab,base(),0)+'</b></div></div>'+
+  h+='<section class="hero"><span class="eyebrow">Net worth</span><div class="hero-num">'+money(w.netWorth,base(),0)+'</div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:6px"><div><span class="sm" style="color:var(--hero-mute)">Assets</span><br><b>'+money(w.assets,base(),0)+'</b></div><div><span class="sm" style="color:var(--hero-mute)">Debts</span><br><b>'+money(w.liab,base(),0)+'</b></div></div>'+realLine(w)+
     (prev?'<p>'+sgn(w.netWorth-prev.net_worth)+' since '+mShort(prev.month.slice(0,7))+'</p>':'')+'</section>';
   h+='<div class="card"><h2>History</h2>'+spark(snaps.map(function(s){return {l:mShort(s.month.slice(0,7)),v:+s.net_worth}}))+'</div>';
   h+='<div class="card"><h2>What you own<button class="linkbtn" data-act="simple" data-k="assets">Add other asset</button></h2><div class="list">'+
