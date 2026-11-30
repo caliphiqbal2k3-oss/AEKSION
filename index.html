@@ -317,6 +317,32 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[typ
 
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .seg button[data-act="form-kind"][data-v="expense"]{color:#D93A40}:root:not([data-theme="dark"]) .seg button[data-act="form-kind"][data-v="income"]{color:#0E9C73}:root:not([data-theme="dark"]) .seg button[data-act="form-kind"][data-v="transfer"]{color:#2F80ED}}
 :root[data-theme="light"] .seg button[data-act="form-kind"][data-v="expense"]{color:#D93A40}:root[data-theme="light"] .seg button[data-act="form-kind"][data-v="income"]{color:#0E9C73}:root[data-theme="light"] .seg button[data-act="form-kind"][data-v="transfer"]{color:#2F80ED}
+
+/* PIN vault */
+.lock{--k:clamp(56px,calc((100dvh - 410px)/4.4),80px);background:radial-gradient(ellipse 90% 60% at 50% 42%,#0B2F40 0%,#06202F 38%,#041726 68%,#03111F 100%);color:#F5F7FA;gap:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:hidden;animation:lkin .35s ease}
+@keyframes lkin{from{opacity:0}to{opacity:1}}
+.lock>*{position:relative;z-index:1}
+.lk-wave{position:absolute!important;z-index:0!important;pointer-events:none;width:62vw;max-width:300px;height:auto;filter:drop-shadow(0 0 6px rgba(232,184,79,.55));opacity:.9}
+.lk-wave.tr{top:0;right:0}.lk-wave.bl{bottom:0;left:0;transform:rotate(180deg);width:44vw;max-width:210px;opacity:.65}
+.lk-logo{width:50px;height:50px;border-radius:15px;box-shadow:0 0 0 1px rgba(40,96,120,.9),0 0 18px rgba(20,150,160,.35);margin-bottom:4px}
+.lk-logo .logo{display:block;margin:0;width:50px;height:50px;border-radius:15px;background:#0C1F3B}
+.lk-lock{margin:2px 0 0;line-height:0}
+.lock h1{font-family:var(--font-display);font-weight:400;font-size:clamp(30px,8.6vw,40px);color:#F5F7FA;margin:0 0 6px;letter-spacing:.2px}
+.lk-sub{margin:0 0 clamp(12px,2.4vh,22px);color:#A9C0D3;font-size:14.5px;text-align:center}
+.lock .dots{gap:clamp(16px,4.8vw,24px);height:18px;align-items:center}
+.lock .dots i{width:16px;height:16px;border:1.6px solid #E8B84F;background:transparent;box-sizing:border-box;transition:background .18s,box-shadow .18s,border-color .18s}
+.lock .dots i.on{background:#00D6A0;border-color:#00D6A0;box-shadow:0 0 10px rgba(0,214,160,.75)}
+.lock .dots i.pop{animation:lkpop .22s ease-out}
+@keyframes lkpop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lock .dots.shake{animation:lkshake .38s}
+@keyframes lkshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.lock .err{min-height:20px;margin:8px 0 clamp(4px,1.2vh,12px);color:#FF8A92;font-size:13px;text-align:center}
+.lock .pad{grid-template-columns:repeat(3,var(--k));gap:clamp(10px,1.9vh,17px) clamp(14px,5vw,24px)}
+.lock .pad button{width:var(--k);height:var(--k);border-radius:50%;border:1px solid #286078;color:#F5F7FA;font-family:var(--font-display);font-size:calc(var(--k)*.44);line-height:1;display:flex;align-items:center;justify-content:center;padding:0;background:radial-gradient(circle at 50% 22%,rgba(60,130,155,.30),rgba(7,30,46,.55) 70%);box-shadow:inset 0 0 16px rgba(11,66,80,.55),inset 0 1px 0 rgba(255,255,255,.10);transition:transform .08s,background .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.lock .pad button:active{transform:scale(.93);background:radial-gradient(circle at 50% 22%,rgba(80,170,190,.38),rgba(9,44,62,.7) 70%)}
+.lock .pad button.ok{border:0;color:#1a1204;font-weight:700;font-size:calc(var(--k)*.34);background:radial-gradient(circle at 38% 28%,#FFE79A 0%,#E8B84F 48%,#B8862B 100%);box-shadow:0 0 22px rgba(232,184,79,.5),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 8px rgba(120,80,10,.35)}
+.lock .pad button.ok:active{transform:scale(.93)}
+.lock .so{margin-top:clamp(14px,3vh,28px);display:flex;align-items:center;gap:10px;color:#00D6A0;font-size:16px;background:none;border:0;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -342,7 +368,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-11-30.26';
+var APP_VERSION='2026-11-30.27';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -433,10 +459,16 @@ async function hashPin(pin,saltB64){var enc=new TextEncoder();var key=await cryp
   var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB64),iterations:150000,hash:'SHA-256'},key,256);return b64e(new Uint8Array(bits))}
 var lockBuf='',hiddenAt=0;
 function lockNow(){if(!S.settings||!S.settings.pin_hash)return;lockBuf='';drawLock('');$('#lock').hidden=false}
+var lockPrev=0;
+var LKW='<svg class="lk-wave tr" viewBox="0 0 220 200" aria-hidden="true"><defs><linearGradient id="lkg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD875" stop-opacity="0"/><stop offset=".55" stop-color="#FFD875" stop-opacity=".95"/><stop offset="1" stop-color="#E8B84F" stop-opacity=".15"/></linearGradient></defs><path d="M20 0C70 20 90 90 140 110S200 120 220 118" fill="none" stroke="url(#lkg1)" stroke-width="1.6"/><path d="M40 0C90 25 105 80 150 100S205 100 220 98" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".7"/><path d="M60 0C108 30 120 75 160 90S210 84 220 82" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".45"/><path d="M0 8C60 30 90 110 150 130S205 150 220 152" fill="none" stroke="url(#lkg1)" stroke-width="1" opacity=".5"/></svg>';
+var LKI={back:'<svg viewBox="0 0 28 22" width="28" height="22" fill="none" stroke="#F5F7FA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9L2 11z"/><path d="M13 8l6 6M19 8l-6 6"/></svg>',
+ out:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>',
+ lock:'<svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true"><defs><linearGradient id="lkg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD875"/><stop offset="1" stop-color="#B8862B"/></linearGradient><radialGradient id="lkg3" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#E8B84F" stop-opacity=".28"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></radialGradient><linearGradient id="lkg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8B84F" stop-opacity="0"/><stop offset=".5" stop-color="#FFD875"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></linearGradient></defs><ellipse cx="75" cy="44" rx="60" ry="38" fill="url(#lkg3)"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="url(#lkg4)" stroke-width="1.6"/><path d="M63 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lkg2)" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="38" height="31" rx="5" fill="url(#lkg2)"/><circle cx="75" cy="51" r="4" fill="#3a2705"/><rect x="73" y="52" width="4" height="9" rx="2" fill="#3a2705"/></svg>'};
 function drawLock(msg){
-  $('#lock').innerHTML='<h1 style="font-family:var(--font-display);font-weight:400;font-size:28px">Enter your PIN</h1><div class="dots">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
-  '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-pin="'+n+'" aria-label="'+n+'">'+n+'</button>'}).join('')+'<button data-pin="back" aria-label="Delete">⌫</button><button data-pin="0" aria-label="0">0</button><button data-pin="go" aria-label="Unlock" style="font-size:16px">OK</button></div>'+
-  '<button class="linkbtn" data-act="pin-signout">Sign out instead</button>'}
+  var isNew=lockBuf.length>lockPrev;lockPrev=lockBuf.length;var bad=/^Wrong/.test(msg||'');
+  $('#lock').innerHTML=LKW+LKW.replace('lk-wave tr','lk-wave bl').replace(/lkg1/g,'lkg1b')+'<div class="lk-logo">'+LOGO(50)+'</div><div class="lk-lock">'+LKI.lock+'</div><h1>Welcome back</h1><p class="lk-sub">Enter your PIN to access your finances</p><div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
+  '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-pin="'+n+'" aria-label="'+n+'">'+n+'</button>'}).join('')+'<button data-pin="back" aria-label="Delete">'+LKI.back+'</button><button data-pin="0" aria-label="0">0</button><button data-pin="go" aria-label="Unlock" class="ok">OK</button></div>'+
+  '<button class="linkbtn so" data-act="pin-signout">'+LKI.out+'<span>Sign out instead</span></button>'}
 async function pinKey(k){
   if(k==='back'){lockBuf=lockBuf.slice(0,-1);drawLock('');return}
   if(k==='go'){if(lockBuf.length<4){drawLock('Enter at least 4 digits.');return}
