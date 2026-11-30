@@ -74,7 +74,7 @@ async function saveFundMove(){var id=S.form.fundId,mode=S.form.fm,f=fnd(id),err=
     else rows=[{fund_id:id,kind:mode,amount:amt,date:date,note:note||null}];
     var saved=await insertRows('fund_moves',rows);S.fmoves=S.fmoves.concat(saved);render();openFund(id);toast('Saved')}catch(e){err.textContent=friendly(e)}}
 async function delFundMove(mid,btn){if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Sure?';return}
-  var m=S.fmoves.find(function(x){return x.id===mid});if(!m)return;var ids=[mid];if(m.transfer_group)S.fmoves.forEach(function(x){if(x.transfer_group===m.transfer_group&&x.id!==mid)ids.push(x.id)});
+  var m=S.fmoves.find(function(x){return x.id===mid});if(!m)return;var ids=[mid];if(m.transfer_group&&!S.loans.some(function(l){return l.id===m.transfer_group})&&!S.lpay.some(function(p){return p.id===m.transfer_group}))S.fmoves.forEach(function(x){if(x.transfer_group===m.transfer_group&&x.id!==mid)ids.push(x.id)});
   try{for(var i=0;i<ids.length;i++)await deleteRow('fund_moves',ids[i]);S.fmoves=S.fmoves.filter(function(x){return ids.indexOf(x.id)<0});render();openFund(m.fund_id)}catch(e){toast(friendly(e))}}
 
 /* salary split */
