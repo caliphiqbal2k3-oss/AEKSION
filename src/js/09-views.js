@@ -94,6 +94,7 @@ function vHome(){
     '<span class="stack" role="img" aria-label="Assets by type">'+seg.map(function(x){return '<i style="width:'+Math.max(0,x[1]/tot*100).toFixed(1)+'%;background:'+x[2]+'"></i>'}).join('')+'</span><span class="legend">'+seg.filter(function(x){return x[1]>0}).map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+plain(x[1],0)+'</span>'}).join('')+'</span></button>';
   h+='<div class="card"><h2>Income and spending, 6 months</h2>'+chart6()+'</div>';
   h+='<div class="card"><h2>Where it went this month</h2>'+(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'<button class="btn stmt" data-act="sm-open" data-m="'+today().slice(0,7)+'" style="margin-top:10px"><span class="si">'+VIC2.doc+'</span>Open this month\'s full statement<span class="sc">'+VIC2.chev+'</span></button></div>';
+  h+=goingCard();
   h+=homeLoans();
   var br=budgetRows(today().slice(0,7)).slice(0,4);
   if(br.length)h+='<div class="card"><h2>Budgets<button class="linkbtn" data-act="goplan" data-v="budgets">All</button></h2>'+br.map(function(x){return '<div class="bmini"><div class="b-top"><b>'+esc(x.c.name)+'</b><span class="pill '+bcls(x.pct)+'">'+(x.pct>100?'Over by '+plain(x.sp-x.lim,0):Math.round(x.pct)+'% used')+'</span></div><div class="bar"><i class="'+bcls(x.pct)+'" style="width:'+Math.min(100,x.pct).toFixed(0)+'%"></i></div></div>'}).join('')+'</div>';
