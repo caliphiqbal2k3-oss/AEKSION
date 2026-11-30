@@ -105,6 +105,7 @@ function prevCalc(k){
     if(q>0&&bp>=0){var cost=r2(q*bp+(isFinite(f)?f:0)),val=r2(q*(isFinite(cp)?cp:bp));el.textContent='One unit: paid '+money(bp,base(),2)+' · worth '+money(isFinite(cp)?cp:bp,base(),2)+'. '+'Total paid '+money(cost,base())+' · Worth today '+money(val,base())+' · '+sgn(val-cost,2)}else el.textContent=''}
   else if(k==='sell'){var v=S.invs.find(function(x){return x.id===S.form.invId}),sq=g('s-qty'),sp=g('s-price'),sf=$('#s-fees').value.trim()===''?0:g('s-fees'),el2=$('#s-prev');
     if(v&&sq>0&&sp>=0){var pr=r2(sq*sp-(isFinite(sf)?sf:0)),cs=r2((+v.quantity>0?sq/+v.quantity:0)*invCalc(v).cost);el2.textContent='You receive '+money(pr,base())+' · Profit on this sale '+sgn(pr-cs,2)}else el2.textContent=''}
+  else if(k==='bm'){bmPrev()}
   else if(k==='price'){var v2=S.invs.find(function(x){return x.id===S.form.invId}),np=g('p-price'),el3=$('#p-prev');if(v2&&np>=0)el3.textContent='New value '+money(r2(+v2.quantity*np),base())+' · '+sgn(r2(+v2.quantity*np)-invCalc(v2).cost,2)+' against what you paid';else el3.textContent=''}}
 async function saveInv(){
   var err=$('#i-err'),id=S.form.invId,old=id?S.invs.find(function(x){return x.id===id}):null,mode=S.imode;
@@ -130,7 +131,7 @@ function openInv(id){
     row('Quantity',String(+v.quantity))+row('Bought',fmtDay(v.buy_date))+row('Paid per unit',money(v.buy_price,base()))+row('Fees',money(v.fees,base()))+row('Total paid',money(c.cost,base()))+
     (open?row('Price per unit now',money(v.current_price,base())+'<small>updated '+ageText(v.price_updated_at)+'</small>')+row('Worth today',money(c.value,base())):row('Sold',fmtDay(v.sold_date))+row('Sale price per unit',money(v.sold_price,base()))+row('Received after fees',money(c.proceeds,base())))+
     pl+row('Dividends received',money(c.divs,base()))+row('Total return incl. dividends',sgn(r2(c.pl+c.divs),2),(c.pl+c.divs)<0?'neg':'pos')+'</div>'+(v.notes?'<p class="sm muted">'+esc(v.notes)+'</p>':'')+
-    (open?'<div class="actions"><button class="btn" data-act="inv-price" data-id="'+esc(id)+'">Update price</button><button class="btn" data-act="inv-div" data-id="'+esc(id)+'">Record dividend</button></div><div class="actions"><button class="btn" data-act="inv-sell" data-id="'+esc(id)+'">Sell</button><button class="btn" data-act="inv-edit" data-id="'+esc(id)+'">Edit</button></div>':'')+
+    (open?'<div class="actions"><button class="btn primary" data-act="inv-more" data-id="'+esc(id)+'">'+moreWord(v)+'</button></div><div class="actions"><button class="btn" data-act="inv-price" data-id="'+esc(id)+'">Update price</button><button class="btn" data-act="inv-div" data-id="'+esc(id)+'">Record dividend</button></div><div class="actions"><button class="btn" data-act="inv-sell" data-id="'+esc(id)+'">Sell</button><button class="btn" data-act="inv-edit" data-id="'+esc(id)+'">Edit</button></div>':'')+
     '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn danger" data-act="inv-del" data-id="'+esc(id)+'">Delete</button></div>')}
 function openPrice(id){
   var v=S.invs.find(function(x){return x.id===id});S.form={invId:id};
