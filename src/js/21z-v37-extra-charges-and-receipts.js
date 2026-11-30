@@ -1,0 +1,66 @@
+/* ---------- v37: extra charges on a loan, and receipt photos ---------- */
+var EXTRAS_SQL="-- FINANCE APP: extra charges on a loan, and receipt photos. Run once.\n-- Needs 02-loans.sql to have been run first.\n\ncreate table public.loan_extras (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  loan_id uuid not null references public.loans(id) on delete cascade,\n  amount numeric(16,2) not null check (amount > 0),\n  date date not null default current_date,\n  note text,\n  created_at timestamptz not null default now()\n);\ncreate table public.loan_receipts (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  loan_id uuid not null references public.loans(id) on delete cascade,\n  kind text not null check (kind in ('loan','payment','extra')),\n  parent_id uuid,\n  path text not null unique,\n  created_at timestamptz not null default now()\n);\ncreate index on public.loan_extras (loan_id);\ncreate index on public.loan_receipts (loan_id);\n\nalter table public.loan_extras enable row level security;\nalter table public.loan_receipts enable row level security;\ncreate policy \"owner only\" on public.loan_extras for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ncreate policy \"owner only\" on public.loan_receipts for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\nrevoke all on public.loan_extras from anon;\nrevoke all on public.loan_receipts from anon;\ngrant select, insert, update, delete on public.loan_extras to authenticated;\ngrant select, insert, update, delete on public.loan_receipts to authenticated;\n\n-- Private photo storage: only you can see or change your own files.\ninsert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)\nvalues ('receipts', 'receipts', false, 5242880, array['image/jpeg','image/png','image/webp'])\non conflict (id) do nothing;\ncreate policy \"receipts read own\" on storage.objects for select to authenticated\n  using (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy \"receipts add own\" on storage.objects for insert to authenticated\n  with check (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy \"receipts delete own\" on storage.objects for delete to authenticated\n  using (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text);\n";
+function rcpFor(kind,pid){return (S.lrc||[]).filter(function(r){return r.kind===kind&&(kind==='loan'?r.loan_id===pid:r.parent_id===pid)})}
+function rcpBtn(kind,pid,big){if(!S.xOk)return '';var n=rcpFor(kind,pid).length;
+  return '<button class="'+(big?'btn':'linkbtn rcp-btn')+'" data-act="rcp" data-k="'+kind+'" data-id="'+esc(pid)+'" aria-label="Receipts'+(n?', '+n+' saved':'')+'">'+(big?'Receipts for the money you sent':'Receipts')+(n?' ('+n+')':'')+'</button>'}
+function rcpField(){if(!S.xOk)return '';return '<div class="field"><label for="rc-pend">Receipt or proof (optional)</label><input type="file" id="rc-pend" accept="image/*" multiple><small class="muted">A photo or screenshot. It is saved privately and only you can see it.</small></div>'}
+function rcpId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function rcpShrink(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){try{var m=1600,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    c.toBlob(function(b){URL.revokeObjectURL(u);b?res(b):rej(new Error('photo'))},'image/jpeg',0.82)}catch(e){URL.revokeObjectURL(u);rej(e)}};
+  im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('photo'))};im.src=u})}
+async function rcpUploadFiles(files,kind,pid,loanId){var ok=0,fail=0,why='';
+  for(var i=0;i<files.length;i++){var path=null;
+    try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
+      var blob=await rcpShrink(files[i]);path=S.session.user.id+'/'+loanId+'/'+rcpId()+'.jpg';
+      var up=await sb.storage.from('receipts').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+      try{var row=await insertRows('loan_receipts',[{loan_id:loanId,kind:kind,parent_id:kind==='loan'?null:pid,path:path}]);S.lrc=S.lrc.concat(row);ok++}
+      catch(e2){try{await sb.storage.from('receipts').remove([path])}catch(e3){}throw e2}}
+    catch(e){fail++;why=(e&&e.message)||'';if(why==='photo')why='That photo could not be read.'}}
+  return {ok:ok,fail:fail,why:why}}
+async function rcpUploadPending(kind,pid,loanId){var el=$('#rc-pend'),fl=el&&el.files?Array.prototype.slice.call(el.files):[];if(!fl.length||!S.xOk)return {ok:0,fail:0,why:''};return rcpUploadFiles(fl,kind,pid,loanId)}
+async function rcpPurge(filter){var rows=(S.lrc||[]).filter(filter);if(!rows.length)return;
+  for(var i=0;i<rows.length;i++)await deleteRow('loan_receipts',rows[i].id);
+  var gone={};rows.forEach(function(r){gone[r.id]=1});S.lrc=S.lrc.filter(function(r){return !gone[r.id]});
+  try{await sb.storage.from('receipts').remove(rows.map(function(r){return r.path}))}catch(e){}}
+function extrasBlock(l){var id=l.id,lent=l.direction==='lent';
+  if(!S.xOk)return '<div class="card" style="box-shadow:none"><h2>Extra charges and receipts</h2><p class="sm muted">These need one setup step in your database (about a minute).</p><div class="actions"><button class="btn primary" data-act="copy-sql2">Copy setup script</button><button class="btn" data-act="retry">I did it</button></div></div>';
+  var ex=S.lex.filter(function(x){return x.loan_id===id}).sort(function(a,b){return a.date<b.date?1:-1});
+  return '<div class="actions" style="margin:0 0 10px">'+rcpBtn('loan',id,true)+'</div><div class="card" style="box-shadow:none"><h2>Extra charges<button class="linkbtn" data-act="extra-add">Add</button></h2><div class="list">'+(ex.length?ex.map(function(x){return '<div class="row"><span class="r-main"><b>+ '+money(x.amount,base())+'</b><small>'+esc(fmtDay(x.date))+(x.note?' · '+esc(x.note):'')+'</small></span>'+rcpBtn('extra',x.id)+'<button class="icon-btn" data-act="extra-del" data-id="'+esc(x.id)+'" aria-label="Delete this extra charge">✕</button></div>'}).join(''):'<p class="muted sm">None. Use Add for a bank fee or any cost you want '+(lent?'them':'to')+' to cover.</p>')+'</div></div>'}
+function openExtraForm(){var id=S.form.loanId,l=S.loans.find(function(x){return x.id===id});if(!l)return;var lent=l.direction==='lent';S.form={loanId:id,extra:true};
+  showSheet('<h2>Add an extra charge</h2><p class="sm muted">This raises what '+(lent?'they owe you':'you owe')+'. It does not move any money in the app. If the bank took a fee from your account, record that as an expense separately.</p>'+
+   '<div class="field"><label for="x-amt">Amount ('+esc(base())+')</label><input type="text" id="x-amt" class="bigamt" inputmode="decimal"></div>'+
+   '<div class="field"><label for="x-date">Date</label><input type="date" id="x-date" value="'+today()+'"></div>'+
+   '<div class="field"><label for="x-note">What is it for? (optional)</label><input type="text" id="x-note" maxlength="120" placeholder="e.g. ADIB minimum balance fee"></div>'+rcpField()+
+   '<div class="err" id="x-err" role="alert"></div><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="extra-save">Save</button></div>')}
+async function saveExtra(){var id=S.form.loanId,err=$('#x-err'),amt=num($('#x-amt').value),date=$('#x-date').value,note=$('#x-note').value.trim()||null;
+  if(!(amt>0)){err.textContent='Enter the amount.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}
+  try{var x=(await insertRows('loan_extras',[{loan_id:id,amount:r2(amt),date:date,note:note}]))[0];S.lex=S.lex.concat(x);
+    var up=await rcpUploadPending('extra',x.id,id);render();openLoan(id);toast(up.fail?'Saved, but the photo was not added. Tap Receipts on the charge to try again.':'Extra charge added')}catch(e){err.textContent=friendly(e)}}
+async function delExtra(xid,btn){if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Sure?';return}var x=S.lex.find(function(r){return r.id===xid});if(!x)return;var l=S.loans.find(function(r){return r.id===x.loan_id});
+  if(l&&r2(loanTotal(l)-+x.amount)<loanPaid(l.id)-0.004){toast('Already paid back more than that. Delete the payment first.');return}
+  try{await rcpPurge(function(r){return r.kind==='extra'&&r.parent_id===xid});await deleteRow('loan_extras',xid);S.lex=S.lex.filter(function(r){return r.id!==xid});render();openLoan(x.loan_id)}catch(e){toast(friendly(e))}}
+var RCP_NAMES={loan:'the money you sent',payment:'this payment',extra:'this extra charge'};
+async function openRcp(kind,pid){var loanId=S.form&&S.form.loanId;S.form={loanId:loanId,rk:kind,rid:pid};var rows=rcpFor(kind,pid);
+  showSheet('<h2>Receipts</h2><p class="sm muted">For '+RCP_NAMES[kind]+'. Tap a photo to see it bigger.</p><div class="rcp-grid" id="rcp-grid">'+(rows.length?rows.map(function(r){return '<button class="rcp-th" data-act="rcp-view" data-id="'+esc(r.id)+'" aria-label="Open this receipt"><i></i></button>'}).join(''):'<p class="muted sm">No photos yet.</p>')+'</div>'+
+   '<div class="field"><label class="btn primary rcp-add" for="rc-add">Add photos</label><input type="file" id="rc-add" accept="image/*" multiple class="rcp-hide"></div><div class="err" id="rc-err" role="alert"></div><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(loanId)+'">Back</button></div>');
+  if(rows.length)rcpThumbs(rows)}
+async function rcpSigned(paths){try{var r=await sb.storage.from('receipts').createSignedUrls(paths,900);if(r.error)throw r.error;var o={};(r.data||[]).forEach(function(x){if(x&&x.signedUrl)o[x.path]=x.signedUrl});return o}catch(e){return {}}}
+async function rcpThumbs(rows){var o=await rcpSigned(rows.map(function(r){return r.path}));rows.forEach(function(r){var b=document.querySelector('.rcp-th[data-id="'+r.id+'"]');if(!b)return;
+  if(o[r.path]){b.innerHTML='<img alt="Receipt photo" src="'+esc(o[r.path])+'">'}else b.innerHTML='<span class="sm muted">Could not load</span>'})}
+async function rcpView(id){var r=(S.lrc||[]).find(function(x){return x.id===id});if(!r)return;var o=await rcpSigned([r.path]);var old=$('#rcp-ov');if(old)old.remove();
+  var d=document.createElement('div');d.id='rcp-ov';d.className='rcp-ov';d.setAttribute('role','dialog');d.setAttribute('aria-label','Receipt');
+  d.innerHTML=(o[r.path]?'<img alt="Receipt photo" src="'+esc(o[r.path])+'">':'<p style="color:#fff">The photo could not be loaded. Check your internet.</p>')+'<div class="rcp-bar"><button class="btn" data-act="rcp-close">Close</button><button class="btn danger" data-act="rcp-del" data-id="'+esc(id)+'">Delete photo</button></div>';
+  document.body.appendChild(d)}
+function rcpClose(){var o=$('#rcp-ov');if(o)o.remove()}
+async function rcpDel(id,btn){if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap again to delete';return}
+  try{await rcpPurge(function(r){return r.id===id});rcpClose();var f=S.form;if(f&&f.rk)openRcp(f.rk,f.rid);else render()}catch(e){toast(friendly(e))}}
+document.addEventListener('change',async function(e){var t=e.target;if(!t||t.id!=='rc-add')return;var f=S.form;if(!f||!f.rk)return;var fl=Array.prototype.slice.call(t.files||[]);if(!fl.length)return;
+  var err=$('#rc-err');if(err)err.textContent='Adding…';var r=await rcpUploadFiles(fl,f.rk,f.rid,f.loanId);
+  if(r.fail){var m=/bucket/i.test(r.why)?'Photo storage is not set up yet. Run the setup script again.':(/offline|network|fetch/i.test(r.why)?'No connection. Try again when you are online.':(r.why&&r.why.length<80?r.why:'The photo could not be added.'));toast((r.ok?r.ok+' added. ':'')+m)}
+  openRcp(f.rk,f.rid)});
+function copySql2(){var done=function(){toast('Copied. Now paste it in Supabase.')},fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="10" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(EXTRAS_SQL)+'</textarea><button class="btn" data-act="close">Close</button>');var t=$('#sqlbox');if(t){t.focus();t.select()}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(EXTRAS_SQL).then(done,fb);else fb()}
+Object.assign(ACT,{'extra-add':function(){openExtraForm()},'extra-save':function(){saveExtra()},'extra-del':function(t){delExtra(t.dataset.id,t)},
+  rcp:function(t){openRcp(t.dataset.k,t.dataset.id)},'rcp-view':function(t){rcpView(t.dataset.id)},'rcp-close':function(){rcpClose()},'rcp-del':function(t){rcpDel(t.dataset.id,t)},'copy-sql2':function(){copySql2()}});

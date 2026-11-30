@@ -22,7 +22,7 @@ const bp=dir+'out/bk.json';await dl.saveAs(bp);const bj=JSON.parse(fs.readFileSy
 await p.waitForTimeout(200);t=await txt();ok(/Last backup:.*\(today\)/.test(t),'last backup date shown');
 // ---- health check
 await rd(p,'before-health');await p.click('[data-act=health]');await p.waitForSelector('#sheet .hc-s');await rd(p,'after-health');t=await txt('#sheet');
-ok(/Connection to your database/.test(t)&&/All 16 can be read/.test(t)&&/Reachable and answering/.test(t),'health: connection, tables, function: '+t.replace(/\s+/g,' ').slice(0,300));
+ok(/Connection to your database/.test(t)&&/All 18 can be read/.test(t)&&/Reachable and answering/.test(t),'health: connection, tables, function: '+t.replace(/\s+/g,' ').slice(0,300));
 ok(/Last backup/.test(t),'health shows backup');
 await p.click('#sheet [data-act=close]');
 await p.evaluate(()=>{window.__noPush=true});await p.click('[data-act=health]');await p.waitForSelector('#sheet .hc-s');t=await txt('#sheet');ok(/Missing tables/.test(t)&&/push_prefs/.test(t),'health names missing tables');await p.evaluate(()=>{window.__noPush=false});await p.click('#sheet [data-act=close]');

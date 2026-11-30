@@ -1,5 +1,5 @@
 window.supabase={createClient:function(){
-  var db={settings:[],accounts:[],categories:[],transactions:[],investments:[],assets:[],liabilities:[],net_worth_snapshots:[],funds:[],fund_moves:[],budgets:[],salary_split:[],loans:[],loan_payments:[],recurring:[],push_prefs:[],push_subscriptions:[]};var session=null;var uid='user-1';if(window.__preMeta)session={user:{id:uid,email:'a@b.c',user_metadata:window.__preMeta}};
+  var db={settings:[],accounts:[],categories:[],transactions:[],investments:[],assets:[],liabilities:[],net_worth_snapshots:[],funds:[],fund_moves:[],budgets:[],salary_split:[],loans:[],loan_payments:[],loan_extras:[],loan_receipts:[],recurring:[],push_prefs:[],push_subscriptions:[]};var session=null;var uid='user-1';if(window.__preMeta)session={user:{id:uid,email:'a@b.c',user_metadata:window.__preMeta}};
   var uuid=function(){return crypto.randomUUID()};
   window.__db=db;
   function Q(t){this.t=t;this.op='select';this.f=[];this.rg=null}
@@ -17,6 +17,7 @@ window.supabase={createClient:function(){
     var t=this.t,rows=db[t],self=this;
     if(window.__netdown)return {data:null,error:{message:'Failed to fetch'}};
     if(window.__noPush&&(t==='push_prefs'||t==='push_subscriptions'))return {data:null,error:{message:'relation does not exist',code:'42P01'}};
+    if(window.__noExtras&&(t==='loan_extras'||t==='loan_receipts')&&this.op==='select')return {data:null,error:{message:'relation does not exist',code:'42P01'}};
     if(window.__noLoans&&(t==='loans'||t==='loan_payments')&&this.op==='select')return {data:null,error:{message:'relation does not exist',code:'42P01'}};
     if(window.__failSelect&&this.op==='select')return {data:null,error:{message:'permission denied for table accounts',code:'42501'}};
     if(window.__fail&&this.op!=='select')return {data:null,error:{message:'Failed to fetch'}};
@@ -51,5 +52,9 @@ window.supabase={createClient:function(){
       signOut:function(){session=null;return Promise.resolve({})},
       resetPasswordForEmail:function(e,o){window.__reset={e:e,o:o};return Promise.resolve({data:{},error:null})},
       updateUser:function(u){if(!session)return Promise.resolve({data:{},error:{message:'no session'}});if(u.password){window.__pw=u.password;window.__good=u.password}if(u.data){session.user.user_metadata=Object.assign({},session.user.user_metadata||{},u.data)}return Promise.resolve({data:{user:session.user},error:null})}},
+    storage:{from:function(b){return {
+      upload:function(p,blob,o){if(window.__noBucket)return Promise.resolve({data:null,error:{message:'Bucket not found'}});window.__files=window.__files||{};window.__files[p]=blob.size;return Promise.resolve({data:{path:p},error:null})},
+      remove:function(ps){window.__files=window.__files||{};(ps||[]).forEach(function(p){delete window.__files[p]});return Promise.resolve({data:[],error:null})},
+      createSignedUrls:function(ps){return Promise.resolve({data:ps.map(function(p){return {path:p,signedUrl:'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs='}}),error:null})}}}},
     from:function(t){return new Q(t)}}
 }};

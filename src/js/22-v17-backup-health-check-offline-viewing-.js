@@ -5,7 +5,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function daysSince(d){if(!d)return null;return Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/86400000)}
 function niceDate(d){var p=d.slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
 function backupText(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;
-  return JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,recurring:S.recs},null,2)}
+  return JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,loan_extras:S.lex,loan_receipts:S.lrc,recurring:S.recs},null,2)}
 function b64e(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function b64d(s){var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 async function bkKey(pw,salt,it){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -55,7 +55,7 @@ function idbOpen(){return new Promise(function(res,rej){if(!window.indexedDB){re
 function idbGet(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function idbSet(k,v){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
 function idbDel(k){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
-function snapData(){return {uid:S.session&&S.session.user&&S.session.user.id,email:S.session&&S.session.user&&S.session.user.email||'',saved_at:new Date().toISOString(),n:S.tx.length,d:{settings:S.settings,accounts:S.accounts,cats:S.cats,tx:S.tx,invs:S.invs,assets:S.assets,debts:S.debts,snaps:S.snaps,funds:S.funds,fmoves:S.fmoves,budgets:S.budgets,splits:S.splits,loans:S.loans,lpay:S.lpay,recs:S.recs,loansOk:S.loansOk,recsOk:S.recsOk}}}
+function snapData(){return {uid:S.session&&S.session.user&&S.session.user.id,email:S.session&&S.session.user&&S.session.user.email||'',saved_at:new Date().toISOString(),n:S.tx.length,d:{settings:S.settings,accounts:S.accounts,cats:S.cats,tx:S.tx,invs:S.invs,assets:S.assets,debts:S.debts,snaps:S.snaps,funds:S.funds,fmoves:S.fmoves,budgets:S.budgets,splits:S.splits,loans:S.loans,lpay:S.lpay,lex:S.lex,lrc:S.lrc,xOk:S.xOk,recs:S.recs,loansOk:S.loansOk,recsOk:S.recsOk}}}
 var snapTimer=null;
 async function offDerive(pin,saltB64){var enc=new TextEncoder();var base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(saltB64),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -67,7 +67,7 @@ async function decSnap(sn,pin){var key=await offDerive(pin,sn.enc.salt);var pt=a
 function saveSnap(now){if(S.offline||!S.ready||!S.session)return;clearTimeout(snapTimer);var go=function(){if(S.offline)return;
   var sd=snapData(),pr;if(S.settings&&S.settings.pin_hash){if(!S.offKey)return;pr=encSnap(sd)}else pr=Promise.resolve(sd);
   pr.then(function(x){return idbSet('snap',x)}).catch(function(e){try{console.warn('offline copy not saved',e&&e.name,e&&e.message)}catch(x){}})};if(now)go();else snapTimer=setTimeout(go,1500)}
-function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.cats=d.cats;S.tx=d.tx;S.invs=d.invs;S.assets=d.assets;S.debts=d.debts;S.snaps=d.snaps;S.funds=d.funds;S.fmoves=d.fmoves;S.budgets=d.budgets;S.splits=d.splits;S.loans=d.loans;S.lpay=d.lpay;S.recs=d.recs;S.loansOk=d.loansOk;S.recsOk=d.recsOk;S.offline=true;S.snapAt=sn.saved_at}
+function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.cats=d.cats;S.tx=d.tx;S.invs=d.invs;S.assets=d.assets;S.debts=d.debts;S.snaps=d.snaps;S.funds=d.funds;S.fmoves=d.fmoves;S.budgets=d.budgets;S.splits=d.splits;S.loans=d.loans;S.lpay=d.lpay;S.lex=d.lex||[];S.lrc=d.lrc||[];S.xOk=d.xOk!==false&&!!d.lex;S.recs=d.recs;S.loansOk=d.loansOk;S.recsOk=d.recsOk;S.offline=true;S.snapAt=sn.saved_at}
 function isNetErr(e){var m=(e&&e.message)||'';return navigator.onLine===false||/Failed to fetch|NetworkError|Load failed|network/i.test(m)}
 async function offlineStart(e){
   if(!isNetErr(e))return false;
@@ -92,7 +92,7 @@ async function runHealth(){
   else{
     var t0=Date.now();
     try{var r=await sb.from('settings').select('user_id').range(0,0);if(r.error)throw r.error;add('ok','Connection to your database','Working ('+(Date.now()-t0)+' ms).')}catch(e){add('bad','Connection to your database',friendly(e))}
-    var tabs=['accounts','categories','transactions','funds','fund_moves','budgets','recurring','loans','loan_payments','investments','assets','liabilities','net_worth_snapshots','salary_split','push_prefs','push_subscriptions'],bad=[],miss=[];
+    var tabs=['accounts','categories','transactions','funds','fund_moves','budgets','recurring','loans','loan_payments','loan_extras','loan_receipts','investments','assets','liabilities','net_worth_snapshots','salary_split','push_prefs','push_subscriptions'],bad=[],miss=[];
     await Promise.all(tabs.map(async function(t){try{var q=await sb.from(t).select('id').range(0,0);if(q.error){(q.error.code==='42P01'?miss:bad).push(t)}}catch(e){bad.push(t)}}));
     if(!bad.length&&!miss.length)add('ok','Your data tables','All '+tabs.length+' can be read.');
     else{if(miss.length)add('bad','Missing tables',miss.join(', ')+'. The setup script for these has not been run.');if(bad.length)add('bad','Tables that cannot be read',bad.join(', ')+'. This is usually a permission problem in Supabase.')}}
@@ -180,7 +180,7 @@ function paceCard(a){
   return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,base(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,base(),0)+'</b>.</p></div>'}
 function rpExtra(a,rp,st,pv){return (rp==='month'?paceCard(a):'')+compareCard(st,pv,rp)+weekdayCard(st)+trendCard()}
 var ZACT2={'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
-if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.lockNow=lockNow;window.__testHooks.snap=function(){return idbSet('snap',snapData())};window.__testHooks.ms=function(){return monthStats(today().slice(0,7))}}
+if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.peek=function(){return {cash:freeMoney(),f1:fundBal('f1'),f2:fundBal('f2'),sql:EXTRAS_SQL,backup:backupText()}};window.__testHooks.lockNow=lockNow;window.__testHooks.snap=function(){return idbSet('snap',snapData())};window.__testHooks.ms=function(){return monthStats(today().slice(0,7))}}
 
 Object.assign(ACT,ZACT);Object.assign(ACT,ZACT2);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
 document.addEventListener('click',function(e){

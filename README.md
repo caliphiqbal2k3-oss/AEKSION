@@ -13,7 +13,7 @@ Open the app, then Settings → "Check for updates" to get a new version.
 | `tools/split.js` | One-time helper that split the old single file into parts. |
 | `tools/check.js` | Safety check: syntax, duplicate functions, build up to date. Run before every push. |
 | `tests/` | Browser tests (Playwright) with a pretend Supabase. `node tests/run-all.js` runs them all. |
-| `database/` | SQL to set up Supabase, run in order 01, 02, 03, 04 once in the SQL Editor. |
+| `database/` | SQL to set up Supabase, run in order 01, 02, 03, 04, 05 once in the SQL Editor. 05 (extra charges and receipt photos) is optional: the app works without it, with those two features switched off. |
 | `supabase/functions/send-reminders` | The reminder / backup-push Edge Function. |
 | `sw.js`, `manifest.webmanifest`, icons | Offline support and "Add to Home Screen". |
 

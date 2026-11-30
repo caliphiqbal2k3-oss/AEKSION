@@ -27,6 +27,6 @@ function showLogin(msg){
       if(r.error){$('#lerr').textContent='That email or password is not right.';b.disabled=false;b.textContent='Sign in';return}
       S.session=r.data.session;await startApp()}
     catch(x){$('#lerr').textContent=friendly(x);b.disabled=false;b.textContent='Sign in'}})}
-async function signOut(){try{await idbDel('snap')}catch(e){}S.offline=false;try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.recs=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
+async function signOut(){try{await idbDel('snap')}catch(e){}S.offline=false;try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.lex=[];S.lrc=[];S.recs=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
 
 

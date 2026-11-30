@@ -30,3 +30,19 @@ html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padd
 .ls-row label small{font-weight:400;color:var(--muted);font-size:12px}
 .ls-row input{width:110px;flex:none;text-align:right}
 .ls-sum{margin:6px 0 10px;font-weight:600}.ls-sum.ok{color:var(--accent)}.ls-sum.bad{color:var(--warn)}
+/* v37: receipts on loans */
+.rcp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.rcp-grid>p{grid-column:1/-1}
+.rcp-th{aspect-ratio:3/4;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rcp-th i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--chS);animation:rcpspin .8s linear infinite}
+.rcp-th img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes rcpspin{to{transform:rotate(360deg)}}
+.rcp-hide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.rcp-btn{white-space:nowrap}
+.rcp-ov{position:fixed;inset:0;z-index:60;background:rgba(5,12,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.rcp-ov img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:8px}
+.rcp-bar{display:flex;gap:10px;margin-top:12px}
+.rcp-add{display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:600;cursor:pointer;width:100%}
+/* v38: people */
+.chips{margin-top:6px}.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
