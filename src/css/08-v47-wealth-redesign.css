@@ -120,3 +120,4 @@
 .card .ctitle h3{font-size:19px}
 .invhero{padding:16px 18px 18px!important}
 .invhero .grow{top:6px!important;height:85%!important}
+.card.allow.tap{cursor:pointer}
