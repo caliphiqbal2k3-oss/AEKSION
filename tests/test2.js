@@ -26,7 +26,7 @@ async function setup(p,bal){await p.fill('#em','a@b.c');await p.fill('#pw','good
   await p.click('[data-act=inv-add]');await p.fill('#i-name','US ETF');await p.selectOption('#i-type','etf');await p.fill('#i-plat','Broker A');await p.fill('#i-qty','10');await p.fill('#i-bp','100');await p.fill('#i-fees','5');await p.fill('#i-cp','120');
   ok((await p.txt('#i-prev')).includes('Total paid AED 1,005.00')&&(await p.txt('#i-prev')).includes('Worth today AED 1,200.00'),'live preview of paid and worth');
   await p.click('[data-act=inv-save]');await p.waitForTimeout(200);
-  let h=await p.txt('.hero');ok(h.includes('AED 1,200')&&h.includes('+AED 195'),'existing holding: worth 1,200, gain 195: '+h.replace(/\s+/g,' '));
+  let h=await p.txt('.hero')+' '+await p.txt('.kp3');ok(h.includes('AED 1,200')&&h.includes('+AED 195'),'existing holding: worth 1,200, gain 195: '+h.replace(/\s+/g,' '));
   ok((await nw()).includes('AED 11,200'),'net worth includes holding at today\'s value');
   ok((await accTxt()).includes('AED 10,000.00'),'existing holding does not touch account balance');
   // buy now

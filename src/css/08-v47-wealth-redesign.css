@@ -118,3 +118,5 @@
 .ibtn{white-space:nowrap;font-size:15px;padding:0 10px;gap:6px}
 .invhero .grow{top:10px!important;bottom:auto!important;height:58%!important;width:42%!important}
 .card .ctitle h3{font-size:19px}
+.invhero{padding:16px 18px 18px!important}
+.invhero .grow{top:6px!important;height:85%!important}
