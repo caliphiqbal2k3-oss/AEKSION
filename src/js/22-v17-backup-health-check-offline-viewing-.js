@@ -12,7 +12,9 @@ async function bkKey(pw,salt,it){var km=await crypto.subtle.importKey('raw',new 
 async function bkEncrypt(txt,pw){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=200000,k=await bkKey(pw,salt,it),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(txt));
   return JSON.stringify({app:'finance-control-centre',encrypted:true,v:1,kdf:'PBKDF2-SHA256',iterations:it,salt:b64e(salt),iv:b64e(iv),data:b64e(new Uint8Array(ct))})}
 async function bkDecrypt(o,pw){var k=await bkKey(pw,b64d(o.salt),o.iterations),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},k,b64d(o.data));return new TextDecoder().decode(pt)}
-function bkMark(){var t=today();lsSet(LB_KEY,t);try{if(S.session&&!S.offline)sb.from('push_prefs').update({last_backup:t}).eq('user_id',S.session.user.id).then(function(){},function(){})}catch(e){}}
+function bkMark(){var t=today();lsSet(LB_KEY,t);try{if(S.session&&!S.offline){var uid=S.session.user.id;sb.from('push_prefs').update({last_backup:t}).eq('user_id',uid).select().then(function(r){if(!r.error&&(!r.data||!r.data.length))sb.from('push_prefs').upsert({user_id:uid,last_backup:t}).then(function(){},function(){})},function(){})}}catch(e){}}
+async function bkPull(){/* other devices: learn the last backup day from the server, so the banner clears everywhere */
+  if(!S.session||S.offline)return;try{var r=await sb.from('push_prefs').select('last_backup').eq('user_id',S.session.user.id);if(r.error||!r.data||!r.data[0])return;var sv=r.data[0].last_backup,lb=lsGet(LB_KEY);if(sv&&/^\d{4}-\d{2}-\d{2}$/.test(sv)&&(!lb||sv>lb)){lsSet(LB_KEY,sv);render()}}catch(e){}}
 function bkDone(msg){bkMark();closeSheet();toast(msg);render()}
 function openBackup(){if(S.offline){toast('You are offline. Try again when you have internet.');return}
   showSheet('<h2>Back up now</h2><p class="sm muted">Choose a backup password. The file is scrambled with it, so nobody who opens it in Files can read your money.</p>'+
@@ -199,9 +201,30 @@ document.addEventListener('input',function(e){var t=e.target;
   else if(t.id==='sp-amt')splitCalc();
   else if(t.dataset&&t.dataset.chg==='rec')recCalc(t.dataset.id);
   else if(t.closest&&t.closest('[data-prev]'))prevCalc(t.closest('[data-prev]').dataset.prev)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet();
-  var lk=$('#lock');if(lk&&!lk.hidden){if(/^[0-9]$/.test(e.key)){pinKey(e.key);e.preventDefault()}else if(e.key==='Backspace'){pinKey('back');e.preventDefault()}else if(e.key==='Enter'){pinKey('go');e.preventDefault()}return}
-  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.tagName==='INPUT'&&e.target.closest&&e.target.closest('#sheet')){var sv=document.querySelector('#sheet [data-act="save-tx"]');if(sv&&!sv.disabled&&e.target.closest('#sheet').contains(sv)){e.preventDefault();saveTx()}}});
+document.addEventListener('keydown',function(e){var k=e.key,t=e.target,tag=t&&t.tagName,sh=$('#sheet'),open=!$('#scrim').hidden;
+  if(k==='Escape'&&open){closeSheet();return}
+  var lk=$('#lock');if(lk&&!lk.hidden){if(/^[0-9]$/.test(k)){pinKey(k);e.preventDefault()}else if(k==='Backspace'){pinKey('back');e.preventDefault()}else if(k==='Enter'){pinKey('go');e.preventDefault()}return}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  var typing=tag==='TEXTAREA'||(tag==='INPUT'&&!/^(button|checkbox|radio|submit)$/.test(t.type||''));
+  var FOC='input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[href]';
+  var vis=function(x){return x.offsetParent!==null||x===document.activeElement};
+  /* Tab stays inside an open sheet */
+  if(open&&k==='Tab'&&sh){var fl=[].filter.call(sh.querySelectorAll(FOC),vis);if(fl.length){var i0=fl.indexOf(t);if(e.shiftKey&&(i0<=0)){fl[fl.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&(i0===fl.length-1||i0<0&&!sh.contains(t))){fl[0].focus();e.preventDefault()}}return}
+  /* Enter in a text box presses the sheet's main button */
+  if(k==='Enter'&&!e.shiftKey&&open&&sh&&sh.contains(t)&&tag==='INPUT'&&typing){var bs=[].filter.call(sh.querySelectorAll('.savebar .btn.primary[data-act],.actions .btn.primary[data-act]'),function(x){return !x.disabled});var bt=bs[bs.length-1];if(bt){e.preventDefault();bt.click();return}}
+  if(!/^Arrow(Left|Right|Up|Down)$/.test(k))return;
+  /* arrows inside a row of choices (Expense / Income / Transfer, Funds / Budgets ...) */
+  var sg=t&&t.closest&&t.closest('.seg');
+  if(sg&&tag==='BUTTON'&&(k==='ArrowLeft'||k==='ArrowRight')){var bb=[].filter.call(sg.querySelectorAll('button'),vis),ix=bb.indexOf(t),nx=bb[ix+(k==='ArrowRight'?1:-1)];if(nx){e.preventDefault();var scope=open&&sh.contains(sg)?sh:document,sgs=[].slice.call(scope.querySelectorAll('.seg')),si=sgs.indexOf(sg),ni=ix+(k==='ArrowRight'?1:-1);nx.click();setTimeout(function(){var g2=scope.querySelectorAll('.seg')[si],b2=g2&&[].filter.call(g2.querySelectorAll('button'),vis)[ni];if(b2)b2.focus()},60)}return}
+  /* inside a sheet: arrows move through the fields and buttons */
+  if(open&&sh&&sh.contains(t)){var ok=false;if(tag==='SELECT'||tag==='TEXTAREA')ok=false;else if(tag==='INPUT'&&/^(number|date|month|time|range)$/.test(t.type))ok=(k==='ArrowDown'||k==='ArrowUp')&&t.type!=='number';else if(tag==='INPUT')ok=(k==='ArrowDown'||k==='ArrowUp');else if(tag==='BUTTON')ok=true;
+    if(ok){var fl2=[].filter.call(sh.querySelectorAll(FOC),vis),j=fl2.indexOf(t),dn=(k==='ArrowDown'||k==='ArrowRight'),n2=fl2[j+(dn?1:-1)];if(n2){e.preventDefault();n2.focus();if(n2.select&&n2.tagName==='INPUT'&&/^(text|number|search|tel|email)$/.test(n2.type||'text'))try{n2.select()}catch(x){}}}return}
+  if(open||typing||tag==='SELECT')return;
+  /* the side or bottom bar: arrows switch screen */
+  var tb=t&&t.closest&&t.closest('.tabbar');if(tb&&tag==='BUTTON'){var tbs=[].filter.call(tb.querySelectorAll('button:not(.plus)'),vis),ti=tbs.indexOf(t);if(ti>=0){var d2=(k==='ArrowDown'||k==='ArrowRight')?1:-1,tn=tbs[ti+d2];if(tn){e.preventDefault();tn.click();setTimeout(function(){var t3=[].filter.call(document.querySelectorAll('.tabbar button:not(.plus)'),vis)[ti+d2];if(t3)t3.focus()},60)}}return}
+  /* left and right change the month where there is a month switcher */
+  if(k==='ArrowLeft'||k==='ArrowRight'){var sel=k==='ArrowLeft'?'[data-act="sm-prev"],[data-act="mprev"],[data-act="rprev"]':'[data-act="sm-next"],[data-act="mnext"],[data-act="rnext"]';var mb=[].filter.call(document.querySelectorAll(sel),function(x){return !x.disabled&&vis(x)})[0];if(mb){e.preventDefault();mb.click()}}
+});
 $('#scrim').addEventListener('click',function(e){if(e.target.id==='scrim')closeSheet()});
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
 boot();

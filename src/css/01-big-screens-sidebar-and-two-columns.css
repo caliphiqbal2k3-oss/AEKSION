@@ -78,3 +78,6 @@ body{background:var(--bg)}
 
 @media (min-width:768px){body.side .tabbar .plus,:root[data-theme="dark"] body.side .tabbar .plus{width:auto;height:auto;margin:0 0 12px;padding:12px 14px;border-radius:12px;justify-content:center;box-shadow:none}}
 .nwhero{align-items:stretch}.nwhero .stack{width:100%;align-self:stretch;flex:none}.nwhero .stack i{flex:none}.nwhero .legend{width:100%}
+
+@media (min-width:1000px){body.side .wrap>.note,body.side .wrap>.card.allow,body.side .wrap>.hero,body.side .wrap>.nudge{grid-column:1/-1}}
+body.side .tabbar button:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

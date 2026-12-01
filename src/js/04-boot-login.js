@@ -12,7 +12,7 @@ async function boot(){
   await startApp()}
 async function startApp(){
   $('#app').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  try{var t0=Date.now();await loadAll();S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600)}catch(e){if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
+  try{var t0=Date.now();await loadAll();S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
   render();checkUpdate(false);offerPin();registerSW()}
 function showLogin(msg){
