@@ -420,6 +420,9 @@ html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padd
 .nw-real{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.16);padding-top:10px;margin-top:2px}
 .nw-real>span{font-size:13px;opacity:.78}.nw-real>b{font-size:17px}
 .hero .nw-real{margin-top:10px}
+/* v57: income is one green everywhere */
+.chart rect[style*="--p2"]{fill:var(--accent)!important}
+.legend2 i[style*="--p2"]{background:var(--accent)!important}
 /* v47: Investments + Loans redesign */
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;flex:none;font-weight:700;letter-spacing:.02em;background:var(--surface2)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
@@ -568,7 +571,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-02.56';
+var APP_VERSION='2026-12-02.57';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -818,13 +821,13 @@ function chart6(n){n=n||6;
   var now=today().slice(0,7),data=[];for(var k=1-n;k<=0;k++){var m=shiftMonth(now,k),st=monthStats(m);data.push({m:m,inc:st.income,sp:st.spent})}
   var max=Math.max.apply(null,data.map(function(d){return Math.max(d.inc,d.sp)}).concat([1]));
   if(data.every(function(d){return d.inc===0&&d.sp===0}))return '<p class="muted sm">Your chart appears once you record some income and spending.</p>';
-  var mag=Math.pow(10,Math.floor(Math.log10(max))),unit=mag/2,top=Math.ceil(max/unit)*unit,W=340,H=180,pl=38,pb=24,pt=8,ph=H-pb-pt,gw=(W-pl)/n,bw=Math.min(16,gw*0.3);
+  var mag=Math.pow(10,Math.floor(Math.log10(max))),unit=mag/2,top=Math.ceil(max/unit)*unit,W=340,H=(data[0].m.slice(0,4)!==data[data.length-1].m.slice(0,4)?192:180),pl=38,pb=(H>180?36:24),pt=8,ph=H-pb-pt,gw=(W-pl)/n,bw=Math.min(16,gw*0.3);
   var yv=function(v){return pt+ph-v/top*ph},kf=function(v){return v>=1000?(Math.round(v/100)/10)+'k':String(v)},o='<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img" aria-label="Income and spending for the last '+n+' months">';
   [0,.5,1].forEach(function(f){var y=yv(top*f);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+kf(top*f)+'</text>'});
   data.forEach(function(d,i){var cx=pl+gw*i+gw/2,lab=new Date(+d.m.slice(0,4),+d.m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'short'});
     o+='<rect x="'+(cx-bw-1)+'" y="'+yv(d.inc)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(d.inc))+'" rx="3" style="fill:var(--p2)"><title>Income '+plain(d.inc,0)+'</title></rect>'+
        '<rect x="'+(cx+1)+'" y="'+yv(d.sp)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(d.sp))+'" rx="3" style="fill:var(--p1)"><title>Spent '+plain(d.sp,0)+'</title></rect>'+
-       '<text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" class="axis">'+lab+'</text>'});
+       '<text x="'+cx+'" y="'+(H-(H>180?19:7))+'" text-anchor="middle" class="axis">'+lab+'</text>'+(H>180&&(i===0||d.m.slice(5)==='01')?'<text x="'+cx+'" y="'+(H-5)+'" text-anchor="middle" class="axis" style="font-weight:700">'+d.m.slice(0,4)+'</text>':'')});
   return o+'</svg><div class="legend2"><span><i style="background:var(--p2)"></i>Income</span><span><i style="background:var(--p1)"></i>Spent</span></div>'}
 function donut(cats,total){
   var R=42,C=2*Math.PI*R,off=0,list=cats.slice(0,6),rest=cats.slice(6).reduce(function(s,x){return s+x.amount},0);if(rest>0)list=list.concat([{id:'other',amount:r2(rest)}]);
@@ -879,7 +882,7 @@ function vHome(){
   h+='<section class="hero cash">'+VIC.sw+'<div class="cs-top"><span class="tile">'+VIC.tile+'</span><div><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">'+VIC.inf+'</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div></div></div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+' "In all accounts" is the total money in every account, funds included.</p><div class="hero-sub"><div class="hs">'+VIC.tr+'<span><small>Spent today</small><b>'+money(daySpent(today()),base(),0)+'</b></span></div><i class="vl"></i><div class="hs">'+VIC.lay+'<span><small>In all accounts</small><b>'+money(tb.sum,base(),0)+'</b></span></div></div>'+(ub>0?'<div class="hero-sub bills"><span>Bills still due this month</span><b>'+money(ub,base(),0)+'</b></div>':'')+'</section>';
   h+='<button class="btn" data-act="afford" style="width:100%">Can I afford something?</button>';
   h+=homePlanBits()+homeBills();
-  var w0=worth(),seg=[['In accounts',Math.max(0,w0.cash),'var(--p1)'],['Investments',w0.inv,'var(--p2)'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)'],['Debts',w0.liab,'var(--bad)']],tot=Math.max(1,seg.reduce(function(a,x){return a+Math.max(0,x[1])},0));
+  var w0=worth(),seg=[['In accounts',Math.max(0,w0.cash),'var(--p1)'],['Investments',w0.inv,'#A3E635'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)'],['Debts',w0.liab,'var(--bad)']],tot=Math.max(1,seg.reduce(function(a,x){return a+Math.max(0,x[1])},0));
   h+='<button class="nwhero" data-act="wtab" data-v="networth">'+VIC.tsw+'<span class="eyebrow">Net worth</span><span class="hero-num" style="font-size:clamp(32px,9vw,44px)">'+moneyBig(w0.netWorth)+'</span><span class="hero-split"><span><small>Assets</small><b>'+moneyBig(w0.assets)+'</b></span><i class="vl"></i><span><small>Debts</small><b>'+moneyBig(w0.liab)+'</b></span></span>'+realLine(w0)+
     '<span class="stack" role="img" aria-label="Assets by type, and debts">'+seg.map(function(x){return '<i style="width:'+Math.max(0,x[1]/tot*100).toFixed(1)+'%;background:'+x[2]+'"></i>'}).join('')+'</span><span class="legend">'+seg.filter(function(x){return x[1]>0}).map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+plain(x[1],0)+'</span>'}).join('')+(w0.cash<0?'<span>Accounts are below zero ('+plain(w0.cash,0)+')</span>':'')+'</span></button>';
   h+=fcCard();
@@ -2336,7 +2339,7 @@ function openPerson(dir,key){var g=personGroups(dir).find(function(x){return x.k
   showSheet('<h2>'+esc(g.name)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':'You still owe')+'</span><div class="hero-num" style="font-size:36px">'+money(g.left,base())+'</div><p>'+g.loans.length+' loan'+(g.loans.length===1?'':'s')+' · '+(lent?'lent ':'borrowed ')+money(g.total,base())+' in total · paid back '+money(g.paid,base())+'</p></div>'+
    '<div class="card" style="box-shadow:none"><h2>Loans</h2><div class="list">'+ls.map(function(l){var left=loanLeft(l),di=dueInfo(l);
      return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(fmtDay(l.date))+' · '+money(l.amount,base())+'</b><small class="'+(left>0&&di.cls==='bad'?'neg':'')+'">'+(left>0?(left<loanTotal(l)?'Left '+money(left,base())+' · ':'')+esc(di.txt):'Paid back')+(l.note?' · '+esc(l.note):'')+'</small></span><span class="amt">'+money(left,base())+'</span></button>'}).join('')+'</div></div>'+
-   '<button class="btn primary" data-act="person-pay" data-dir="'+dir+'" data-key="'+esc(key)+'">'+(lent?'Record payment from '+esc(g.name):'Record payment to '+esc(g.name))+'</button><div class="actions"><button class="btn" data-act="person-add" data-dir="'+dir+'" data-key="'+esc(key)+'">Add another loan</button><button class="btn" data-act="person-rename" data-dir="'+dir+'" data-key="'+esc(key)+'">Rename person</button></div><button class="btn" data-act="close">Close</button>')}
+   '<button class="btn primary" data-act="person-pay" data-dir="'+dir+'" data-key="'+esc(key)+'">'+(lent?'Record payment from '+esc(g.name):'Record payment to '+esc(g.name))+'</button><div class="actions"><button class="btn" data-act="person-add" data-dir="'+dir+'" data-key="'+esc(key)+'">Add another loan</button><button class="btn" data-act="person-rename" data-dir="'+dir+'" data-key="'+esc(key)+'">Rename person</button></div>'+(lent&&g.left>0?'<button class="btn" data-act="person-stmt" data-key="'+esc(key)+'">Send statement (PDF)</button>':'')+'<button class="btn" data-act="close">Close</button>')}
 function openRename(dir,key){var g=personGroups(dir).find(function(x){return x.key===key});if(!g)return;S.form={pdir:dir,pkey:key,rename:true};
   showSheet('<h2>Rename person</h2><p class="sm muted">This changes the name on all '+g.loans.length+' loan'+(g.loans.length===1?'':'s')+' for '+esc(g.name)+'. Amounts, payments and receipts stay the same.</p><div class="field"><label for="rn-name">Name</label><input type="text" id="rn-name" maxlength="80" value="'+esc(g.name)+'"></div><div class="err" id="rn-err" role="alert"></div><div class="actions"><button class="btn" data-act="person" data-dir="'+dir+'" data-key="'+esc(key)+'">Cancel</button><button class="btn primary" data-act="rename-save">Save</button></div>');var i=$('#rn-name');if(i){i.focus();i.select()}}
 async function renameSave(){var f=S.form,err=$('#rn-err');if(!f||!f.rename)return;var dir=f.pdir,key=f.pkey,g=personGroups(dir).find(function(x){return x.key===key});if(!g)return;
@@ -2592,6 +2595,89 @@ async function saveProfile(){var v=($('#pf-name').value||'').trim().slice(0,40),
   catch(e){lsSet('fcc_name_'+u.id,v);u.user_metadata=Object.assign({},u.user_metadata||{},{name:v})}
   closeSheet();render();toast(v?'Saved':'Name removed')}
 Object.assign(ACT,{profile:function(){openProfile()},'profile-save':function(){saveProfile()}});
+/* v57: PDF statement for money lent to one person. Lists only the loans that still have something owed, with notes and payments. */
+function stmtData(key){
+  var g=personGroups('lent').find(function(x){return x.key===key});if(!g)return null;
+  var rows=g.loans.filter(function(l){return loanLeft(l)>0}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}).map(function(l){
+    var pays=S.lpay.filter(function(p){return p.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
+        ex=(S.lex||[]).filter(function(x){return x.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1});
+    return {date:l.date,note:l.note||'',amount:+l.amount,extras:ex,pays:pays,paid:loanPaid(l.id),total:loanTotal(l),left:loanLeft(l)}});
+  return {name:g.name,rows:rows,left:r2(rows.reduce(function(s,r){return s+r.left},0))}}
+function stmtWrap(ctx,text,maxW){
+  var out=[],para=String(text||'').split(/\n/);
+  para.forEach(function(p){var words=p.split(/\s+/).filter(Boolean),line='';
+    if(!words.length){out.push('');return}
+    words.forEach(function(w){
+      while(ctx.measureText(w).width>maxW){var cut=w.length;while(cut>1&&ctx.measureText(w.slice(0,cut)).width>maxW)cut--;if(line){out.push(line);line=''}out.push(w.slice(0,cut));w=w.slice(cut)}
+      var t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});
+    out.push(line)});
+  return out}
+function stmtPages(d){
+  var W=1240,H=1754,M=84,F='-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif',cur=base(),pages=[],c,x,y;
+  var col={d:M,n:M+210,a:800,p:970,l:W-M};
+  var fm=function(n){return money(n,cur)},fp=function(n){return plain(n,2)},fd=function(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+  var fresh=function(){c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(c);y=M};
+  var txt=function(t,px,py,f,color,align){x.font=f;x.fillStyle=color||'#10243B';x.textAlign=align||'left';x.fillText(t,px,py)};
+  var head=function(first){
+    if(first){
+      txt('Statement of money lent',M,y+34,'700 44px '+F,'#10243B');y+=62;
+      var by=(typeof profName==='function'?profName():'')||'';
+      txt('For: '+d.name,M,y+30,'600 30px '+F);y+=42;
+      if(by){txt('From: '+by,M,y+28,'400 28px '+F,'#4A5C72');y+=40}
+      txt('Date: '+fd(today()),M,y+28,'400 28px '+F,'#4A5C72');y+=56;
+      x.fillStyle='#EEF6F1';x.fillRect(M,y,W-2*M,110);
+      txt('Total still owed',M+28,y+44,'500 26px '+F,'#4A5C72');
+      txt(fm(d.left),M+28,y+92,'700 48px '+F,'#10243B');y+=146}
+    x.fillStyle='#10243B';x.fillRect(M,y,W-2*M,50);
+    txt('Date',col.d+14,y+34,'600 24px '+F,'#fff');txt('Details',col.n,y+34,'600 24px '+F,'#fff');
+    txt('Lent ('+cur+')',col.a,y+34,'600 24px '+F,'#fff','right');txt('Paid',col.p,y+34,'600 24px '+F,'#fff','right');txt('Still owed',col.l-14,y+34,'600 24px '+F,'#fff','right');y+=50};
+  fresh();head(true);
+  d.rows.forEach(function(r){
+    x.font='400 26px '+F;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-120),sub=[];
+    r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount)})});
+    r.pays.forEach(function(p){sub.push({t:'Paid back '+fd(p.date),v:'−'+fp(+p.amount)})});
+    var need=Math.max(1,lines.length)*36+sub.length*32+28;
+    if(y+need>H-M-60){fresh();head(false)}
+    var top=y;
+    txt(fd(r.date),col.d+14,y+36,'500 24px '+F);
+    x.font='400 26px '+F;lines.forEach(function(ln,i){txt(ln,col.n,y+36+i*36,'400 26px '+F,r.note?'#10243B':'#8A98AA')});
+    txt(fp(r.amount),col.a,y+36,'400 26px '+F,'#10243B','right');
+    txt(r.paid>0?fp(r.paid):'-',col.p,y+36,'400 26px '+F,'#10243B','right');
+    txt(fp(r.left),col.l-14,y+36,'700 26px '+F,'#10243B','right');
+    y+=Math.max(1,lines.length)*36+4;
+    sub.forEach(function(s){txt(s.t,col.n,y+28,'400 22px '+F,'#6B7C92');txt(s.v,col.l-14,y+28,'400 22px '+F,'#6B7C92','right');y+=32});
+    y+=16;x.fillStyle='#DCE4EC';x.fillRect(M,y,W-2*M,2);y+=10});
+  if(y+90>H-M-30){fresh()}
+  y+=14;txt('Total still owed',col.n,y+38,'600 28px '+F,'#10243B','left');txt(fm(d.left),col.l-14,y+38,'700 32px '+F,'#10243B','right');
+  pages.forEach(function(p,i){var cx=p.getContext('2d');cx.font='400 22px '+F;cx.fillStyle='#8A98AA';cx.textAlign='center';cx.fillText('Page '+(i+1)+' of '+pages.length,W/2,H-40)});
+  return pages}
+function stmtPdf(pages){
+  var enc=new TextEncoder(),parts=[],len=0,offs=[];
+  var push=function(a){var u=typeof a==='string'?enc.encode(a):a;parts.push(u);len+=u.length};
+  var n=pages.length,imgs=pages.map(function(c){var b=atob(c.toDataURL('image/jpeg',0.9).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u});
+  var obj=function(id,body){offs[id]=len;push(id+' 0 obj\n'+body+'\nendobj\n')};
+  push('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  var kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+  obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');
+  for(var k=0;k<n;k++){var pid=3+k*3,cid=pid+1,iid=pid+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
+    obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>');
+    obj(cid,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    offs[iid]=len;push(iid+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+pages[k].width+' /Height '+pages[k].height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+imgs[k].length+' >>\nstream\n');push(imgs[k]);push('\nendstream\nendobj\n')}
+  var xr=len,total=3+n*3;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(var j=1;j<total;j++)push(String(offs[j]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  var out=new Uint8Array(len),pos=0;parts.forEach(function(u){out.set(u,pos);pos+=u.length});
+  return new Blob([out],{type:'application/pdf'})}
+async function stmtMake(key){
+  var d=stmtData(key);if(!d||!d.rows.length){toast('Nothing is owed, so there is nothing to send');return}
+  var blob;try{blob=stmtPdf(stmtPages(d))}catch(e){toast('Could not make the PDF');return}
+  var fn='Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+today()+'.pdf';
+  try{var f=new File([blob],fn,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Statement for '+d.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast('Statement saved')}
+Object.assign(BACT,{'person-stmt':function(t){stmtMake(t.dataset.key)}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}

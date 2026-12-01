@@ -50,3 +50,6 @@ html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padd
 .nw-real{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.16);padding-top:10px;margin-top:2px}
 .nw-real>span{font-size:13px;opacity:.78}.nw-real>b{font-size:17px}
 .hero .nw-real{margin-top:10px}
+/* v57: income is one green everywhere */
+.chart rect[style*="--p2"]{fill:var(--accent)!important}
+.legend2 i[style*="--p2"]{background:var(--accent)!important}
