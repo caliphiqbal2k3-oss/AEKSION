@@ -23,7 +23,7 @@ const card=async()=>p.evaluate(()=>{const h=[...document.querySelectorAll('.card
 let c=await card();
 ok(c&&/Spent so far/.test(c)&&/500/.test(c)&&/400/.test(c),'spent 500 vs 400 last month by day 20 -> '+c);
 ok(/\+AED 100/.test(c),'+100 vs last month');
-ok(/750/.test(c)&&/150 over your allowance/i.test(c),'projection 750, 150 over allowance of 600');
+ok(/750/.test(c)&&/150(\.00)? over your allowance/i.test(c),'projection 750, 150 over allowance of 600');
 ok(new RegExp('Up most: '+names[0],'i').test(c)&&/\+AED 300/.test(c),'biggest rise is '+names[0]+' +300');
 ok(new RegExp('Down most: '+names[1],'i').test(c)&&/\u2212AED 200/.test(c),'biggest fall is '+names[1]+' -200');
 ok(/Last month: AED 400/.test(c)&&!/AED 900/.test(c),'Oct 25 spending (after day 20) not counted');

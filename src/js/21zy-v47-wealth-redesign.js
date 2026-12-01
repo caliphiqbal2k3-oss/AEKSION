@@ -21,7 +21,7 @@ function invScreen(){
   var h='<div class="actions"><button class="btn primary ibtn" data-act="inv-add">'+ico('plusc',22)+'Add investment</button>'+(open.length?'<button class="btn ibtn" data-act="prices-all">'+ico('refresh',20)+'Update prices</button>':'')+'</div>';
   if(!d.all.length)return h+'<div class="card"><h2>Your investments</h2><p class="muted">Nothing here yet. Tap Add investment and choose "I already own it". Enter what you paid and what it is worth today. Your account balances will not change.</p></div>';
   var pc=tc?tp/tc:0;
-  h+='<section class="hero invhero"><span class="eyebrow">Worth today</span><div class="hero-num">'+money(tv,base(),0)+'</div>'+growLine()+'</section>';
+  h+='<section class="hero invhero"><span class="eyebrow">Worth today</span><div class="hero-num">'+moneyBig(tv)+'</div>'+growLine()+'</section>';
   h+='<div class="three kp3"><div class="kpi"><span class="klab">'+ico('layers',17)+'<span>Invested</span></span><b>'+money(tc,base(),0)+'</b></div><div class="kpi"><span class="klab '+(tp<0?'neg':'pos')+'">'+ico(tp<0?'trendd':'trend',17)+'<span>Gain / loss</span></span><b class="'+(tp<0?'neg':'pos')+'">'+(tp<0?'−':'+')+money(Math.abs(tp),base(),0)+'</b><small class="'+(tp<0?'neg':'pos')+'">('+pctTxt(pc)+')</small></div><div class="kpi"><span class="klab">'+ico('db',17)+'<span>Dividends</span></span><b>'+money(td,base(),0)+'</b></div></div>';
   if(open.length){
     h+='<div class="card"><div class="ctitle"><h3>Holdings</h3>'+(open.length>4?'<button class="linkbtn" data-act="inv-all">View all ('+open.length+') &rsaquo;</button>':'')+'</div><div class="hlist">'+open.slice(0,4).map(hRow).join('')+'</div></div>';

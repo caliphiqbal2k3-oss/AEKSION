@@ -64,10 +64,10 @@ const mock=fs.readFileSync(dir+'mock.js','utf8');
  await addTx('expense',200,'Food','Shop3','Groceries');
  ok((await txt('#toast')).includes('over budget by AED 50'),'over-budget alert: '+await txt('#toast'));
  await p.click('[data-go=home]');ok((await txt('#budalert')).includes('over budget by AED 50'),'home alert');
- await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=budgets]');t=await txt();ok(t.includes('Over by AED 50')&&t.includes('AED 1,050 / AED 1,000'),'budget page shows overspend');
+ await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=budgets]');t=await txt();ok(t.includes('Over by AED 50.00')&&t.includes('AED 1,050.00 / AED 1,000.00'),'budget page shows overspend');
  // refund reduces
  await p.click('.plus');await p.click('[data-act=form-kind][data-v=income]');await p.click('[data-act=form-refund][data-v=true]');await p.fill('#f-amount','100');await p.click('[data-act=pick-cat]:has-text("Food")');await p.fill('#f-desc','Return');await p.click('#f-save');await sh(250);
- await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=budgets]');ok((await txt()).includes('AED 950 / AED 1,000'),'refund lowers budget spend');
+ await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=budgets]');ok((await txt()).includes('AED 950.00 / AED 1,000.00'),'refund lowers budget spend');
  await p.click('[data-act=bud]:has-text("Food")');await p.click('[data-act=bud-del]');await sh();ok((await p.evaluate(()=>window.__db.budgets.length))===0,'budget removed');
  // ---- emergency months
  await p.screenshot({path:dir+'out/dbg.png'});console.log('HTML',(await p.evaluate(()=>document.querySelector('.pagehead')&&document.querySelector('.pagehead').outerHTML)));await p.click('[data-go=settings]');await p.click('[data-act=cats]');await sh();

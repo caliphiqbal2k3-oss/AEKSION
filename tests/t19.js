@@ -32,11 +32,11 @@ const mn=await p.evaluate(()=>new Date().toLocaleDateString('en-GB',{month:'long
 await p.evaluate(m=>{const sp=window.__db.transactions.filter(x=>String(x.date).slice(0,7)===m&&x.kind==='expense'&&!x.is_adjustment&&!x.deleted_at).reduce((s,x)=>s+(+x.amount_base||+x.amount*(+x.rate||1)),0);window.__db.settings[0].allowance[m]=Math.max(1,Math.floor(sp/2))},m);await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt('.allow');ok(/\bover\b/.test(t)&&/exceeded your monthly allowance/.test(t),'over allowance shows over: '+t);
 ok((await p.locator('#cv-amt').count())===0,'no prompt for overspending the allowance');
 // new month: only an older month saved
-await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-10':2500}});await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt();ok(/New month/.test(t)&&/Use AED 2,500 again/.test(t),'new month offers last allowance: ');
+await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-10':2500}});await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt();ok(/New month/.test(t)&&/Use AED 2,500(\.00)? again/.test(t),'new month offers last allowance: ');
 await p.click('[data-act=allow-same]');await p.waitForTimeout(400);t=await txt('.allow');ok(/2,500/.test(t),'one tap reuses last allowance');
 ok(await p.evaluate(m=>window.__db.settings[0].allowance['2026-10'],m)===2500,'old month kept');
 // a different month on the clock
-await p.clock.setFixedTime(new Date('2027-01-02T09:00:00+04:00'));await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt();ok(/New month/.test(t)&&/Use AED 2,500 again/.test(t),'a new calendar month starts fresh and asks again');
+await p.clock.setFixedTime(new Date('2027-01-02T09:00:00+04:00'));await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt();ok(/New month/.test(t)&&/Use AED 2,500(\.00)? again/.test(t),'a new calendar month starts fresh and asks again');
 // cash in hand below zero note and the hero
 ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
 await p.screenshot({path:dir+'out/shot-v19-home.png'});

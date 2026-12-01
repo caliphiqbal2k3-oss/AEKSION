@@ -7,7 +7,7 @@ await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 await p.waitForTimeout(300);
 await p.click('.plus');await p.waitForSelector('#f-amount');
-if(!process.env.PH)ok(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='f-amount'),'amount box is focused on a laptop');
+if(!process.env.PH)ok(await p.evaluate(()=>!!document.activeElement.closest('.seg')&&/Expense/.test(document.activeElement.textContent)),'New entry starts on Expense on a laptop');
 await p.fill('#f-amount','99999999');await p.click('[data-act=save-tx]');
 ok(/too big/.test(await p.textContent('#f-err')),'huge amount is refused');
 await p.fill('#f-amount','10');await p.click('[data-act=save-tx]');

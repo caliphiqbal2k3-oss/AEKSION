@@ -15,6 +15,7 @@ var ACT={
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},
   archive:async function(t){var a=acc(t.dataset.id);try{var u=await updateRow('accounts',a.id,{archived:!a.archived});S.accounts=S.accounts.map(function(x){return x.id===a.id?u:x});closeSheet();render()}catch(e){toast(friendly(e))}},
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
+  bigfils:function(t){lsSet('fcc_whole',t.dataset.v);render()},
   textsize:function(t){try{localStorage.setItem('fcc-text',t.dataset.v)}catch(e){}applyText();render()},
   theme:function(t){try{localStorage.setItem('fcc-theme',t.dataset.v)}catch(e){}applyTheme();render()},
   'pin-set':function(){openPin()},'sw-open':function(){openSecret()},'sw-save':function(){saveSecret()},'pin-save':function(){savePin()},

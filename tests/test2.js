@@ -50,13 +50,13 @@ async function setup(p,bal){await p.fill('#em','a@b.c');await p.fill('#pw','good
   ok((await accTxt()).includes('AED 9,608.00'),'sale proceeds added to account');
   const invs=await p.evaluate(()=>window.__db.investments.filter(x=>x.name==='US ETF').map(x=>({q:x.quantity,s:x.status,f:x.fees})));
   ok(invs.length===2&&invs.some(x=>x.s==='open'&&x.q===6&&x.f===3)&&invs.some(x=>x.s==='sold'&&x.q===4&&x.f===2),'sale split into 6 held and 4 sold: '+JSON.stringify(invs));
-  await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=investments]');t=await p.txt();ok(t.includes('Sold')&&t.includes('+AED 156 made'),'sold list shows realised profit 156');
+  await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=investments]');t=await p.txt();ok(t.includes('Sold')&&t.includes('+AED 156.00 made'),'sold list shows realised profit 156');
   await p.click('[data-go=home]');k=await __three(p);ok(/Income \(AED\)\s+50/.test(k),'sale is not counted as income');
   // other asset and debt
   await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=networth]');await p.click('[data-act=simple][data-k=assets]');await p.fill('#x-name','Car');await p.fill('#x-amt','40000');await p.click('[data-act=simple-save]');await p.waitForTimeout(150);
   await p.click('[data-act=simple][data-k=liabilities]');await p.fill('#x-name','Car loan');await p.fill('#x-amt','24000');await p.fill('#x-pay','1500');await p.click('[data-act=simple-save]');await p.waitForTimeout(150);
   h=await p.txt('.hero');ok(h.includes('AED 27,388'),'net worth 27,388 = 9,608 + 780 + 1,000 + 40,000 - 24,000: '+h.replace(/\s+/g,' '));
-  ok((await p.txt()).includes('Pays AED 1,500 a month'),'debt monthly payment shown');
+  ok((await p.txt()).includes('Pays AED 1,500.00 a month'),'debt monthly payment shown');
   // snapshot
   await p.waitForTimeout(3200);const sn=await p.evaluate(()=>window.__db.net_worth_snapshots.map(s=>[s.month,s.net_worth,s.assets,s.liabilities]));
   ok(sn.length===1&&sn[0][1]===27388&&sn[0][2]===51388&&sn[0][3]===24000,'monthly snapshot saved once: '+JSON.stringify(sn));

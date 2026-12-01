@@ -50,7 +50,7 @@ await p.evaluate(()=>window.scrollTo(0,0));
 await p.click('[data-act=wtab][data-v=loans]');await p.waitForTimeout(250);
 const lt=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
 ok(/Owed to you/i.test(lt)&&/You owe/i.test(lt)&&/Net/i.test(lt),'3 summary cards');
-ok(/Paid\s*AED\s*400\s*of\s*AED\s*1,000\s*\(40\.0%\)/i.test(lt),'progress text 400 of 1,000 (40%)');
+ok(/Paid\s*AED\s*400(\.00)?\s*of\s*AED\s*1,000(\.00)?\s*\(40\.0%\)/i.test(lt),'progress text 400 of 1,000 (40%)');
 ok(/Do(es)? not owe|do not owe anyone/i.test(lt)&&await p.$('[data-act=loan-add-b]')!==null,'empty state + small Add a loan');
 ok(/Recent activity/i.test(lt)&&/Payment received from Ahmed/i.test(lt),'recent activity lists payment');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'loans: no sideways scroll');

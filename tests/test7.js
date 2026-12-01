@@ -40,7 +40,7 @@ await p.screenshot({path:dir+'out/shot-reports.png',fullPage:true});
 // move between funds
 await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=funds]');
 await p.click('[data-act=fund-add]');await p.fill('#fe-name','Emergency');await p.click('[data-act=fund-save]');await p.waitForTimeout(200);
-await p.click('[data-act=xfer-open]');await p.selectOption('#x-from',{label:'Travel (AED 700)'});await p.selectOption('#x-to',{index:1}).catch(()=>{});
+await p.click('[data-act=xfer-open]');await p.selectOption('#x-from',{label:'Travel (AED 700.00)'});await p.selectOption('#x-to',{index:1}).catch(()=>{});
 const tos=await p.evaluate(()=>[...document.querySelectorAll('#x-to option')].map(o=>o.textContent));
 await p.evaluate(()=>{const s=document.querySelector('#x-to');const o=[...s.options].find(x=>x.textContent.startsWith('Emergency'));s.value=o.value});
 await p.fill('#x-amt','300');await p.click('[data-act=xfer-save]');await p.waitForTimeout(300);

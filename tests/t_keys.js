@@ -54,7 +54,7 @@ await p.keyboard.press('Escape');
 await p.click('.tabbar button[data-go=home]');await p.waitForTimeout(300);
 await p.click('.plus');await p.waitForSelector('#f-amount');await p.waitForTimeout(150);
 const where=()=>p.evaluate(()=>{const a=document.activeElement;return (a.id||a.getAttribute('data-act')||a.tagName)+'|'+a.textContent.trim().slice(0,12)+'|'+(document.getElementById('sheet').contains(a)?'in':'OUT')});
-await p.keyboard.press('ArrowDown');let w=await where();ok(/^f-acct/.test(w),'Down: Amount -> Account ('+w+')');
+await p.focus('#f-amount');await p.keyboard.press('ArrowDown');let w=await where();ok(/^f-acct/.test(w),'Down: Amount -> Account ('+w+')');
 await p.keyboard.press('ArrowDown');w=await where();ok(/pick-cat/.test(w)&&/in$/.test(w),'Down: Account -> Category row ('+w+')');
 await p.keyboard.press('ArrowRight');const w2=await where();ok(/pick-cat/.test(w2)&&w2!==w,'Right moves along the categories ('+w2+')');
 await p.keyboard.press('Enter');await p.waitForTimeout(300);w=await where();ok(/pick-cat/.test(w)&&/in$/.test(w),'after Enter on a category the cursor stays on that category ('+w+')');
