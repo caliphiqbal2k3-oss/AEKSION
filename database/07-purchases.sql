@@ -15,6 +15,8 @@ create table if not exists public.investment_purchases (
 alter table public.investment_purchases enable row level security;
 drop policy if exists "owner only" on public.investment_purchases;
 create policy "owner only" on public.investment_purchases for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.investment_purchases to authenticated;
+notify pgrst, 'reload schema';
 create index if not exists investment_purchases_inv_idx on public.investment_purchases (user_id, investment_id);
 alter table public.investments drop constraint if exists investments_type_check;
 alter table public.investments add constraint investments_type_check check (type in ('stock','etf','fund','gold','sukuk','bond','realestate','other'));

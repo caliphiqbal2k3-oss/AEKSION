@@ -22,10 +22,10 @@ await p.evaluate(()=>{window.__db.loan_payments.push({id:'pz1',user_id:'user-1',
 await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(600);
 await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=loans]');await p.waitForTimeout(300);
 let t=await txt(p);
-const rows=await p.evaluate(()=>[...document.querySelectorAll('.card .row')].map(r=>r.innerText.replace(/\s+/g,' ').trim()));
-ok(rows.some(r=>/Awais Ahmad 2 loans/.test(r)&&/1,418\.00/.test(r)),'three-loan person shows ONE line with 2 loans and total 1,418 -> '+rows.join(' | '));
-ok(rows.some(r=>/^Awais Ahamd/.test(r)&&/28\.00/.test(r)),'the misspelled name stays a separate single loan');
-ok(rows.some(r=>/^Bilal 2 loans/.test(r)&&/500\.00/.test(r)),'borrowed side groups too: Bilal 2 loans 500');
+const rows=await p.evaluate(()=>[...document.querySelectorAll('.card .row, .card .prow2')].map(r=>r.innerText.replace(/\s+/g,' ').trim()));
+ok(rows.some(r=>/Awais Ahmad/.test(r)&&/2 loans/.test(r)&&/1,418/.test(r)),'three-loan person shows ONE line with 2 loans and total 1,418 -> '+rows.join(' | '));
+ok(rows.some(r=>/Awais Ahamd/.test(r)&&/28/.test(r)),'the misspelled name stays a separate single loan');
+ok(rows.some(r=>/Bilal/.test(r)&&/2 loans/.test(r)&&/500/.test(r)),'borrowed side groups too: Bilal 2 loans 500');
 ok(rows.filter(r=>/^Zed/.test(r)).length===1&&rows.some(r=>/^Zed 2 loans/.test(r)&&/Paid/.test(r)),'finished loans of one person are one line');
 ok(rows.some(r=>/^Old/.test(r)&&/Paid/.test(r)),'single finished loan stays as before');
 await p.screenshot({path:dir+'out/v38-loans.png'});
@@ -59,7 +59,7 @@ await p.click('[data-act=l-dir][data-v=lent]');
 await p.fill('#l-person','awais   ahmad');await p.fill('#l-amt','10');await p.click('[data-act=loan-save]');await p.waitForTimeout(700);
 ok(await p.evaluate(()=>window.__db.loans.filter(l=>l.person==='Awais Ahmad').length===4&&!window.__db.loans.some(l=>/^awais\s+ahmad$/i.test(l.person)&&l.person!=='Awais Ahmad')),'typing the name in other letters/spaces still joins the same person');
 // rename the typo person (single loan) from its loan screen
-await p.click('.row[data-act=loan]:has-text("Awais Ahamd")');await p.waitForTimeout(300);
+await p.click('[data-act=loan]:has-text("Awais Ahamd")');await p.waitForTimeout(300);
 await p.click('#sheet [data-act=person-rename]');await p.waitForSelector('#rn-name');
 await p.fill('#rn-name','Awais Ahmad');await p.click('[data-act=rename-save]');await p.waitForTimeout(300);
 ok(/already a person called/.test(await p.evaluate(()=>document.querySelector('#rn-err').textContent)),'renaming into an existing name asks to confirm first');

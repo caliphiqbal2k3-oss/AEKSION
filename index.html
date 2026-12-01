@@ -399,6 +399,126 @@ html[data-text] .seg button{flex:1 0 auto;font-size:12.5px;padding-left:8px;padd
 .nw-real{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.16);padding-top:10px;margin-top:2px}
 .nw-real>span{font-size:13px;opacity:.78}.nw-real>b{font-size:17px}
 .hero .nw-real{margin-top:10px}
+/* v47: Investments + Loans redesign */
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;flex:none;font-weight:700;letter-spacing:.02em;background:var(--surface2)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.invhero{position:relative;overflow:hidden;min-height:150px}
+.invhero>*{position:relative;z-index:1}
+.invhero .grow{position:absolute;z-index:0;right:0;bottom:0;width:62%;height:70%;opacity:.9;pointer-events:none}
+.invhero .hl{font-size:15px;font-weight:600;margin-top:2px}
+.invhero .hl.good{color:#4fd6a0}.invhero .hl.bad{color:#ff8f86}
+.invhero .hl span{color:var(--hero-mute);font-weight:400;font-size:13px;margin-left:4px}
+.kp3 .kpi{border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.kp3 .kpi span{font-size:12px}
+.kp3 .kpi b{font-size:17px}
+.kic{display:inline-flex!important;width:32px;height:32px;border-radius:10px;background:var(--accent-soft);color:var(--accent)!important;align-items:center;justify-content:center;margin-bottom:6px}
+.kic.neg{background:var(--bad-soft);color:var(--bad)!important}
+.hlist{display:flex;flex-direction:column}
+.hrow,.prow,.frow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:inherit;font:inherit}
+.hlist>:last-child{border-bottom:0}
+.hrow:active,.prow:active,.frow:active{background:var(--surface2)}
+.hmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hmain b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmain small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hval{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;text-align:right;max-width:46%}
+.hval b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hval small{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hval small.pos{color:var(--accent)}.hval small.neg{color:var(--bad)}
+.hchev{color:var(--muted);display:inline-flex;flex:none}
+.brow{padding:8px 0}
+.btop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:14px}
+.bname{display:inline-flex;align-items:center;gap:8px;font-weight:500;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.bval{font-variant-numeric:tabular-nums;white-space:nowrap}.bval small{color:var(--muted);margin-left:4px}
+.brow .bar{height:8px;border-radius:99px;overflow:hidden;background:var(--surface2)}
+.brow .bar i{display:block;height:100%;border-radius:99px}
+.bar.thin{display:block;height:6px;border-radius:99px;overflow:hidden;background:var(--surface2);margin:5px 0 3px}
+.bar.thin i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bigbtn{width:100%;min-height:52px;font-size:16px;font-weight:600}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 0 4px;color:var(--muted)}
+.empty b{color:var(--ink);font-size:15px}
+.empty .btn{margin-top:6px;min-height:40px}
+.fic{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.fic.neg{background:var(--bad-soft);color:var(--bad)}
+.frow .hmain b{font-weight:500;white-space:normal}
+.logorow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lgbtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}
+.invhero .grow{width:100%!important;height:58%!important;left:0;right:0}
+.prow .hmain small{white-space:normal;overflow:visible}
+.prow .hval{max-width:34%}
+/* v47b: match the mockups */
+.invhero{min-height:0!important;padding:16px 18px 14px!important;gap:2px}
+.invhero .hero-num{font-size:clamp(30px,9vw,40px)}
+.invhero .grow{height:62%!important;opacity:.75}
+.kp3 .kpi{padding:12px 10px 11px}
+.klab{display:flex!important;align-items:center;gap:5px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.klab span{display:inline!important;color:inherit;font-size:11px;line-height:1.15}
+.klab.pos{color:var(--accent)}.klab.neg{color:var(--bad)}
+.kp3 .kpi b{font-size:16px;white-space:normal}
+.kp3 .kpi small{font-size:13px;font-weight:600}
+.kp3 .kpi small.pos{color:var(--accent)}.kp3 .kpi small.neg{color:var(--bad)}
+.lhead{display:flex;align-items:center;gap:14px;position:relative}
+.lhead h2{font-family:var(--font-body);font-weight:700;font-size:26px;line-height:1.1;margin:0}
+.lhead p{color:var(--muted);font-size:14px;margin:2px 0 0}
+.ltile{width:54px;height:54px;border-radius:16px;background:#ECE6FB;color:#7C4DDB;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lbars{margin-left:auto;display:inline-flex;align-items:flex-end;gap:5px;height:44px;opacity:.5}
+.lbars i{width:10px;background:var(--line);border-radius:4px 4px 2px 2px}
+.lbars i:nth-child(1){height:14px}.lbars i:nth-child(2){height:24px}.lbars i:nth-child(3){height:34px}.lbars i:nth-child(4){height:44px}
+.kp3.lk .kpi{border-top-width:4px;border-top-style:solid;border-radius:16px;padding:12px 10px}
+.kpi.lg{border-top-color:#3DAE73}.kpi.lb{border-top-color:#3B82F6}.kpi.lo{border-top-color:#E8A93A}
+.lg .klab{color:#2B9871}.lb .klab{color:#3B82F6}.lo .klab{color:#E8A93A}
+.lk .klab{margin-bottom:4px}
+.lk .kl{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.lk .kpi b{font-size:16px;color:var(--ink)}.lk .kpi b.pos{color:#1f7a4d}.lk .kpi b.neg{color:var(--bad)}
+.ctitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ctitle h3{font-size:19px;font-weight:700;margin:0;line-height:1.2}
+.ctot{font-size:13px;color:var(--muted);white-space:nowrap}.ctot b{font-weight:700;color:var(--accent)}
+.prow2{display:block;width:100%;padding:10px 0 12px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:inherit;font:inherit}
+.hlist>.prow2:last-child{border-bottom:0}
+.ptop{display:flex;align-items:center;gap:12px}
+.pamt{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.av.avg{background:var(--accent-soft);color:var(--accent)}.av.avb{background:#E1ECFC;color:#2F6FD0}
+.prow2 .bar.thin{height:9px;margin:10px 0 6px;background:var(--surface2)}
+.prow2 .bar.thin i{background:linear-gradient(90deg,#2B9871,#1d6b50)}
+.ptxt{display:block;color:var(--muted);font-size:13px}
+.empty{padding:6px 0 4px;gap:10px}.empty svg{color:#8A9BB4}.empty span{font-size:16px;color:var(--muted)}
+.btn.softadd{background:var(--accent-soft);border-color:transparent;color:#1f7a4d;font-weight:600;border-radius:14px;min-height:46px;padding:0 22px}
+.ftile{width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.ftile.neg{background:var(--bad-soft);color:var(--bad)}
+.fam{font-weight:700;font-size:16px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}.fam.pos{color:var(--accent)}.fam.neg{color:var(--bad)}
+.frow .hmain b{font-size:15px;font-weight:600}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ltile{background:#2b2350;color:#B9A0FF}:root:not([data-theme="light"]) .av.avb{background:#1d3358;color:#8DB8FF}:root:not([data-theme="light"]) .btn.softadd,:root:not([data-theme="light"]) .lk .kpi b.pos{color:#4fd6a0}}
+:root[data-theme="dark"] .ltile{background:#2b2350;color:#B9A0FF}:root[data-theme="dark"] .av.avb{background:#1d3358;color:#8DB8FF}:root[data-theme="dark"] .btn.softadd,:root[data-theme="dark"] .lk .kpi b.pos{color:#4fd6a0}
+.invhero .grow{position:absolute!important}
+.klab{font-size:10px;letter-spacing:.02em;gap:4px}.klab span{font-size:10px!important}
+.kp3 .kpi{padding:11px 9px 10px}
+.prow2 .hmain small{white-space:normal;overflow:visible}
+.lhead p{font-size:13px}.lhead h2{font-size:24px}
+.lbars{height:36px;gap:4px}.lbars i{width:8px}
+.invhero .grow{left:auto!important;right:0!important;width:48%!important;height:75%!important;opacity:.8}
+.invhero .grow{width:40%!important}
+/* v47c: second matching pass */
+.ibtn{display:flex;align-items:center;justify-content:center;gap:8px}
+.invhero .hl{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:4px;flex-wrap:wrap}
+.invhero .hl .inv{color:var(--hero-mute);font-weight:400}.invhero .hl .sepdot{color:var(--hero-mute);font-style:normal}
+.invhero .hl b.good{color:#4fd6a0}.invhero .hl b.bad{color:#ff8f86}
+.invhero .grow{width:46%!important;height:78%!important;opacity:.95!important}
+.kp3 .kpi{border-top:0!important}
+.card .ctitle h3{font-size:21px}
+.ich{display:flex;align-items:center;gap:10px}.ich svg{color:var(--muted)}
+.linkbtn{font-size:15px;font-weight:600}
+.av img{border-radius:0}
+.av:has(img){border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.brow{padding:6px 0 10px}
+.brow .btop{margin-bottom:6px}.bname{font-size:16px;font-weight:600}.bval{font-size:15px;color:var(--ink)}
+.bamt{display:block;margin-top:6px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.klab,.lk .kl{font-size:10px;letter-spacing:.01em}
+.lk .kl{white-space:nowrap}
+.prow2 .bar.thin,.prow2 .ptxt{margin-left:60px;width:calc(100% - 60px)}
+.prow2 .bar.thin{margin-top:8px}
+.ibtn{white-space:nowrap;font-size:15px;padding:0 10px;gap:6px}
+.invhero .grow{top:10px!important;bottom:auto!important;height:58%!important;width:42%!important}
+.card .ctitle h3{font-size:19px}
 </style>
 </head>
 <body>
@@ -424,7 +544,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-01.46';
+var APP_VERSION='2026-12-01.47';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -474,9 +594,9 @@ async function saveSettings(patch){
   var r=await sb.from('settings').upsert(row).select();if(r.error)throw r.error;
   S.settings=Object.assign({},S.settings||{},r.data[0])}
 async function loadAll(){
-  var res=await Promise.all([fetchAll('accounts'),fetchAll('categories'),fetchAll('transactions'),sb.from('settings').select('*'),fetchAll('investments'),fetchAll('assets'),fetchAll('liabilities'),fetchAll('net_worth_snapshots'),fetchAll('funds'),fetchAll('fund_moves'),fetchAll('budgets'),fetchAll('salary_split'),fetchAll('loans').catch(function(){return null}),fetchAll('loan_payments').catch(function(){return null}),fetchAll('recurring').catch(function(){return null}),fetchAll('loan_extras').catch(function(){return null}),fetchAll('loan_receipts').catch(function(){return null}),fetchAll('investment_purchases').catch(function(){return null})]);
+  var res=await Promise.all([fetchAll('accounts'),fetchAll('categories'),fetchAll('transactions'),sb.from('settings').select('*'),fetchAll('investments'),fetchAll('assets'),fetchAll('liabilities'),fetchAll('net_worth_snapshots'),fetchAll('funds'),fetchAll('fund_moves'),fetchAll('budgets'),fetchAll('salary_split'),fetchAll('loans').catch(function(){return null}),fetchAll('loan_payments').catch(function(){return null}),fetchAll('recurring').catch(function(){return null}),fetchAll('loan_extras').catch(function(){return null}),fetchAll('loan_receipts').catch(function(){return null}),fetchAll('investment_purchases').catch(function(){return null}),Promise.resolve((function(){var q=sb.from('investments').select('logo');return q.limit?q.limit(1):q})()).then(function(r){return !r.error}).catch(function(){return false})]);
   S.accounts=res[0].sort(function(a,b){return a.sort-b.sort||(a.created_at<b.created_at?-1:1)});S.cats=res[1];S.tx=res[2];
-  if(res[3].error)throw res[3].error;S.settings=res[3].data&&res[3].data[0]||null;S.invs=res[4];S.assets=res[5];S.debts=res[6];S.snaps=res[7];S.funds=res[8];S.fmoves=res[9];S.budgets=res[10];S.splits=res[11];S.loansOk=res[12]!==null&&res[13]!==null;S.loans=res[12]||[];S.lpay=res[13]||[];S.recsOk=res[14]!==null;S.recs=res[14]||[];S.xOk=res[15]!==null&&res[16]!==null&&S.loansOk;S.lex=res[15]||[];S.lrc=res[16]||[];S.purchOk=res[17]!==null&&res[17]!==undefined;S.purch=res[17]||[]}
+  if(res[3].error)throw res[3].error;S.settings=res[3].data&&res[3].data[0]||null;S.invs=res[4];S.assets=res[5];S.debts=res[6];S.snaps=res[7];S.funds=res[8];S.fmoves=res[9];S.budgets=res[10];S.splits=res[11];S.loansOk=res[12]!==null&&res[13]!==null;S.loans=res[12]||[];S.lpay=res[13]||[];S.recsOk=res[14]!==null;S.recs=res[14]||[];S.xOk=res[15]!==null&&res[16]!==null&&S.loansOk;S.lex=res[15]||[];S.lrc=res[16]||[];S.purchOk=res[17]!==null&&res[17]!==undefined;S.purch=res[17]||[];S.logoOk=res[18]===true}
 
 /* ---------- boot, login ---------- */
 async function boot(){
@@ -980,7 +1100,6 @@ function openDeleted(){
   showSheet('<h2>Recently deleted</h2>'+(d.length?'<div class="list">'+d.map(function(t){var a=acc(t.account_id);return '<div class="row"><span class="r-main"><b>'+esc(t.description||catLabel(t.category_id))+'</b><small>'+fmtDay(t.date)+' · '+money(t.amount,a?a.currency:base())+'</small></span><button class="chip" data-act="restore" data-id="'+esc(t.id)+'">Restore</button><button class="chip" data-act="purge" data-id="'+esc(t.id)+'">Delete forever</button></div>'}).join('')+'</div>':'<p class="muted">Nothing deleted.</p>')+'<button class="btn" data-act="close">Done</button>')}
 
 /* ---------- wealth: investments, other assets, debts, net worth ---------- */
-function coinIcon(z){return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" aria-hidden="true" style="flex:none"><circle cx="12" cy="13" r="9.5" fill="#9a6f1c" opacity=".35"/><circle cx="12" cy="12" r="10" fill="#e8b94a" stroke="#b98a2e" stroke-width="1.2"/><circle cx="12" cy="12" r="7.2" fill="#f6d67a" stroke="#c99a35" stroke-width="1"/><path d="M12 7.6v8.8M14.6 9.6c-.5-.9-1.5-1.3-2.6-1.3-1.5 0-2.6.7-2.6 1.9 0 2.6 5.4 1.2 5.4 3.8 0 1.2-1.2 1.9-2.8 1.9-1.2 0-2.2-.5-2.8-1.4" fill="none" stroke="#8a6414" stroke-width="1.5" stroke-linecap="round"/><path d="M6.6 8.4a6.6 6.6 0 0 1 3.2-2.8" fill="none" stroke="#fff6d6" stroke-width="1.3" stroke-linecap="round" opacity=".9"/></svg>'}
 var TYPES={stock:'Stock',etf:'ETF',fund:'Mutual fund',gold:'Gold',sukuk:'Sukuk',bond:'Bond',realestate:'Real estate',other:'Other'};
 var openInvs=function(){return S.invs.filter(function(v){return v.status==='open'})};
 var ageDays=function(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)};
@@ -1020,7 +1139,7 @@ function spark(points){
 function vWealth(){
   var tabs=[['networth','Net worth'],['accounts','Accounts'],['investments','Investments'],['loans','Loans']];
   return '<div class="pagehead"><div><h1>Wealth</h1></div></div><div class="seg" role="group" aria-label="Section">'+tabs.map(function(t){return '<button data-act="wtab" data-v="'+t[0]+'" aria-pressed="'+(S.wtab===t[0])+'">'+si(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
-    (S.wtab==='accounts'?accountsBody():S.wtab==='investments'?invBody():S.wtab==='loans'?loansBody():nwBody())}
+    (S.wtab==='accounts'?accountsBody():S.wtab==='investments'?invScreen():S.wtab==='loans'?loansScreen():nwBody())}
 function nwBody(){
   var w=worth(),h='';
   if(w.missing.length)h+='<div class="note"><span>Set the '+esc(w.missing.join(', '))+' exchange rate in Settings so those balances count.</span></div>';
@@ -1036,22 +1155,6 @@ function nwBody(){
   h+='<div class="card"><h2>What you owe<button class="linkbtn" data-act="simple" data-k="liabilities">Add debt</button></h2>'+(S.debts.length||w.owe>0?'<div class="list">'+(w.owe>0?'<button class="row" data-act="wtab" data-v="loans"><span class="r-main"><b>Borrowed from people</b><small>Money you owe</small></span><span class="amt">'+money(w.owe,base(),0)+'</span></button>':'')+S.debts.map(function(d){return '<button class="row" data-act="simple" data-k="liabilities" data-id="'+esc(d.id)+'"><span class="r-main"><b>'+esc(d.name)+'</b>'+(+d.min_payment>0?'<small>Pays '+money(d.min_payment,base(),0)+' a month</small>':'')+'</span><span class="amt">'+money(d.balance,base(),0)+'</span></button>'}).join('')+'</div>':'<p class="muted sm">No debts recorded.</p>')+'</div>';
   h+='<p class="sm muted">Money set aside in funds is not added on top. It already sits inside your accounts and investments.</p>';
   return h}
-function invBody(){
-  var all=S.invs.map(function(v){return Object.assign({v:v},invCalc(v))}),open=all.filter(function(x){return x.v.status==='open'}).sort(function(a,b){return b.value-a.value}),sold=all.filter(function(x){return x.v.status==='sold'});
-  var tv=r2(open.reduce(function(s,x){return s+x.value},0)),tc=r2(open.reduce(function(s,x){return s+x.cost},0)),tp=r2(tv-tc),td=r2(all.reduce(function(s,x){return s+x.divs},0));
-  var h='<div class="actions"><button class="btn primary" data-act="inv-add">Add investment</button>'+(open.length?'<button class="btn" data-act="prices-all">Update prices</button>':'')+'</div>';
-  if(!all.length)return h+'<div class="card"><h2>Your investments</h2><p class="muted">Nothing here yet. Tap Add investment and choose "I already own it". Enter what you paid and what it is worth today. Your account balances will not change.</p></div>';
-  h+='<section class="hero"><span class="eyebrow">Worth today</span><div class="hero-num">'+money(tv,base(),0)+'</div><p>Paid '+money(tc,base(),0)+' · '+sgn(tp)+' ('+pctTxt(tc?tp/tc:0)+')</p></section>';
-  h+='<div class="three"><div class="kpi"><span>Paid ('+esc(base())+')</span><b>'+plain(tc,0)+'</b></div><div class="kpi"><span>Profit or loss</span><b class="'+(tp<0?'neg':'pos')+'">'+plain(tp,0)+'</b></div><div class="kpi"><span>Dividends</span><b>'+plain(td,0)+'</b></div></div>';
-  if(open.length){
-    h+='<div class="card"><h2>Holdings</h2><p class="sm muted" style="display:flex;align-items:center;gap:4px;margin:0 0 4px">'+coinIcon(16)+' = money you put in. The arrow is green if it earned, red if it lost.</p><div class="list">'+open.map(function(x){var v=x.v,old=ageDays(v.price_updated_at)>30;
-      return '<button class="row" data-act="inv" data-id="'+esc(v.id)+'"><span class="r-main"><b>'+esc(v.name)+'</b><small style="white-space:normal">'+esc(TYPES[v.type]||'Other')+(v.platform?' · '+esc(v.platform):'')+' · price '+ageText(v.price_updated_at)+(old?' (old)':'')+'</small></span><span class="amt"><span style="display:flex;align-items:center;justify-content:flex-end;gap:7px"><span class="putin" aria-label="Money you put in" style="display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--muted,#6b7a90)">'+coinIcon(19)+plain(x.cost,0)+'</span><span class="'+(x.pl<0?'neg':x.pl>0?'pos':'muted')+'" style="display:inline-flex" aria-label="'+(x.pl<0?'Lost':x.pl>0?'Earned':'No change')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span><span>'+money(x.value,base(),0)+'</span></span><small class="'+(x.pl<0?'neg':'pos')+'">'+sgn(x.pl)+' · '+pctTxt(x.pct)+'</small></span></button>'}).join('')+'</div></div>';
-    var plat={};open.forEach(function(x){var k=x.v.platform||'Not recorded';plat[k]=r2((plat[k]||0)+x.value)});
-    var ty={};open.forEach(function(x){var k=TYPES[x.v.type]||'Other';ty[k]=r2((ty[k]||0)+x.value)});
-    var grp=function(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).map(function(k){return '<div class="row"><span class="r-main"><b>'+esc(k)+'</b></span><span class="amt">'+money(o[k],base(),0)+'<small>'+(tv?(o[k]/tv*100).toFixed(0):0)+'%</small></span></div>'}).join('')};
-    h+='<div class="card"><h2>Where it is held</h2><div class="list">'+grp(plat)+'</div></div><div class="card"><h2>By type</h2><div class="list">'+grp(ty)+'</div></div>'}
-  if(sold.length)h+='<div class="card"><h2>Sold</h2><div class="list">'+sold.map(function(x){var v=x.v;return '<button class="row" data-act="inv" data-id="'+esc(v.id)+'"><span class="r-main"><b>'+esc(v.name)+'</b><small>Sold '+fmtDay(v.sold_date)+'</small></span><span class="amt">'+money(x.proceeds,base(),0)+'<small class="'+(x.pl<0?'neg':'pos')+'">'+sgn(x.pl)+' made</small></span></button>'}).join('')+'</div></div>';
-  return h}
 var baseAccs=function(){return activeAccounts().filter(function(a){return a.currency===base()})};
 var accOptions=function(sel,none){return (none?'<option value="">'+none+'</option>':'')+baseAccs().map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')};
 function openInvForm(id){
@@ -1059,7 +1162,7 @@ function openInvForm(id){
   var plats=[];S.invs.forEach(function(x){if(x.platform&&plats.indexOf(x.platform)<0)plats.push(x.platform)});
   showSheet('<h2>'+(v?'Edit investment':'Add investment')+'</h2><div id="invform" data-prev="inv" class="stackf">'+
    (!v?'<div class="seg" role="group" aria-label="How"><button data-act="inv-mode" data-v="own" aria-pressed="true">I already own it</button><button data-act="inv-mode" data-v="buy" aria-pressed="false">I am buying it now</button></div><p class="sm muted" id="mode-help">It will not change any account balance. Use this for things you bought before using the app.</p>':'')+
-   '<div class="field"><label for="i-name">Name</label><input type="text" id="i-name" maxlength="80" value="'+esc(v?v.name:'')+'" placeholder="e.g. US stock ETF"></div>'+
+   logoField(v)+'<div class="field"><label for="i-name">Name</label><input type="text" id="i-name" maxlength="80" value="'+esc(v?v.name:'')+'" placeholder="e.g. US stock ETF"></div>'+
    '<div class="two"><div class="field"><label for="i-type">Type</label><select id="i-type">'+Object.keys(TYPES).filter(function(k){return k!=='fund'||S.purchOk||(v&&v.type==='fund')}).map(function(k){return '<option value="'+k+'"'+(v&&v.type===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="i-plat">Held at</label><input type="text" id="i-plat" list="plats" maxlength="60" value="'+esc(v?v.platform||'':'')+'" placeholder="Broker, bank, home"><datalist id="plats">'+plats.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div></div>'+
    '<div class="field"><label for="i-qty">Quantity (units, shares, grams)</label><input type="text" id="i-qty" inputmode="decimal" value="'+(v?esc(+v.quantity):'')+'" placeholder="e.g. 1.04"></div>'+
@@ -1094,7 +1197,7 @@ async function saveInv(){
   var name=$('#i-name').value.trim(),q=num($('#i-qty').value),bp=invPaid(),fees=$('#i-fees').value.trim()===''?0:num($('#i-fees').value),date=$('#i-date').value,cp=invWorth();
   if(!name){err.textContent='Give it a name.';return}if(!(q>0)){err.textContent='Enter the quantity.';return}if(!(bp>=0)){err.textContent=S.pm==='total'?'Enter the total you paid.':'Enter the price you paid per unit.';return}
   if(!isFinite(fees)||fees<0){err.textContent='Fees must be a number, or empty.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')){err.textContent='Choose the date.';return}if(!(cp>=0)){err.textContent='Enter what it is worth today.';return}
-  var row={name:name,type:$('#i-type').value,platform:$('#i-plat').value.trim()||null,currency:base(),quantity:q,buy_price:Math.round(bp*1e6)/1e6,fees:r2(fees),buy_date:date,current_price:Math.round(cp*1e6)/1e6,notes:$('#i-notes').value.trim()||null};
+  var row={name:name,type:$('#i-type').value,platform:$('#i-plat').value.trim()||null,currency:base(),quantity:q,buy_price:Math.round(bp*1e6)/1e6,fees:r2(fees),buy_date:date,current_price:Math.round(cp*1e6)/1e6,notes:$('#i-notes').value.trim()||null};if(S.logoOk&&S.form.logoSet)row.logo=S.form.logo||null;
   var accId=$('#i-acct')?$('#i-acct').value:'';if(!id&&mode==='buy'&&!accId){err.textContent='Choose the account to pay from.';return}
   var btn=document.querySelector('[data-act="inv-save"]');btn.disabled=true;
   try{
@@ -2248,9 +2351,76 @@ function copySql2(){var done=function(){toast('Copied. Now paste it in Supabase.
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(EXTRAS_SQL).then(done,fb);else fb()}
 Object.assign(ACT,{'extra-add':function(){openExtraForm()},'extra-save':function(){saveExtra()},'extra-del':function(t){delExtra(t.dataset.id,t)},
   rcp:function(t){openRcp(t.dataset.k,t.dataset.id)},'rcp-view':function(t){rcpView(t.dataset.id)},'rcp-close':function(){rcpClose()},'rcp-del':function(t){rcpDel(t.dataset.id,t)},'copy-sql2':function(){copySql2()}});
+/* ---------- v47: new Investments and Loans screens, manual logos ---------- */
+var LOGO_SQL="-- Finance Control Centre: logos for investments (run once in Supabase SQL Editor)\nalter table public.investments add column if not exists logo text;\nnotify pgrst, 'reload schema';\n";
+function hueOf(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function initialsOf(n){var w=nameClean(n).split(' ').filter(Boolean);if(!w.length)return '?';return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()}
+function avatar(name,logo,z){z=z||42;
+  if(logo)return '<span class="av" style="width:'+z+'px;height:'+z+'px"><img src="'+esc(logo)+'" alt=""></span>';
+  return '<span class="av" style="width:'+z+'px;height:'+z+'px;background:hsl('+hueOf(name)+' 50% 42%);color:#fff;font-size:'+Math.round(z*.36)+'px" aria-hidden="true">'+esc(initialsOf(name))+'</span>'}
+var ICN={plusc:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',layers:'<path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>',db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',trendd:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',pout:'<path d="M3 18l6-6M4 12v6h6"/><circle cx="16" cy="8" r="3.2"/><path d="M10.5 21c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/>',wallet:'<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7zM4 7l12-3v3M16 13.5h.01"/>',trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',coins:'<circle cx="9" cy="9" r="5.5"/><path d="M14 6.5a5.5 5.5 0 1 1-3 9.8M9 6.8v4.4M10.8 8.2c-.4-.6-1-.8-1.8-.8-1 0-1.7.5-1.7 1.3 0 1.7 3.6.8 3.6 2.5 0 .8-.8 1.3-1.9 1.3-.8 0-1.4-.3-1.8-.9"/>',down:'<path d="M12 4v12M6 12l6 6 6-6"/>',up:'<path d="M12 20V8M6 12l6-6 6 6"/>',scale:'<path d="M12 4v16M5 20h14M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 7a3.5 3.5 0 0 0 6 0l-3-7z"/>',chev:'<path d="M9 5l7 7-7 7"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 7M18 14.5c2.3.7 3.5 2.6 3.5 5.5"/>'};
+function ico(k,z){return '<svg viewBox="0 0 24 24" width="'+(z||20)+'" height="'+(z||20)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">'+ICN[k]+'</svg>'}
+function growLine(){return '<svg class="grow" viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DBE8C" stop-opacity=".35"/><stop offset="1" stop-color="#3DBE8C" stop-opacity="0"/></linearGradient></defs><path d="M0 58 C20 54 30 48 48 50 S78 38 96 36 S128 40 146 24 S182 14 200 6 L200 70 L0 70Z" fill="url(#gg)"/><path d="M0 58 C20 54 30 48 48 50 S78 38 96 36 S128 40 146 24 S182 14 200 6" fill="none" stroke="#3DBE8C" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+function plTxt(x){var s=x.pl>=0?'+':'−';return s+'AED '+plain(Math.abs(x.pl),0)+' ('+pctTxt(x.pct)+')'}
+function plTxtCur(x){return sgn(x.pl,0).replace(/\s/g,' ')+' ('+pctTxt(x.pct)+')'}
+function hRow(x){var v=x.v,flat=x.pl===0;
+  return '<button class="hrow" data-act="inv" data-id="'+esc(v.id)+'">'+avatar(v.name,S.logoOk?v.logo:null)+'<span class="hmain"><b>'+esc(v.name)+'</b><small>'+esc(TYPES[v.type]||'Other')+(v.platform?' · '+esc(v.platform):'')+'</small><small>Invested '+money(x.cost,base(),0)+'</small></span><span class="hval"><b>'+money(x.value,base(),0)+'</b><small class="'+(flat?'muted':x.pl<0?'neg':'pos')+'">'+plTxtCur(x)+'</small></span><span class="hchev">'+ico('chev',16)+'</span></button>'}
+function invData(){var all=S.invs.map(function(v){return Object.assign({v:v},invCalc(v))});return {all:all,open:all.filter(function(x){return x.v.status==='open'}).sort(function(a,b){return b.value-a.value}),sold:all.filter(function(x){return x.v.status==='sold'})}}
+function bars(o,tv,mode){var ks=Object.keys(o).sort(function(a,b){return o[b]-o[a]});return ks.map(function(k,i){var p=tv?o[k]/tv*100:0,c=mode==='b'?(i===0?'#1769FF':'#4C9BFF'):(i===0?'#12A06F':'#1f8a63');
+  return '<div class="brow"><div class="btop"><b class="bname">'+esc(k)+'</b><span class="bval">'+p.toFixed(0)+'%</span></div><div class="bar"><i style="width:'+Math.max(2,p).toFixed(1)+'%;background:'+c+'"></i></div><small class="bamt">'+money(o[k],base(),0)+'</small></div>'}).join('')}
+function invScreen(){
+  var d=invData(),open=d.open,sold=d.sold;
+  var tv=r2(open.reduce(function(s,x){return s+x.value},0)),tc=r2(open.reduce(function(s,x){return s+x.cost},0)),tp=r2(tv-tc),td=r2(d.all.reduce(function(s,x){return s+x.divs},0));
+  var h='<div class="actions"><button class="btn primary ibtn" data-act="inv-add">'+ico('plusc',22)+'Add investment</button>'+(open.length?'<button class="btn ibtn" data-act="prices-all">'+ico('refresh',20)+'Update prices</button>':'')+'</div>';
+  if(!d.all.length)return h+'<div class="card"><h2>Your investments</h2><p class="muted">Nothing here yet. Tap Add investment and choose "I already own it". Enter what you paid and what it is worth today. Your account balances will not change.</p></div>';
+  var pc=tc?tp/tc:0;
+  h+='<section class="hero invhero"><span class="eyebrow">Worth today</span><div class="hero-num">'+money(tv,base(),0)+'</div><p class="hl"><span class="inv">Invested '+money(tc,base(),0)+'</span><i class="sepdot">•</i><b class="'+(tp<0?'bad':'good')+'">'+sgn(tp)+' ('+pctTxt(pc)+')</b></p>'+growLine()+'</section>';
+  h+='<div class="three kp3"><div class="kpi"><span class="klab">'+ico('layers',17)+'<span>Invested</span></span><b>'+money(tc,base(),0)+'</b></div><div class="kpi"><span class="klab '+(tp<0?'neg':'pos')+'">'+ico(tp<0?'trendd':'trend',17)+'<span>Gain / loss</span></span><b class="'+(tp<0?'neg':'pos')+'">'+(tp<0?'−':'+')+money(Math.abs(tp),base(),0)+'</b><small class="'+(tp<0?'neg':'pos')+'">('+pctTxt(pc)+')</small></div><div class="kpi"><span class="klab">'+ico('db',17)+'<span>Dividends</span></span><b>'+money(td,base(),0)+'</b></div></div>';
+  if(open.length){
+    h+='<div class="card"><div class="ctitle"><h3>Holdings</h3>'+(open.length>4?'<button class="linkbtn" data-act="inv-all">View all ('+open.length+') &rsaquo;</button>':'')+'</div><div class="hlist">'+open.slice(0,4).map(hRow).join('')+'</div></div>';
+    var plat={},ty={};open.forEach(function(x){var k=x.v.platform||'Not recorded';plat[k]=r2((plat[k]||0)+x.value);var t=TYPES[x.v.type]||'Other';ty[t]=r2((ty[t]||0)+x.value)});
+    h+='<div class="card"><div class="ctitle"><h3 class="ich">'+ico('bank',24)+'Where it is held</h3></div>'+bars(plat,tv,'g')+'</div><div class="card"><div class="ctitle"><h3 class="ich">'+ico('layers',24)+'By type</h3></div>'+bars(ty,tv,'b')+'</div>'}
+  if(sold.length)h+='<div class="card"><h2>Sold</h2><div class="list">'+sold.map(function(x){var v=x.v;return '<button class="row" data-act="inv" data-id="'+esc(v.id)+'"><span class="r-main"><b>'+esc(v.name)+'</b><small>Sold '+fmtDay(v.sold_date)+'</small></span><span class="amt">'+money(x.proceeds,base(),0)+'<small class="'+(x.pl<0?'neg':'pos')+'">'+sgn(x.pl)+' made</small></span></button>'}).join('')+'</div></div>';
+  return h}
+function openAllHoldings(sort){sort=sort||'value';var d=invData(),o=d.open.slice();
+  o.sort(sort==='profit'?function(a,b){return b.pct-a.pct}:sort==='name'?function(a,b){return a.v.name.toLowerCase()<b.v.name.toLowerCase()?-1:1}:function(a,b){return b.value-a.value});
+  showSheet('<h2>All holdings</h2><div class="seg" role="group" aria-label="Sort">'+[['value','Biggest'],['profit','Best return'],['name','A to Z']].map(function(t){return '<button data-act="inv-sort" data-v="'+t[0]+'" aria-pressed="'+(sort===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div class="hlist">'+o.map(hRow).join('')+'</div><button class="btn" data-act="close">Close</button>')}
+/* ----- logos ----- */
+function logoField(v){if(!S.logoOk)return '<div class="field"><button type="button" class="linkbtn" data-act="logo-setup">Add logos to investments (one-time setup)</button></div>';var cur=v&&v.logo||'';
+  return '<div class="field"><label>Logo (optional)</label><div class="logorow"><span id="lg-prev">'+avatar(v?v.name:'?',cur,52)+'</span><label class="btn lgbtn" for="i-logo">'+ico('cam',18)+' Choose a photo</label><input type="file" id="i-logo" accept="image/*" hidden><button type="button" class="btn" data-act="lg-clear" id="lg-clear"'+(cur?'':' hidden')+'>Remove</button></div></div>'}
+function logoSet(url){S.form.logoSet=true;S.form.logo=url;var p=$('#lg-prev');if(p)p.innerHTML=avatar(($('#i-name')||{}).value||'?',url,52);var c=$('#lg-clear');if(c)c.hidden=!url}
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='i-logo'||!t.files||!t.files[0]||!S.form)return;var f=t.files[0],r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){var z=128,c=document.createElement('canvas');c.width=c.height=z;var cx=c.getContext('2d'),s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2;cx.fillStyle='#fff';cx.fillRect(0,0,z,z);cx.drawImage(im,sx,sy,s,s,0,0,z,z);logoSet(c.toDataURL('image/jpeg',.82))};im.onerror=function(){var er=$('#i-err');if(er)er.textContent='That photo could not be read. Try another one.'};im.src=r.result};r.readAsDataURL(f)});
+function logoSetupSheet(){showSheet('<h2>One setup step</h2><p class="sm">Logos need one new column in your database. It takes about a minute:</p><ol class="sm steps"><li>Tap <b>Copy setup script</b>.</li><li>Open Supabase, then <b>SQL Editor</b>, then <b>New query</b>.</li><li>Paste, then tap <b>Run</b>. It should say Success.</li><li>Come back and tap <b>I did it</b>.</li></ol><div class="actions"><button class="btn primary" data-act="logo-copy">Copy setup script</button><button class="btn" data-act="logo-retry">I did it</button></div><div class="err" id="lg-err" role="alert"></div><button class="btn" data-act="close">Close</button>')}
+/* ----- loans ----- */
+function loanFeed(){var by={};S.loans.forEach(function(l){by[l.id]=l});var o=[];
+  S.loans.forEach(function(l){var lent=l.direction==='lent';o.push({d:l.date,s:l.created_at||l.date,l:l,a:+l.amount,kind:'Loan',t:lent?'Loan given to '+esc(l.person):'Loan received from '+esc(l.person),k:lent?'out':'outin'})});
+  S.lpay.forEach(function(p){var l=by[p.loan_id];if(!l)return;var lent=l.direction==='lent';o.push({d:p.date,s:p.created_at||p.date,l:l,a:+p.amount,kind:'Payment',t:lent?'Payment received from '+esc(l.person):'Payment made to '+esc(l.person),k:lent?'in':'out'})});
+  return o.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.s<b.s?1:-1)})}
+function feedRow(x){var recv=x.k==='in'||x.k==='outin';return '<button class="frow" data-act="loan" data-id="'+esc(x.l.id)+'"><span class="ftile '+(recv?'pos':'neg')+'">'+ico(recv?'down':'up',22)+'</span><span class="hmain"><b>'+x.t+'</b><small>'+x.kind+' · '+esc(fmtDay(x.d))+'</small></span><span class="fam '+(recv?'pos':'neg')+'">'+(recv?'+':'−')+money(x.a,base(),0)+'</span></button>'}
+function lpRow(g){var pct=g.total?Math.min(100,g.paid/g.total*100):0,single=g.loans.length===1,act=single?'data-act="loan" data-id="'+esc(g.loans[0].id)+'"':'data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'"',nx=g.due.days<99999?(g.due.txt.replace(/^Due /,'Next due: ')):'';
+  return '<button class="prow2" '+act+'><span class="ptop">'+avatar(g.name,null,48).replace('class="av"','class="av '+(g.dir==='lent'?'avg':'avb')+'"').replace(/background:hsl\([^;]*;color:#fff;/,'')+'<span class="hmain"><b>'+esc(g.name)+'</b><small class="'+(g.due.cls==='bad'?'neg':'')+'">'+g.loans.length+' loan'+(g.loans.length===1?'':'s')+(nx?' · '+esc(nx):'')+'</small></span><span class="pamt">'+money(g.left,base(),0)+'</span><span class="hchev">'+ico('chev',18)+'</span></span><span class="bar thin"><i style="width:'+Math.max(pct>0?2:0,pct).toFixed(1)+'%"></i></span><small class="ptxt">Paid '+money(g.paid,base(),0)+' of '+money(g.total,base(),0)+' ('+pct.toFixed(1)+'%)</small></button>'}
+function ctitle(t,tot,cls){return '<div class="ctitle"><h3>'+t+'</h3>'+(tot!=null?'<span class="ctot">Total: <b class="'+(cls||'pos')+'">'+money(tot,base(),0)+'</b></span>':'')+'</div>'}
+function loansScreen(){
+  if(!S.loansOk)return loansBody();
+  var t=loanTotals(),lent=openGroups('lent'),bor=openGroups('borrowed'),done=doneGroups(),feed=loanFeed(),net=r2(t.owed-t.owe);
+  var h='<div class="lhead"><span class="ltile">'+ico('db',28)+'</span><div><h2>Loans</h2><p>Track money you\'ve lent or borrowed</p></div><span class="lbars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>';
+  h+='<div class="three kp3 lk"><div class="kpi lg"><span class="klab">'+ico('pout',19)+'</span><span class="kl">Owed to you</span><b>'+money(t.owed,base(),0)+'</b></div><div class="kpi lb"><span class="klab">'+ico('pout',19)+'</span><span class="kl">You owe</span><b>'+money(t.owe,base(),0)+'</b></div><div class="kpi lo"><span class="klab">'+ico('scale',19)+'</span><span class="kl">Net</span><b class="'+(net<0?'neg':'pos')+'">'+(net<0?'−':'')+money(Math.abs(net),base(),0)+'</b></div></div>';
+  h+='<button class="btn primary bigbtn ibtn" data-act="loan-add">'+ico('plusc',24)+'Add a loan</button>';
+  h+='<div class="card">'+ctitle('People who owe you',t.owed)+(lent.length?'<div class="hlist">'+lent.map(lpRow).join('')+'</div>':'<p class="muted sm">Nobody owes you money.</p>')+'</div>';
+  h+='<div class="card">'+ctitle('People you owe',t.owe)+(bor.length?'<div class="hlist">'+bor.map(lpRow).join('')+'</div>':'<div class="empty">'+ico('db',34)+'<span>You do not owe anyone.</span><button class="btn softadd" data-act="loan-add-b">+ Add a loan</button></div>')+'</div>';
+  if(feed.length)h+='<div class="card"><div class="ctitle"><h3>Recent activity</h3>'+(feed.length>4?'<button class="linkbtn" data-act="loan-feed">View all</button>':'')+'</div><div class="hlist">'+feed.slice(0,4).map(feedRow).join('')+'</div></div>';
+  if(done.length)h+='<div class="card"><h2>Finished</h2><div class="list">'+done.map(doneRow).join('')+'</div></div>';
+  return h}
+Object.assign(ACT,{'inv-all':function(){openAllHoldings('value')},'inv-sort':function(t){openAllHoldings(t.dataset.v)},
+  'loan-feed':function(){showSheet('<h2>Recent activity</h2><div class="hlist">'+loanFeed().slice(0,60).map(feedRow).join('')+'</div><button class="btn" data-act="close">Close</button>')},
+  'loan-add-b':function(){openLoanForm(null);var b=document.querySelector('[data-act=l-dir][data-v=borrowed]');if(b)b.click()},
+  'lg-clear':function(){logoSet('')},'logo-setup':function(){logoSetupSheet()},
+  'logo-copy':function(){var er=$('#lg-err');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(LOGO_SQL):Promise.reject()).then(function(){toast('Copied')},function(){if(er)er.textContent='Could not copy. Select the script and copy it by hand.'})},
+  'logo-retry':async function(){var er=$('#lg-err');try{var q=sb.from('investments').select('logo');var r=await (q.limit?q.limit(1):q);if(r.error)throw r.error;S.logoOk=true;await loadAll();closeSheet();render();toast('Logos are ready')}catch(e){if(er)er.textContent='Not ready yet. Run the script, wait a few seconds, then tap I did it again.'}}});
 /* ---------- v44/v45: Buy more / Invest more, purchase list, undo ---------- */
 var bmMode='unit';
-var PURCH_SQL="create table if not exists public.investment_purchases (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  investment_id uuid not null references public.investments(id) on delete cascade,\n  date date not null,\n  quantity numeric(20,6) not null check (quantity > 0),\n  price numeric(20,6) not null check (price >= 0),\n  fees numeric(16,2) not null default 0,\n  tx_id uuid,\n  created_at timestamptz not null default now()\n);\nalter table public.investment_purchases enable row level security;\ndrop policy if exists \"owner only\" on public.investment_purchases;\ncreate policy \"owner only\" on public.investment_purchases for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ncreate index if not exists investment_purchases_inv_idx on public.investment_purchases (user_id, investment_id);\nalter table public.investments drop constraint if exists investments_type_check;\nalter table public.investments add constraint investments_type_check check (type in ('stock','etf','fund','gold','sukuk','bond','realestate','other'));";
+var PURCH_SQL="create table if not exists public.investment_purchases (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  investment_id uuid not null references public.investments(id) on delete cascade,\n  date date not null,\n  quantity numeric(20,6) not null check (quantity > 0),\n  price numeric(20,6) not null check (price >= 0),\n  fees numeric(16,2) not null default 0,\n  tx_id uuid,\n  created_at timestamptz not null default now()\n);\nalter table public.investment_purchases enable row level security;\ndrop policy if exists \"owner only\" on public.investment_purchases;\ncreate policy \"owner only\" on public.investment_purchases for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ngrant select, insert, update, delete on public.investment_purchases to authenticated;\ncreate index if not exists investment_purchases_inv_idx on public.investment_purchases (user_id, investment_id);\nalter table public.investments drop constraint if exists investments_type_check;\nalter table public.investments add constraint investments_type_check check (type in ('stock','etf','fund','gold','sukuk','bond','realestate','other'));";
 function moreWord(v){return (v&&(v.type==='fund'||v.type==='other'||/fund/i.test(v.name||'')))?'Invest more':'Buy more'}
 function purchOf(id){return (S.purch||[]).filter(function(p){return p.investment_id===id}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)})}
 function purchSection(v){

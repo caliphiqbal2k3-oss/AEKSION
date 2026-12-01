@@ -28,7 +28,7 @@ await p.click('[data-act=loan-save]');await p.waitForTimeout(500);
 let m=await p.evaluate(()=>window.__db.fund_moves.filter(x=>x.transfer_group));ok(m.length===2&&m.every(x=>x.kind==='out'&&x.amount===100),'two fund moves out saved, linked to loan');
 ok(await p.evaluate(()=>window.__db.transactions.some(t=>t.loan_id&&t.amount===500)),'account lowered by 500');
 // pay back 250 (half)
-await p.click('.list .row[data-act=loan]').catch(()=>{});await p.waitForTimeout(300);
+await p.click('.hlist .prow2[data-act=loan]').catch(()=>{});await p.waitForTimeout(300);
 ok((await txt()).includes('Taken from'),'loan sheet shows where money came from');
 await p.click('[data-act=loan-pay]');await p.fill('#lp-amt','250');await p.click('[data-act=pay-save]');await p.waitForTimeout(600);
 m=await p.evaluate(()=>window.__db.fund_moves.filter(x=>x.kind==='in'&&x.transfer_group));ok(m.length===2&&m.every(x=>x.amount===50),'half repaid -> half back to each fund (50 + 50)');

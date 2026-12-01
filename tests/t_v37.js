@@ -22,7 +22,7 @@ await p.setInputFiles('#rc-pend',[f1('sent.png')]);
 await p.click('[data-act=loan-save]');await p.waitForFunction(()=>window.__db.loan_receipts.length>=1,null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(300);
 let db=await p.evaluate(()=>({r:window.__db.loan_receipts,f:Object.keys(window.__files||{})}));
 ok(db.r.length===1&&db.r[0].kind==='loan'&&db.r[0].parent_id===null&&db.f.length===1&&db.f[0].startsWith('user-1/'),'photo saved with the new loan (row + file in the user folder)');
-await p.waitForSelector('.list .row[data-act=loan]');await p.click('.list .row[data-act=loan]');await p.waitForTimeout(300);
+await p.waitForSelector('.hlist .prow2[data-act=loan]');await p.click('.hlist .prow2[data-act=loan]');await p.waitForTimeout(300);
 ok((await txt(p)).includes('500'),'loan sheet opens');
 // add extra charge 26.5 with a photo
 await p.click('[data-act=extra-add]');await p.waitForSelector('#x-amt');
@@ -92,8 +92,8 @@ ok((await txt(p2)).includes('photo was not added'),'user told the photo was not 
 const p3=await boot('light','window.__noExtras=true;');
 await p3.click('[data-go=wealth]');await p3.click('[data-act=wtab][data-v=loans]');await p3.click('[data-act=loan-add]');await p3.waitForSelector('#l-src');
 ok(await p3.evaluate(()=>!document.querySelector('#rc-pend')),'no photo field before setup');
-await p3.fill('#l-person','Omar');await p3.fill('#l-amt','100');await p3.click('[data-act=loan-save]');await p3.waitForSelector('.list .row[data-act=loan]');
-await p3.click('.list .row[data-act=loan]');await p3.waitForTimeout(300);
+await p3.fill('#l-person','Omar');await p3.fill('#l-amt','100');await p3.click('[data-act=loan-save]');await p3.waitForSelector('.hlist .prow2[data-act=loan]');
+await p3.click('.hlist .prow2[data-act=loan]');await p3.waitForTimeout(300);
 ok(/extra charges and receipts/i.test(await txt(p3))&&await p3.evaluate(()=>!!document.querySelector('[data-act=copy-sql2]')),'extras show a setup step when tables are missing');
 await p3.screenshot({path:dir+'out/v37-setup.png'});
 ok(await p3.evaluate(()=>{const q=window.__testHooks.peek().sql;return q.includes('create table public.loan_extras')&&q.includes('storage.buckets')}),'setup script text included');

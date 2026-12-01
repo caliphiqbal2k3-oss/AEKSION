@@ -1,5 +1,4 @@
 /* ---------- wealth: investments, other assets, debts, net worth ---------- */
-function coinIcon(z){return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" aria-hidden="true" style="flex:none"><circle cx="12" cy="13" r="9.5" fill="#9a6f1c" opacity=".35"/><circle cx="12" cy="12" r="10" fill="#e8b94a" stroke="#b98a2e" stroke-width="1.2"/><circle cx="12" cy="12" r="7.2" fill="#f6d67a" stroke="#c99a35" stroke-width="1"/><path d="M12 7.6v8.8M14.6 9.6c-.5-.9-1.5-1.3-2.6-1.3-1.5 0-2.6.7-2.6 1.9 0 2.6 5.4 1.2 5.4 3.8 0 1.2-1.2 1.9-2.8 1.9-1.2 0-2.2-.5-2.8-1.4" fill="none" stroke="#8a6414" stroke-width="1.5" stroke-linecap="round"/><path d="M6.6 8.4a6.6 6.6 0 0 1 3.2-2.8" fill="none" stroke="#fff6d6" stroke-width="1.3" stroke-linecap="round" opacity=".9"/></svg>'}
 var TYPES={stock:'Stock',etf:'ETF',fund:'Mutual fund',gold:'Gold',sukuk:'Sukuk',bond:'Bond',realestate:'Real estate',other:'Other'};
 var openInvs=function(){return S.invs.filter(function(v){return v.status==='open'})};
 var ageDays=function(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)};
@@ -39,7 +38,7 @@ function spark(points){
 function vWealth(){
   var tabs=[['networth','Net worth'],['accounts','Accounts'],['investments','Investments'],['loans','Loans']];
   return '<div class="pagehead"><div><h1>Wealth</h1></div></div><div class="seg" role="group" aria-label="Section">'+tabs.map(function(t){return '<button data-act="wtab" data-v="'+t[0]+'" aria-pressed="'+(S.wtab===t[0])+'">'+si(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
-    (S.wtab==='accounts'?accountsBody():S.wtab==='investments'?invBody():S.wtab==='loans'?loansBody():nwBody())}
+    (S.wtab==='accounts'?accountsBody():S.wtab==='investments'?invScreen():S.wtab==='loans'?loansScreen():nwBody())}
 function nwBody(){
   var w=worth(),h='';
   if(w.missing.length)h+='<div class="note"><span>Set the '+esc(w.missing.join(', '))+' exchange rate in Settings so those balances count.</span></div>';
@@ -55,22 +54,6 @@ function nwBody(){
   h+='<div class="card"><h2>What you owe<button class="linkbtn" data-act="simple" data-k="liabilities">Add debt</button></h2>'+(S.debts.length||w.owe>0?'<div class="list">'+(w.owe>0?'<button class="row" data-act="wtab" data-v="loans"><span class="r-main"><b>Borrowed from people</b><small>Money you owe</small></span><span class="amt">'+money(w.owe,base(),0)+'</span></button>':'')+S.debts.map(function(d){return '<button class="row" data-act="simple" data-k="liabilities" data-id="'+esc(d.id)+'"><span class="r-main"><b>'+esc(d.name)+'</b>'+(+d.min_payment>0?'<small>Pays '+money(d.min_payment,base(),0)+' a month</small>':'')+'</span><span class="amt">'+money(d.balance,base(),0)+'</span></button>'}).join('')+'</div>':'<p class="muted sm">No debts recorded.</p>')+'</div>';
   h+='<p class="sm muted">Money set aside in funds is not added on top. It already sits inside your accounts and investments.</p>';
   return h}
-function invBody(){
-  var all=S.invs.map(function(v){return Object.assign({v:v},invCalc(v))}),open=all.filter(function(x){return x.v.status==='open'}).sort(function(a,b){return b.value-a.value}),sold=all.filter(function(x){return x.v.status==='sold'});
-  var tv=r2(open.reduce(function(s,x){return s+x.value},0)),tc=r2(open.reduce(function(s,x){return s+x.cost},0)),tp=r2(tv-tc),td=r2(all.reduce(function(s,x){return s+x.divs},0));
-  var h='<div class="actions"><button class="btn primary" data-act="inv-add">Add investment</button>'+(open.length?'<button class="btn" data-act="prices-all">Update prices</button>':'')+'</div>';
-  if(!all.length)return h+'<div class="card"><h2>Your investments</h2><p class="muted">Nothing here yet. Tap Add investment and choose "I already own it". Enter what you paid and what it is worth today. Your account balances will not change.</p></div>';
-  h+='<section class="hero"><span class="eyebrow">Worth today</span><div class="hero-num">'+money(tv,base(),0)+'</div><p>Paid '+money(tc,base(),0)+' · '+sgn(tp)+' ('+pctTxt(tc?tp/tc:0)+')</p></section>';
-  h+='<div class="three"><div class="kpi"><span>Paid ('+esc(base())+')</span><b>'+plain(tc,0)+'</b></div><div class="kpi"><span>Profit or loss</span><b class="'+(tp<0?'neg':'pos')+'">'+plain(tp,0)+'</b></div><div class="kpi"><span>Dividends</span><b>'+plain(td,0)+'</b></div></div>';
-  if(open.length){
-    h+='<div class="card"><h2>Holdings</h2><p class="sm muted" style="display:flex;align-items:center;gap:4px;margin:0 0 4px">'+coinIcon(16)+' = money you put in. The arrow is green if it earned, red if it lost.</p><div class="list">'+open.map(function(x){var v=x.v,old=ageDays(v.price_updated_at)>30;
-      return '<button class="row" data-act="inv" data-id="'+esc(v.id)+'"><span class="r-main"><b>'+esc(v.name)+'</b><small style="white-space:normal">'+esc(TYPES[v.type]||'Other')+(v.platform?' · '+esc(v.platform):'')+' · price '+ageText(v.price_updated_at)+(old?' (old)':'')+'</small></span><span class="amt"><span style="display:flex;align-items:center;justify-content:flex-end;gap:7px"><span class="putin" aria-label="Money you put in" style="display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--muted,#6b7a90)">'+coinIcon(19)+plain(x.cost,0)+'</span><span class="'+(x.pl<0?'neg':x.pl>0?'pos':'muted')+'" style="display:inline-flex" aria-label="'+(x.pl<0?'Lost':x.pl>0?'Earned':'No change')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span><span>'+money(x.value,base(),0)+'</span></span><small class="'+(x.pl<0?'neg':'pos')+'">'+sgn(x.pl)+' · '+pctTxt(x.pct)+'</small></span></button>'}).join('')+'</div></div>';
-    var plat={};open.forEach(function(x){var k=x.v.platform||'Not recorded';plat[k]=r2((plat[k]||0)+x.value)});
-    var ty={};open.forEach(function(x){var k=TYPES[x.v.type]||'Other';ty[k]=r2((ty[k]||0)+x.value)});
-    var grp=function(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).map(function(k){return '<div class="row"><span class="r-main"><b>'+esc(k)+'</b></span><span class="amt">'+money(o[k],base(),0)+'<small>'+(tv?(o[k]/tv*100).toFixed(0):0)+'%</small></span></div>'}).join('')};
-    h+='<div class="card"><h2>Where it is held</h2><div class="list">'+grp(plat)+'</div></div><div class="card"><h2>By type</h2><div class="list">'+grp(ty)+'</div></div>'}
-  if(sold.length)h+='<div class="card"><h2>Sold</h2><div class="list">'+sold.map(function(x){var v=x.v;return '<button class="row" data-act="inv" data-id="'+esc(v.id)+'"><span class="r-main"><b>'+esc(v.name)+'</b><small>Sold '+fmtDay(v.sold_date)+'</small></span><span class="amt">'+money(x.proceeds,base(),0)+'<small class="'+(x.pl<0?'neg':'pos')+'">'+sgn(x.pl)+' made</small></span></button>'}).join('')+'</div></div>';
-  return h}
 var baseAccs=function(){return activeAccounts().filter(function(a){return a.currency===base()})};
 var accOptions=function(sel,none){return (none?'<option value="">'+none+'</option>':'')+baseAccs().map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')};
 function openInvForm(id){
@@ -78,7 +61,7 @@ function openInvForm(id){
   var plats=[];S.invs.forEach(function(x){if(x.platform&&plats.indexOf(x.platform)<0)plats.push(x.platform)});
   showSheet('<h2>'+(v?'Edit investment':'Add investment')+'</h2><div id="invform" data-prev="inv" class="stackf">'+
    (!v?'<div class="seg" role="group" aria-label="How"><button data-act="inv-mode" data-v="own" aria-pressed="true">I already own it</button><button data-act="inv-mode" data-v="buy" aria-pressed="false">I am buying it now</button></div><p class="sm muted" id="mode-help">It will not change any account balance. Use this for things you bought before using the app.</p>':'')+
-   '<div class="field"><label for="i-name">Name</label><input type="text" id="i-name" maxlength="80" value="'+esc(v?v.name:'')+'" placeholder="e.g. US stock ETF"></div>'+
+   logoField(v)+'<div class="field"><label for="i-name">Name</label><input type="text" id="i-name" maxlength="80" value="'+esc(v?v.name:'')+'" placeholder="e.g. US stock ETF"></div>'+
    '<div class="two"><div class="field"><label for="i-type">Type</label><select id="i-type">'+Object.keys(TYPES).filter(function(k){return k!=='fund'||S.purchOk||(v&&v.type==='fund')}).map(function(k){return '<option value="'+k+'"'+(v&&v.type===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="i-plat">Held at</label><input type="text" id="i-plat" list="plats" maxlength="60" value="'+esc(v?v.platform||'':'')+'" placeholder="Broker, bank, home"><datalist id="plats">'+plats.map(function(p){return '<option value="'+esc(p)+'">'}).join('')+'</datalist></div></div>'+
    '<div class="field"><label for="i-qty">Quantity (units, shares, grams)</label><input type="text" id="i-qty" inputmode="decimal" value="'+(v?esc(+v.quantity):'')+'" placeholder="e.g. 1.04"></div>'+
@@ -113,7 +96,7 @@ async function saveInv(){
   var name=$('#i-name').value.trim(),q=num($('#i-qty').value),bp=invPaid(),fees=$('#i-fees').value.trim()===''?0:num($('#i-fees').value),date=$('#i-date').value,cp=invWorth();
   if(!name){err.textContent='Give it a name.';return}if(!(q>0)){err.textContent='Enter the quantity.';return}if(!(bp>=0)){err.textContent=S.pm==='total'?'Enter the total you paid.':'Enter the price you paid per unit.';return}
   if(!isFinite(fees)||fees<0){err.textContent='Fees must be a number, or empty.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')){err.textContent='Choose the date.';return}if(!(cp>=0)){err.textContent='Enter what it is worth today.';return}
-  var row={name:name,type:$('#i-type').value,platform:$('#i-plat').value.trim()||null,currency:base(),quantity:q,buy_price:Math.round(bp*1e6)/1e6,fees:r2(fees),buy_date:date,current_price:Math.round(cp*1e6)/1e6,notes:$('#i-notes').value.trim()||null};
+  var row={name:name,type:$('#i-type').value,platform:$('#i-plat').value.trim()||null,currency:base(),quantity:q,buy_price:Math.round(bp*1e6)/1e6,fees:r2(fees),buy_date:date,current_price:Math.round(cp*1e6)/1e6,notes:$('#i-notes').value.trim()||null};if(S.logoOk&&S.form.logoSet)row.logo=S.form.logo||null;
   var accId=$('#i-acct')?$('#i-acct').value:'';if(!id&&mode==='buy'&&!accId){err.textContent='Choose the account to pay from.';return}
   var btn=document.querySelector('[data-act="inv-save"]');btn.disabled=true;
   try{

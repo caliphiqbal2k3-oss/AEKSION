@@ -13,7 +13,7 @@ const fsum=(id)=>p.evaluate(id=>window.__db.fund_moves.filter(x=>x.fund_id===id)
 async function lend(name,amt){await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=loans]');await p.click('[data-act=loan-add]');await p.waitForSelector('#l-src');await p.fill('#l-person',name);await p.fill('#l-amt',String(amt));await p.click('[data-act=loan-save]');await p.waitForTimeout(500)}
 await lend('Salman',500);
 ok(await fsum('f1')===800&&await fsum('f2')===300,'lent 500: 300 cash + 200 from Savings (largest fund)');
-await p.click('.list .row[data-act=loan]');await p.waitForTimeout(300);
+await p.click('.hlist .prow2[data-act=loan]');await p.waitForTimeout(300);
 await p.click('[data-act=loan-pay]');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>document.querySelector('#lp-dest-wrap').hidden),'full payment: no question asked');
 await p.fill('#lp-amt','250');await p.waitForTimeout(200);
@@ -29,7 +29,7 @@ ok(await fsum('f1')===1000&&await fsum('f2')===300,'final payment returns funds 
 // second loan, choose another fund
 await p.click('[data-act=close]').catch(()=>{});await p.waitForTimeout(200);
 await lend('Uwais',500);
-await p.click('.list .row[data-act=loan]').catch(()=>{});await p.waitForTimeout(300);
+await p.click('.hlist .prow2[data-act=loan]').catch(()=>{});await p.waitForTimeout(300);
 ok(await fsum('f1')===800&&await fsum('f2')===300,'second loan lent');
 await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-act=loan]')].find(x=>x.innerText.includes('Uwais'));if(b)b.click()});await p.waitForTimeout(300);
 await p.click('[data-act=loan-pay]');await p.fill('#lp-amt','100');await p.waitForTimeout(200);await p.selectOption('#lp-dest','f:f2');await p.click('[data-act=pay-save]');await p.waitForTimeout(600);
