@@ -26,7 +26,7 @@ ok(/left/.test(t)&&/3,000/.test(t),'allowance card shows left, allowance, spent:
 const m=await p.evaluate(()=>new Date().toLocaleDateString('en-CA').slice(0,7));
 ok(await p.evaluate(m=>window.__db.settings[0].allowance[m],m)===3000,'saved in the database under this month');
 t=await txt('.hero');const exp=await p.evaluate(()=>{const d=new Date().toLocaleDateString('en-CA');return Math.round(window.__db.transactions.filter(x=>x.date===d&&x.kind==='expense'&&!x.is_adjustment&&!x.deleted_at).reduce((s,x)=>s+(+x.amount_base||+x.amount*(+x.rate||1)),0)).toLocaleString('en-US')});
-ok(new RegExp('Today AED '+exp.replace(',','[,]')+'\\b').test(t)&&/In all accounts AED/.test(t),'hero shows Today and In all accounts: '+t+' expected today '+exp);
+ok(new RegExp('Spent today AED '+exp.replace(',','[,]')+'\\b').test(t)&&/In all accounts AED/.test(t),'hero shows Today and In all accounts: '+t+' expected today '+exp);
 const mn=await p.evaluate(()=>new Date().toLocaleDateString('en-GB',{month:'long'}));t=await txt('.allow');ok(/monthly allowance\s+/i.test(t)&&t.toLowerCase().includes(mn.toLowerCase()),'allowance card names the month: '+t.slice(0,60));
 // over allowance
 await p.evaluate(m=>{const sp=window.__db.transactions.filter(x=>String(x.date).slice(0,7)===m&&x.kind==='expense'&&!x.is_adjustment&&!x.deleted_at).reduce((s,x)=>s+(+x.amount_base||+x.amount*(+x.rate||1)),0);window.__db.settings[0].allowance[m]=Math.max(1,Math.floor(sp/2))},m);await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);t=await txt('.allow');ok(/\bover\b/.test(t)&&/exceeded your monthly allowance/.test(t),'over allowance shows over: '+t);

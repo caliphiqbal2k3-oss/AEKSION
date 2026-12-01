@@ -6,7 +6,7 @@ async function boot(sch,flag){const ctx=await b.newContext({viewport:{width:390,
  await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1600');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
  const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
  await p.evaluate(()=>{const d=window.__db;d.funds.push({id:'f1',user_id:'user-1',name:'Savings',kind:'savings',target_amount:5000,target_date:null,archived:false,sort:0,created_at:'2026-11-01T00:00:00Z'},{id:'f2',user_id:'user-1',name:'Travel',kind:'savings',target_amount:2000,target_date:null,archived:false,sort:1,created_at:'2026-11-01T00:00:00Z'});
-  d.fund_moves.push({id:'m1',user_id:'user-1',fund_id:'f1',kind:'in',amount:1000,date:'2026-11-01',note:null,transfer_group:null,created_at:'2026-11-01T00:00:00Z'},{id:'m2',user_id:'user-1',fund_id:'f2',kind:'in',amount:300,date:'2026-11-01',note:null,transfer_group:null,created_at:'2026-11-01T00:00:00Z'})});
+  void({id:'m1',user_id:'user-1',fund_id:'f1',kind:'in',amount:1000,date:'2026-11-01',note:null,transfer_group:null,created_at:'2026-11-01T00:00:00Z'},{id:'m2',user_id:'user-1',fund_id:'f2',kind:'in',amount:300,date:'2026-11-01',note:null,transfer_group:null,created_at:'2026-11-01T00:00:00Z'})});
  await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(600);return p}
 
 const txt=p=>p.evaluate(()=>document.body.innerText);
@@ -21,7 +21,7 @@ boot.when='2026-12-01T10:00:00+04:00';
 let p=await boot('dark');await seed(p);await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(700);
 await p.click('[data-go=home]').catch(()=>{});await p.waitForTimeout(300);
 let c=await getCard(p);console.log(c);
-const todayV=num((c.match(/Today In all your accounts AED ([\-\d,\.]+)/)||[])[1]);
+const todayV=num((c.match(/Today Cash in hand, outside your funds AED ([\-\d,\.]+)/)||[])[1]);
 ok(todayV>0,'Today balance shown: '+todayV);
 const end1=num((c.match(/In 30 days Your bills and income only AED ([\-\d,\.]+)/)||[])[1]);
 ok(Math.abs(end1-(todayV+450))<0.5,'in 30 days = today + 1500 - 1000 - 50 -> '+end1);

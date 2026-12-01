@@ -94,7 +94,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.click('.plus');await p.fill('#f-amount','1');await p.fill('#f-desc','<img src=x onerror=window.__xss=1>');await p.click('[data-act=pick-cat]:has-text("Other")');await p.click('#f-save');await p.waitForTimeout(200);
   ok(!(await p.evaluate(()=>window.__xss)),'script in description is not executed');
   // save failure keeps the sheet
-  await p.evaluate(()=>window.__fail=true);await p.click('.plus');await p.fill('#f-amount','5');await p.click('#f-save');await p.waitForTimeout(150);
+  await p.evaluate(()=>window.__fail=true);await p.click('.plus');await p.fill('#f-amount','5');await p.click('[data-act=pick-cat]:has-text("Food")');await p.click('#f-save');await p.waitForTimeout(150);
   ok((await txt('#f-err')).includes('connection')&&await p.isVisible('#sheet'),'save failure shows message and keeps form');await p.evaluate(()=>window.__fail=false);await p.click('[data-act=close]');
   // screenshots
   await p.click('[data-go=home]');await p.waitForTimeout(150);await p.screenshot({path:dir+'out/shot-home-light.png'});

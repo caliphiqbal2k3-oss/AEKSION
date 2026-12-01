@@ -15,6 +15,7 @@ async function rmLoad(){
   RM.ok=true;RM.prefs=r.data&&r.data[0]||null;
   if(!RM.prefs){var u=await sb.from('push_prefs').upsert({user_id:S.session.user.id,tz:rmTz()}).select();if(u.error)throw u.error;RM.prefs=u.data[0]}
   else if(RM.prefs.tz!==rmTz()){var p=await sb.from('push_prefs').update({tz:rmTz()}).eq('id',RM.prefs.id).select();if(!p.error&&p.data&&p.data[0])RM.prefs=p.data[0]}
+  try{var lbk0=lsGet(LB_KEY);if(RM.prefs&&RM.prefs.last_backup&&(!lbk0||RM.prefs.last_backup>lbk0))lsSet(LB_KEY,RM.prefs.last_backup)}catch(e){}
   try{var lbk=lsGet(LB_KEY);if(RM.prefs&&RM.prefs.backup!==undefined&&lbk&&(RM.prefs.last_backup||'')<lbk){var q=await sb.from('push_prefs').update({last_backup:lbk}).eq('id',RM.prefs.id).select();if(!q.error&&q.data&&q.data[0])RM.prefs=q.data[0]}}catch(e){}
   RM.sub=null;
   if(pushSupported()&&window.Notification.permission==='granted'){try{var reg=await navigator.serviceWorker.getRegistration();RM.sub=reg?await reg.pushManager.getSubscription():null}catch(e){}}}

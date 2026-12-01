@@ -6,7 +6,7 @@ await p.route(/cdn\.jsdelivr\.net/,r=>r.abort());await p.addInitScript({content:
 await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
 // comma amounts via add sheet
 await p.click('[data-act=add]');await p.waitForSelector('#f-amount');
-for(const [inp,exp] of [['12,5','12.50'],['1,000','1,000.00'],['1,50','1.50'],['2.5','2.50']]){await p.fill('#f-amount',inp);await p.fill('#f-desc','t');await p.click('[data-act=save-tx]');await p.waitForTimeout(400);
+for(const [inp,exp] of [['12,5','12.50'],['1,000','1,000.00'],['1,50','1.50'],['2.5','2.50']]){await p.fill('#f-amount',inp);await p.fill('#f-desc','t');await p.click('[data-act=pick-cat]:has-text("Food")');await p.click('[data-act=save-tx]');await p.waitForTimeout(400);
  const tx=await p.evaluate(()=>window.__db.transactions.slice(-1)[0].amount);ok(Math.abs(tx-parseFloat(exp.replace(/,/g,'')))<1e-9,'amount "'+inp+'" saved as '+tx);
  await p.click('[data-act=add]');await p.waitForSelector('#f-amount');}
 // transfer has one note box

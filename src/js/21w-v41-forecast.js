@@ -8,9 +8,10 @@ function fcEvents(){var td=today(),end=new Date(td+'T00:00:00');end.setDate(end.
 function fcUsual(){/* average daily spending that is NOT a recurring bill, from the last 60 days */
   var td=today(),cut=new Date(td+'T00:00:00');cut.setDate(cut.getDate()-60);var c=cut.toLocaleDateString('en-CA'),tx=liveTx();if(!tx.length)return 0;
   var first=tx.reduce(function(m,t){return t.date<m?t.date:m},td),from=first>c?first:c,days=Math.round((new Date(td+'T00:00:00')-new Date(from+'T00:00:00'))/86400000)+1;
-  if(days<14)return 0;var s=0,rf=0;tx.forEach(function(t){if(t.date<from||t.date>td||t.is_adjustment||t.kind==='transfer'||t.recurring_id)return;var v=+t.amount_base||0;if(t.kind==='expense')s+=v;else if(t.kind==='income'&&t.is_refund)rf+=v});
+  if(days<14)return 0;var s=0,rf=0,big=0;tx.forEach(function(t){if(t.date<from||t.date>td||t.is_adjustment||t.kind==='transfer'||t.recurring_id)return;var v=+t.amount_base||0;if(t.kind==='expense'){s+=v;if(v>big)big=v}else if(t.kind==='income'&&t.is_refund)rf+=v});
+  if(big>0&&big>(s-big))s-=big;/* one huge one-off purchase is left out of the daily average */
   return r2(Math.max(0,s-rf)/days)}
-function fcModel(){var b=totalBase(balances()),start=b.sum,f=fcEvents(),u=fcUsual(),td=today(),known=[],usual=[],run=start,i=0,ev=f.ev;
+function fcModel(){var b=totalBase(balances()),start=freeMoney(),f=fcEvents(),u=fcUsual(),td=today(),known=[],usual=[],run=start,i=0,ev=f.ev;
   for(var d=0;d<=FC_DAYS;d++){var dt=new Date(td+'T00:00:00');dt.setDate(dt.getDate()+d);var ds=dt.toLocaleDateString('en-CA');
     while(i<ev.length&&ev[i].date<=ds){run+=ev[i].amt;ev[i].after=run;i++}
     known.push({d:ds,v:r2(run)});usual.push({d:ds,v:r2(run-u*d)})}
@@ -24,16 +25,16 @@ function fcCard(){
   var m=fcModel(),hasRec=m.ev.length>0;
   if(!hasRec&&!(m.u>0))return '';
   var h='<div class="card"><h2>Next 30 days'+(hasRec?'<button class="linkbtn" data-act="fc-open">Every item</button>':'')+'</h2><div class="list">';
-  h+='<div class="row"><span class="r-main"><b>Today</b><small>In all your accounts</small></span><span class="amt">'+money(m.start,base(),0)+'</span></div>';
+  h+='<div class="row"><span class="r-main"><b>Today</b><small>Cash in hand, outside your funds</small></span><span class="amt">'+money(m.start,base(),0)+'</span></div>';
   if(hasRec){var endK=m.known[FC_DAYS].v;h+='<div class="row"><span class="r-main"><b>In 30 days</b><small>Your bills and income only</small></span><span class="amt'+(endK<0?' neg':'')+'">'+money(endK,base(),0)+'</span></div>'}
   if(m.u>0){var endU=m.usual[FC_DAYS].v;h+='<div class="row"><span class="r-main"><b>With your usual spending</b><small>About '+money(m.u,base(),0)+' a day on top</small></span><span class="amt'+(endU<0?' neg':'')+'">'+money(endU,base(),0)+'</span></div>'}
   h+='</div>'+fcSpark(m);
   var neg=m.u>0?m.negU:m.negK,warn='';
-  if(m.start<0)warn='<div class="note bad"><span><b>Your accounts are already below zero today.</b> Check your balances first; the forecast below starts from there.</span></div>';
+  if(m.start<0)warn='<div class="note bad"><span><b>Your cash in hand is already below zero today.</b> Check your balances and funds first; the forecast starts from there.</span></div>';
   else if(m.negK)warn='<div class="note bad"><span><b>Your accounts could run out around '+esc(fmtDay(m.negK.d))+'</b> from your bills alone.</span></div>';
   else if(m.negU)warn='<div class="note bad"><span><b>With your usual spending, your accounts could run out around '+esc(fmtDay(m.negU.d))+'.</b></span></div>';
   else{var lw=m.u>0?m.lowU:m.lowK;warn='<p class="sm muted" style="margin-top:6px">Lowest point: '+money(lw.v,base(),0)+' around '+esc(fmtDay(lw.d))+'.</p>'}
-  h+=warn+'<p class="sm muted" style="margin-top:6px">A guide, not a promise. It knows only the bills and income you set up under Plan, plus your average spending of the last 60 days.</p>'+(m.skipped||m.missing.length?'<p class="sm muted">Some items use a currency with no exchange rate set, so they are left out.</p>':'')+'</div>';
+  h+=warn+'<p class="sm muted" style="margin-top:6px">A guide, not a promise. It knows only the bills and income you set up under Plan, plus your average spending of the last 60 days (one very large one-off purchase is left out of that average). Money set aside in funds is not counted.</p>'+(m.skipped||m.missing.length?'<p class="sm muted">Some items use a currency with no exchange rate set, so they are left out.</p>':'')+'</div>';
   return h}
 function openForecast(){var m=fcModel(),rows=m.ev.map(function(e){return '<div class="row"><span class="r-main"><b>'+esc(e.name)+'</b><small>'+esc(fmtDay(e.date))+'</small></span><span class="amt"><span class="'+(e.amt<0?'neg':'pos')+'">'+(e.amt<0?'−':'+')+plain(Math.abs(e.amt),0)+'</span><small>Balance after '+money(e.after,base(),0)+'</small></span></div>'}).join('');
   showSheet('<h2>Next 30 days</h2><p class="sm muted">Every bill and income due, in date order, starting from '+money(m.start,base(),0)+' today. Day-to-day spending is not in this list.</p><div class="list">'+(rows||'<p class="muted sm">Nothing due in the next 30 days.</p>')+'</div><div class="actions"><button class="btn" data-act="close">Close</button></div>')}

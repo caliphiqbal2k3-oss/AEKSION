@@ -39,7 +39,7 @@ function vHistory(){
     var cl=Object.keys(cat).map(function(k){return {id:k,v:r2(cat[k])}}).sort(function(a,b){return b.v-a.v});
     h+='<div class="card"><h2><span>'+y+'</span><button class="linkbtn" data-act="hy-csv" data-y="'+y+'">Download CSV</button></h2><div class="three"><div class="kpi k-inc"><span>Income</span><b>'+plain(inc,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(sp,0)+'</b></div><div class="kpi k-left"><span>Saved</span><b class="'+(inc-sp<0?'neg':'pos')+'">'+plain(r2(inc-sp),0)+'</b></div></div>'+
       '<div class="chips" style="margin:10px 0">'+cl.map(function(c){var cc=C(c.id);return '<span class="chip">'+esc(cc?cc.name:'No category')+' '+plain(c.v,0)+'</span>'}).join('')+'</div><div class="list">'+
-      stats.map(function(x){return '<button class="row" data-act="sm-open" data-m="'+x.m+'"><span class="r-main"><b>'+esc(fmtMonth(x.m))+'</b><small>'+x.n+' entries · income '+plain(x.s.income,0)+'</small></span><span class="amt">'+plain(x.s.spent,0)+'</span></button>'}).join('')+'</div></div>'});
+      stats.map(function(x){return '<button class="row" data-act="sm-open" data-m="'+x.m+'"><span class="r-main"><b>'+esc(fmtMonth(x.m))+'</b><small>'+x.n+(x.n===1?' entry':' entries')+' · income '+plain(x.s.income,0)+'</small></span><span class="amt">'+plain(x.s.spent,0)+' <small class="muted">spent</small></span></button>'}).join('')+'</div></div>'});
   return h}
 
 /* --- month statement --- */

@@ -1,5 +1,5 @@
 /* ---------- sheets ---------- */
-function showSheet(html){$('#sheet').innerHTML=html;$('#scrim').hidden=false;$('#sheet').scrollTop=0}
+function showSheet(html){$('#sheet').innerHTML=html;$('#scrim').hidden=false;$('#sheet').scrollTop=0;try{if(window.matchMedia('(pointer:fine)').matches){var fa=document.getElementById('f-amount')||document.getElementById('fm-amt');if(fa)fa.focus({preventScroll:true})}}catch(e){}}
 function closeSheet(){$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
 function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(action?'<button id="tact">'+esc(action)+'</button>':'');t.hidden=false;
   if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:(msg.length>40?6000:2800))}
@@ -69,6 +69,7 @@ function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml())
 async function saveTx(){
   readForm();var f=S.form,err=$('#f-err'),btn=$('#f-save'),a=acc(f.account_id);
   var amt=num(f.amount);if(!(amt>0)){err.textContent='Enter an amount greater than zero.';return}
+  if(amt>10000000){err.textContent='That amount looks too big. The most you can enter is 10,000,000. Check for an extra zero.';return}
   if(!a){err.textContent='Choose an account.';return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')){err.textContent='Choose a date.';return}
   if(f.kind==='expense'&&!f.adjustment){var tpo=top(f.category_id);if(tpo&&tpo.name==='Other'&&!f.desc.trim()&&!f.notes.trim()){err.textContent='Write what it was for in Description, so Other never hides anything.';return}}
@@ -78,7 +79,7 @@ async function saveTx(){
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}
-  else if(!f.adjustment){if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
+  else if(!f.adjustment){if(f.kind==='expense'&&!f.category_id){err.textContent='Choose a category so this shows up in the right place.';return}if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
   btn.disabled=true;btn.textContent='Saving…';
   try{
     var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}

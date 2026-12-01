@@ -46,7 +46,7 @@ function backupCard(){var lb=lsGet(LB_KEY),d=daysSince(lb);
    '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>Finance Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
    '<p class="sm muted">Next backup day: <b>'+esc(niceDate(bkNext()))+'</b>.</p>'+
    '<div class="actions"><button class="btn primary" data-act="export-json">Back up now</button></div></div>'}
-function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),m=bkDue();if(lb&&lb>=m.date)return '';
+function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),m=bkDue();try{var sb2=typeof RM!=='undefined'&&RM.prefs&&RM.prefs.last_backup;if(sb2&&(!lb||sb2>lb))lb=sb2}catch(e){}if(lb&&lb>=m.date)return '';
   var mn=new Date(+m.ym.slice(0,4),+m.ym.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'});
   return '<div class="note"><span><b>Monthly backup.</b> Your '+mn+' backup is not made yet'+(lb?' (last one: '+esc(niceDate(lb))+')':'')+'. This stays here until you do it.</span><span class="actions" style="flex:none"><button class="btn primary" data-act="export-json">Back up now</button></span></div>'}
 
@@ -199,8 +199,16 @@ document.addEventListener('input',function(e){var t=e.target;
   else if(t.id==='sp-amt')splitCalc();
   else if(t.dataset&&t.dataset.chg==='rec')recCalc(t.dataset.id);
   else if(t.closest&&t.closest('[data-prev]'))prevCalc(t.closest('[data-prev]').dataset.prev)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet();
+  var lk=$('#lock');if(lk&&!lk.hidden){if(/^[0-9]$/.test(e.key)){pinKey(e.key);e.preventDefault()}else if(e.key==='Backspace'){pinKey('back');e.preventDefault()}else if(e.key==='Enter'){pinKey('go');e.preventDefault()}return}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.tagName==='INPUT'&&e.target.closest&&e.target.closest('#sheet')){var sv=document.querySelector('#sheet [data-act="save-tx"]');if(sv&&!sv.disabled&&e.target.closest('#sheet').contains(sv)){e.preventDefault();saveTx()}}});
 $('#scrim').addEventListener('click',function(e){if(e.target.id==='scrim')closeSheet()});
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
 boot();
 })();
+
+function busyFree(){document.querySelectorAll('#sheet [data-busy]').forEach(function(b){b.disabled=false;b.textContent=b.getAttribute('data-busy');b.removeAttribute('data-busy')})}
+try{document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sheet .btn.primary[data-act]');if(!b)return;var a=b.getAttribute('data-act');
+  if(!(/-save$/.test(a)||a==='loan-pay'||a==='person-pay'||a==='rec-post')||a==='save-tx'||a==='inv-save'||a==='bk-save')return;
+  setTimeout(function(){if(!b.isConnected||b.disabled)return;b.setAttribute('data-busy',b.textContent);b.disabled=true;b.textContent='Saving…';setTimeout(busyFree,20000)},0)},true)}catch(e){}
+try{new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target.nodeType===3?m.target.parentNode:m.target;if(t&&t.classList&&t.classList.contains('err')&&t.textContent){busyFree();if(t.scrollIntoView)t.scrollIntoView({block:'nearest',behavior:'smooth'})}})}).observe(document.body,{childList:true,characterData:true,subtree:true})}catch(e){}
