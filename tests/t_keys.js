@@ -49,5 +49,36 @@ ok(seen[0]==='f-acct'&&seen[1]!=='f-acct'&&seen[7]!=='f-acct','Down keeps going 
 await p.focus('#f-acct');const v0=await p.evaluate(()=>document.getElementById('f-acct').selectedIndex);await p.keyboard.press('ArrowRight');
 ok(await p.evaluate(()=>document.getElementById('f-acct').selectedIndex)>=v0,'Right changes the Account choice');
 await p.keyboard.press('Escape');
+
+// v53: field-by-field movement
+await p.click('.tabbar button[data-go=home]');await p.waitForTimeout(300);
+await p.click('.plus');await p.waitForSelector('#f-amount');await p.waitForTimeout(150);
+const where=()=>p.evaluate(()=>{const a=document.activeElement;return (a.id||a.getAttribute('data-act')||a.tagName)+'|'+a.textContent.trim().slice(0,12)+'|'+(document.getElementById('sheet').contains(a)?'in':'OUT')});
+await p.keyboard.press('ArrowDown');let w=await where();ok(/^f-acct/.test(w),'Down: Amount -> Account ('+w+')');
+await p.keyboard.press('ArrowDown');w=await where();ok(/pick-cat/.test(w)&&/in$/.test(w),'Down: Account -> Category row ('+w+')');
+await p.keyboard.press('ArrowRight');const w2=await where();ok(/pick-cat/.test(w2)&&w2!==w,'Right moves along the categories ('+w2+')');
+await p.keyboard.press('Enter');await p.waitForTimeout(300);w=await where();ok(/pick-cat/.test(w)&&/in$/.test(w),'after Enter on a category the cursor stays on that category ('+w+')');
+const scr0=await p.evaluate(()=>window.scrollY);await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');w=await where();ok(/in$/.test(w)&&!/pick-cat/.test(w)||/pick-cat/.test(w),'Down keeps moving field to field ('+w+')');
+for(let i=0;i<6;i++)await p.keyboard.press('ArrowDown');
+await p.focus('#f-date').catch(()=>{});
+const d0=await p.evaluate(()=>{const e=document.getElementById('f-date');return e&&e.value});
+if(d0){await p.focus('#f-date');await p.keyboard.press('ArrowDown');w=await where();const d1=await p.evaluate(()=>document.getElementById('f-date').value);ok(d1===d0&&!/f-date/.test(w),'Down on Date moves on and does not change the date ('+w+')')}
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+// sidebar Left/Right act on the screen
+await p.click('.tabbar button[data-go=activity]');await p.waitForTimeout(400);
+const mon=()=>p.evaluate(()=>document.body.innerText.match(/(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/)?.[0]);
+const m0b=await mon();await p.keyboard.press('ArrowLeft');await p.waitForTimeout(300);const m1b=await mon();
+ok(m0b!==m1b,'Left with the cursor on Activity changes the month ('+m0b+' -> '+m1b+')');
+ok(await p.evaluate(()=>/Activity/.test(document.querySelector('.tabbar [aria-current=page]').innerText)),'and the sidebar stays on Activity');
+await p.keyboard.press('ArrowDown');await p.waitForTimeout(300);
+const c2=await cur();await p.keyboard.press('ArrowRight');await p.waitForTimeout(300);
+ok(await cur()===c2+1&&await p.evaluate(()=>/Plan/.test(document.querySelector('.tabbar [aria-current=page]').innerText)),'on Plan, Right goes Funds -> Budgets while the sidebar stays on Plan');
+// loan sheet starts on the first choice
+await p.click('.tabbar button[data-go=wealth]');await p.waitForTimeout(300);await p.click('.wrap .seg[aria-label=Section] button >> nth=3');await p.waitForTimeout(400);
+const la=await p.$('[data-act=loan-add]');if(la){await la.click();await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>{const a=document.activeElement;return !!a.closest('.seg')&&document.getElementById('sheet').contains(a)}),'Add a loan opens with the cursor on the first choice');
+ await p.keyboard.press('ArrowRight');await p.waitForTimeout(250);
+ ok(await p.evaluate(()=>/borrowed/i.test(document.activeElement.textContent)),'Right switches to I borrowed money');
+ await p.keyboard.press('ArrowDown');w=await where();ok(/in$/.test(w)&&!/^BUTTON/.test(w),'Down goes to the Name box ('+w+')');await p.keyboard.press('Escape')}
 ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
 await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();
