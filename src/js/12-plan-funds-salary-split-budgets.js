@@ -41,9 +41,9 @@ function openFund(id){var f=fnd(id);if(!f)return;S.form={fundId:id};var b=fundBa
 function openFundEdit(id){var f=id?fnd(id):null;S.form={fundEdit:id||null,kind:f?f.kind:'savings'};
   showSheet('<h2>'+(f?'Edit fund':'New fund')+'</h2><div class="field"><label for="fe-name">Name</label><input type="text" id="fe-name" maxlength="60" value="'+esc(f?f.name:'')+'" placeholder="e.g. Emergency, Travel, New phone"></div>'+
    '<div class="field"><label>Type</label><div class="chips">'+Object.keys(KINDS).map(function(k){return '<button type="button" class="chip" data-act="fe-kind" data-v="'+k+'" aria-pressed="'+(S.form.kind===k)+'">'+KINDS[k]+'</button>'}).join('')+'</div></div>'+
-   '<div class="field" id="fe-emw"'+(S.form.kind==='emergency'?'':' hidden')+'><label for="fe-months">Months of essential spending to aim for</label><input type="text" id="fe-months" inputmode="numeric" value="'+esc((S.settings&&S.settings.emergency_months)||6)+'"></div>'+
    '<div class="field"><label for="fe-target">Target amount ('+esc(base())+', optional)</label><input type="text" id="fe-target" inputmode="decimal" value="'+(f&&+f.target_amount?esc(+f.target_amount):'')+'"></div>'+
    '<div class="field"><label for="fe-date">Deadline (optional)</label><input type="date" id="fe-date" value="'+esc(f&&f.target_date||'')+'"></div>'+
+   '<div class="field" id="fe-emw"'+(S.form.kind==='emergency'?'':' style="opacity:.45"')+'><label for="fe-months">Months of essential spending to aim for (Emergency fund only)</label><input type="text" id="fe-months" inputmode="numeric"'+(S.form.kind==='emergency'?'':' disabled')+' value="'+esc((S.settings&&S.settings.emergency_months)||6)+'"></div>'+
    '<div class="err" id="fe-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="fund-save">Save</button></div>'+(f?'<div class="actions"><button class="btn" data-act="fund-archive" data-id="'+esc(f.id)+'">Archive this fund</button><button class="btn danger" data-act="fund-del" data-id="'+esc(f.id)+'">Delete this fund</button></div>':''))}
 async function saveFund(){var id=S.form.fundEdit,name=$('#fe-name').value.trim(),err=$('#fe-err'),kind=S.form.kind;
   if(!name){err.textContent='Give the fund a name.';return}
@@ -147,7 +147,7 @@ function homePlanBits(){var h='',em=emergency();
 var PACT={
   ptab:function(t){S.ptab=t.dataset.v;render()},goplan:function(t){S.ptab=t.dataset.v;go('plan')},noop:function(){},
   'fund-add':function(){openFundEdit(null)},fund:function(t){openFund(t.dataset.id)},'fund-edit':function(t){openFundEdit(t.dataset.id)},'fund-save':function(){saveFund()},
-  'fe-kind':function(t){S.form.kind=t.dataset.v;document.querySelectorAll('[data-act=fe-kind]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});$('#fe-emw').hidden=t.dataset.v!=='emergency'},
+  'fe-kind':function(t){S.form.kind=t.dataset.v;document.querySelectorAll('[data-act=fe-kind]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});var em=t.dataset.v==='emergency';$('#fe-emw').style.opacity=em?'':'.45';$('#fe-months').disabled=!em},
   'fund-archive':function(t){archiveFund(t.dataset.id)},fm:function(t){openFundMove(t.dataset.v)},'fm-save':function(){saveFundMove()},'fmove-del':function(t){delFundMove(t.dataset.id,t)},
   'rule-add':function(){openRule(null)},rule:function(t){openRule(t.dataset.id)},'rule-save':function(){saveRule()},'rule-del':function(){delRule()},
   'split-open':function(){openApply()},'split-save':function(){saveSplit()},

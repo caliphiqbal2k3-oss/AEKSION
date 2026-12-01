@@ -20,7 +20,7 @@ var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-
 function txRow(t){
   var a=acc(t.account_id),cur=a?a.currency:base(),to=t.to_account_id?acc(t.to_account_id):null,tr=t.kind==='transfer',inc=t.kind==='income';
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));
-  var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+esc(a?a.name:'')+(t.is_refund?' · Refund':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');
+  var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+esc(a?a.name:'')+(t.is_refund?' · Refund':'')+(t.date>today()?' · Upcoming':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');
   var amt=tr?money(t.amount,cur):(inc?'+':'−')+money(t.amount,cur);
   var second=(!tr&&cur!==base())?'<small>'+money(t.amount_base,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
   return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
@@ -62,7 +62,7 @@ function homeAllowance(){var m=today().slice(0,7),a=allowFor(m),last=lastAllow()
   else if(sp>0&&pc>mp+10)msg='Slow down. You have used '+Math.round(pc)+'% of your allowance and '+Math.round(mp)+'% of the month has passed.';
   else if(st==='warn')msg='Running low. About '+money(left/dl,base(),0)+' a day for the '+dl+' day'+(dl===1?'':'s')+' left.';
   else msg='On track. About '+money(left/dl,base(),0)+' a day for the '+dl+' day'+(dl===1?'':'s')+' left.';
-  var ico=over||left<=0?(st==='bad'?VIC.warn:VIC.warn):(st==='warn'?VIC.warn:VIC.ok);
+  var ico=over||left<=0?(st==='bad'?VIC.warn:VIC.warn):(st==='warn'||(sp>0&&pc>mp+10)?VIC.warn:VIC.ok);
   return '<div class="card allow tap '+st+'" data-act="sm-open" data-m="'+esc(m)+'">'+VIC.sw+'<div class="al-top"><div class="al-lab">Monthly allowance<b>'+esc(monthName(m))+'</b></div><button class="al-chg" data-act="allow-open">Change</button></div><div class="al-num '+st+'">'+(over?money(-left,base(),0)+' <small>over</small>':money(left,base(),0)+' <small>left</small>')+'</div><div class="al-bar" role="img" aria-label="'+Math.round(pc)+'% of the allowance used"><i class="'+st+'" style="width:'+Math.min(100,Math.max(0,pc)).toFixed(0)+'%"></i><u style="left:'+mp.toFixed(0)+'%" title="Today in the month"></u></div><p class="al-msg"><span class="al-ic '+st+'">'+ico+'</span><span>'+esc(msg)+'</span></p><div class="al-sub"><div class="hs">'+VIC.wal+'<span><small>Allowance</small><b>'+money(a,base(),0)+'</b></span></div><i class="vl"></i><div class="hs">'+VIC.lay+'<span><small>Spent</small><b>'+money(sp,base(),0)+'</b></span></div></div></div>'}
 function cashNote(){var fm=freeMoney();if(fm>=0)return '';var any=activeFunds().some(function(f){return fundBal(f.id)>0});
   return '<div class="note bad"><span><b>Cash in hand is below zero ('+money(fm,base(),0)+').</b> Your funds say more is set aside than you really have.'+(any?' Take the difference out of a fund to fix it.':' No fund has money to take, so add income or check your balances.')+'</span>'+(any?'<button class="btn primary" data-act="cover-open">Cover from a fund</button>':'')+'</div>'}
@@ -93,8 +93,10 @@ function vHome(){
   h+='<button class="nwhero" data-act="wtab" data-v="networth">'+VIC.tsw+'<span class="eyebrow">Net worth</span><span class="hero-num" style="font-size:clamp(32px,9vw,44px)">'+moneyBig(w0.netWorth)+'</span><span class="hero-split"><span><small>Assets</small><b>'+moneyBig(w0.assets)+'</b></span><i class="vl"></i><span><small>Debts</small><b>'+moneyBig(w0.liab)+'</b></span></span>'+realLine(w0)+
     '<span class="stack" role="img" aria-label="Assets by type">'+seg.map(function(x){return '<i style="width:'+Math.max(0,x[1]/tot*100).toFixed(1)+'%;background:'+x[2]+'"></i>'}).join('')+'</span><span class="legend">'+seg.filter(function(x){return x[1]>0}).map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+plain(x[1],0)+'</span>'}).join('')+'</span></button>';
   h+=fcCard();
-  h+='<div class="card"><h2>Income and spending, 6 months</h2>'+chart6()+'</div>';
-  h+='<div class="card"><h2>Where it went this month</h2>'+(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'<button class="btn stmt" data-act="sm-open" data-m="'+today().slice(0,7)+'" style="margin-top:10px"><span class="si">'+VIC2.doc+'</span>Open this month\'s full statement<span class="sc">'+VIC2.chev+'</span></button></div>';
+  var ht=S.homeTab==='six'?'six':'month';
+  h+='<div class="card"><h2>Spending and income</h2><div class="seg hseg" role="group" aria-label="Spending view"><button data-act="home-tab" data-v="month" aria-pressed="'+(ht==='month')+'"><span>This month</span></button><button data-act="home-tab" data-v="six" aria-pressed="'+(ht==='six')+'"><span>6 months</span></button></div>'+
+  (ht==='six'?chart6():(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'<button class="btn stmt" data-act="sm-open" data-m="'+today().slice(0,7)+'" style="margin-top:10px"><span class="si">'+VIC2.doc+'</span>Open this month\'s full statement<span class="sc">'+VIC2.chev+'</span></button>')+'</div>';
+  h+=recSuggestCard();
   h+=goingCard();
   h+=homeLoans();
   var br=budgetRows(today().slice(0,7)).slice(0,4);

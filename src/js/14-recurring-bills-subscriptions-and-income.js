@@ -40,13 +40,13 @@ function billsBody(){
   h+='<button class="btn primary" data-act="rec-add">Add recurring item</button>';return h}
 function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(function(a,b){return a.sort-b.sort});
   return '<optgroup label="'+(k==='expense'?'Expenses':'Income')+'">'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')+'</optgroup>'}).join('')}
-function openRec(id){var r=id?S.recs.find(function(x){return x.id===id}):null;S.form={recEdit:id||null};
+function openRec(id){var r=id?S.recs.find(function(x){return x.id===id}):null;S.form={recEdit:id||null};var v=r||S.recPre||null;S.recPre=null;
   var rem=[0,1,2,3,7];
-  showSheet('<h2>'+(r?'Edit recurring item':'New recurring item')+'</h2><div class="field"><label for="rc-name">Name</label><input type="text" id="rc-name" maxlength="80" value="'+esc(r?r.description||'':'')+'" placeholder="e.g. Rent, Netflix, Salary"></div>'+
-   '<div class="field"><label for="rc-amt">Amount ('+esc(base())+')</label><input type="text" id="rc-amt" class="bigamt" inputmode="decimal" value="'+(r?esc(+r.amount):'')+'"></div>'+
-   '<div class="field"><label for="rc-cat">Category</label><select id="rc-cat">'+catOptions(r&&r.category_id)+'</select></div>'+
-   '<div class="two"><div class="field"><label for="rc-acct">Account</label><select id="rc-acct">'+accOptions(r?r.account_id:lastAccount())+'</select></div><div class="field"><label for="rc-freq">Repeats</label><select id="rc-freq">'+Object.keys(FREQ).map(function(k){return '<option value="'+k+'"'+((r?r.frequency:'monthly')===k?' selected':'')+'>'+FREQ[k]+'</option>'}).join('')+'</select></div></div>'+
-   '<div class="two"><div class="field"><label for="rc-next">Next date</label><input type="date" id="rc-next" value="'+esc(r?r.next_date:today())+'"></div><div class="field"><label for="rc-end">Stops on (optional)</label><input type="date" id="rc-end" value="'+esc(r&&r.end_date||'')+'"></div></div>'+
+  showSheet('<h2>'+(r?'Edit recurring item':'New recurring item')+'</h2><div class="field"><label for="rc-name">Name</label><input type="text" id="rc-name" maxlength="80" value="'+esc(v?v.description||'':'')+'" placeholder="e.g. Rent, Netflix, Salary"></div>'+
+   '<div class="field"><label for="rc-amt">Amount ('+esc(base())+')</label><input type="text" id="rc-amt" class="bigamt" inputmode="decimal" value="'+(v?esc(+v.amount):'')+'"></div>'+
+   '<div class="field"><label for="rc-cat">Category</label><select id="rc-cat">'+catOptions(v&&v.category_id)+'</select></div>'+
+   '<div class="two"><div class="field"><label for="rc-acct">Account</label><select id="rc-acct">'+accOptions(v?v.account_id:lastAccount())+'</select></div><div class="field"><label for="rc-freq">Repeats</label><select id="rc-freq">'+Object.keys(FREQ).map(function(k){return '<option value="'+k+'"'+((v?v.frequency:'monthly')===k?' selected':'')+'>'+FREQ[k]+'</option>'}).join('')+'</select></div></div>'+
+   '<div class="two"><div class="field"><label for="rc-next">Next date</label><input type="date" id="rc-next" value="'+esc(v?v.next_date:today())+'"></div><div class="field"><label for="rc-end">Stops on (optional)</label><input type="date" id="rc-end" value="'+esc(r&&r.end_date||'')+'"></div></div>'+
    '<div class="field"><label for="rc-auto">When it is due</label><select id="rc-auto"><option value="1"'+(r&&!r.auto_post?'':' selected')+'>Add it for me automatically</option><option value="0"'+(r&&!r.auto_post?' selected':'')+'>Remind me, and I add it</option></select></div>'+
    '<div class="field"><label for="rc-rem">Remind me before</label><select id="rc-rem">'+rem.map(function(n){return '<option value="'+n+'"'+((r?+r.remind_days_before:2)===n?' selected':'')+'>'+(n===0?'On the day':n+' day'+(n===1?'':'s'))+'</option>'}).join('')+'</select></div>'+
    '<label class="chk"><input type="checkbox" id="rc-sub"'+(r&&r.is_subscription?' checked':'')+'> This is a subscription</label>'+
@@ -72,3 +72,21 @@ async function saveCover(){var f=fnd($('#cv-fund').value),amt=num($('#cv-amt').v
   try{var saved=await insertRows('fund_moves',[{fund_id:f.id,kind:'out',amount:r2(amt),date:today(),note:'Covered overspending'}]);S.fmoves=S.fmoves.concat(saved);closeSheet();render();toast('Taken from '+f.name)}catch(e){err.textContent=friendly(e)}}
 var BACT={'rec-add':function(){openRec(null)},'rec-open':function(t){openRec(t.dataset.id)},'recur-save':function(){saveRecur()},'rec-del':function(t){delRec(t.dataset.id,t)},'rec-toggle':function(t){toggleRec(t.dataset.id)},'rec-post':function(t){recNow(t.dataset.id,false)},'rec-skip':function(t){recNow(t.dataset.id,true)},'cover-save':function(){saveCover()}};
 
+
+/* v55: suggest making a repeating income or bill when the same entry came 3 months in a row */
+function recSuggest(){
+  try{var dis=JSON.parse(localStorage.getItem('fcc_recdis')||'[]')}catch(e){var dis=[]}
+  var td=today(),m0=td.slice(0,7),ms=[shiftMonth(m0,-1),shiftMonth(m0,-2),shiftMonth(m0,-3)],g={};
+  var have=S.recs.map(function(r){return String(r.description||'').trim().toLowerCase()});
+  liveTx().forEach(function(t){if(t.recurring_id||t.is_adjustment||t.is_refund||t.kind==='transfer'||!t.description)return;
+    var mm=t.date.slice(0,7);if(ms.indexOf(mm)<0)return;var k=t.kind+'|'+String(t.description).trim().toLowerCase();var o=g[k]||(g[k]={t:t,n:{},a:[]});o.n[mm]=(o.n[mm]||0)+1;o.a.push(+t.amount);if(t.date>o.t.date)o.t=t});
+  var best=null;Object.keys(g).forEach(function(k){var o=g[k];if(Object.keys(o.n).length<3)return;if(Object.keys(o.n).some(function(x){return o.n[x]>1}))return;
+    var lo=Math.min.apply(null,o.a),hi=Math.max.apply(null,o.a);if(!(lo>0)||hi>lo*1.05)return;
+    var nm=k.split('|')[1];if(have.indexOf(nm)>=0||dis.indexOf(k)>=0)return;
+    if(!best||hi>best.amt)best={key:k,t:o.t,amt:o.t.amount,kind:k.split('|')[0]}});
+  return best}
+function recSuggestCard(){var s=recSuggest();if(!s)return '';var t=s.t,inc=s.kind==='income';
+  return '<div class="card"><h2>Make it repeating?</h2><p class="sm muted"><b>'+esc(t.description)+'</b> '+(inc?'arrived':'was paid')+' every month for 3 months (about '+money(t.amount,base(),0)+'). Repeating items are added for you and the forecast counts them.</p><div class="actions"><button class="btn" data-act="recsug-no" data-k="'+esc(s.key)+'">No thanks</button><button class="btn primary" data-act="recsug-yes" data-k="'+esc(s.key)+'">Set it up</button></div></div>'}
+Object.assign(BACT,{'recsug-no':function(t){try{var d=JSON.parse(localStorage.getItem('fcc_recdis')||'[]');d.push(t.dataset.k);localStorage.setItem('fcc_recdis',JSON.stringify(d))}catch(e){}render()},
+  'recsug-yes':function(t){var s=recSuggest();if(!s||s.key!==t.dataset.k){render();return}var x=s.t,d=new Date(x.date+'T00:00:00');d.setMonth(d.getMonth()+1);while(d.toLocaleDateString('en-CA')<=today())d.setMonth(d.getMonth()+1);
+    S.recPre={description:x.description,amount:x.amount,category_id:x.category_id,account_id:x.account_id,frequency:'monthly',next_date:d.toLocaleDateString('en-CA')};openRec(null)}});

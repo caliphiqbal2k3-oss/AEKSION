@@ -41,10 +41,11 @@ function txHtml(){
       h+='<div><div class="lbl" style="margin-bottom:6px">Category'+(f.refund?' (what was refunded)':'')+'</div><div class="chips">'+tops.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(sel&&sel.id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>';
       if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
   h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
-  if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
+  if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
+  else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
   h+=tagField(f);
+  if(ed)h+='<div class="actions sm2"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
-  if(ed)h+='<div class="actions"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   return h}
 function descLabel(f){
   if(f.kind==='transfer')return ['Note','e.g. Moving to savings'];

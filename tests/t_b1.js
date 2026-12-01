@@ -12,7 +12,7 @@ for(const [inp,exp] of [['12,5','12.50'],['1,000','1,000.00'],['1,50','1.50'],['
 // transfer has one note box
 await p.click('[data-act=form-kind][data-v=transfer]').catch(()=>{});await p.waitForTimeout(300);
 ok(await p.locator('#f-notes').count()===0,'transfer screen has no second Note box');
-await p.click('[data-act=form-kind][data-v=expense]');await p.waitForTimeout(300);ok(await p.locator('#f-notes').count()===1,'expense screen still has Note');
+await p.click('[data-act=form-kind][data-v=expense]');await p.waitForTimeout(300);ok(await p.locator('#f-notes').count()+await p.locator('[data-act=show-note]').count()===1,'expense screen still offers a Note');
 await p.click('[data-act=close]');
 // PIN set -> v2 hash
 await p.click('[data-go=settings]');await p.click('[data-act=pin-set]');await p.fill('#n-pin','1234');await p.fill('#n-pin2','1234');await p.click('[data-act=pin-save]');await p.waitForTimeout(2500);

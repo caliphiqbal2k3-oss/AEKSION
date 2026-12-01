@@ -92,3 +92,7 @@ body.side .tabbar button:focus-visible,.seg button:focus-visible{outline:2px sol
 @media (max-width:430px){.hero.cash .hero-num{font-size:clamp(24px,7.3vw,34px)}.tile,.tile svg{width:52px;height:52px}.cs-top{gap:12px}.hero.cash .hs b{font-size:14px}.hero.cash .hero-sub{gap:0 8px}.card.allow .al-num,.card.allow .al-big{font-size:clamp(28px,8.6vw,40px)}}
 .two3>div,.three>div,.three>.kpi{min-width:0}.two3 .big,.big.num{font-size:clamp(18px,5.4vw,28px);overflow-wrap:anywhere}
 @media (min-width:768px){.two3 .big,.big.num{font-size:28px}}
+.linkbtn{background:none;border:0;color:var(--accent);padding:6px 0;min-height:44px;text-align:left;font-weight:600;width:auto}
+#sheet .actions.sm2{margin-top:6px}
+@media (min-width:1000px){body.side .wrap:is([data-view=activity],[data-view=history],[data-view=statement]){flex-direction:column;align-items:center}body.side .wrap:is([data-view=activity],[data-view=history],[data-view=statement])>*{width:100%}}
+.hseg{margin:8px 0 12px}

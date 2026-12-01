@@ -31,7 +31,7 @@ ok(Math.abs(end2-(todayV+450-375))<1,'with usual spending = '+end2);
 ok(/A guide, not a promise/.test(c),'honest note shown');
 await p.evaluate(()=>{[...document.querySelectorAll('.card h2')].find(x=>/next 30 days/i.test(x.innerText)).scrollIntoView({block:'center'})});await p.waitForTimeout(200);
 await p.screenshot({path:dir+'out/v41-card-dark.png'});
-ok(await p.evaluate(()=>{const h=[...document.querySelectorAll('.card h2, .nwhero .eyebrow, .card h2')];const all=[...document.querySelectorAll('.nwhero, .card')];const nw=all.findIndex(e=>e.classList.contains('nwhero'));const fc=all.findIndex(e=>/next 30 days/i.test((e.querySelector('h2')||{}).innerText||''));const inc=all.findIndex(e=>/income and spending/i.test((e.querySelector('h2')||{}).innerText||''));return nw>=0&&fc>nw&&inc>fc}),'forecast card sits right after Net worth and before Income and spending');
+ok(await p.evaluate(()=>{const h=[...document.querySelectorAll('.card h2, .nwhero .eyebrow, .card h2')];const all=[...document.querySelectorAll('.nwhero, .card')];const nw=all.findIndex(e=>e.classList.contains('nwhero'));const fc=all.findIndex(e=>/next 30 days/i.test((e.querySelector('h2')||{}).innerText||''));const inc=all.findIndex(e=>/(income and spending|spending and income)/i.test((e.querySelector('h2')||{}).innerText||''));return nw>=0&&fc>nw&&inc>fc}),'forecast card sits right after Net worth and before Income and spending');
 await p.click('[data-act=fc-open]');await p.waitForTimeout(300);
 const sh=await p.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' '));
 ok(/Salary/.test(sh)&&/Rent/.test(sh)&&/Netflix/.test(sh)&&sh.indexOf('Salary')<sh.indexOf('Rent')&&sh.indexOf('Rent')<sh.indexOf('Netflix'),'every item sheet, in date order: '+sh);

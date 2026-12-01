@@ -46,7 +46,7 @@ await p.close();
 p=await boot(b);await p.evaluate(()=>{const d=window.__db,a=d.accounts[0].id,cat=n=>d.categories.find(c=>c.name===n&&!c.parent_id).id;let k=0;const now=new Date();
  for(let m=0;m<5;m++)for(let day=1;day<=26;day+=3){const dt=new Date(now.getFullYear(),now.getMonth()-m,day);if(dt>now)continue;const ds=dt.toLocaleDateString('en-CA');['Food','Transport','Shopping'].forEach((c,j)=>d.transactions.push({id:'c'+(k++),user_id:'user-1',kind:'expense',account_id:a,category_id:cat(c),date:ds,amount:20+j*15+m*3,rate:1,amount_base:20+j*15+m*3,description:c+' '+day,notes:null,deleted_at:null,is_refund:false,is_adjustment:false,created_at:new Date().toISOString()}))}});
 await relogin(p);await p.click('[data-go=reports]');await p.waitForSelector('text=Where the money went');t=await txt();
-ok(/Spending day by day/i.test(t)&&/Compared with last month/i.test(t)&&/Spending by weekday/i.test(t)&&/Spending, last \d+ months/i.test(t),'four new chart cards on the month view');
+ok(/Spending day by day/i.test(t)&&/Compared with (the same days of )?last month/i.test(t)&&/Spending by weekday/i.test(t)&&/Spending, last \d+ months/i.test(t),'four new chart cards on the month view');
 const bad=await p.evaluate(()=>[...document.querySelectorAll('svg')].some(s=>/NaN|undefined|Infinity/.test(s.outerHTML)));ok(!bad,'no NaN in any chart');
 await p.screenshot({path:dir+'out/shot-v17-reports.png',fullPage:true});
 await p.click('[data-act=rperiod][data-v=year]');t=await txt();ok(/Compared with last year/i.test(t)||!/Compared with last month/i.test(t),'year view adapts');ok(!/Spending day by day/i.test(t),'pace chart only on month view');

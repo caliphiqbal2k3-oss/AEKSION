@@ -12,7 +12,7 @@ await p.evaluate(([y,mo])=>{const d=window.__db,acct=d.accounts[0].id,cat=n=>d.c
  const add=(m,day,kind,amt,c,desc,extra)=>d.transactions.push(Object.assign({id:'t'+(k++),user_id:'user-1',kind,account_id:acct,category_id:c?cat(c):null,date:y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0'),amount:amt,rate:1,amount_base:amt,description:desc,is_refund:false,is_adjustment:false,deleted_at:null,created_at:new Date().toISOString(),to_account_id:null},extra||{}));
  add(mo-2,1,'income',10000,'Salary','Salary');add(mo-2,5,'expense',1000,'Food','F1');add(mo-2,9,'expense',500,'Transport','T1');
  add(mo-1,1,'income',10000,'Salary','Salary');add(mo-1,5,'expense',1500,'Food','F2');add(mo-1,20,'expense',2000,'Housing','Rent');
- add(mo,1,'income',10000,'Salary','Salary');add(mo,3,'expense',1800,'Food','F3');add(mo,10,'expense',300,'Transport','T2');add(mo,12,'income',200,'Food','Refund',{is_refund:true});add(mo,14,'income',999,null,'adj',{is_adjustment:true});
+ add(mo,1,'income',10000,'Salary','Salary');add(mo,1,'expense',1800,'Food','F3');add(mo,1,'expense',300,'Transport','T2');add(mo,1,'income',200,'Food','Refund',{is_refund:true});add(mo,1,'income',999,null,'adj',{is_adjustment:true});
  d.fund_moves.push({id:'fm1',fund_id:'zz',kind:'in',amount:700,date:y+'-'+String(mo).padStart(2,'0')+'-02',created_at:new Date().toISOString()});
  d.funds.push({id:'zz',user_id:'user-1',name:'Travel',kind:'goal',target_amount:null,target_date:null,archived:false,sort:0,created_at:new Date().toISOString()});
 },ym);

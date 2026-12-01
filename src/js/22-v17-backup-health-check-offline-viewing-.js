@@ -140,7 +140,7 @@ function compareCard(st,pv,rp){
   if(!(pv.spent>0)||!(st.spent>0))return '';
   var ids=Object.keys(Object.assign({},cur,prv)).sort(function(x,y){return Math.max(cur[y]||0,prv[y]||0)-Math.max(cur[x]||0,prv[x]||0)}).slice(0,6);
   var mx=Math.max.apply(null,ids.map(function(k){return Math.max(cur[k]||0,prv[k]||0)}).concat([1])),w=rp==='month'?'last month':rp==='quarter'?'last quarter':'last year';
-  return '<div class="card"><h2>Compared with '+w+'</h2>'+ids.map(function(k){var c=cur[k]||0,p=prv[k]||0,cat=C(k),d=p>0?Math.round((c-p)/p*100):null;
+  return '<div class="card"><h2>Compared with '+(pv.partial?'the same days of '+w:w)+'</h2>'+ids.map(function(k){var c=cur[k]||0,p=prv[k]||0,cat=C(k),d=p>0?Math.round((c-p)/p*100):null;
     return '<div class="cmp"><div class="cmp-h"><b>'+esc(cat?cat.name:'No category')+'</b><span>'+money(c,base(),0)+' <small class="muted">vs '+money(p,base(),0)+'</small>'+(d!==null&&d!==0?' <small class="'+(d>0?'neg':'pos')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+'%</small>':'')+'</span></div><div class="bar"><i style="width:'+(c/mx*100)+'%;background:var(--p1)"></i></div><div class="bar"><i style="width:'+(p/mx*100)+'%;background:var(--p8);opacity:.55"></i></div></div>'}).join('')+
     '<div class="legend2"><span><i style="background:var(--p1)"></i>This '+(rp==='month'?'month':rp)+'</span><span><i style="background:var(--p8);opacity:.55"></i>'+w.charAt(0).toUpperCase()+w.slice(1)+'</span></div></div>'}
 function weekdayCard(st){
@@ -247,6 +247,9 @@ document.addEventListener('keydown',function(e){var k=e.key,t=e.target,tag=t&&t.
 $('#scrim').addEventListener('click',function(e){if(e.target.id==='scrim')closeSheet()});
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
 boot();
+/* v55: a field you move into is never hidden behind the sticky Save bar */
+document.addEventListener('focusin',function(e){try{var el=e.target,sh=document.getElementById('sheet');if(!sh||!el||!sh.contains(el)||el.closest('.savebar'))return;var bar=sh.querySelector('.savebar');if(!bar)return;
+  var r=el.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.bottom>b.top-8&&r.top<b.bottom)setTimeout(function(){try{el.scrollIntoView({block:'center'})}catch(x){}},0)}catch(x){}});
 })();
 
 function busyFree(){document.querySelectorAll('#sheet [data-busy]').forEach(function(b){b.disabled=false;b.textContent=b.getAttribute('data-busy');b.removeAttribute('data-busy')})}

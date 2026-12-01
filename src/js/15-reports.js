@@ -4,10 +4,14 @@ function rpStart(a,rp){var y=+a.slice(0,4),m=+a.slice(5);if(rp==='year')return y
 function rpStep(rp){return rp==='year'?12:rp==='quarter'?3:1}
 function rpRange(a,rp){var st=rpStart(a,rp),n=rp==='year'?12:rp==='quarter'?3:1,ms=[];for(var i=0;i<n;i++)ms.push(shiftMonth(st,i));return {ms:ms,s:ms[0]+'-01',e:ms[ms.length-1]+'-31',start:st}}
 function rpTitle(a,rp){var st=rpStart(a,rp);if(rp==='year')return st.slice(0,4);if(rp==='quarter')return 'Q'+(Math.floor((+st.slice(5)-1)/3)+1)+' '+st.slice(0,4);return fmtMonth(st)}
-function rpStats(a,rp){var r=rpRange(a,rp),inc=0,ref=0,exp=0,cat={},big=[],div=0,buckets={},order=[];
+function rpStatsPrev(a,rp,st){var pa=shiftMonth(a,-rpStep(rp)),r=rpRange(a,rp),td=today();
+  if(td>=r.s&&td<r.e){var pr=rpRange(pa,rp),n=Math.round((new Date(td+'T00:00:00')-new Date(r.s+'T00:00:00'))/864e5),d=new Date(pr.s+'T00:00:00');d.setDate(d.getDate()+n);
+    var lim=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(lim>pr.e)lim=pr.e;var o=rpStats(pa,rp,lim);o.partial=true;return o}
+  return rpStats(pa,rp)}
+function rpStats(a,rp,lim){var r=rpRange(a,rp),inc=0,ref=0,exp=0,cat={},big=[],div=0,buckets={},order=[];
   if(rp==='month'){var dim=new Date(+a.slice(0,4),+a.slice(5),0).getDate();for(var w=0;w*7<dim;w++){var k='w'+w;order.push(k);buckets[k]={l:(w*7+1)+'–'+Math.min(dim,w*7+7),inc:0,sp:0}}}
   else r.ms.forEach(function(m){order.push(m);buckets[m]={l:mShort(m),inc:0,sp:0}});
-  var rows=liveTx().filter(function(t){return t.date>=r.s&&t.date<=r.e});
+  var rows=liveTx().filter(function(t){return t.date>=r.s&&t.date<=r.e&&t.date<=today()&&(!lim||t.date<=lim)});
   rows.forEach(function(t){var v=+t.amount_base||0;
     if(t.investment_id&&t.kind==='income'&&!t.is_adjustment)div+=v;
     if(t.is_adjustment||t.kind==='transfer')return;
@@ -28,7 +32,7 @@ function barsSvg(data){
     o+='<rect x="'+(cx-bw-1)+'" y="'+yv(d.inc)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(d.inc))+'" rx="3" style="fill:var(--p2)"><title>Income '+plain(d.inc,0)+'</title></rect><rect x="'+(cx+1)+'" y="'+yv(d.sp)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(d.sp))+'" rx="3" style="fill:var(--p1)"><title>Spent '+plain(d.sp,0)+'</title></rect><text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" class="axis">'+esc(d.l)+'</text>'});
   return o+'</svg><div class="legend2"><span><i style="background:var(--p2)"></i>Income</span><span><i style="background:var(--p1)"></i>Spent</span></div>'}
 function vReports(){
-  var rp=S.rp,a=rpStart(S.ra,rp),st=rpStats(a,rp),pv=rpStats(shiftMonth(a,-rpStep(rp)),rp),canNext=shiftMonth(a,rpStep(rp))<=today().slice(0,7);
+  var rp=S.rp,a=rpStart(S.ra,rp),st=rpStats(a,rp),pv=rpStatsPrev(a,rp,st),canNext=shiftMonth(a,rpStep(rp))<=today().slice(0,7);
   var delta=function(cur,prev){if(!(prev>0))return '';var d=(cur-prev)/prev*100;return ' <small class="'+(d>0?'neg':'pos')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(Math.round(d))+'%</small>'};
   var h='<div class="pagehead"><div><h1>Reports</h1></div></div><button class="btn" data-go="history" style="width:100%">History: every month and year, every entry</button><button class="btn" data-act="tags" style="width:100%">Tags: total for a trip or event</button><div class="seg" role="group" aria-label="Period">'+[['month','Month'],['quarter','Quarter'],['year','Year']].map(function(x){return '<button data-act="rperiod" data-v="'+x[0]+'" aria-pressed="'+(rp===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
    '<div class="mnav"><button class="icon-btn" data-act="rprev" aria-label="Previous">‹</button><span>'+esc(rpTitle(a,rp))+'</span><button class="icon-btn" data-act="rnext" aria-label="Next"'+(canNext?'':' disabled')+'>›</button></div>';
