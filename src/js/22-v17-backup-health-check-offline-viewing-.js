@@ -69,7 +69,7 @@ async function decSnap(sn,pin){var key=await offDerive(pin,sn.enc.salt);var pt=a
 function saveSnap(now){if(S.offline||!S.ready||!S.session)return;clearTimeout(snapTimer);var go=function(){if(S.offline)return;
   var sd=snapData(),pr;if(S.settings&&S.settings.pin_hash){if(!S.offKey)return;pr=encSnap(sd)}else pr=Promise.resolve(sd);
   pr.then(function(x){return idbSet('snap',x)}).catch(function(e){try{console.warn('offline copy not saved',e&&e.name,e&&e.message)}catch(x){}})};if(now)go();else snapTimer=setTimeout(go,1500)}
-function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.cats=d.cats;S.tx=d.tx;S.invs=d.invs;S.assets=d.assets;S.debts=d.debts;S.snaps=d.snaps;S.funds=d.funds;S.fmoves=d.fmoves;S.budgets=d.budgets;S.splits=d.splits;S.loans=d.loans;S.lpay=d.lpay;S.lex=d.lex||[];S.lrc=d.lrc||[];S.xOk=d.xOk!==false&&!!d.lex;S.recs=d.recs;S.loansOk=d.loansOk;S.recsOk=d.recsOk;S.offline=true;S.snapAt=sn.saved_at}
+function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.cats=d.cats;S.tx=d.tx;S.invs=d.invs;S.assets=d.assets;S.debts=d.debts;S.snaps=d.snaps;S.funds=d.funds;S.fmoves=d.fmoves;S.budgets=d.budgets;S.splits=d.splits;S.loans=d.loans;S.lpay=d.lpay;S.lex=d.lex||[];S.lrc=d.lrc||[];S.xOk=d.xOk!==false&&!!d.lex;S.recs=d.recs;S.loansOk=d.loansOk;S.recsOk=d.recsOk;S.offline=true;S.snapAt=sn.saved_at;try{oqApply()}catch(e){}}
 function isNetErr(e){var m=(e&&e.message)||'';return navigator.onLine===false||/Failed to fetch|NetworkError|Load failed|network/i.test(m)}
 async function offlineStart(e){
   if(!isNetErr(e))return false;
@@ -79,7 +79,7 @@ async function offlineBoot(){
   if(!tok)return false;
   try{var sn=await idbGet('snap');if(!sn||!sn.uid)return false;S.session={user:{id:sn.uid,email:sn.email||''}};if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){S.session=null;return false}}
 function lockEnc(){$('#tabbar').hidden=true;$('#app').innerHTML='';lockBuf='';drawLock('');$('#lock').hidden=false}
-function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. Changes are off until you are online again.</span><button class="btn" data-act="go-online">Try again</button></div>'}
+function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. You can still add entries. They upload when you are online.</span><button class="btn" data-act="go-online">Try again</button></div>'}
 function guardWrites(){var orig=sb.from.bind(sb);
   sb.from=function(t){var q=orig(t);if(!S.offline)return q;
     var blocked=function(){var r={data:null,error:{message:'You are offline. Changes need internet.'}},th={then:function(a,b){return Promise.resolve(r).then(a,b)}};['select','eq','order','range'].forEach(function(k){th[k]=function(){return th}});return th};

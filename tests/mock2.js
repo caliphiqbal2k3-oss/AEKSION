@@ -1,5 +1,5 @@
 window.supabase={createClient:function(){
-  var db={settings:[],accounts:[],categories:[],transactions:[],investments:[],assets:[],liabilities:[],net_worth_snapshots:[],funds:[],fund_moves:[],budgets:[],salary_split:[],loans:[],loan_payments:[],loan_extras:[],loan_receipts:[],investment_purchases:[],recurring:[],push_prefs:[],push_subscriptions:[]};var session=null;var uid='user-1';if(window.__preMeta)session={user:{id:uid,email:'a@b.c',user_metadata:window.__preMeta}};
+  var db={settings:[],accounts:[],categories:[],transactions:[],investments:[],assets:[],liabilities:[],net_worth_snapshots:[],funds:[],fund_moves:[],budgets:[],salary_split:[],captured_payments:[],capture_codes:[],loans:[],loan_payments:[],loan_extras:[],loan_receipts:[],investment_purchases:[],recurring:[],push_prefs:[],push_subscriptions:[]};var session=null;var uid='user-1';if(window.__preMeta)session={user:{id:uid,email:'a@b.c',user_metadata:window.__preMeta}};
   var uuid=function(){return crypto.randomUUID()};
   window.__db=db;
   function Q(t){this.t=t;this.op='select';this.f=[];this.rg=null}
@@ -10,12 +10,16 @@ window.supabase={createClient:function(){
   Q.prototype.delete=function(){this.op='delete';return this};
   Q.prototype.eq=function(c,v){this.f.push([c,v]);return this};
   Q.prototype.order=function(){return this};
+  Q.prototype.limit=function(){return this};
   Q.prototype.range=function(a,b){this.rg=[a,b];return this};
   Q.prototype.then=function(res,rej){try{res(this.run())}catch(e){rej&&rej(e)}};
   Q.prototype.match=function(r){return this.f.every(function(x){return r[x[0]]===x[1]})};
   Q.prototype.run=function(){
     var t=this.t,rows=db[t],self=this;
     if(window.__netdown)return {data:null,error:{message:'Failed to fetch'}};
+    if(!window.__capOn&&(t==='captured_payments'||t==='capture_codes'))return {data:null,error:{message:'relation does not exist',code:'42P01'}};
+    if(t==='captured_payments'&&this.op==='upsert'){var added=[];(Array.isArray(this.p)?this.p:[this.p]).forEach(function(r){if(rows.some(function(x){return x.user_id===r.user_id&&x.ref===r.ref}))return;var o=Object.assign({id:uuid(),status:'new',created_at:new Date().toISOString()},r);rows.push(o);added.push(Object.assign({},o))});return {data:added,error:null}}
+    if(t==='capture_codes'&&this.op==='upsert'){var e0=rows.find(function(x){return x.user_id===self.p.user_id});if(e0)Object.assign(e0,self.p);else rows.push(Object.assign({},self.p));return {data:[Object.assign({},self.p)],error:null}}
     if(window.__noPush&&(t==='push_prefs'||t==='push_subscriptions'))return {data:null,error:{message:'relation does not exist',code:'42P01'}};
     if(window.__noLogo&&t==='investments'&&this.op==='select'&&this.cols==='logo')return {data:null,error:{message:'column investments.logo does not exist',code:'42703'}};
     if(window.__noPurch&&t==='investment_purchases'&&this.op==='select')return {data:null,error:{message:'relation does not exist',code:'42P01'}};
@@ -47,7 +51,7 @@ window.supabase={createClient:function(){
       if(ex){Object.assign(ex,self.p)}else{ex=Object.assign({id:uuid(),created_at:new Date().toISOString()},t==='settings'?{base_currency:'AED',rates:{},emergency_months:6,pin_salt:null,pin_hash:null}:t==='push_prefs'?{bills:true,owed:true,budget:true,daily:false,monthend:true,daily_time:'21:00',tz:'Asia/Dubai',last_sent:{}}:{},self.p);rows.push(ex)}
       return {data:[Object.assign({},ex)],error:null}}
     if(this.op==='delete'){var gone=rows.filter(function(r){return self.match(r)}).map(function(r){return r.id});db[t]=rows.filter(function(r){return !self.match(r)});if(t==='investments')db.transactions.forEach(function(x){if(gone.indexOf(x.investment_id)>=0)x.investment_id=null});return {data:null,error:null}}
-    var out2=rows.map(function(r){return Object.assign({},r)});if(this.rg)out2=out2.slice(this.rg[0],this.rg[1]+1);return {data:out2,error:null}};
+    var out2=rows.filter(function(r){return t==='captured_payments'?self.match(r):true}).map(function(r){return Object.assign({},r)});if(this.rg)out2=out2.slice(this.rg[0],this.rg[1]+1);return {data:out2,error:null}};
   return {
     auth:{getSession:function(){return Promise.resolve({data:{session:session}})},
       signInWithPassword:function(c){if(c.password==='good'||(window.__good&&c.password===window.__good)){session={user:{id:uid,email:c.email,user_metadata:(session&&session.user.user_metadata)||window.__preMeta||{}}};return Promise.resolve({data:{session:session},error:null})}return Promise.resolve({data:{},error:{message:'bad'}})},

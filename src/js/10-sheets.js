@@ -7,7 +7,7 @@ function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'<
 /* --- entry form --- */
 function lastAccount(){var t=liveTx().sort(txSort)[0];var a=t&&acc(t.account_id);return a&&!a.archived?a.id:(activeAccounts()[0]||{}).id||''}
 function openTx(id,dup){
-  if(S.offline&&!id){toast('You are offline. Adding entries needs internet.');return}
+  if(id&&String(id).indexOf('tmp-q-')===0){toast('Waiting to upload. You can change it after it uploads.');return}
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
@@ -90,8 +90,8 @@ async function saveTx(){
     else{
       var keep=Object.assign({},f),tmp=Object.assign({id:'tmp-'+Date.now(),amount_base:r2(row.amount*row.rate),created_at:new Date().toISOString(),deleted_at:null},row);
       S.tx.push(tmp);closeSheet();render();toast('Saved');
-      try{saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t})}
-      catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
+      try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t});if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+      catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});if(!keep.capId&&(isNetErr(e2)||/^You are offline/.test((e2&&e2.message)||''))){try{await oqAdd(row,tmp);await oqApply();toast('Saved on this phone. It uploads when you are online.')}catch(e3){S.form=keep;render();showSheet(txHtml());var er3=$('#f-err');if(er3)er3.textContent='Could not save on this phone.'}return}S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
     if(a.currency!==base()&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
     if(f.id)closeSheet();render();
     var bn=isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id?budgetNote(row,pre):'';

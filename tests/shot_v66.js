@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:844,deviceScaleFactor:2,hasTouch:true,isMobile:true}});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-03T10:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};window.__capOn=true;'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
+await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+
+await p.evaluate(()=>{const d=window.__db;const uid=d.accounts[0].user_id;const R=(id,amt,m,card,ref,t)=>({id,user_id:uid,amount:amt,merchant:m,card:card,paid_at:t,source:'shortcut',ref,status:'new',created_at:'2026-12-03T09:31:00Z'});
+ d.captured_payments.push(R('c1',51,'Cafe Nero','Main','r1','2026-12-03T09:30:00+04:00'),R('c2',23.5,'Spinneys','Main','r2','2026-12-03T08:10:00+04:00'),R('c3',120,'Burger Place','Main','r3','2026-12-02T21:05:00+04:00'));
+ d.loans.push({id:'l9',user_id:uid,person:'Sami',direction:'lent',amount:50,date:'2026-11-20',due_date:null,note:null,settled:false,created_at:'2026-11-20T10:00:00Z'})});
+await E("capLoad().then(function(){render()})");await p.waitForTimeout(300);
+await p.screenshot({path:dir+'out/v66_home.png'});
+await p.click('[data-act=cap-open]');await p.waitForSelector('[data-act=cap-accept]');await p.waitForTimeout(200);await p.screenshot({path:dir+'out/v66_review.png'});
+await p.click('[data-act=cap-split][data-id=c3]');await p.waitForSelector('#cs-spend');await p.fill('#cs-spend','45');const opts=await p.$$eval('#cs-cat option',o=>o.map(x=>x.value).filter(Boolean));await p.selectOption('#cs-cat',opts[0]);await p.fill('#cs-p0','Sami');await p.fill('#cs-a0','60');await p.waitForTimeout(200);await p.screenshot({path:dir+'out/v66_split.png'});
+await E("openCapSetup()");await p.waitForSelector('code');await p.waitForTimeout(200);await p.screenshot({path:dir+'out/v66_setup.png'});
+await b.close()})();

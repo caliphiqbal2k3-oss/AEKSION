@@ -31,9 +31,9 @@ ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
 await p.waitForTimeout(600);
 {const sv=await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('fcc',1);q.onsuccess=()=>{const g=q.result.transaction('kv').objectStore('kv').get('snap');g.onsuccess=()=>r(g.result?g.result.n:-1)}}));ok(sv>=60,'offline copy saved, n='+sv)}
 await p.evaluate(()=>{window.__netdown=true});await p.evaluate(()=>window.__testHooks.startApp());await p.waitForSelector('text=Offline.');
-t=await txt();ok(/Offline\./.test(t)&&/Changes are off/.test(t),'offline banner shown');
+t=await txt();ok(/Offline\./.test(t)&&/still add entries/.test(t),'offline banner shown');
 await p.click('[data-go=activity]');t=await txt();ok(/Item 0|Item 1/.test(t),'old records visible offline');
-await p.click('[data-act=add]');t=await txt();ok(/You are offline/.test(t),'adding is blocked with a clear message');
+await p.click('[data-act=add]');await p.waitForSelector('#f-amount');ok(true,'adding is allowed offline (kept on the phone)');await p.click('#sheet [data-act=close]');
 await p.click('[data-go=home]');await p.click('[data-go=reports]');t=await txt();ok(/Income and spending/i.test(t),'reports open offline');
 await p.click('[data-go=settings]');await p.click('[data-act=health]');await p.waitForSelector('#sheet .hc-s');t=await txt('#sheet');ok(/You are offline/.test(t),'health says offline');await p.click('#sheet [data-act=close]');
 const wr=await p.evaluate(async()=>{ // direct write attempt through the app's client is blocked

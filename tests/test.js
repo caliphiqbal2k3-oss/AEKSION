@@ -95,7 +95,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(!(await p.evaluate(()=>window.__xss)),'script in description is not executed');
   // save failure keeps the sheet
   await p.evaluate(()=>window.__fail=true);await p.click('.plus');await p.fill('#f-amount','5');await p.click('[data-act=pick-cat]:has-text("Food")');await p.click('#f-save');await p.waitForTimeout(150);
-  ok((await txt('#f-err')).includes('connection')&&await p.isVisible('#sheet'),'save failure shows message and keeps form');await p.evaluate(()=>window.__fail=false);await p.click('[data-act=close]');
+  await p.waitForTimeout(300);ok(/Saved on this phone/.test(await txt('#toast'))&&!(await p.isVisible('#sheet')),'a failed save from no connection is kept on the phone');await p.evaluate(()=>window.__fail=false);await p.evaluate(()=>window.__testHooks.ev("oqSet([]).then(function(){return oqApply(true)})"));
   // screenshots
   await p.click('[data-go=home]');await p.waitForTimeout(150);await p.screenshot({path:dir+'out/shot-home-light.png'});
   await p.click('.plus');await p.waitForTimeout(100);await p.screenshot({path:dir+'out/shot-add-light.png'});await p.click('[data-act=close]');

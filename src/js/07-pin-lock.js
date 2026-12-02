@@ -35,5 +35,5 @@ async function pinKey(k){
 document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else{var away=hiddenAt?Date.now()-hiddenAt:0;if(hiddenAt&&away>lockMs()&&S.ready)lockNow();if(S.ready){checkUpdate(false);processRecurring();if(away>30000)softRefresh()}}});
 var refreshing=false;
 async function softRefresh(){if(refreshing||!S.ready||S.offline||S.form||!$('#scrim').hidden)return;refreshing=true;
-  try{var y=window.scrollY;await loadAll();if($('#scrim').hidden&&!S.form){render();window.scrollTo(0,y)}}catch(e){}refreshing=false}
+  try{var y=window.scrollY;await loadAll();try{await capLoad()}catch(e){}if($('#scrim').hidden&&!S.form){render();window.scrollTo(0,y)}}catch(e){}refreshing=false}
 
