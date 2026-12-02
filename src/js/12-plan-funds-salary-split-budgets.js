@@ -11,6 +11,8 @@ function essAvg(){var now=today().slice(0,7),vals=[1,2,3].map(function(n){return
   if(vals.length)return r2(vals.reduce(function(a,b){return a+b},0)/vals.length);return essSpent(now)}
 function emergency(){var fs=activeFunds().filter(function(f){return f.kind==='emergency'});if(!fs.length)return null;
   var bal=r2(fs.reduce(function(s,f){return s+fundBal(f.id)},0)),avg=essAvg(),goal=+(S.settings&&S.settings.emergency_months)||6;
+  var tgt=r2(fs.reduce(function(s,f){return s+(+f.target_amount||0)},0));
+  if(tgt>0&&avg>0)return {bal:bal,avg:avg,months:bal/avg,goal:Math.round(tgt/avg*10)/10,needed:tgt,fromFund:true};
   return {bal:bal,avg:avg,months:avg>0?bal/avg:null,goal:goal,needed:r2(avg*goal)}}
 function monthsUntil(d){var p=d.split('-').map(Number),n=today().split('-').map(Number);return (p[0]-n[0])*12+(p[1]-n[1])}
 function fundCard(f){var b=fundBal(f.id),t=+f.target_amount||0,p=t>0?Math.min(100,Math.max(0,b/t*100)):0,line='';
@@ -21,7 +23,7 @@ function fundCard(f){var b=fundBal(f.id),t=+f.target_amount||0,p=t>0?Math.min(10
 function emergencyCard(){var e=emergency();if(!e)return '';
   var h='<div class="card stackf" id="emcard"><h2>Emergency fund</h2>';
   if(e.months==null)h+='<p class="sm muted">You have '+money(e.bal,base(),0)+' saved. To see how many months it covers, mark your must-pay categories as Essential (Settings → Categories) and record some spending.</p>';
-  else h+='<div class="em-num"><b class="num">'+e.months.toFixed(1)+'</b><span> of '+e.goal+' months</span></div><div class="bar"><i class="'+(e.months<1?'bad':e.months<e.goal/2?'warn':'')+'" style="width:'+Math.min(100,e.months/e.goal*100).toFixed(0)+'%"></i></div><p class="sm muted">Your essentials cost about '+money(e.avg,base(),0)+' a month. '+(e.bal>=e.needed?'Your target is covered.':'The target is '+money(e.needed,base(),0)+'; '+money(e.needed-e.bal,base(),0)+' to go.')+'</p>';
+  else h+='<div class="em-num"><b class="num">'+e.months.toFixed(1)+'</b><span> of '+(e.fromFund?e.goal.toFixed(1):e.goal)+' months</span></div><div class="bar"><i class="'+(e.months<1?'bad':e.months<e.goal/2?'warn':'')+'" style="width:'+Math.min(100,e.months/e.goal*100).toFixed(0)+'%"></i></div><p class="sm muted">Your essentials cost about '+money(e.avg,base(),0)+' a month. '+(e.bal>=e.needed?'Your target is covered.':(e.fromFund?'The fund target is ':'The target is ')+money(e.needed,base(),0)+'; '+money(e.needed-e.bal,base(),0)+' to go.')+'</p>';
   return h+'</div>'}
 function vPlan(){var tabs=[['funds','Funds'],['budgets','Budgets'],['bills','Bills'],['split','Split']];
   return '<div class="pagehead"><div><h1>Plan</h1></div></div><div class="seg" role="group" aria-label="Section">'+tabs.map(function(t){return '<button data-act="ptab" data-v="'+t[0]+'" aria-pressed="'+(S.ptab===t[0])+'">'+si(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
@@ -84,7 +86,7 @@ function splitBody(){var rs=S.splits.slice().sort(function(a,b){return a.sort-b.
   rs.forEach(function(r){if(r.active&&fnd(r.fund_id)){if(r.mode==='percent')pct+=+r.value;else fix+=+r.value}});
   var h='<div class="card stackf"><h2>How your salary is shared</h2><p class="sm muted">When your salary arrives, add it with + as income. Then tap Split salary and the app sets money aside in each fund. Nothing leaves your accounts.</p>';
   h+='<div class="list">'+(rs.length?rs.map(function(r){var f=fnd(r.fund_id);return '<button class="row" data-act="rule" data-id="'+esc(r.id)+'"><span class="r-main"><b>'+esc(f?f.name:'Removed fund')+'</b><small>'+(r.active?'':'Paused')+'</small></span><span class="amt">'+(r.mode==='percent'?(+r.value)+'%':money(r.value,base()))+'</span></button>'}).join(''):'<p class="muted sm">No rules yet.</p>')+'</div>';
-  if(rs.length)h+='<p class="sm '+(pct>100?'neg':'muted')+'">'+(pct?pct+'% of salary':'')+(pct&&fix?' + ':'')+(fix?money(fix,base())+' fixed':'')+(pct<=100?(pct?' · the rest, '+(100-pct)+'%, stays free to spend':''):' · more than 100%, please fix')+'</p>';
+  if(rs.length)h+='<p class="sm '+(pct>100?'neg':'muted')+'">'+(pct?pct+'% of salary':'')+(pct&&fix?' + ':'')+(fix?money(fix,base())+' fixed':'')+(pct<=100?' · the rest stays free to spend':' · more than 100%, please fix')+'</p>';
   h+='<div class="actions"><button class="btn" data-act="rule-add"'+(activeFunds().length?'':' disabled')+'>Add rule</button><button class="btn primary" data-act="split-open"'+(activeRules().length?'':' disabled')+'>Split salary</button></div>';
   if(!activeFunds().length)h+='<p class="sm muted">Create a fund first, then add rules for it.</p>';return h+'</div>'}
 function openRule(id){var r=id?S.splits.find(function(x){return x.id===id}):null;S.form={rule:id||null};var fs=activeFunds();
@@ -99,7 +101,7 @@ async function saveRule(){var id=S.form.rule,err=$('#r-err'),fund=$('#r-fund').v
   try{var saved=id?await updateRow('salary_split',id,row):(await insertRows('salary_split',[row]))[0];
     S.splits=id?S.splits.map(function(x){return x.id===id?saved:x}):S.splits.concat(saved);closeSheet();render();toast('Saved')}catch(e){err.textContent=friendly(e)}}
 async function delRule(){var id=S.form.rule;try{await deleteRow('salary_split',id);S.splits=S.splits.filter(function(x){return x.id!==id});closeSheet();render();toast('Deleted')}catch(e){toast(friendly(e))}}
-function lastSalary(){var m=today().slice(0,7),t=liveTx().filter(function(x){return x.kind==='income'&&!x.is_refund&&!x.is_adjustment&&x.date.slice(0,7)===m}).sort(txSort)[0];return t?+t.amount_base:''}
+function lastSalary(){var m=today().slice(0,7),sc=(S.cats||[]).filter(function(c){return c.kind==='income'&&/^salary$/i.test(String(c.name||'').trim())}).map(function(c){return c.id}),t=liveTx().filter(function(x){return x.kind==='income'&&!x.is_refund&&!x.is_adjustment&&x.date.slice(0,7)===m&&sc.indexOf(x.category_id)>=0&&x.date<=today()}).sort(txSort)[0];return t?+t.amount_base:''}
 function openApply(amount){S.form={split:true};var done=S.fmoves.some(function(m){return m.note==='Salary split'&&m.date.slice(0,7)===today().slice(0,7)});
   showSheet('<h2>Split salary</h2>'+(done?'<div class="note"><span>You already split a salary this month. Only continue if this is a second payment.</span></div>':'')+'<div class="field"><label for="sp-amt">Salary received ('+esc(base())+')</label><input type="text" id="sp-amt" class="bigamt" inputmode="decimal" value="'+esc(amount===undefined?lastSalary():amount)+'"></div>'+
    '<div class="field"><label for="sp-date">Date</label><input type="date" id="sp-date" value="'+today()+'"></div><div class="card" style="box-shadow:none" id="sp-prev"></div>'+

@@ -35,7 +35,7 @@ function billsBody(){
   var up=act.filter(function(r){return r.next_date>today()}).sort(function(a,b){return a.next_date<b.next_date?-1:1});
   h+='<div class="card"><h2>Coming up</h2><div class="list">'+(up.length?up.slice(0,8).map(recRow).join(''):'<p class="muted sm">Nothing scheduled. Add your rent, subscriptions and salary here.</p>')+'</div></div>';
   if(subs.length){var m=subs.reduce(function(s,r){return s+monthlyCost(r)},0);h+='<div class="card"><h2>Subscriptions</h2><div class="two3"><div><small class="muted">Per month</small><b class="big num">'+money(r2(m),base(),0)+'</b></div><div><small class="muted">Per year</small><b class="big num">'+money(r2(m*12),base(),0)+'</b></div></div><div class="list" style="margin-top:8px">'+subs.sort(function(a,b){return monthlyCost(b)-monthlyCost(a)}).map(recRow).join('')+'</div></div>'}
-  var oth=S.recs.filter(function(r){return !(r.is_subscription&&r.kind==='expense'&&r.active)&&!(r.active&&r.next_date>today())});
+  var oth=S.recs.filter(function(r){return !(r.is_subscription&&r.kind==='expense'&&r.active)&&!(r.active&&r.next_date>today())&&!(r.active&&!r.auto_post&&r.next_date<=today())});
   if(oth.length)h+='<div class="card"><h2>Other recurring</h2><div class="list">'+oth.map(recRow).join('')+'</div></div>';
   h+='<button class="btn primary" data-act="rec-add">Add recurring item</button>';return h}
 function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(function(a,b){return a.sort-b.sort});

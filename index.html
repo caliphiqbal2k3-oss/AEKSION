@@ -571,7 +571,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-02.57';
+var APP_VERSION='2026-12-02.58';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1323,6 +1323,8 @@ function essAvg(){var now=today().slice(0,7),vals=[1,2,3].map(function(n){return
   if(vals.length)return r2(vals.reduce(function(a,b){return a+b},0)/vals.length);return essSpent(now)}
 function emergency(){var fs=activeFunds().filter(function(f){return f.kind==='emergency'});if(!fs.length)return null;
   var bal=r2(fs.reduce(function(s,f){return s+fundBal(f.id)},0)),avg=essAvg(),goal=+(S.settings&&S.settings.emergency_months)||6;
+  var tgt=r2(fs.reduce(function(s,f){return s+(+f.target_amount||0)},0));
+  if(tgt>0&&avg>0)return {bal:bal,avg:avg,months:bal/avg,goal:Math.round(tgt/avg*10)/10,needed:tgt,fromFund:true};
   return {bal:bal,avg:avg,months:avg>0?bal/avg:null,goal:goal,needed:r2(avg*goal)}}
 function monthsUntil(d){var p=d.split('-').map(Number),n=today().split('-').map(Number);return (p[0]-n[0])*12+(p[1]-n[1])}
 function fundCard(f){var b=fundBal(f.id),t=+f.target_amount||0,p=t>0?Math.min(100,Math.max(0,b/t*100)):0,line='';
@@ -1333,7 +1335,7 @@ function fundCard(f){var b=fundBal(f.id),t=+f.target_amount||0,p=t>0?Math.min(10
 function emergencyCard(){var e=emergency();if(!e)return '';
   var h='<div class="card stackf" id="emcard"><h2>Emergency fund</h2>';
   if(e.months==null)h+='<p class="sm muted">You have '+money(e.bal,base(),0)+' saved. To see how many months it covers, mark your must-pay categories as Essential (Settings → Categories) and record some spending.</p>';
-  else h+='<div class="em-num"><b class="num">'+e.months.toFixed(1)+'</b><span> of '+e.goal+' months</span></div><div class="bar"><i class="'+(e.months<1?'bad':e.months<e.goal/2?'warn':'')+'" style="width:'+Math.min(100,e.months/e.goal*100).toFixed(0)+'%"></i></div><p class="sm muted">Your essentials cost about '+money(e.avg,base(),0)+' a month. '+(e.bal>=e.needed?'Your target is covered.':'The target is '+money(e.needed,base(),0)+'; '+money(e.needed-e.bal,base(),0)+' to go.')+'</p>';
+  else h+='<div class="em-num"><b class="num">'+e.months.toFixed(1)+'</b><span> of '+(e.fromFund?e.goal.toFixed(1):e.goal)+' months</span></div><div class="bar"><i class="'+(e.months<1?'bad':e.months<e.goal/2?'warn':'')+'" style="width:'+Math.min(100,e.months/e.goal*100).toFixed(0)+'%"></i></div><p class="sm muted">Your essentials cost about '+money(e.avg,base(),0)+' a month. '+(e.bal>=e.needed?'Your target is covered.':(e.fromFund?'The fund target is ':'The target is ')+money(e.needed,base(),0)+'; '+money(e.needed-e.bal,base(),0)+' to go.')+'</p>';
   return h+'</div>'}
 function vPlan(){var tabs=[['funds','Funds'],['budgets','Budgets'],['bills','Bills'],['split','Split']];
   return '<div class="pagehead"><div><h1>Plan</h1></div></div><div class="seg" role="group" aria-label="Section">'+tabs.map(function(t){return '<button data-act="ptab" data-v="'+t[0]+'" aria-pressed="'+(S.ptab===t[0])+'">'+si(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
@@ -1396,7 +1398,7 @@ function splitBody(){var rs=S.splits.slice().sort(function(a,b){return a.sort-b.
   rs.forEach(function(r){if(r.active&&fnd(r.fund_id)){if(r.mode==='percent')pct+=+r.value;else fix+=+r.value}});
   var h='<div class="card stackf"><h2>How your salary is shared</h2><p class="sm muted">When your salary arrives, add it with + as income. Then tap Split salary and the app sets money aside in each fund. Nothing leaves your accounts.</p>';
   h+='<div class="list">'+(rs.length?rs.map(function(r){var f=fnd(r.fund_id);return '<button class="row" data-act="rule" data-id="'+esc(r.id)+'"><span class="r-main"><b>'+esc(f?f.name:'Removed fund')+'</b><small>'+(r.active?'':'Paused')+'</small></span><span class="amt">'+(r.mode==='percent'?(+r.value)+'%':money(r.value,base()))+'</span></button>'}).join(''):'<p class="muted sm">No rules yet.</p>')+'</div>';
-  if(rs.length)h+='<p class="sm '+(pct>100?'neg':'muted')+'">'+(pct?pct+'% of salary':'')+(pct&&fix?' + ':'')+(fix?money(fix,base())+' fixed':'')+(pct<=100?(pct?' · the rest, '+(100-pct)+'%, stays free to spend':''):' · more than 100%, please fix')+'</p>';
+  if(rs.length)h+='<p class="sm '+(pct>100?'neg':'muted')+'">'+(pct?pct+'% of salary':'')+(pct&&fix?' + ':'')+(fix?money(fix,base())+' fixed':'')+(pct<=100?' · the rest stays free to spend':' · more than 100%, please fix')+'</p>';
   h+='<div class="actions"><button class="btn" data-act="rule-add"'+(activeFunds().length?'':' disabled')+'>Add rule</button><button class="btn primary" data-act="split-open"'+(activeRules().length?'':' disabled')+'>Split salary</button></div>';
   if(!activeFunds().length)h+='<p class="sm muted">Create a fund first, then add rules for it.</p>';return h+'</div>'}
 function openRule(id){var r=id?S.splits.find(function(x){return x.id===id}):null;S.form={rule:id||null};var fs=activeFunds();
@@ -1411,7 +1413,7 @@ async function saveRule(){var id=S.form.rule,err=$('#r-err'),fund=$('#r-fund').v
   try{var saved=id?await updateRow('salary_split',id,row):(await insertRows('salary_split',[row]))[0];
     S.splits=id?S.splits.map(function(x){return x.id===id?saved:x}):S.splits.concat(saved);closeSheet();render();toast('Saved')}catch(e){err.textContent=friendly(e)}}
 async function delRule(){var id=S.form.rule;try{await deleteRow('salary_split',id);S.splits=S.splits.filter(function(x){return x.id!==id});closeSheet();render();toast('Deleted')}catch(e){toast(friendly(e))}}
-function lastSalary(){var m=today().slice(0,7),t=liveTx().filter(function(x){return x.kind==='income'&&!x.is_refund&&!x.is_adjustment&&x.date.slice(0,7)===m}).sort(txSort)[0];return t?+t.amount_base:''}
+function lastSalary(){var m=today().slice(0,7),sc=(S.cats||[]).filter(function(c){return c.kind==='income'&&/^salary$/i.test(String(c.name||'').trim())}).map(function(c){return c.id}),t=liveTx().filter(function(x){return x.kind==='income'&&!x.is_refund&&!x.is_adjustment&&x.date.slice(0,7)===m&&sc.indexOf(x.category_id)>=0&&x.date<=today()}).sort(txSort)[0];return t?+t.amount_base:''}
 function openApply(amount){S.form={split:true};var done=S.fmoves.some(function(m){return m.note==='Salary split'&&m.date.slice(0,7)===today().slice(0,7)});
   showSheet('<h2>Split salary</h2>'+(done?'<div class="note"><span>You already split a salary this month. Only continue if this is a second payment.</span></div>':'')+'<div class="field"><label for="sp-amt">Salary received ('+esc(base())+')</label><input type="text" id="sp-amt" class="bigamt" inputmode="decimal" value="'+esc(amount===undefined?lastSalary():amount)+'"></div>'+
    '<div class="field"><label for="sp-date">Date</label><input type="date" id="sp-date" value="'+today()+'"></div><div class="card" style="box-shadow:none" id="sp-prev"></div>'+
@@ -1548,7 +1550,7 @@ function openLoan(id){var l=S.loans.find(function(x){return x.id===id});if(!l)re
 function openLoanPay(){var id=S.form.loanId,l=S.loans.find(function(x){return x.id===id}),lent=l.direction==='lent';S.form={loanId:id,pay:true};
   showSheet('<h2>'+(lent?'Payment from ':'Payment to ')+esc(l.person)+'</h2><div class="field"><label for="lp-amt">Amount ('+esc(base())+')</label><input type="text" id="lp-amt" class="bigamt" inputmode="decimal" value="'+esc(loanLeft(l))+'"></div>'+
    '<div class="field"><label for="lp-date">Date</label><input type="date" id="lp-date" value="'+today()+'"></div>'+
-   '<div class="field"><label for="lp-acct">'+(lent?'Money arrives in':'Money leaves from')+'</label><select id="lp-acct">'+accOptions(lastAccount(),'Do not change any account')+'</select></div>'+(lent&&loanOpenBack(id).total>0?'<div class="field" id="lp-dest-wrap" hidden><label for="lp-dest">Where should this money go?</label><select id="lp-dest"><option value="same">Back the same way it left</option><option value="cash">Cash in hand</option>'+activeFunds().map(function(f){return '<option value="f:'+esc(f.id)+'">'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+
+   '<div class="field"><label for="lp-acct">'+(lent?'Money arrives in':'Money leaves from')+'</label><select id="lp-acct">'+accOptions(loanOrigAcct(id)||lastAccount(),'Do not change any account')+'</select></div>'+(lent&&loanOpenBack(id).total>0?'<div class="field" id="lp-dest-wrap" hidden><label for="lp-dest">Where should this money go?</label><select id="lp-dest"><option value="same">Back the same way it left</option><option value="cash">Cash in hand</option>'+activeFunds().map(function(f){return '<option value="f:'+esc(f.id)+'">'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+
    (lent&&loanExtra(id)>0?'<p class="sm muted">This loan has extra charges. The extra part goes to cash in hand unless you pick a fund above.</p>':'')+rcpField()+'<p class="sm muted">'+(lent?'It is not counted as income.':'It is not counted as spending.')+'</p><div class="err" id="lp-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pay-save">Save</button></div>');lpDest()}
 async function payOne(l,amt,date,acct,dest){var id=l.id,tid=null;
   if(acct){var t=(await insertRows('transactions',[{kind:l.direction==='lent'?'income':'expense',account_id:acct,amount:r2(amt),rate:1,date:date,description:(l.direction==='lent'?'Payment from ':'Paid back ')+l.person,is_adjustment:true,loan_id:id}]))[0];S.tx.push(t);tid=t.id}
@@ -1613,7 +1615,7 @@ function billsBody(){
   var up=act.filter(function(r){return r.next_date>today()}).sort(function(a,b){return a.next_date<b.next_date?-1:1});
   h+='<div class="card"><h2>Coming up</h2><div class="list">'+(up.length?up.slice(0,8).map(recRow).join(''):'<p class="muted sm">Nothing scheduled. Add your rent, subscriptions and salary here.</p>')+'</div></div>';
   if(subs.length){var m=subs.reduce(function(s,r){return s+monthlyCost(r)},0);h+='<div class="card"><h2>Subscriptions</h2><div class="two3"><div><small class="muted">Per month</small><b class="big num">'+money(r2(m),base(),0)+'</b></div><div><small class="muted">Per year</small><b class="big num">'+money(r2(m*12),base(),0)+'</b></div></div><div class="list" style="margin-top:8px">'+subs.sort(function(a,b){return monthlyCost(b)-monthlyCost(a)}).map(recRow).join('')+'</div></div>'}
-  var oth=S.recs.filter(function(r){return !(r.is_subscription&&r.kind==='expense'&&r.active)&&!(r.active&&r.next_date>today())});
+  var oth=S.recs.filter(function(r){return !(r.is_subscription&&r.kind==='expense'&&r.active)&&!(r.active&&r.next_date>today())&&!(r.active&&!r.auto_post&&r.next_date<=today())});
   if(oth.length)h+='<div class="card"><h2>Other recurring</h2><div class="list">'+oth.map(recRow).join('')+'</div></div>';
   h+='<button class="btn primary" data-act="rec-add">Add recurring item</button>';return h}
 function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(function(a,b){return a.sort-b.sort});
@@ -2010,14 +2012,14 @@ function groupedHtml(items,kp){
     var op=!!S.gopen[x.k];
     return '<div><button class="row" data-act="grp-tog" data-k="'+esc(x.k)+'"><span class="r-main"><b>'+(op?'▾ ':'▸ ')+esc(o.n)+'</b><small>'+o.l.length+' times</small></span><span class="amt">'+money(r2(o.sum),base())+'</span></button>'+(op?'<div class="list" style="padding-left:12px">'+o.l.sort(stSort).map(txRow).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 function stData(m){
-  var rows=liveTx().filter(function(t){return t.date.slice(0,7)===m}).sort(stSort),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
+  var all=liveTx().filter(function(t){return t.date.slice(0,7)===m}).sort(stSort),up=all.filter(function(t){return t.date>today()}),rows=all.filter(function(t){return t.date<=today()}),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
   rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'){other.push(t);return}
     var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'&&!t.is_refund){inc+=v;incItems.push(t);return}
     var c=cats[k]||(cats[k]={id:k,name:tp?tp.name:'No category',items:[],sum:0});c.items.push(t);
     if(t.kind==='income'){ref+=v;c.sum-=v}else{exp+=v;c.sum+=v}});
   var list=Object.keys(cats).map(function(k){cats[k].sum=r2(cats[k].sum);return cats[k]}).sort(function(a,b){return b.sum-a.sum});
-  return {rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,n:rows.length-other.length}}
+  return {up:up,rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,n:rows.length-other.length}}
 function catItems(id,s,e){return liveTx().filter(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer')return false;if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
 
 /* --- category detail sheet --- */
@@ -2043,7 +2045,7 @@ function vHistory(){
 function vStatement(){
   var m=S.sm,d=stData(m),cur=today().slice(0,7),h='<div class="pagehead"><div><button class="linkbtn" data-go="history">‹ History</button><h1>Statement</h1></div><div class="mnav"><button class="icon-btn" data-act="sm-prev" aria-label="Previous month">‹</button><span>'+esc(fmtMonth(m))+'</span><button class="icon-btn" data-act="sm-next" aria-label="Next month"'+(m>=cur?' disabled':'')+'>›</button></div></div>';
   h+='<div class="three"><div class="kpi k-inc"><span>Income</span><b>'+plain(d.income,2)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(d.spent,2)+'</b></div><div class="kpi k-left"><span>Saved</span><b class="'+(d.income-d.spent<0?'neg':'pos')+'">'+plain(r2(d.income-d.spent),2)+'</b></div></div>';
-  if(!d.rows.length)return h+'<div class="card"><p class="muted">Nothing was recorded in this month.</p></div>';
+  if(!d.rows.length&&!d.up.length)return h+'<div class="card"><p class="muted">Nothing was recorded in this month.</p></div>';
   h+='<div class="seg" role="group" aria-label="View">'+[['cat','By category'],['date','By date']].map(function(x){return '<button data-act="st-tab" data-v="'+x[0]+'" aria-pressed="'+(S.stab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(S.stab==='cat'){
     var tot=d.cats.reduce(function(s,c){return s+Math.max(0,c.sum)},0)||1;
@@ -2054,6 +2056,7 @@ function vStatement(){
   else h+='<div class="card">'+dayList(d.rows.filter(function(t){return !(t.is_adjustment||t.kind==='transfer')}).reverse())+'</div>';
   if(S.stab==='cat'&&d.incItems.length)h+='<div class="card"><h2>Money received · '+money(d.income,base())+'</h2><div class="list">'+d.incItems.map(txRow).join('')+'</div></div>';
   if(d.other.length)h+='<div class="card"><h2>Not counted as spending or income</h2><p class="sm muted">Transfers between your accounts and balance fixes. They move money around but are not spending.</p><div class="list">'+d.other.map(txRow).join('')+'</div></div>';
+  if(d.up.length)h+='<div class="card"><h2>Upcoming, not counted yet</h2><p class="sm muted">These are dated after today. They are counted once their day arrives.</p><div class="list">'+d.up.map(txRow).join('')+'</div></div>';
   h+='<div class="actions"><button class="btn" data-act="sm-csv">Download CSV</button><button class="btn primary" data-act="sm-share">Share statement</button></div>';
   return h}
 function dayList(rows){var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
@@ -2332,7 +2335,7 @@ function doneRow(g){var lent=g.dir==='lent';
   if(g.loans.length===1){var l=g.loans[0];return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(l.person)+'</b><small>'+(lent?'You lent':'You borrowed')+' '+plain(l.amount,0)+'</small></span><span class="pill">Paid</span></button>'}
   return '<button class="row" data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.loans.length+' loans · '+(lent?'lent ':'borrowed ')+plain(g.total,0)+'</small></span><span class="pill">Paid</span></button>'}
 function personBack(l){var g=personGroups(l.direction).find(function(x){return x.key===personKey(l.person)});
-  if(!g)return '';return g.loans.length>1?'<button class="btn" data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">All of '+esc(g.name)+'\'s loans</button>':'<button class="btn" data-act="person-rename" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">Rename person</button>'}
+  if(!g)return '';var stm=(g.dir==='lent'&&g.left>0&&g.loans.length<2)?'<button class="btn" data-act="person-stmt" data-key="'+esc(g.key)+'">Send statement (PDF)</button>':'';return stm+(g.loans.length>1?'<button class="btn" data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">All of '+esc(g.name)+'\'s loans</button>':'<button class="btn" data-act="person-rename" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">Rename person</button>')}
 function lChips(){var el=$('#l-chips');if(!el||!S.form)return;var dir=S.form.ldir,gs=personGroups(dir).sort(function(a,b){return a.stamp<b.stamp?1:-1}).slice(0,12);
   el.innerHTML=gs.length?'<small class="muted">Lent before? Tap the name to use the exact spelling:</small><div class="chiprow">'+gs.map(function(g){return '<button type="button" class="chip" data-act="l-pick" data-name="'+esc(g.name)+'">'+esc(g.name)+'</button>'}).join('')+'</div>':''}
 function openPerson(dir,key){var g=personGroups(dir).find(function(x){return x.key===key});if(!g){closeSheet();return}S.form={pdir:dir,pkey:key};var lent=dir==='lent',ls=g.loans.slice().sort(function(a,b){return a.date<b.date?1:-1});
@@ -2380,7 +2383,7 @@ async function rcpPurge(filter){var rows=(S.lrc||[]).filter(filter);if(!rows.len
 function extrasBlock(l){var id=l.id,lent=l.direction==='lent';
   if(!S.xOk)return '<div class="card" style="box-shadow:none"><h2>Extra charges and receipts</h2><p class="sm muted">These need one setup step in your database (about a minute).</p><div class="actions"><button class="btn primary" data-act="copy-sql2">Copy setup script</button><button class="btn" data-act="retry">I did it</button></div></div>';
   var ex=S.lex.filter(function(x){return x.loan_id===id}).sort(function(a,b){return a.date<b.date?1:-1});
-  return '<div class="actions" style="margin:0 0 10px">'+rcpBtn('loan',id,true)+'</div><div class="card" style="box-shadow:none"><h2>Extra charges<button class="linkbtn" data-act="extra-add">Add</button></h2><div class="list">'+(ex.length?ex.map(function(x){return '<div class="row"><span class="r-main"><b>+ '+money(x.amount,base())+'</b><small>'+esc(fmtDay(x.date))+(x.note?' · '+esc(x.note):'')+'</small></span>'+rcpBtn('extra',x.id)+'<button class="icon-btn" data-act="extra-del" data-id="'+esc(x.id)+'" aria-label="Delete this extra charge">✕</button></div>'}).join(''):'<p class="muted sm">None. Use Add for a bank fee or any cost you want '+(lent?'them':'to')+' to cover.</p>')+'</div></div>'}
+  return '<div class="actions" style="margin:0 0 10px">'+rcpBtn('loan',id,true)+'</div><div class="card" style="box-shadow:none"><h2>Extra charges<button class="linkbtn" data-act="extra-add">Add</button></h2><div class="list">'+(ex.length?ex.map(function(x){return '<div class="row"><span class="r-main"><b>+ '+money(x.amount,base())+'</b><small>'+esc(fmtDay(x.date))+(x.note?' · '+esc(x.note):'')+'</small></span>'+rcpBtn('extra',x.id)+'<button class="icon-btn" data-act="extra-del" data-id="'+esc(x.id)+'" aria-label="Delete this extra charge">✕</button></div>'}).join(''):'<p class="muted sm">None. Use Add for a bank fee or any cost you want '+(lent?'them to':'to')+' cover.</p>')+'</div></div>'}
 function openExtraForm(){var id=S.form.loanId,l=S.loans.find(function(x){return x.id===id});if(!l)return;var lent=l.direction==='lent';S.form={loanId:id,extra:true};
   showSheet('<h2>Add an extra charge</h2><p class="sm muted">This raises what '+(lent?'they owe you':'you owe')+'. It does not move any money in the app. If the bank took a fee from your account, record that as an expense separately.</p>'+
    '<div class="field"><label for="x-amt">Amount ('+esc(base())+')</label><input type="text" id="x-amt" class="bigamt" inputmode="decimal"></div>'+
@@ -2483,7 +2486,7 @@ function openPersonPay(dir,key){var g=personGroups(dir).find(function(x){return 
   S.form={ppdir:dir,ppkey:key,pp:true};var back=lent&&ls.some(function(l){return loanOpenBack(l.id).total>0});
   showSheet('<h2>'+(lent?'Payment from ':'Payment to ')+esc(g.name)+'</h2><p class="sm muted">Still '+(lent?'owed to you':'owed by you')+': '+money(g.left,base())+'. The payment clears the oldest loan first, then the next one.</p><div class="field"><label for="pp-amt">Amount ('+esc(base())+')</label><input type="text" id="pp-amt" class="bigamt" inputmode="decimal" value="'+esc(g.left)+'"></div>'+
    '<div class="field"><label for="pp-date">Date</label><input type="date" id="pp-date" value="'+today()+'"></div>'+
-   '<div class="field"><label for="pp-acct">'+(lent?'Money arrives in':'Money leaves from')+'</label><select id="pp-acct">'+accOptions(lastAccount(),'Do not change any account')+'</select></div>'+
+   '<div class="field"><label for="pp-acct">'+(lent?'Money arrives in':'Money leaves from')+'</label><select id="pp-acct">'+accOptions(loanOrigAcct((ls[0]||{}).id)||lastAccount(),'Do not change any account')+'</select></div>'+
    (back?'<div class="field"><label for="pp-dest">Where should this money go?</label><select id="pp-dest"><option value="same">Back the same way it left</option><option value="cash">Cash in hand</option>'+activeFunds().map(function(f){return '<option value="f:'+esc(f.id)+'">'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+
    '<div id="pp-prev" class="sm muted"></div><p class="sm muted">'+(lent?'It is not counted as income.':'It is not counted as spending.')+'</p><div class="err" id="pp-err" role="alert"></div><div class="actions"><button class="btn" data-act="person" data-dir="'+dir+'" data-key="'+esc(key)+'">Cancel</button><button class="btn primary" data-act="pp-save">Save</button></div>');ppPrev()}
 function ppSplit(amt){var f=S.form,out=[],rem=amt;ppLoans(f.ppdir,f.ppkey).forEach(function(l){if(rem<=0.004)return;var part=Math.min(rem,loanLeft(l));out.push({l:l,part:r2(part)});rem=r2(rem-part)});return {parts:out,rest:rem}}
@@ -2511,13 +2514,18 @@ function purchOf(id){return (S.purch||[]).filter(function(p){return p.investment
 function purchSection(v){
   var open=v.status==='open';
   if(!S.purchOk)return open?'<div class="actions"><button class="btn" data-act="purch-setup">Show each purchase (one setup step)</button></div>':'';
-  var items=purchOf(v.id);if(!items.length)return '';
+  var items=purchOf(v.id);if(!items.length&&!open)return '';
   var Q=+v.quantity,sq=0,sc=0,sf=0;items.forEach(function(p){sq+=+p.quantity;sc+=(+p.quantity)*(+p.price);sf+=+p.fees||0});
-  var bq=Math.round((Q-sq)*1e6)/1e6,rows='';
-  var line=function(date,q,pr,fees,btn){return '<div class="row"><span class="r-main"><b>'+esc(fmtDay(date))+'</b><small>'+esc(String(Math.round(q*1e6)/1e6))+' units at '+money(pr,base(),2)+(fees>0?' · fees '+money(fees,base(),2):'')+'</small></span><span class="amt">'+money(q*pr+fees,base())+(btn||'')+'</span></div>'};
-  if(bq>1e-6&&open){var bp=Math.max(0,(Q*(+v.buy_price)-sc)/bq);rows+=line(v.buy_date,bq,bp,Math.max(0,(+v.fees||0)-sf),'')}
+  var bq=Math.round((Q-sq)*1e6)/1e6,rows='',cnt=0;
+  var line=function(date,q,pr,fees,btn){cnt++;return '<div class="row"><span class="r-main"><b>'+esc(fmtDay(date))+'</b><small>'+esc(String(Math.round(q*1e6)/1e6))+' units at '+money(pr,base(),2)+(fees>0?' · fees '+money(fees,base(),2):'')+'</small></span><span class="amt">'+money(q*pr+fees,base())+(btn||'')+'</span></div>'};
+  var sibs=open?S.invs.filter(function(x){return x.id!==v.id&&x.status==='sold'&&x.name===v.name&&x.buy_date===v.buy_date&&(x.platform||'')===(v.platform||'')}):[],sQ=0,sB=0,sF=0;
+  sibs.forEach(function(x){sQ+=+x.quantity;sB+=(+x.quantity)*(+x.buy_price);sF+=+x.fees||0});
+  if(sibs.length){var ob=Math.round((Q+sQ-sq)*1e6)/1e6;if(ob>1e-6){var obp=Math.max(0,(Q*(+v.buy_price)+sB-sc)/ob);rows+=line(v.buy_date,ob,obp,Math.max(0,(+v.fees||0)+sF-sf),'')}}
+  else if(bq>1e-6&&open){var bp=Math.max(0,(Q*(+v.buy_price)-sc)/bq);rows+=line(v.buy_date,bq,bp,Math.max(0,(+v.fees||0)-sf),'')}
   items.forEach(function(p){rows+=line(p.date,+p.quantity,+p.price,+p.fees||0,open?'<small><button class="btn" data-act="purch-undo" data-id="'+esc(p.id)+'" style="padding:2px 10px;min-height:0">Undo</button></small>':'')});
-  return '<div class="card"><h2>Purchases</h2><div class="list">'+rows+'</div>'+(bq<-1e-6?'<p class="sm muted">Some of these units were sold, so the lines add up to more than you hold now.</p>':'')+'</div>'}
+  var held=r2(Q*(+v.buy_price)+(+v.fees||0)),soldCost=r2(sB+sF),sum=sibs.length?'<div class="list" style="margin-top:8px"><div class="row"><span class="r-main"><b>Sold so far</b><small>'+esc(String(Math.round(sQ*1e6)/1e6))+' units, at what they cost you</small></span><span class="amt">−'+money(soldCost,base())+'</span></div><div class="row"><span class="r-main"><b>Still held</b><small>'+esc(String(Math.round(Q*1e6)/1e6))+' units · this is your Total paid</small></span><span class="amt">'+money(held,base())+'</span></div></div>':'';
+  var op2=!!(S.puOpen&&S.puOpen[v.id]),body='<div style="margin-top:8px">'+(sibs.length?'<p class="sm muted">Everything you bought, including the part you sold.</p>':'')+'<div class="list">'+rows+'</div>'+sum+(!sibs.length&&bq<-1e-6?'<p class="sm muted">Some of these units were sold, so the lines add up to more than you hold now.</p>':'')+'</div>';
+  return '<div class="card"><button class="row" data-act="purch-tog" data-id="'+esc(v.id)+'" aria-expanded="'+op2+'" style="width:100%"><span class="r-main"><b>'+(op2?'▾ ':'▸ ')+'Purchases · '+cnt+'</b></span><span class="amt">'+money(held,base())+'</span></button>'+(op2?body:'')+'</div>'}
 function openPurchSetup(){showSheet('<h2>One small step</h2><p class="sm muted">Listing each purchase, and the Mutual fund type, need one small change in your database. Tap <b>Copy setup script</b>. Open Supabase, then SQL Editor, then New query, paste it and tap Run. Then come back here and tap <b>I did it</b>.</p><div class="err" id="pu-err" role="alert"></div><div class="actions"><button class="btn primary" data-act="purch-copy">Copy setup script</button><button class="btn" data-act="purch-retry">I did it</button><button class="btn" data-act="close">Close</button></div>')}
 function purchCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')},fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="6" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(PURCH_SQL)+'</textarea><button class="btn" data-act="close">Close</button>')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PURCH_SQL).then(done,fb);else fb()}
@@ -2678,6 +2686,9 @@ async function stmtMake(key){
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Statement for '+d.name});return}}catch(e){if(e&&e.name==='AbortError')return}
   var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast('Statement saved')}
 Object.assign(BACT,{'person-stmt':function(t){stmtMake(t.dataset.key)}});
+/* v58: small fixes. Where a loan's money first came from, so a repayment starts on the same account. */
+function loanOrigAcct(id){if(!id)return '';var t=liveTx().filter(function(x){return x.loan_id===id&&x.is_adjustment&&/^(Lent to|Borrowed from) /.test(x.description||'')}).sort(function(a,b){return a.date<b.date?-1:1})[0],a=t&&acc(t.account_id);return a&&!a.archived&&a.currency===base()?a.id:''}
+Object.assign(BACT,{'purch-tog':function(t){S.puOpen=S.puOpen||{};S.puOpen[t.dataset.id]=!S.puOpen[t.dataset.id];openInv(t.dataset.id)}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}

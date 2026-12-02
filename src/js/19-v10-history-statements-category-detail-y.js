@@ -13,14 +13,14 @@ function groupedHtml(items,kp){
     var op=!!S.gopen[x.k];
     return '<div><button class="row" data-act="grp-tog" data-k="'+esc(x.k)+'"><span class="r-main"><b>'+(op?'▾ ':'▸ ')+esc(o.n)+'</b><small>'+o.l.length+' times</small></span><span class="amt">'+money(r2(o.sum),base())+'</span></button>'+(op?'<div class="list" style="padding-left:12px">'+o.l.sort(stSort).map(txRow).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 function stData(m){
-  var rows=liveTx().filter(function(t){return t.date.slice(0,7)===m}).sort(stSort),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
+  var all=liveTx().filter(function(t){return t.date.slice(0,7)===m}).sort(stSort),up=all.filter(function(t){return t.date>today()}),rows=all.filter(function(t){return t.date<=today()}),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
   rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'){other.push(t);return}
     var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'&&!t.is_refund){inc+=v;incItems.push(t);return}
     var c=cats[k]||(cats[k]={id:k,name:tp?tp.name:'No category',items:[],sum:0});c.items.push(t);
     if(t.kind==='income'){ref+=v;c.sum-=v}else{exp+=v;c.sum+=v}});
   var list=Object.keys(cats).map(function(k){cats[k].sum=r2(cats[k].sum);return cats[k]}).sort(function(a,b){return b.sum-a.sum});
-  return {rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,n:rows.length-other.length}}
+  return {up:up,rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,n:rows.length-other.length}}
 function catItems(id,s,e){return liveTx().filter(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer')return false;if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
 
 /* --- category detail sheet --- */
@@ -46,7 +46,7 @@ function vHistory(){
 function vStatement(){
   var m=S.sm,d=stData(m),cur=today().slice(0,7),h='<div class="pagehead"><div><button class="linkbtn" data-go="history">‹ History</button><h1>Statement</h1></div><div class="mnav"><button class="icon-btn" data-act="sm-prev" aria-label="Previous month">‹</button><span>'+esc(fmtMonth(m))+'</span><button class="icon-btn" data-act="sm-next" aria-label="Next month"'+(m>=cur?' disabled':'')+'>›</button></div></div>';
   h+='<div class="three"><div class="kpi k-inc"><span>Income</span><b>'+plain(d.income,2)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(d.spent,2)+'</b></div><div class="kpi k-left"><span>Saved</span><b class="'+(d.income-d.spent<0?'neg':'pos')+'">'+plain(r2(d.income-d.spent),2)+'</b></div></div>';
-  if(!d.rows.length)return h+'<div class="card"><p class="muted">Nothing was recorded in this month.</p></div>';
+  if(!d.rows.length&&!d.up.length)return h+'<div class="card"><p class="muted">Nothing was recorded in this month.</p></div>';
   h+='<div class="seg" role="group" aria-label="View">'+[['cat','By category'],['date','By date']].map(function(x){return '<button data-act="st-tab" data-v="'+x[0]+'" aria-pressed="'+(S.stab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(S.stab==='cat'){
     var tot=d.cats.reduce(function(s,c){return s+Math.max(0,c.sum)},0)||1;
@@ -57,6 +57,7 @@ function vStatement(){
   else h+='<div class="card">'+dayList(d.rows.filter(function(t){return !(t.is_adjustment||t.kind==='transfer')}).reverse())+'</div>';
   if(S.stab==='cat'&&d.incItems.length)h+='<div class="card"><h2>Money received · '+money(d.income,base())+'</h2><div class="list">'+d.incItems.map(txRow).join('')+'</div></div>';
   if(d.other.length)h+='<div class="card"><h2>Not counted as spending or income</h2><p class="sm muted">Transfers between your accounts and balance fixes. They move money around but are not spending.</p><div class="list">'+d.other.map(txRow).join('')+'</div></div>';
+  if(d.up.length)h+='<div class="card"><h2>Upcoming, not counted yet</h2><p class="sm muted">These are dated after today. They are counted once their day arrives.</p><div class="list">'+d.up.map(txRow).join('')+'</div></div>';
   h+='<div class="actions"><button class="btn" data-act="sm-csv">Download CSV</button><button class="btn primary" data-act="sm-share">Share statement</button></div>';
   return h}
 function dayList(rows){var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});

@@ -42,7 +42,7 @@ const mock=fs.readFileSync(dir+'mock.js','utf8');
  await p.click('[data-act=ptab][data-v=split]');ok((await txt()).includes('No rules yet'),'no rules yet');
  await p.click('[data-act=rule-add]');await p.selectOption('#r-fund',{label:'Emergency'});await p.fill('#r-val','20');await p.click('[data-act=rule-save]');await sh();
  await p.click('[data-act=rule-add]');await p.selectOption('#r-fund',{label:'Travel'});await p.selectOption('#r-mode','fixed');await p.fill('#r-val','300');await p.click('[data-act=rule-save]');await sh();
- t=await txt();ok(t.includes('20% of salary')&&t.includes('AED 300.00 fixed')&&t.includes('80%'),'rules summary: '+t.match(/20% of[^\n]*/));
+ t=await txt();ok(t.includes('20% of salary')&&t.includes('AED 300.00 fixed')&&t.includes('the rest stays free to spend'),'rules summary: '+t.match(/20% of[^\n]*/));
  await p.click('[data-act=rule-add]');await p.fill('#r-val','150');await p.selectOption('#r-mode','percent');await p.click('[data-act=rule-save]');ok((await txt('#r-err')).includes('100'),'percent over 100 rejected');await p.click('[data-act=close]');
  // salary income -> offered split
  await p.click('.plus');await p.click('[data-act=form-kind][data-v=income]');await p.fill('#f-amount','5000');await p.click('[data-act=pick-cat]:has-text("Salary")');await p.fill('#f-desc','Salary');await p.click('#f-save');await sh(250);

@@ -31,9 +31,10 @@ ok((await p.evaluate(()=>window.__db.investment_purchases.length))===0,'no purch
 // B. table present
 p=await boot();
 await open(p,'Apple');
-ok(!/Purchases/i.test(await sh(p))&&!/setup step/i.test(await sh(p)),'table ready, no purchases yet -> no list, no setup button');
+ok(/Purchases · 1/i.test(await sh(p))&&!/setup step/i.test(await sh(p)),'table ready, no extra purchases yet -> small one-line card, no setup button');
 await buy(p,'0.6','140',true);
 await open(p,'Apple');
+await p.click('[data-act=purch-tog]');await p.waitForTimeout(200);
 let t=await sh(p);
 ok(/Purchases/i.test(t)&&/1\.4 units/.test(t)&&/0\.6 units/.test(t),'list shows the old part (1.4) and the new purchase (0.6): '+t.replace(/\s+/g,' ').slice(t.search(/Purchases/i),t.search(/Purchases/i)+170));
 await p.evaluate(()=>{const s=document.querySelector('#sheet');s.scrollTop=s.scrollHeight});await p.waitForTimeout(150);
@@ -54,7 +55,7 @@ ok((await p.evaluate(()=>window.__db.investment_purchases.length))===1,'purchase
 ok(await p.evaluate(()=>window.__db.transactions.filter(x=>x.investment_id==='i1').every(x=>x.deleted_at)),'its payment removed from the account');
 // undo the last one -> back to original
 const pid2=await p.evaluate(()=>window.__db.investment_purchases[0].id);
-await open(p,'Apple');await p.click('[data-act=purch-undo][data-id="'+pid2+'"]');await p.click('[data-act=purch-undo-do]');await p.waitForTimeout(500);
+await open(p,'Apple');const tg=await p.$('[data-act=purch-tog]');if(tg&&!(await p.$('[data-act=purch-undo]')))await tg.click();await p.click('[data-act=purch-undo][data-id="'+pid2+'"]');await p.click('[data-act=purch-undo-do]');await p.waitForTimeout(500);
 inv=await p.evaluate(()=>window.__db.investments.find(i=>i.id==='i1'));
 ok(Math.abs(inv.quantity-1.4)<1e-9&&Math.abs(inv.buy_price-100)<1e-4,'all undone: back to 1.4 at 100: '+inv.quantity+' / '+inv.buy_price);
 // fund
