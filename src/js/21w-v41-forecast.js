@@ -28,7 +28,7 @@ function fcCard(){
   h+='<div class="row"><span class="r-main"><b>Today</b><small>Cash in hand, outside your funds</small></span><span class="amt">'+money(m.start,base(),0)+'</span></div>';
   if(hasRec){var endK=m.known[FC_DAYS].v;h+='<div class="row"><span class="r-main"><b>In 30 days</b><small>Your bills and income only</small></span><span class="amt'+(endK<0?' neg':'')+'">'+money(endK,base(),0)+'</span></div>'}
   if(m.u>0){var endU=m.usual[FC_DAYS].v;h+='<div class="row"><span class="r-main"><b>With your usual spending</b><small>About '+money(m.u,base(),0)+' a day on top</small></span><span class="amt'+(endU<0?' neg':'')+'">'+money(endU,base(),0)+'</span></div>'}
-  h+='</div>'+fcSpark(m);
+  h+='</div><div class="fcbox">'+fcSpark(m)+'<div class="fcax"><span>Today</span><span>In 30 days</span></div><div class="fcleg"><span><i class="s1"></i>Bills and income only</span>'+(m.u>0?'<span><i class="s2"></i>With usual spending</span>':'')+'</div></div>';
   var neg=m.u>0?m.negU:m.negK,warn='';
   if(m.start<0)warn='<div class="note bad"><span><b>Your cash in hand is already below zero today.</b> Check your balances and funds first; the forecast starts from there.</span></div>';
   else if(m.negK)warn='<div class="note bad"><span><b>Your accounts could run out around '+esc(fmtDay(m.negK.d))+'</b> from your bills alone.</span></div>';

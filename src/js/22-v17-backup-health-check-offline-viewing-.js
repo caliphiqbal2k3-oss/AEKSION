@@ -101,7 +101,7 @@ async function runHealth(){
   add('ok','Your records',S.tx.length+' entries in '+S.accounts.length+' account'+(S.accounts.length===1?'':'s')+(S.loadMs?'. Loaded in '+S.loadMs+' ms.':'.'));
   if(!pushSupported()){add('warn','Reminders on this phone',isIos()&&!isStandalone()?'Open the app from the Home Screen icon to use reminders.':'This browser cannot show reminders.')}
   else if(window.Notification.permission==='denied')add('bad','Reminders on this phone','Notifications are blocked in your phone settings.');
-  else if(window.Notification.permission!=='granted')add('warn','Reminders on this phone','Not turned on yet. Open Settings, Reminders.');
+  else if(window.Notification.permission!=='granted')add('warn','Reminders on this phone','Optional, and not turned on yet. Open Settings, Reminders if you want them.');
   else{var sub=null;try{var reg=await navigator.serviceWorker.getRegistration();sub=reg?await reg.pushManager.getSubscription():null}catch(e){}
     if(!sub)add('warn','Reminders on this phone','Allowed, but this phone is not signed up. Open Reminders and tap Turn on.');
     else if(S.offline)add('ok','Reminders on this phone','Signed up on this phone.');

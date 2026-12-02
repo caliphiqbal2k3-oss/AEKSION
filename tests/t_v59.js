@@ -47,7 +47,7 @@ await p.click('[data-go=wealth]');await p.waitForTimeout(300);t=await T();
 ok(/not counting AED 1,000\.00 held for others/.test(t),'Wealth says the 1,000 is not counted');
 // Loans tab
 await p.click('[data-act=wtab][data-v=loans]');await p.waitForTimeout(300);t=await T();
-ok(/HELD FOR OTHERS/i.test(t)&&/Received 1,000\.00/.test(t),'Loans tab lists the amana separately');
+ok(/HELD FOR OTHERS/i.test(t)&&/Given back AED 0\.00/.test(t)&&/Still held AED 1,000\.00/.test(t),'Loans tab lists the amana separately');
 ok(/You do not owe anyone/i.test(t),'Loans tab still says you owe nobody');
 await p.screenshot({path:'tests/out/v59-loans.png'});
 // detail sheet
