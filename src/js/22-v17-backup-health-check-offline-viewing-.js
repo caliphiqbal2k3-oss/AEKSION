@@ -117,6 +117,7 @@ async function runHealth(){
       else add('warn','Reminder function','Answered with code '+fr.status+'.')}
     catch(e){add('warn','Reminder function','Could not reach it. Check your internet.')}}
   try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.'+(sn.enc?' Locked with your PIN.':(S.settings&&S.settings.pin_hash?'':' Not locked: set a PIN to lock it.')):'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
+  add(window.__libHasCopy&&window.__libHasCopy()?'ok':'warn','Database library for offline start',window.__libHasCopy&&window.__libHasCopy()?'Saved on this phone, so the app starts even with no signal.':'Not saved yet. Open the app once with internet and wait a few seconds.');
   if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this phone.':'Not saved yet. Close and open the app once more.')}
   var lb=lsGet(LB_KEY),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
   return rows}
@@ -181,7 +182,7 @@ function paceCard(a){
   var pAt=pa[Math.min(upto,dp)-1]||0,cNow=ca[ca.length-1]||0;
   return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,base(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,base(),0)+'</b>.</p></div>'}
 function rpExtra(a,rp,st,pv){return (rp==='month'?paceCard(a):'')+compareCard(st,pv,rp)+weekdayCard(st)+trendCard()}
-var ZACT2={'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
+var ZACT2={'open-saved':function(){offlineStart({message:'Failed to fetch'}).then(function(ok){if(!ok)toast('No saved copy yet. Connect once and open the app.')})},'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
 if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.peek=function(){return {cash:freeMoney(),f1:fundBal('f1'),f2:fundBal('f2'),sql:EXTRAS_SQL,backup:backupText()}};window.__testHooks.lockNow=lockNow;window.__testHooks.snap=function(){return idbSet('snap',snapData())};window.__testHooks.ms=function(){return monthStats(today().slice(0,7))};window.__testHooks.ev=function(c){return eval(c)}}
 
 Object.assign(ACT,ZACT);Object.assign(ACT,ZACT2);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
@@ -246,7 +247,7 @@ document.addEventListener('keydown',function(e){var k=e.key,t=e.target,tag=t&&t.
 });
 $('#scrim').addEventListener('click',function(e){if(e.target.id==='scrim')closeSheet()});
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
-boot();
+(window.__libReady||Promise.resolve(true)).then(function(){boot()});
 /* v55: a field you move into is never hidden behind the sticky Save bar */
 document.addEventListener('focusin',function(e){try{var el=e.target,sh=document.getElementById('sheet');if(!sh||!el||!sh.contains(el)||el.closest('.savebar'))return;var bar=sh.querySelector('.savebar');if(!bar)return;
   var r=el.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.bottom>b.top-8&&r.top<b.bottom)setTimeout(function(){try{el.scrollIntoView({block:'center'})}catch(x){}},0)}catch(x){}});

@@ -12,6 +12,32 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Finance Control Centre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap"></noscript>
+<script>
+/* Starts the app without ever waiting on the internet: the database library is kept as a saved copy on this phone. */
+(function(){
+var U='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js',K='fcc-lib-2.45.4',CN='fcc-lib';
+var ok=function(){return !!(window.supabase&&window.supabase.createClient)};
+var inject=function(t){try{var s=document.createElement('script');s.textContent=t;(document.head||document.documentElement).appendChild(s);s.parentNode.removeChild(s)}catch(e){}return ok()};
+var fromLS=function(){try{var t=localStorage.getItem(K);return t&&t.length>20000?t:null}catch(e){return null}};
+var fromCache=function(){try{if(!window.caches)return Promise.resolve(null);return caches.open(CN).then(function(c){return c.match(U)}).then(function(r){return r&&r.ok?r.text():null}).catch(function(){return null})}catch(e){return Promise.resolve(null)}};
+var keep=function(t){try{localStorage.setItem(K,t)}catch(e){}try{if(window.caches)caches.open(CN).then(function(c){return c.put(U,new Response(t,{headers:{'content-type':'application/javascript'}}))}).catch(function(){})}catch(e){}};
+var viaTag=function(ms){return new Promise(function(res){var s=document.createElement('script'),done=false,tm,f=function(v){if(done)return;done=true;clearTimeout(tm);res(v)};tm=setTimeout(function(){f(ok())},ms);s.onload=function(){f(ok())};s.onerror=function(){f(false)};s.src=U;(document.head||document.documentElement).appendChild(s)})};
+var saveCopy=function(){try{if(fromLS()||!window.fetch)return;fetch(U).then(function(r){return r.ok?r.text():null}).then(function(t){if(t&&t.length>20000)keep(t)}).catch(function(){})}catch(e){}};
+var load=function(){
+  if(ok())return Promise.resolve(true);
+  var t=fromLS();if(t&&inject(t))return Promise.resolve(true);
+  return fromCache().then(function(c){
+    if(c&&inject(c)){try{localStorage.setItem(K,c)}catch(e){}return true}
+    return viaTag(8000).then(function(v){if(v)saveCopy();return v})})};
+var showErr=function(retry){var go=function(){var a=document.getElementById('app');if(!a)return;
+  a.innerHTML='<div class="center"><h1>Cannot open yet</h1><p class="muted">There is no internet, and this phone has not saved the app’s files yet. Connect to the internet once and open the app for a few seconds. After that it opens without internet.</p><button class="btn primary" id="libretry">Try again</button></div>';
+  var b=document.getElementById('libretry');if(b)b.onclick=retry};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()};
+var ready=function(){return load().then(function(v){if(v)return true;return new Promise(function(res){var again=function(){ready().then(res)};showErr(again);window.addEventListener('online',again)})})};
+window.__libReady=ready();
+window.__libHasCopy=function(){return !!fromLS()};
+})();
+</script>
 <style>

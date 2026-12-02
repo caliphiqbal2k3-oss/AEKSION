@@ -19,7 +19,7 @@ self.addEventListener('activate', function (e) {
 });
 function timeout(ms) { return new Promise(function (res) { setTimeout(function () { res(null); }, ms); }); }
 function handle(r) {
-  var u = new URL(r.url), key = u.href === CDN ? new Request(CDN, { mode: 'no-cors' }) : new Request(u.origin + u.pathname);
+  var u = new URL(r.url), key = u.href === CDN ? new Request(CDN, { mode: 'no-cors' }) : (u.origin === location.origin ? new Request(u.origin + u.pathname) : new Request(u.href));
   return caches.open(CACHE).then(function (cache) {
     var net = fetch(r).then(function (res) {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
@@ -41,7 +41,7 @@ self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
-  if (u.origin !== location.origin && u.href !== CDN) return;
+  if (u.origin !== location.origin && u.href !== CDN && u.hostname !== 'fonts.googleapis.com' && u.hostname !== 'fonts.gstatic.com') return;
   if (/\/sw\.js$/.test(u.pathname)) return;
   e.respondWith(handle(r));
 });

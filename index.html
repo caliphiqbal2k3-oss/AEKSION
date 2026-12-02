@@ -12,8 +12,34 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Finance Control Centre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap"></noscript>
+<script>
+/* Starts the app without ever waiting on the internet: the database library is kept as a saved copy on this phone. */
+(function(){
+var U='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js',K='fcc-lib-2.45.4',CN='fcc-lib';
+var ok=function(){return !!(window.supabase&&window.supabase.createClient)};
+var inject=function(t){try{var s=document.createElement('script');s.textContent=t;(document.head||document.documentElement).appendChild(s);s.parentNode.removeChild(s)}catch(e){}return ok()};
+var fromLS=function(){try{var t=localStorage.getItem(K);return t&&t.length>20000?t:null}catch(e){return null}};
+var fromCache=function(){try{if(!window.caches)return Promise.resolve(null);return caches.open(CN).then(function(c){return c.match(U)}).then(function(r){return r&&r.ok?r.text():null}).catch(function(){return null})}catch(e){return Promise.resolve(null)}};
+var keep=function(t){try{localStorage.setItem(K,t)}catch(e){}try{if(window.caches)caches.open(CN).then(function(c){return c.put(U,new Response(t,{headers:{'content-type':'application/javascript'}}))}).catch(function(){})}catch(e){}};
+var viaTag=function(ms){return new Promise(function(res){var s=document.createElement('script'),done=false,tm,f=function(v){if(done)return;done=true;clearTimeout(tm);res(v)};tm=setTimeout(function(){f(ok())},ms);s.onload=function(){f(ok())};s.onerror=function(){f(false)};s.src=U;(document.head||document.documentElement).appendChild(s)})};
+var saveCopy=function(){try{if(fromLS()||!window.fetch)return;fetch(U).then(function(r){return r.ok?r.text():null}).then(function(t){if(t&&t.length>20000)keep(t)}).catch(function(){})}catch(e){}};
+var load=function(){
+  if(ok())return Promise.resolve(true);
+  var t=fromLS();if(t&&inject(t))return Promise.resolve(true);
+  return fromCache().then(function(c){
+    if(c&&inject(c)){try{localStorage.setItem(K,c)}catch(e){}return true}
+    return viaTag(8000).then(function(v){if(v)saveCopy();return v})})};
+var showErr=function(retry){var go=function(){var a=document.getElementById('app');if(!a)return;
+  a.innerHTML='<div class="center"><h1>Cannot open yet</h1><p class="muted">There is no internet, and this phone has not saved the app’s files yet. Connect to the internet once and open the app for a few seconds. After that it opens without internet.</p><button class="btn primary" id="libretry">Try again</button></div>';
+  var b=document.getElementById('libretry');if(b)b.onclick=retry};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()};
+var ready=function(){return load().then(function(v){if(v)return true;return new Promise(function(res){var again=function(){ready().then(res)};showErr(again);window.addEventListener('online',again)})})};
+window.__libReady=ready();
+window.__libHasCopy=function(){return !!fromLS()};
+})();
+</script>
 <style>
 :root{--accent:#2B9871;--accent-soft:#DCF1E8;--warn:#A8700F;--warn-soft:#F7ECD3;--bad:#B8433C;--bad-soft:#F6DEDB;--hero-bg:#0C1F3B;--hero-ink:#FFFFFF;--hero-mute:#9FB3CF;--p3:#F5A524;--p4:#F0644E;--p5:#8B5CF6;--p6:#14B8A6;--p7:#EC4899;--p8:#64748B;--p9:#84CC16;--font-display:'Newsreader',Georgia,serif;--font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p3:#FFC24D;--p4:#FF8A75;--p5:#B193FF;--p6:#3FD6C6;--p7:#FF7FBF;--p8:#94A3B8;--p9:#A3E04A;color-scheme:dark}}
@@ -617,7 +643,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-02.63';
+var APP_VERSION='2026-12-02.64';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -683,16 +709,17 @@ async function boot(){
   var recLink=/(^|[#&?])type=recovery/.test(location.hash+location.search),recBad=/error_code=|error=access_denied/.test(location.hash+location.search);
   if(recLink){try{localStorage.setItem('fcc-recovering','1')}catch(e){}}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);guardWrites();
-  try{var r=await sb.auth.getSession();S.session=r.data&&r.data.session||null}catch(e){S.session=null}
+  try{var r=await Promise.race([sb.auth.getSession(),new Promise(function(res){setTimeout(function(){res({timedOut:true})},5000)})]);S.session=r&&r.data&&r.data.session||null}catch(e){S.session=null}
   var recOn=false;try{recOn=localStorage.getItem('fcc-recovering')==='1'}catch(e){}
   if(recOn){if(S.session){showRecovery();return}try{localStorage.removeItem('fcc-recovering')}catch(e){}if(recLink||recBad){try{history.replaceState(null,'',location.pathname)}catch(e){}showLogin('That reset link did not work or has expired. Ask for a new one.');return}}
   if(!S.session){if(await offlineBoot())return;showLogin();return}
   await startApp()}
 async function startApp(){
   $('#app').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  try{var t0=Date.now();await loadAll();S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
+  var slowT=setTimeout(function(){if(!S.ready&&!S.offline&&$('#app')&&$('#app').querySelector('.skel')){$('#app').insertAdjacentHTML('afterbegin','<div class="note" id="slownote"><span><b>Slow connection.</b> Your records are taking a long time to load.</span><button class="btn" data-act="open-saved">Open saved copy</button></div>')}},8000);
+  try{var t0=Date.now();await loadAll();clearTimeout(slowT);S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){clearTimeout(slowT);if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
-  render();checkUpdate(false);offerPin();registerSW()}
+  render();checkUpdate(false);offerPin();registerSW();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 function showLogin(msg){
   $('#tabbar').hidden=true;document.body.classList.remove('side');
   $('#app').innerHTML='<form class="center" id="loginform" autocomplete="on">'+LOGO(72)+'<h1>Finance Control Centre</h1><p class="muted">Private to you. Sign in to continue.</p>'+
@@ -2926,6 +2953,7 @@ async function runHealth(){
       else add('warn','Reminder function','Answered with code '+fr.status+'.')}
     catch(e){add('warn','Reminder function','Could not reach it. Check your internet.')}}
   try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.'+(sn.enc?' Locked with your PIN.':(S.settings&&S.settings.pin_hash?'':' Not locked: set a PIN to lock it.')):'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
+  add(window.__libHasCopy&&window.__libHasCopy()?'ok':'warn','Database library for offline start',window.__libHasCopy&&window.__libHasCopy()?'Saved on this phone, so the app starts even with no signal.':'Not saved yet. Open the app once with internet and wait a few seconds.');
   if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this phone.':'Not saved yet. Close and open the app once more.')}
   var lb=lsGet(LB_KEY),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
   return rows}
@@ -2990,7 +3018,7 @@ function paceCard(a){
   var pAt=pa[Math.min(upto,dp)-1]||0,cNow=ca[ca.length-1]||0;
   return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,base(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,base(),0)+'</b>.</p></div>'}
 function rpExtra(a,rp,st,pv){return (rp==='month'?paceCard(a):'')+compareCard(st,pv,rp)+weekdayCard(st)+trendCard()}
-var ZACT2={'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
+var ZACT2={'open-saved':function(){offlineStart({message:'Failed to fetch'}).then(function(ok){if(!ok)toast('No saved copy yet. Connect once and open the app.')})},'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
 if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.peek=function(){return {cash:freeMoney(),f1:fundBal('f1'),f2:fundBal('f2'),sql:EXTRAS_SQL,backup:backupText()}};window.__testHooks.lockNow=lockNow;window.__testHooks.snap=function(){return idbSet('snap',snapData())};window.__testHooks.ms=function(){return monthStats(today().slice(0,7))};window.__testHooks.ev=function(c){return eval(c)}}
 
 Object.assign(ACT,ZACT);Object.assign(ACT,ZACT2);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
@@ -3055,7 +3083,7 @@ document.addEventListener('keydown',function(e){var k=e.key,t=e.target,tag=t&&t.
 });
 $('#scrim').addEventListener('click',function(e){if(e.target.id==='scrim')closeSheet()});
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
-boot();
+(window.__libReady||Promise.resolve(true)).then(function(){boot()});
 /* v55: a field you move into is never hidden behind the sticky Save bar */
 document.addEventListener('focusin',function(e){try{var el=e.target,sh=document.getElementById('sheet');if(!sh||!el||!sh.contains(el)||el.closest('.savebar'))return;var bar=sh.querySelector('.savebar');if(!bar)return;
   var r=el.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.bottom>b.top-8&&r.top<b.bottom)setTimeout(function(){try{el.scrollIntoView({block:'center'})}catch(x){}},0)}catch(x){}});

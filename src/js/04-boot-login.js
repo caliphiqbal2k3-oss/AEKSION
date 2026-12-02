@@ -5,16 +5,17 @@ async function boot(){
   var recLink=/(^|[#&?])type=recovery/.test(location.hash+location.search),recBad=/error_code=|error=access_denied/.test(location.hash+location.search);
   if(recLink){try{localStorage.setItem('fcc-recovering','1')}catch(e){}}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);guardWrites();
-  try{var r=await sb.auth.getSession();S.session=r.data&&r.data.session||null}catch(e){S.session=null}
+  try{var r=await Promise.race([sb.auth.getSession(),new Promise(function(res){setTimeout(function(){res({timedOut:true})},5000)})]);S.session=r&&r.data&&r.data.session||null}catch(e){S.session=null}
   var recOn=false;try{recOn=localStorage.getItem('fcc-recovering')==='1'}catch(e){}
   if(recOn){if(S.session){showRecovery();return}try{localStorage.removeItem('fcc-recovering')}catch(e){}if(recLink||recBad){try{history.replaceState(null,'',location.pathname)}catch(e){}showLogin('That reset link did not work or has expired. Ask for a new one.');return}}
   if(!S.session){if(await offlineBoot())return;showLogin();return}
   await startApp()}
 async function startApp(){
   $('#app').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  try{var t0=Date.now();await loadAll();S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
+  var slowT=setTimeout(function(){if(!S.ready&&!S.offline&&$('#app')&&$('#app').querySelector('.skel')){$('#app').insertAdjacentHTML('afterbegin','<div class="note" id="slownote"><span><b>Slow connection.</b> Your records are taking a long time to load.</span><button class="btn" data-act="open-saved">Open saved copy</button></div>')}},8000);
+  try{var t0=Date.now();await loadAll();clearTimeout(slowT);S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){clearTimeout(slowT);if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
-  render();checkUpdate(false);offerPin();registerSW()}
+  render();checkUpdate(false);offerPin();registerSW();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 function showLogin(msg){
   $('#tabbar').hidden=true;document.body.classList.remove('side');
   $('#app').innerHTML='<form class="center" id="loginform" autocomplete="on">'+LOGO(72)+'<h1>Finance Control Centre</h1><p class="muted">Private to you. Sign in to continue.</p>'+
