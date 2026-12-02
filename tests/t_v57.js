@@ -18,7 +18,8 @@ const row=await p.$('[data-act=person][data-key=sami]');ok(!!row,nm+': person ro
 await row.click();await p.waitForSelector('[data-act=person-stmt]');
 ok(true,nm+': Send statement button is there');
 await p.screenshot({path:dir+'out/v57-'+nm+'-person.png'});
-const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=person-stmt]')]);
+await p.click('[data-act=person-stmt]');await p.waitForSelector('[data-act=stm-make]');
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=stm-make]')]);
 const path=dir+'out/v57-'+nm+'.pdf';await dl.saveAs(path);const buf=fs.readFileSync(path);
 ok(buf.slice(0,5).toString()==='%PDF-'&&buf.slice(-6).toString().includes('%%EOF'),nm+': file is a PDF ('+buf.length+' bytes)');
 const pages=(buf.toString('latin1').match(/\/Type \/Page /g)||[]).length;ok(pages>=2,nm+': more than one page for a long list ('+pages+')');
