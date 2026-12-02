@@ -129,7 +129,7 @@ function openAfford(){S.form={};
 function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub-amanaHeld());
   if(!(p>0)){o.innerHTML='<p class="muted">Cash in hand after bills: <b>'+money(safe,base(),0)+'</b></p>';return}
   var left=r2(safe-p),dl=daysLeftInMonth(),cls,msg;
-  if(p>tb.sum-ub){cls='note bad';msg='<b>No.</b> This is more than the money you can use this month, after bills. Your accounts hold '+money(tb.sum,base(),0)+' and bills due are '+money(ub,base(),0)+'.'}
+  if(p>tb.sum-ub-amanaHeld()){cls='note bad';msg='<b>No.</b> This is more than you have, even if you used your funds. Your own money in accounts is '+money(r2(tb.sum-amanaHeld()),base(),0)+' and bills due this month are '+money(ub,base(),0)+'.'}
   else if(left<0){cls='note bad';msg='<b>Not without touching your funds.</b> It would use '+money(-left,base(),0)+' of money you set aside in funds.'}
   else if(left<safe*0.15||left<50){cls='note';msg='<b>Yes, but it is tight.</b> You would have '+money(left,base(),0)+' left to spend.'}
   else{cls='note good';msg='<b>Yes.</b> You would still have '+money(left,base(),0)+' left to spend.'}
@@ -139,6 +139,7 @@ function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(
 /* --- zakat numbers --- */
 function zakatData(){var b=balances(),w=worth(),rows=[];
   activeAccounts().forEach(function(a){var r=rateFor(a.currency);rows.push({g:'Money in accounts',n:a.name+(a.currency!==base()?' ('+a.currency+')':''),v:r2((b[a.id]||0)*(r||0))})});
+  if(amanaHeld()>0)rows.push({g:'Money in accounts',n:'Held for others (not your money)',v:-r2(amanaHeld())});
   openInvs().forEach(function(v){rows.push({g:'Investments (current value)',n:v.name||v.symbol||'Investment',v:r2((+v.quantity||0)*(+v.current_price||0))})});
   S.assets.forEach(function(a){rows.push({g:'Other things you own',n:a.name,v:r2(+a.value||0)})});
   S.loans.filter(function(l){return l.direction==='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Owed to you',n:l.person||'Loan',v:r2(loanLeft(l))})});

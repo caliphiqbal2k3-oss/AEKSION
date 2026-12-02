@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});const p=await ctx.newPage();
+await p.clock.install({time:new Date('2026-12-02T10:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+await p.waitForTimeout(500);const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(800);
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+await E('openLoanForm(null)');await p.waitForTimeout(250);await p.click('[data-act=l-dir][data-v=borrowed]');await p.check('#l-amana');await p.fill('#l-person','Hamad');await p.fill('#l-amt','1000');await p.click('[data-act=loan-save]');await p.waitForTimeout(500);
+await E('openZakat()');await p.waitForTimeout(400);await p.screenshot({path:dir+'out/v62-zakat.png'});await p.click('[data-act=close]');await p.waitForTimeout(200);
+await E('openAfford()');await p.waitForTimeout(300);await p.fill('#af-amt','5500');await p.waitForTimeout(300);await p.screenshot({path:dir+'out/v62-afford.png'});
+await b.close()})();
