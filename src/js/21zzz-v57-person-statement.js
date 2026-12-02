@@ -63,6 +63,9 @@ function stmtPages(d){
     y+=16;x.fillStyle='#DCE4EC';x.fillRect(M,y,W-2*M,2);y+=10});
   if(y+90>H-M-30){fresh()}
   y+=14;txt(d.am?'Total still held':(d.dir==='borrowed'?'Total you still owe':'Total still owed'),col.n,y+38,'600 28px '+F,'#10243B','left');txt(fm(d.left),col.l-14,y+38,'700 32px '+F,'#10243B','right');
+  if(d.sig&&SIGIMG){var sw=210,sh=Math.round(sw*SIGIMG.naturalHeight/SIGIMG.naturalWidth);y+=70;
+    if(y+sh+90>H-M-40){fresh()}
+    txt('Signed',M,y+24,'500 24px '+F,'#6B7C92');x.drawImage(SIGIMG,M,y+36,sw,sh);y+=36+sh+26;txt(fd(today()),M,y+10,'400 22px '+F,'#8A98AA')}
   pages.forEach(function(p,i){var cx=p.getContext('2d');cx.font='400 22px '+F;cx.fillStyle='#8A98AA';cx.textAlign='center';cx.fillText('Page '+(i+1)+' of '+pages.length,W/2,H-40)});
   return pages}
 function stmtPdf(pages){
@@ -89,11 +92,12 @@ function openStmtOpt(key,dir){var g=personGroups(dir).find(function(x){return x.
   var am=dir==='amana',nm=am?'held':'owed',b=function(m,t){return '<button data-act="stm-mode" data-v="'+m+'" aria-pressed="'+(st.mode===m)+'">'+t+'</button>'};
   showSheet('<h2>Statement for '+esc(g.name)+'</h2><p class="sm muted">Choose what the PDF should show.</p><div class="seg" role="group" aria-label="What to show">'+b('owed','Still '+nm)+b('all','Everything')+b('date','From a date')+'</div>'+
    '<p class="sm muted" id="stm-help">'+STM_HELP[st.mode].replace(/%/g,am?'held':'owed')+'</p>'+
-   '<div class="field" id="stm-from-wrap"'+(st.mode==='date'?'':' hidden')+'><label for="sm-from">Start date</label><input type="date" id="sm-from" value="'+esc(st.from||'')+'" max="'+today()+'"></div><div class="err" id="stm-err" role="alert"></div>'+
+   '<div class="field" id="stm-from-wrap"'+(st.mode==='date'?'':' hidden')+'><label for="sm-from">Start date</label><input type="date" id="sm-from" value="'+esc(st.from||'')+'" max="'+today()+'"></div><label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sm-sig"'+(sigOn()?' checked':'')+'> <span>Add my signature at the bottom</span></label><div class="err" id="stm-err" role="alert"></div>'+
    '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="stm-make">Make PDF</button></div>')}
 var STM_HELP={owed:'Only entries with something still % (the usual statement).',all:'Every entry, including ones already paid off, with all payments.',date:'Entries and payments from this date on. Anything paid before it is added up in one line, so the totals still match.'};
 async function stmtMake(key,dir,mode,from){
   var d=stmtData(key,dir,mode,from);if(!d||!d.rows.length){toast(mode&&mode!=='owed'?'Nothing in that range':'Nothing is owed, so there is nothing to send');return}
+  d.sig=sigOn();if(d.sig)await sigLoad();
   var blob;try{blob=stmtPdf(stmtPages(d))}catch(e){toast('Could not make the PDF');return}
   var fn='Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+today()+'.pdf';
   try{var f=new File([blob],fn,{type:'application/pdf'});
@@ -103,5 +107,6 @@ Object.assign(BACT,{'person-stmt':function(t){openStmtOpt(t.dataset.key,t.datase
  'stm-mode':function(t){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;st.mode=t.dataset.v;openStmtOpt(st.key,st.dir)},
  'stm-make':function(){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;
    if(st.mode==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(st.from||'')){$('#stm-err').textContent='Pick the start date.';return}
+   var sg=$('#sm-sig');if(sg)lsSet('fcc_sig',sg.checked?'1':'0');
    closeSheet();stmtMake(st.key,st.dir,st.mode,st.from)}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='l-amana'&&S.form&&S.form.ldir==='borrowed')lHelp()});
