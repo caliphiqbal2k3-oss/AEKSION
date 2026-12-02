@@ -37,6 +37,24 @@ begin
 end $$;
 revoke all on function public.capture_payment(text, numeric, text, text, timestamptz, text) from public;
 grant execute on function public.capture_payment(text, numeric, text, text, timestamptz, text) to anon, authenticated;
+create or replace function public.capture_line(p_code text, p_line text)
+returns text language plpgsql security definer set search_path = public as $$
+declare u uuid; parts text[]; amt numeric; paid timestamptz;
+begin
+  select user_id into u from public.capture_codes where code = p_code;
+  if u is null then return 'bad code'; end if;
+  parts := string_to_array(p_line, '|');
+  if coalesce(array_length(parts, 1), 0) < 2 then return 'bad line'; end if;
+  begin amt := nullif(regexp_replace(parts[2], '[^0-9.]', '', 'g'), '')::numeric; exception when others then amt := null; end;
+  if amt is null or amt <= 0 or amt >= 10000000 then return 'bad amount'; end if;
+  begin paid := trim(parts[1])::timestamptz; exception when others then paid := now(); end;
+  insert into public.captured_payments (user_id, amount, merchant, card, paid_at, source, ref)
+  values (u, round(amt, 2), left(trim(coalesce(parts[3], '')), 120), left(trim(coalesce(parts[4], '')), 60), coalesce(paid, now()), 'shortcut', left(p_line, 300))
+  on conflict (user_id, ref) do nothing;
+  return 'ok';
+end $$;
+revoke all on function public.capture_line(text, text) from public;
+grant execute on function public.capture_line(text, text) to anon, authenticated;
 grant select, insert, update, delete on public.captured_payments to authenticated;
 grant select, insert, update, delete on public.capture_codes to authenticated;
 notify pgrst, 'reload schema';
