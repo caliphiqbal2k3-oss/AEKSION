@@ -126,7 +126,7 @@ function openAfford(){S.form={};
   showSheet('<h2>Can I afford this?</h2><p class="sm muted">Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills still due this month.</p>'+
    '<div class="field"><label for="af-amt">Price ('+esc(base())+')</label><input type="text" id="af-amt" class="bigamt" inputmode="decimal" placeholder="0" autocomplete="off"></div><div id="af-out" class="stackf"></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="afford-add">Add as expense</button></div>');$('#af-amt').focus()}
-function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub);
+function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub-amanaHeld());
   if(!(p>0)){o.innerHTML='<p class="muted">Cash in hand after bills: <b>'+money(safe,base(),0)+'</b></p>';return}
   var left=r2(safe-p),dl=daysLeftInMonth(),cls,msg;
   if(p>tb.sum-ub){cls='note bad';msg='<b>No.</b> This is more than the money you can use this month, after bills. Your accounts hold '+money(tb.sum,base(),0)+' and bills due are '+money(ub,base(),0)+'.'}
@@ -141,9 +141,9 @@ function zakatData(){var b=balances(),w=worth(),rows=[];
   activeAccounts().forEach(function(a){var r=rateFor(a.currency);rows.push({g:'Money in accounts',n:a.name+(a.currency!==base()?' ('+a.currency+')':''),v:r2((b[a.id]||0)*(r||0))})});
   openInvs().forEach(function(v){rows.push({g:'Investments (current value)',n:v.name||v.symbol||'Investment',v:r2((+v.quantity||0)*(+v.current_price||0))})});
   S.assets.forEach(function(a){rows.push({g:'Other things you own',n:a.name,v:r2(+a.value||0)})});
-  S.loans.filter(function(l){return l.direction==='lent'&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Owed to you',n:l.person||'Loan',v:r2(loanLeft(l))})});
+  S.loans.filter(function(l){return l.direction==='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Owed to you',n:l.person||'Loan',v:r2(loanLeft(l))})});
   S.debts.forEach(function(d){rows.push({g:'Debts you owe',n:d.name,v:r2(+d.balance||0),neg:true})});
-  S.loans.filter(function(l){return l.direction!=='lent'&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Debts you owe',n:l.person||'Loan',v:r2(loanLeft(l)),neg:true})});
+  S.loans.filter(function(l){return l.direction!=='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Debts you owe',n:l.person||'Loan',v:r2(loanLeft(l)),neg:true})});
   return {rows:rows,w:w}}
 function openZakat(){var z=zakatData(),w=z.w,groups={},order=[];z.rows.forEach(function(r){if(!groups[r.g]){groups[r.g]=[];order.push(r.g)}groups[r.g].push(r)});
   var h='<h2>Zakat numbers</h2><p class="sm muted">As of '+fmtDay(today())+'. These are only your totals. The app does not decide what counts for Zakat. You work that out yourself.</p>';

@@ -12,7 +12,7 @@ function invCalc(v){
   if(v.status==='sold'){var pr=r2(q*(+v.sold_price||0)-(+v.sale_fees||0));return {cost:cost,value:0,proceeds:pr,pl:r2(pr-cost),pct:cost?(pr-cost)/cost:0,divs:divs}}
   var val=r2(q*(+v.current_price||0));return {cost:cost,value:val,pl:r2(val-cost),pct:cost?(val-cost)/cost:0,divs:divs}}
 function worth(){
-  var b=balances(),tb=totalBase(b);
+  var b=balances(),tb=totalBase(b);tb=Object.assign({},tb,{sum:r2(tb.sum-amanaHeld())});
   var inv=r2(openInvs().reduce(function(s,v){return s+(+v.quantity||0)*(+v.current_price||0)},0));
   var other=r2(S.assets.reduce(function(s,a){return s+(+a.value||0)},0)),debt=r2(S.debts.reduce(function(s,d){return s+(+d.balance||0)},0));
   var lt=loanTotals(),assets=r2(tb.sum+inv+other+lt.owed),liab=r2(debt+lt.owe);
@@ -47,7 +47,7 @@ function nwBody(){
     (prev?'<p>'+(function(d){return d===0?'No change':(d>0?'Up ':'Down ')+money(Math.abs(d),base(),0)})(w.netWorth-prev.net_worth)+' since '+mShort(prev.month.slice(0,7))+'</p>':'')+'</section>';
   h+='<div class="card"><h2>History</h2>'+spark(snaps.map(function(s){return {l:mShort(s.month.slice(0,7)),v:+s.net_worth}}))+'</div>';
   h+='<div class="card"><h2>What you own<button class="linkbtn" data-act="simple" data-k="assets">Add other asset</button></h2><div class="list">'+
-    '<button class="row" data-act="wtab" data-v="accounts"><span class="r-main"><b>Cash and accounts</b><small>'+activeAccounts().length+' accounts</small></span><span class="amt">'+money(w.cash,base(),0)+'</span></button>'+
+    '<button class="row" data-act="wtab" data-v="accounts"><span class="r-main"><b>Cash and accounts</b><small>'+activeAccounts().length+' accounts'+(amanaHeld()>0?' · not counting '+money(amanaHeld(),base(),0)+' held for others':'')+'</small></span><span class="amt">'+money(w.cash,base(),0)+'</span></button>'+
     '<button class="row" data-act="wtab" data-v="investments"><span class="r-main"><b>Investments</b><small>'+openInvs().length+' holdings, at today\'s value</small></span><span class="amt">'+money(w.inv,base(),0)+'</span></button>'+
     (w.owed>0?'<button class="row" data-act="wtab" data-v="loans"><span class="r-main"><b>Owed to you</b><small>Money you lent</small></span><span class="amt">'+money(w.owed,base(),0)+'</span></button>':'')+
     S.assets.map(function(a){return '<button class="row" data-act="simple" data-k="assets" data-id="'+esc(a.id)+'"><span class="r-main"><b>'+esc(a.name)+'</b><small>Other asset</small></span><span class="amt">'+money(a.value,base(),0)+'</span></button>'}).join('')+'</div></div>';

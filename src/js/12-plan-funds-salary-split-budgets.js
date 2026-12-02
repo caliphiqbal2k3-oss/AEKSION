@@ -4,7 +4,7 @@ var activeFunds=function(){return S.funds.filter(function(f){return !f.archived}
 var fnd=function(id){return S.funds.find(function(f){return f.id===id})};
 function fundBal(id){var s=0;S.fmoves.forEach(function(m){if(m.fund_id===id)s+=m.kind==='in'?+m.amount:-+m.amount});return r2(s)}
 function fundsTotal(){return r2(activeFunds().reduce(function(s,f){return s+fundBal(f.id)},0))}
-function freeMoney(){return r2(totalBase(balances()).sum-fundsTotal())}
+function freeMoney(){return r2(totalBase(balances()).sum-fundsTotal()-amanaHeld())}
 function isEss(id){var c=C(id),t=top(id);return !!((c&&c.essential)||(t&&t.essential))}
 function essSpent(month){var s=0;liveTx().forEach(function(t){if(t.date.slice(0,7)!==month||t.is_adjustment||t.kind==='transfer'||!isEss(t.category_id))return;var v=+t.amount_base||0;if(t.kind==='income'){if(t.is_refund)s-=v}else s+=v});return Math.max(0,r2(s))}
 function essAvg(){var now=today().slice(0,7),vals=[1,2,3].map(function(n){return essSpent(shiftMonth(now,-n))}).filter(function(x){return x>0});
@@ -29,7 +29,7 @@ function vPlan(){var tabs=[['funds','Funds'],['budgets','Budgets'],['bills','Bil
   return '<div class="pagehead"><div><h1>Plan</h1></div></div><div class="seg" role="group" aria-label="Section">'+tabs.map(function(t){return '<button data-act="ptab" data-v="'+t[0]+'" aria-pressed="'+(S.ptab===t[0])+'">'+si(t[0])+'<span>'+t[1]+'</span></button>'}).join('')+'</div>'+
    (S.ptab==='budgets'?budgetsBody():S.ptab==='split'?splitBody():S.ptab==='bills'?billsBody():fundsBody())}
 function fundsBody(){var fs=activeFunds(),tot=fundsTotal(),h='';
-  h+='<div class="card stackf"><h2>Set aside</h2><div class="two3"><div><small class="muted">In funds</small><b class="big num">'+money(tot,base(),0)+'</b></div><div><small class="muted">Free to spend</small><b class="big num '+(freeMoney()<0?'neg':'')+'">'+money(freeMoney(),base(),0)+'</b></div></div><p class="sm muted">Funds are labels on money you already have. Moving money into a fund is not spending and not income.</p></div>';
+  h+='<div class="card stackf"><h2>Set aside</h2><div class="two3"><div><small class="muted">In funds</small><b class="big num">'+money(tot,base(),0)+'</b></div><div><small class="muted">Free to spend</small><b class="big num '+(freeMoney()<0?'neg':'')+'">'+money(freeMoney(),base(),0)+'</b></div></div><p class="sm muted">Funds are labels on money you already have. Moving money into a fund is not spending and not income.</p>'+(amanaHeld()>0?'<p class="sm muted">Not counted here: '+money(amanaHeld(),base(),0)+' held for others. It stays apart from your funds and your free money.</p>':'')+'</div>';
   h+=fs.length>1?'<button class="btn primary" data-act="xfer-open" style="width:100%">Move money between funds</button>':(fs.length===1?'<p class="sm muted">Create a second fund and you can move money between funds here.</p>':'');
   h+=emergencyCard();
   h+=fs.length?fs.map(fundCard).join(''):'<div class="card"><p class="muted sm">No funds yet. Create one for each purpose: emergency, travel, a car, school fees.</p></div>';
