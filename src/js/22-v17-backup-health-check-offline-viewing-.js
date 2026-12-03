@@ -5,12 +5,12 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function daysSince(d){if(!d)return null;return Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/86400000)}
 function niceDate(d){var p=d.slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
 function backupText(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;
-  return JSON.stringify({app:'finance-control-centre',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,loan_extras:S.lex,loan_receipts:S.lrc,recurring:S.recs},null,2)}
+  return JSON.stringify({app:'aeksion',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,loan_extras:S.lex,loan_receipts:S.lrc,recurring:S.recs},null,2)}
 function b64e(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function b64d(s){var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 async function bkKey(pw,salt,it){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function bkEncrypt(txt,pw){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=200000,k=await bkKey(pw,salt,it),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(txt));
-  return JSON.stringify({app:'finance-control-centre',encrypted:true,v:1,kdf:'PBKDF2-SHA256',iterations:it,salt:b64e(salt),iv:b64e(iv),data:b64e(new Uint8Array(ct))})}
+  return JSON.stringify({app:'aeksion',encrypted:true,v:1,kdf:'PBKDF2-SHA256',iterations:it,salt:b64e(salt),iv:b64e(iv),data:b64e(new Uint8Array(ct))})}
 async function bkDecrypt(o,pw){var k=await bkKey(pw,b64d(o.salt),o.iterations),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},k,b64d(o.data));return new TextDecoder().decode(pt)}
 function bkMark(){var t=today();lsSet(LB_KEY,t);try{if(S.session&&!S.offline){var uid=S.session.user.id;sb.from('push_prefs').update({last_backup:t}).eq('user_id',uid).select().then(function(r){if(!r.error&&(!r.data||!r.data.length))sb.from('push_prefs').upsert({user_id:uid,last_backup:t}).then(function(){},function(){})},function(){})}}catch(e){}}
 async function bkPull(){/* other devices: learn the last backup day from the server, so the banner clears everywhere */
@@ -25,27 +25,27 @@ function openBackup(){if(S.offline){toast('You are offline. Try again when you h
    '<div class="actions"><button class="btn primary" id="bk-go" data-act="bk-go">Save encrypted backup</button><button class="btn" data-act="close">Cancel</button></div>'+
    '<p class="sm"><button class="btn" data-act="bk-plain">Save without a password</button></p>')}
 async function bkSend(file,name,txt){
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Finance backup'});bkDone('Backup saved');return}}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'AEKSION backup'});bkDone('Backup saved');return}}
   catch(e){if(e&&e.name==='AbortError'){var b=$('#bk-go');if(b){b.disabled=false;b.textContent='Save encrypted backup'}return}
-    S.bk={file:file,name:name,txt:txt};showSheet('<h2>Your backup is ready</h2><p class="sm muted">Tap the button to choose where to save it. Pick your <b>Finance Backups</b> folder in Files or Google Drive.</p><div class="actions"><button class="btn primary" data-act="bk-save">Choose where to save</button><button class="btn" data-act="bk-dl">Download instead</button></div>');return}
-  download(name,txt,'application/json');bkDone('Backup downloaded. Put it in your Finance Backups folder.')}
+    S.bk={file:file,name:name,txt:txt};showSheet('<h2>Your backup is ready</h2><p class="sm muted">Tap the button to choose where to save it. Pick your <b>AEKSION Backups</b> folder in Files or Google Drive.</p><div class="actions"><button class="btn primary" data-act="bk-save">Choose where to save</button><button class="btn" data-act="bk-dl">Download instead</button></div>');return}
+  download(name,txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}
 async function bkGo(){var pw=($('#bk-pw')||{}).value||'',pw2=($('#bk-pw2')||{}).value||'',err=$('#bk-err'),btn=$('#bk-go');
   if(pw.length<6){err.textContent='Use at least 6 characters.';return}
   if(pw!==pw2){err.textContent='The two passwords are not the same.';return}
   if(!(window.crypto&&crypto.subtle)){err.textContent='This browser cannot encrypt. Use Save without a password.';return}
   err.textContent='';btn.disabled=true;btn.textContent='Scrambling\u2026';
   var txt;try{txt=await bkEncrypt(backupText(),pw)}catch(e){err.textContent='Could not encrypt the backup.';btn.disabled=false;btn.textContent='Save encrypted backup';return}
-  var name='finance-backup-'+today()+'.json';await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
-async function bkPlain(){var name='finance-backup-'+today()+'.json',txt=backupText();await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
-async function bkSave(){var b=S.bk;if(!b)return;try{await navigator.share({files:[b.file],title:'Finance backup'});bkDone('Backup saved')}catch(e){if(e&&e.name==='AbortError')return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your Finance Backups folder.')}}
-function bkDl(){var b=S.bk;if(!b)return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your Finance Backups folder.')}
+  var name='aeksion-backup-'+today()+'.json';await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
+async function bkPlain(){var name='aeksion-backup-'+today()+'.json',txt=backupText();await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
+async function bkSave(){var b=S.bk;if(!b)return;try{await navigator.share({files:[b.file],title:'AEKSION backup'});bkDone('Backup saved')}catch(e){if(e&&e.name==='AbortError')return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}}
+function bkDl(){var b=S.bk;if(!b)return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}
 async function backupNow(){openBackup()}
 function lastDayOf(y,m){return new Date(y,m,0).getDate()}
 function bkDue(){var q=today().split('-'),y=+q[0],m=+q[1],d=+q[2];if(d!==lastDayOf(y,m)){m--;if(m<1){m=12;y--}}return {ym:y+'-'+pad2(m),date:y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}}
 function bkNext(){var q=today().split('-'),y=+q[0],m=+q[1];return y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}
 function backupCard(){var lb=lsGet(LB_KEY),d=daysSince(lb);
   return '<div class="card stackf"><h2>Backup</h2><p class="sm"><b>'+(lb?'Last backup: '+esc(niceDate(lb))+(d>0?' ('+d+' day'+(d===1?'':'s')+' ago)':' (today)'):'No backup made on this phone yet')+'</b></p>'+
-   '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>Finance Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
+   '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>AEKSION Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
    '<p class="sm muted">Next backup day: <b>'+esc(niceDate(bkNext()))+'</b>.</p>'+
    '<div class="actions"><button class="btn primary" data-act="export-json">Back up now</button></div></div>'}
 function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),m=bkDue();try{var sb2=typeof RM!=='undefined'&&RM.prefs&&RM.prefs.last_backup;if(sb2&&(!lb||sb2>lb))lb=sb2}catch(e){}if(lb&&lb>=m.date)return '';
@@ -128,7 +128,7 @@ async function openHealth(){
   showSheet('<h2>Health check</h2><div class="note'+(bad?' bad':warn?'':' info')+'"><span><b>'+(bad?bad+' thing'+(bad===1?'':'s')+' need fixing':warn?'Working, with '+warn+' to look at':'Everything is working')+'</b></span></div><div class="list">'+
     rows.map(function(r){return '<div class="row"><span class="r-main"><b>'+esc(r.t)+'</b><small>'+esc(r.d)+'</small></span><span class="hc-s '+r.st+'" aria-label="'+r.st+'">'+(r.st==='ok'?'✓':r.st==='warn'?'!':'✕')+'</span></div>'}).join('')+'</div>'+
     '<div class="actions"><button class="btn" data-act="hc-copy">Copy report</button><button class="btn" data-act="hc-run">Check again</button><button class="btn" data-act="close">Close</button></div>')}
-function hcCopy(){var t='Finance Control Centre health check, '+new Date().toLocaleString('en-GB')+'\n'+(S.health||[]).map(function(r){return (r.st==='ok'?'OK   ':r.st==='warn'?'WARN ':'FAIL ')+r.t+': '+r.d}).join('\n');
+function hcCopy(){var t='AEKSION health check, '+new Date().toLocaleString('en-GB')+'\n'+(S.health||[]).map(function(r){return (r.st==='ok'?'OK   ':r.st==='warn'?'WARN ':'FAIL ')+r.t+': '+r.d}).join('\n');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){toast('Could not copy')});else toast('Could not copy')}
 
 /* ----- more charts for Reports ----- */

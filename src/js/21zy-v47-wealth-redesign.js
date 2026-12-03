@@ -1,5 +1,5 @@
 /* ---------- v47: new Investments and Loans screens, manual logos ---------- */
-var LOGO_SQL="-- Finance Control Centre: logos for investments (run once in Supabase SQL Editor)\nalter table public.investments add column if not exists logo text;\nnotify pgrst, 'reload schema';\n";
+var LOGO_SQL="-- AEKSION: logos for investments (run once in Supabase SQL Editor)\nalter table public.investments add column if not exists logo text;\nnotify pgrst, 'reload schema';\n";
 function hueOf(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function initialsOf(n){var w=nameClean(n).split(' ').filter(Boolean);if(!w.length)return '?';return (w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()}
 function avatar(name,logo,z){z=z||42;

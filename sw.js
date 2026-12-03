@@ -1,4 +1,4 @@
-/* Finance Control Centre service worker: reminder notifications and offline copies of the app files.
+/* AEKSION service worker: reminder notifications and offline copies of the app files.
    App files are fetched from the network first, so new versions still arrive. The saved copy is only used when there is no internet (or it is very slow). */
 var CACHE = 'fcc-files-v1';
 var CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
@@ -49,7 +49,7 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Finance Control Centre', {
+  e.waitUntil(self.registration.showNotification(d.title || 'AEKSION', {
     body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, data: { url: d.url || './' }
   }));
 });

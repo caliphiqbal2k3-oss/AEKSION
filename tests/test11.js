@@ -14,10 +14,10 @@ const relogin=async p=>{await p.click('[data-go=home]');await p.click('[data-go=
 await seed(p,60);await relogin(p);
 await p.waitForTimeout(2000);await rd(p,'after-relogin');let t=await txt();ok(/Monthly backup/.test(t)&&/not made yet/.test(t),'home shows the monthly backup banner');
 ok((await p.locator('[data-act=bk-later]').count())===0&&/Monthly backup/.test(await txt()),'banner cannot be skipped');
-await p.click('[data-go=settings]');t=await txt();ok(/No backup made on this phone yet/.test(t)&&/Finance Backups/.test(t),'settings shows backup card and the folder tip');
+await p.click('[data-go=settings]');t=await txt();ok(/No backup made on this phone yet/.test(t)&&/AEKSION Backups/.test(t),'settings shows backup card and the folder tip');
 ok((await p.locator('[data-act=export-json]').count())===1,'only one backup button');
 await p.click('[data-act=export-json]');await p.waitForSelector('[data-act=bk-plain]');const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=bk-plain]')]);
-const today=await p.evaluate(()=>new Date().toLocaleDateString('en-CA'));ok(dl.suggestedFilename()==='finance-backup-'+today+'.json','file name has the date: '+dl.suggestedFilename());
+const today=await p.evaluate(()=>new Date().toLocaleDateString('en-CA'));ok(dl.suggestedFilename()==='aeksion-backup-'+today+'.json','file name has the date: '+dl.suggestedFilename());
 const bp=dir+'out/bk.json';await dl.saveAs(bp);const bj=JSON.parse(fs.readFileSync(bp,'utf8'));ok(bj.transactions.length>=60&&!bj.settings.pin_hash,'backup holds all entries, no pin');
 await p.waitForTimeout(200);t=await txt();ok(/Last backup:.*\(today\)/.test(t),'last backup date shown');
 // ---- health check

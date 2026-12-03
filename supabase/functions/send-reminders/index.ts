@@ -1,5 +1,5 @@
 // @ts-nocheck
-/* Finance Control Centre - reminder core (Web Push + reminder rules). No secrets in this file. */
+/* AEKSION - reminder core (Web Push + reminder rules). No secrets in this file. */
 const enc = new TextEncoder();
 const b64u = (buf) => { const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const r = atob(s); const o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
