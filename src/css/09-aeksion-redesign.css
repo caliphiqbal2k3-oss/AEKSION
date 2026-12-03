@@ -73,4 +73,7 @@
 .lgn h1,.hm-ov h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
 
 /* v77: home header sits lower, clear of the iPhone status-bar blur */
-.pagehead.hm{padding-top:26px}
+.pagehead.hm{padding-top:18px}
+/* v78: profile photo in the round button and Profile sheet */
+.avabtn.hasphoto,.prof-ava.hasphoto{overflow:hidden;background:none}
+.avabtn img,.prof-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}

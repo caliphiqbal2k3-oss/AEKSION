@@ -693,7 +693,10 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 .lgn h1,.hm-ov h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
 
 /* v77: home header sits lower, clear of the iPhone status-bar blur */
-.pagehead.hm{padding-top:26px}
+.pagehead.hm{padding-top:18px}
+/* v78: profile photo in the round button and Profile sheet */
+.avabtn.hasphoto,.prof-ava.hasphoto{overflow:hidden;background:none}
+.avabtn img,.prof-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 /* v72: Monthly Allowance card, step 1: faint gold outline, near-black navy, gold accents.
    Everything else on the card stays as it was. */
 .card.allow{--v-ok:#FFD36A;--v-barok:#FFD36A;--v-warn:#D97732;--v-bad:#E85D5D;--v-ink:#FFFFFF;--v-track:#2A4560;
@@ -769,7 +772,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-04.77';
+var APP_VERSION='2026-12-04.78';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -2816,13 +2819,7 @@ Object.assign(ACT,{'inv-more':function(t){openBuyMore(t.dataset.id)},'bm-save':f
 function profName(){try{var u=S.session&&S.session.user;var n=u&&u.user_metadata&&u.user_metadata.name;if(n)return String(n);return lsGet('fcc_name_'+(u&&u.id))||''}catch(e){return ''}}
 function profEmail(){return (S.session&&S.session.user&&S.session.user.email)||''}
 function profInitial(){var n=profName()||profEmail()||'?';return esc(n.trim().charAt(0).toUpperCase()||'?')}
-function profBtn(){return '<button class="icon-btn avabtn" data-act="profile" aria-label="Profile: '+esc(profName()||profEmail())+'" title="'+esc(profName()||profEmail())+'"><span>'+profInitial()+'</span></button>'}
-function openProfile(){var nm=profName(),em=profEmail(),lb=lsGet(LB_KEY);
-  showSheet('<h2>Profile</h2><div class="prof-top"><span class="prof-ava">'+profInitial()+'</span><div><b>'+esc(nm||'No name yet')+'</b><small>'+esc(em)+'</small></div></div>'+
-   '<div class="field"><label for="pf-name">Your name</label><input id="pf-name" maxlength="40" value="'+esc(nm)+'" placeholder="For example Khalifa, or Test"></div>'+
-   '<div class="list sm muted prof-info"><div class="row"><span class="r-main"><b>Email</b></span><span class="amt">'+esc(em)+'</span></div><div class="row"><span class="r-main"><b>Entries</b></span><span class="amt">'+S.tx.length+'</span></div><div class="row"><span class="r-main"><b>Last backup</b></span><span class="amt">'+(lb?esc(niceDate(lb)):'Not yet')+'</span></div><div class="row"><span class="r-main"><b>App version</b></span><span class="amt">'+esc(APP_VERSION)+'</span></div></div>'+
-   '<div class="err" id="pf-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="profile-save">Save name</button></div></div>'+
-   '<div class="actions"><button class="btn" data-go="settings">Settings</button><button class="btn danger" data-act="signout">Sign out</button></div>')}
+/* profBtn and openProfile live in 21zzzzzzzz-v78-profile-photo.js */
 async function saveProfile(){var v=($('#pf-name').value||'').trim().slice(0,40),err=$('#pf-err'),u=S.session&&S.session.user;if(!u)return;
   try{if(sb.auth.updateUser){var r=await sb.auth.updateUser({data:{name:v}});if(r&&r.error)throw r.error}u.user_metadata=Object.assign({},u.user_metadata||{},{name:v})}
   catch(e){lsSet('fcc_name_'+u.id,v);u.user_metadata=Object.assign({},u.user_metadata||{},{name:v})}
@@ -3198,6 +3195,26 @@ async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
   catch(e){try{for(var k=made.pay.length-1;k>=0;k--)await deleteRow('loan_payments',made.pay[k]);if(made.loan)await deleteRow('loans',made.loan);for(var j=made.tx.length-1;j>=0;j--)await deleteRow('transactions',made.tx[j])}catch(e2){}
     try{await loadAll()}catch(e3){}render();showSheet('<h2>Not saved</h2><p class="sm">'+esc(friendly(e))+' Nothing was changed.</p><button class="btn" data-act="close">Close</button>')}}
 Object.assign(ACT,{pfm:function(t){openPfm(t.dataset.name||'')},'pfm-pick':function(t){var i=$('#pf-person');if(i){i.value=t.dataset.name;pfmPrev()}},'pfm-save':function(){savePfm()}});
+/* v78: your own photo in the round profile button (saved in your settings, so it shows on every device) */
+var AVA_SQL="-- AEKSION: profile photo (run once in Supabase SQL Editor)\nalter table public.settings add column if not exists avatar text;\nnotify pgrst, 'reload schema';\n";
+function avaOk(){return !!(S.settings&&Object.prototype.hasOwnProperty.call(S.settings,'avatar'))}
+function avaUrl(){return avaOk()&&S.settings.avatar?String(S.settings.avatar):''}
+function avaInner(){var u=avaUrl();return u?'<img src="'+esc(u)+'" alt="">':'<span>'+profInitial()+'</span>'}
+function profBtn(){return '<button class="icon-btn avabtn'+(avaUrl()?' hasphoto':'')+'" data-act="profile" aria-label="Profile: '+esc(profName()||profEmail())+'" title="'+esc(profName()||profEmail())+'">'+avaInner()+'</button>'}
+function openProfile(){var nm=profName(),em=profEmail(),lb=lsGet(LB_KEY),u=avaUrl();
+  var photoRow=avaOk()?'<div class="field"><label>Your photo</label><div class="logorow"><label class="btn lgbtn" for="pf-photo">'+ico('cam',18)+' '+(u?'Change photo':'Choose a photo')+'</label><input type="file" id="pf-photo" accept="image/*" hidden>'+(u?'<button type="button" class="btn" data-act="pf-photo-clear">Remove</button>':'')+'</div></div>':'<div class="field"><button type="button" class="linkbtn" data-act="pf-photo-setup">Add your photo (one-time setup)</button></div>';
+  showSheet('<h2>Profile</h2><div class="prof-top"><span class="prof-ava'+(u?' hasphoto':'')+'">'+avaInner()+'</span><div><b>'+esc(nm||'No name yet')+'</b><small>'+esc(em)+'</small></div></div>'+photoRow+
+   '<div class="field"><label for="pf-name">Your name</label><input id="pf-name" maxlength="40" value="'+esc(nm)+'" placeholder="For example Khalifa, or Test"></div>'+
+   '<div class="list sm muted prof-info"><div class="row"><span class="r-main"><b>Email</b></span><span class="amt">'+esc(em)+'</span></div><div class="row"><span class="r-main"><b>Entries</b></span><span class="amt">'+S.tx.length+'</span></div><div class="row"><span class="r-main"><b>Last backup</b></span><span class="amt">'+(lb?esc(niceDate(lb)):'Not yet')+'</span></div><div class="row"><span class="r-main"><b>App version</b></span><span class="amt">'+esc(APP_VERSION)+'</span></div></div>'+
+   '<div class="err" id="pf-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="profile-save">Save name</button></div></div>'+
+   '<div class="actions"><button class="btn" data-go="settings">Settings</button><button class="btn danger" data-act="signout">Sign out</button></div>')}
+async function savePhoto(url){var er=$('#pf-err');try{await saveSettings({avatar:url||null});closeSheet();render();toast(url?'Photo saved':'Photo removed')}catch(e){if(er)er.textContent='Could not save the photo. Check your internet and try again.'}}
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='pf-photo'||!t.files||!t.files[0])return;var f=t.files[0],r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){var z=128,c=document.createElement('canvas');c.width=c.height=z;var cx=c.getContext('2d'),s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2;cx.fillStyle='#fff';cx.fillRect(0,0,z,z);cx.drawImage(im,sx,sy,s,s,0,0,z,z);savePhoto(c.toDataURL('image/jpeg',.82))};im.onerror=function(){var er=$('#pf-err');if(er)er.textContent='That photo could not be read. Try another one.'};im.src=r.result};r.readAsDataURL(f)});
+function photoSetupSheet(){showSheet('<h2>One setup step</h2><p class="sm">Your photo needs one new column in your database. It takes about a minute:</p><ol class="sm steps"><li>Tap <b>Copy setup script</b>.</li><li>Open Supabase, then <b>SQL Editor</b>, then <b>New query</b>.</li><li>Paste, then tap <b>Run</b>. It should say Success.</li><li>Come back and tap <b>I did it</b>.</li></ol><div class="actions"><button class="btn primary" data-act="pf-photo-copy">Copy setup script</button><button class="btn" data-act="pf-photo-retry">I did it</button></div><div class="err" id="pf-err" role="alert"></div><button class="btn" data-act="close">Close</button>')}
+Object.assign(ACT,{'pf-photo-clear':function(){savePhoto('')},'pf-photo-setup':function(){photoSetupSheet()},
+  'pf-photo-copy':function(){var er=$('#pf-err');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(AVA_SQL):Promise.reject()).then(function(){toast('Copied')},function(){if(er)er.textContent='Could not copy. Select the script and copy it by hand.'})},
+  'pf-photo-retry':async function(){var er=$('#pf-err');try{await loadAll();if(!avaOk())throw new Error('no');closeSheet();render();openProfile();toast('Photo is ready')}catch(e){if(er)er.textContent='Not ready yet. Run the script, wait a few seconds, then tap I did it again.'}}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
