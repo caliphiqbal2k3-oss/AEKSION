@@ -11,7 +11,7 @@ const mock=fs.readFileSync(dir+'mock.js','utf8');
  const hero=async()=>(await txt('.hero')).replace(/\s+/g,' ');
  const sh=ms=>p.waitForTimeout(ms||150);
  const addTx=async(kind,amt,cat,desc,sub)=>{await p.click('.plus');if(kind!=='expense')await p.click('[data-act=form-kind][data-v='+kind+']');await p.fill('#f-amount',String(amt));await p.click('[data-act=pick-cat]:has-text("'+cat+'")');if(sub)await p.click('[data-act=pick-cat]:has-text("'+sub+'")');await p.fill('#f-desc',desc);await p.click('#f-save');await sh(250)};
- await p.fill('#em','a@b.c');await p.fill('#pw','good');ok(await p.locator('svg.logo').count()===1,'logo on sign-in');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','10000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
+ await p.fill('#em','a@b.c');await p.fill('#pw','good');ok(await p.locator('img.logo').count()===1,'logo on sign-in');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','10000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
  ok((await p.locator('#tabbar button').count())===5,'five tabs');
  // ---- funds
  await p.click('[data-go=plan]');ok((await txt()).includes('No funds yet'),'empty funds state');

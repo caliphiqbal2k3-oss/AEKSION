@@ -2,7 +2,7 @@
    App files are fetched from the network first, so new versions still arrive. The saved copy is only used when there is no internet (or it is very slow). */
 var CACHE = 'fcc-files-v1';
 var CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-var FILES = ['./', 'index.html', 'icon-192.png', 'icon-180.png', 'icon.svg', 'manifest.webmanifest'];
+var FILES = ['./', 'index.html', 'icon-192.png', 'icon-180.png', 'aeksion-logo.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();

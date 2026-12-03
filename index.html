@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0C1F3B">
+<meta name="theme-color" content="#071A35">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Finance">
+<meta name="apple-mobile-web-app-title" content="AEKSION">
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Finance Control Centre</title>
+<title>AEKSION</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@500;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@500;600&display=swap"></noscript>
 <script>
 /* Starts the app without ever waiting on the internet: the database library is kept as a saved copy on this phone. */
 (function(){
@@ -186,7 +186,7 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 @media (min-width:768px){
   body.side{padding-left:calc(228px + 28px)}
   body.side .tabbar{top:0;bottom:0;right:auto;left:0;width:228px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:88px 14px 20px max(14px,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--line)}
-  body.side .tabbar::before{content:'Finance Control Centre';position:absolute;top:28px;left:20px;right:14px;font-family:var(--font-display);font-size:20px;line-height:1.15;color:var(--ink)}
+  body.side .tabbar::before{content:'AEKSION';position:absolute;top:28px;left:20px;right:14px;font-family:var(--font-display);font-size:20px;line-height:1.15;color:var(--ink)}
   body.side .tabbar button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:11px 14px;border-radius:10px}
   body.side .tabbar button:hover{background:var(--surface2)}
   body.side .tabbar button[aria-current="page"]{background:var(--surface2)}
@@ -618,6 +618,79 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 /* v60 dirham sign: the official sign as a tiny font, so it lines up like a normal letter */
 @font-face{font-family:"DirhamSign";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmWlNIoAAAEoAAAAYGNtYXCfTmHiAAABkAAAADxnbHlmXgDHvgAAAdQAAAGWaGVhZDD65woAAACsAAAANmhoZWEGmwOuAAAA5AAAACRobXR4BdsAHgAAAYgAAAAIbG9jYQDLAAAAAAHMAAAABm1heHAABwCkAAABCAAAACBuYW1l7Ro/CgAAA2wAAABpcG9zdNd4bsUAAAPYAAAALQABAAAAAQAA2gSpOV8PPPUAAwPoAAAAAOc10a0AAAAA5zXRrQAeAAADWwLQAAAAAwACAAAAAAAAAAEAAAMg/zgAAAPnAB4AjANbAAEAAAAAAAAAAAAAAAAAAAACAAEAAAACAKIABAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwLuAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAgAAAAAAAAAAPz8/PwAAIMPgAAMg/zgAAAMgAMgAAAAAAAAAAAAAAAAAAAAgAAAB9AAAA+cAHgAAAAIAAAADAAAAFAADAAEAAAAUAAQAKAAAAAYABAABAAIgw+AA//8AACDD4AD//98+IAEAAQAAAAAAAAAAAAAAywAAAAQAHgAAA1sC0ABxAIUAjQChAAABHw8zHwcVLwMjBwcXMx8HIy8CIw8OISc/BTUnIy8FNTcfAzc3NScjLwY1Mx8DNzc1LwQ1Exc/DSchBxcRFyE3NSchBzUXITcvDSMHAYovGR0kFRkdFxYYEBAKCwoCMRUNCAoHBgQBAw0HEEQBAQMoDBANCAQIBAECEA0WQgIIEQoMGRwgIxYbHBsrGP7ZAQ0IBgQBAgIzDQoHDAkEAg4HCQs/AgMqCQkLCgwJAwIGCRE1EgMCBAcGDY5SLyUWHRcSEBIWDw4KCAcB/pECAQIBdAMB/ooCAgFuAQUMCQwREBEVEhYXGxUzYAIC0AQEBgsHDBAQExkVGxMcIQQCBgYICg4MEBEBCwMEAUMEAgUICAYSDxwMBQECICkTEx8bFxMJCQgFBgIBEg8RFA88aAIEBQYOExQUAQoEAwEBAkMDAQIFCA4TERcGBQYBAQKKHhYUDxcC/VQBAgQECAkJCw8YFBsXGSIBAtQBIAIDQwMCTAICGSgXFRkRDw4KCQYGAQICAAAAAAAABAA2AAEAAAAAAAEACgAAAAEAAAAAAAIABwAKAAMAAQQJAAEAFAARAAMAAQQJAAIADgAlRGlyaGFtU2lnblJlZ3VsYXIARABpAHIAaABhAG0AUwBpAGcAbgBSAGUAZwB1AGwAYQByAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAQIGZGlyaGFtAAAA) format("truetype");font-display:block}
 .dh{font-family:"DirhamSign"!important;font-style:normal!important;display:inline!important;line-height:0;letter-spacing:0;text-transform:none;white-space:nowrap}
+/* AEKSION redesign (v71): sign-in, PIN, Home header only */
+:root{--ax-navy:#071A35;--ax-navy2:#061226;--ax-gold:#DDAA42;--ax-champ:#FFE3A0;--ax-tq:#20CBB4}
+/* ---- Sign-in ---- */
+.lgn{position:relative;align-items:center;text-align:center;gap:12px;margin-top:6vh;padding:8px 4px 40px;max-width:380px;overflow:visible}
+.lgn>*:not(.lg-art){position:relative;z-index:1}
+.lgn .logo{box-shadow:0 10px 30px rgba(7,26,53,.28);margin-bottom:2px}
+.lg-word{font-family:var(--font-display);font-size:34px;letter-spacing:.2em;color:var(--ink);line-height:1;padding-left:.2em}
+.lg-tag{font-size:10.5px;letter-spacing:.22em;color:#B98719;font-weight:600;white-space:nowrap;margin-bottom:10px}
+.lgn h1{font-size:25px;margin:4px 0 0}
+.lgn>p{margin:0 0 6px;font-size:14px}
+.lgn .field{width:100%;text-align:left}
+.lg-in{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.lg-in:focus-within{border-color:var(--ax-gold);box-shadow:0 0 0 3px rgba(221,170,66,.2)}
+.lg-in svg{flex:none}
+.lg-in input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;font-size:16px;padding:0!important;height:100%;color:var(--ink)}
+.lg-eye{border:0;background:transparent;color:var(--muted);padding:6px;margin-right:-6px;display:flex}
+.lgn .lg-go{width:100%;height:54px;border-radius:14px;border:0;font-size:17px;font-weight:700;color:#2A1B05;background:linear-gradient(135deg,#F3D58B 0%,#DDAA42 55%,#B98719 100%);box-shadow:0 8px 20px rgba(185,135,25,.35)}
+.lgn .lg-go:disabled{opacity:.7}
+.lgn .linkbtn{color:#B98719}
+/* ---- Home header ---- */
+.pagehead.hm{flex-wrap:nowrap;align-items:center;gap:8px}
+.hm-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.hm-brand .logo{flex:none;margin:0}
+.hm-name{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.hm-name b{font-family:var(--font-display);font-size:21px;letter-spacing:.14em;font-weight:400;color:var(--ink)}
+.hm-name span{font-size:7.5px;letter-spacing:.12em;color:#B98719;font-weight:700;white-space:nowrap;margin-top:3px}
+.pagehead.hm .icon-btn,.pagehead.hm .avabtn{flex:none;margin:0;align-self:center}
+.pagehead.hm .repbtn,.pagehead.hm .cogbtn{width:36px;height:36px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.hm-ov{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 2px}
+.hm-ov h2{font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;color:var(--ink)}
+.hm-ov p{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;font-weight:500}
+.lgn .btn.primary.lg-go{background:linear-gradient(135deg,#F3D58B 0%,#DDAA42 55%,#B98719 100%)!important;color:#2A1B05!important;box-shadow:0 8px 20px rgba(185,135,25,.35)!important}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .lg-word,:root:not([data-theme="light"]) .hm-name b{color:#fff}
+:root:not([data-theme="light"]) .lg-tag,:root:not([data-theme="light"]) .hm-name span{color:#FFD36A}
+:root:not([data-theme="light"]) .lgn h1,:root:not([data-theme="light"]) .hm-ov h2{color:#F5F5F8}
+:root:not([data-theme="light"]) .lg-in{background:#0B2038;border-color:#29445E}
+:root:not([data-theme="light"]) .lg-in input{color:#F5F5F8}
+:root:not([data-theme="light"]) .lgn .linkbtn{color:#F5F5F8}
+:root:not([data-theme="light"]) .pagehead.hm .repbtn,:root:not([data-theme="light"]) .pagehead.hm .cogbtn{background:transparent;border-color:transparent;color:#FFD36A}
+}
+:root[data-theme="dark"] .lg-word,:root[data-theme="dark"] .hm-name b{color:#fff}
+:root[data-theme="dark"] .lg-tag,:root[data-theme="dark"] .hm-name span{color:#FFD36A}
+:root[data-theme="dark"] .lgn h1,:root[data-theme="dark"] .hm-ov h2{color:#F5F5F8}
+:root[data-theme="dark"] .lg-in{background:#0B2038;border-color:#29445E}
+:root[data-theme="dark"] .lg-in input{color:#F5F5F8}
+:root[data-theme="dark"] .lgn .linkbtn{color:#F5F5F8}
+:root[data-theme="dark"] .pagehead.hm .repbtn,:root[data-theme="dark"] .pagehead.hm .cogbtn{background:transparent;border-color:transparent;color:#FFD36A}
+
+.lg-art{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.lg-art svg{position:absolute;display:block;height:auto}
+.lg-art .tr{top:0;right:0;width:min(58vw,260px)}
+.lg-art .bl{left:0;bottom:0;width:min(100vw,520px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lg-art .navy{display:none}}
+:root[data-theme="dark"] .lg-art .navy{display:none}
+/* ---- PIN logo bigger ---- */
+.lk-logo,.lk-logo .logo{width:68px;height:68px;border-radius:23.5%}
+.lock{--k:clamp(52px,calc((100dvh - 500px)/4.6),66px)}
+
+/* ===== v72: exact Allowance card, fonts, tagline lines, PIN colours ===== */
+.lg-word{font-family:'Montserrat','Inter',sans-serif;font-weight:500;letter-spacing:.3em;padding-left:.3em;font-size:32px}
+.lg-tag{font-family:'Montserrat','Inter',sans-serif;font-weight:600;letter-spacing:.14em;font-size:10px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.lg-tag::before,.lg-tag::after{content:'';flex:1;max-width:46px;height:1px;background:linear-gradient(90deg,transparent,#DDAA42)}
+.lg-tag::after{background:linear-gradient(270deg,transparent,#DDAA42)}
+.hm-name b{font-family:'Montserrat','Inter',sans-serif;font-weight:500;letter-spacing:.22em;font-size:19px}
+.hm-name span{font-family:'Montserrat','Inter',sans-serif;font-weight:600}
+/* PIN: exact navy, no teal */
+.lock{background:radial-gradient(ellipse 80% 40% at 50% 40%,#02203A 0%,#00172E 45%,#000E1F 100%)!important}
+.lock .pad button{border:1px solid #3A5775;background:radial-gradient(circle at 50% 25%,#0B2340 0%,#04152A 100%)}
+.lock h1,.lock .pad button{font-family:'Playfair Display',Georgia,serif}
+.lock h1{font-weight:500}
+
+.lgn h1,.hm-ov h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
 </style>
 </head>
 <body>
@@ -643,7 +716,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-03.70';
+var APP_VERSION='2026-12-03.71';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -720,18 +793,20 @@ async function startApp(){
   try{var t0=Date.now();await loadAll();clearTimeout(slowT);S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(function(){var kk=function(){return (S.cap||[]).length+':'+!!S.capOk},k0=kk();capLoad().then(function(){if(kk()!==k0&&$('#scrim').hidden&&!S.form)render()});oqFlush()},700);setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){clearTimeout(slowT);if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
   render();checkUpdate(false);offerPin();registerSW();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+var LGART='<div class="lg-art" aria-hidden="true"><svg class="tr" viewBox="0 0 220 190"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A12"/><stop offset=".35" stop-color="#F8DC86"/><stop offset=".7" stop-color="#D49A28"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient><filter id="lgG"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M60 0H78C128 52 176 84 220 88V100C160 98 104 60 60 0Z" fill="url(#lgA)"/><path d="M60 0H78C128 52 176 84 220 88V100C160 98 104 60 60 0Z" fill="#FFD36A" opacity=".35" filter="url(#lgG)"/><path d="M220 126C186 122 150 100 122 58" fill="none" stroke="url(#lgA)" stroke-width="3.2" stroke-linecap="round"/><path d="M220 140C176 134 136 108 108 64" fill="none" stroke="#F3CE70" stroke-opacity=".5" stroke-width="1.2"/></svg><svg class="bl" viewBox="0 0 390 170"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".4" stop-color="#D49A28"/><stop offset="1" stop-color="#8A5A12"/></linearGradient><filter id="lgH"><feGaussianBlur stdDeviation="3"/></filter></defs><path class="navy" d="M0 36C80 92 168 122 268 128C326 132 366 148 390 170H0Z" fill="#071A35"/><path d="M0 22C78 78 160 110 268 116C330 120 368 140 390 164V172C360 150 330 134 266 130C160 124 76 92 0 36Z" fill="url(#lgB)"/><path d="M0 22C78 78 160 110 268 116C330 120 368 140 390 164V172C360 150 330 134 266 130C160 124 76 92 0 36Z" fill="#FFD36A" opacity=".3" filter="url(#lgH)"/><path d="M0 120C90 126 210 146 330 170" fill="none" stroke="url(#lgB)" stroke-width="2.6" stroke-linecap="round"/><path d="M0 134C100 138 220 156 300 170" fill="none" stroke="#F3CE70" stroke-opacity=".5" stroke-width="1.1"/></svg></div>';
 function showLogin(msg){
   $('#tabbar').hidden=true;document.body.classList.remove('side');
-  $('#app').innerHTML='<form class="center" id="loginform" autocomplete="on">'+LOGO(72)+'<h1>Finance Control Centre</h1><p class="muted">Private to you. Sign in to continue.</p>'+
-    '<div class="field"><label for="em">Email</label><input type="email" id="em" name="email" autocomplete="username" inputmode="email" required></div>'+
-    '<div class="field"><label for="pw">Password</label><input type="password" id="pw" name="password" autocomplete="current-password" required></div>'+
-    '<div class="err" id="lerr" role="alert">'+esc(msg||'')+'</div><button class="btn primary" type="submit" id="lbtn">Sign in</button><button class="linkbtn" type="button" id="fpw">Forgot password?</button></form>';
+  $('#app').innerHTML='<form class="center lgn" id="loginform" autocomplete="on">'+LGART+''+LOGO(118)+'<div class="lg-word">AEKSION</div><div class="lg-tag">THE ART OF MANAGING WEALTH</div><h1>Finance Control Centre</h1><p class="muted">Private to you. Sign in to continue.</p>'+
+    '<div class="field"><label for="em">Email</label><div class="lg-in">'+ic('mail',20)+'<input type="email" id="em" name="email" autocomplete="username" inputmode="email" placeholder="Enter your email" required></div></div>'+
+    '<div class="field"><label for="pw">Password</label><div class="lg-in">'+ic('lockic',20)+'<input type="password" id="pw" name="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="lg-eye" id="pweye" aria-label="Show password">'+ic('eye',20)+'</button></div></div>'+
+    '<div class="err" id="lerr" role="alert">'+esc(msg||'')+'</div><button class="btn primary lg-go" type="submit" id="lbtn">Sign In</button><button class="linkbtn" type="button" id="fpw">Forgot password?</button></form>';
+  $('#pweye').addEventListener('click',function(){var f=$('#pw'),sh=f.type==='password';f.type=sh?'text':'password';this.setAttribute('aria-label',sh?'Hide password':'Show password')});
   $('#fpw').addEventListener('click',function(){showForgot($('#em').value.trim())});
   $('#loginform').addEventListener('submit',async function(e){e.preventDefault();var b=$('#lbtn');b.disabled=true;b.textContent='Signing in…';
     try{var r=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
-      if(r.error){$('#lerr').textContent='That email or password is not right.';b.disabled=false;b.textContent='Sign in';return}
+      if(r.error){$('#lerr').textContent='That email or password is not right.';b.disabled=false;b.textContent='Sign In';return}
       S.session=r.data.session;await startApp()}
-    catch(x){$('#lerr').textContent=friendly(x);b.disabled=false;b.textContent='Sign in'}})}
+    catch(x){$('#lerr').textContent=friendly(x);b.disabled=false;b.textContent='Sign In'}})}
 async function signOut(){try{await idbDel('snap')}catch(e){}S.offline=false;try{await sb.auth.signOut()}catch(e){}S.session=null;S.settings=null;S.accounts=[];S.cats=[];S.tx=[];S.invs=[];S.assets=[];S.debts=[];S.snaps=[];S.funds=[];S.fmoves=[];S.budgets=[];S.splits=[];S.loans=[];S.lpay=[];S.lex=[];S.lrc=[];S.recs=[];S.updateReady=null;S.ready=false;closeSheet();$('#lock').hidden=true;showLogin()}
 
 
@@ -865,8 +940,8 @@ async function doOnboard(){
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Create account'}}
 
 /* ---------- views ---------- */
-var ICON={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',list:'M4 7h16M4 12h16M4 17h10',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h2',cog:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',plus:'M12 5v14M5 12h14',bars:'M5 20V10M12 20V4M19 20v-7',trend:'M3 17l6-6 4 4 8-8M15 7h6v6',plan:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.5v1'};
-var LOGO=function(n){return '<svg viewBox="0 0 512 512" width="'+n+'" height="'+n+'" aria-hidden="true" class="logo"><rect width="512" height="512" rx="116" fill="#0C1F3B"/><rect x="146" y="118" width="64" height="276" rx="16" fill="#fff"/><rect x="146" y="118" width="226" height="64" rx="16" fill="#fff"/><rect x="146" y="226" width="150" height="64" rx="16" fill="#3DBE8C"/><circle cx="352" cy="258" r="20" fill="#3DBE8C"/></svg>'};
+var ICON={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',list:'M4 7h16M4 12h16M4 17h10',wallet:'M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14h2',cog:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',plus:'M12 5v14M5 12h14',bars:'M5 20V10M12 20V4M19 20v-7',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',chev:'M9 6l6 6-6 6',cal:'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',mail:'M3 6h18v12H3zM3 7l9 7 9-7',lockic:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',trend:'M3 17l6-6 4 4 8-8M15 7h6v6',plan:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.5v1'};
+var LOGO=function(n){return '<img src="aeksion-logo.png" width="'+n+'" height="'+n+'" alt="" aria-hidden="true" class="logo" style="border-radius:23.5%;display:block">'};
 var ic=function(n,s){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>'};
 function renderTabs(){
   var t=function(v,l,i){return '<button data-go="'+v+'" '+(S.view===v?'aria-current="page"':'')+'>'+ic(i)+'<span>'+l+'</span></button>'};
@@ -948,7 +1023,7 @@ async function allowRetry(){var err=$('#al-err');try{var r=await sb.from('settin
 var C_=function(id){return C(id)};
 function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
-  var h='<div class="pagehead"><div class="ph-title">'+LOGO(38)+'<div><h1>Overview</h1><p>'+fmtMonth(today().slice(0,7))+'</p></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div>';
+  var h='<div class="pagehead hm"><div class="hm-brand">'+LOGO(40)+'<div class="hm-name"><b>AEKSION</b><span>THE ART OF MANAGING WEALTH</span></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div><div class="hm-ov"><h2>Overview</h2><p>'+ic('cal',16)+'<span>'+fmtMonth(today().slice(0,7))+'</span></p></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
   h+=oqBanner()+capBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
   h+=cashNote()+homeAllowance();
