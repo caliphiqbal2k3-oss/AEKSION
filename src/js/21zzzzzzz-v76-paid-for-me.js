@@ -1,0 +1,35 @@
+/* v76: "He paid something for me" - records an expense with no cash movement; reduces what he owes you first, any extra becomes a new loan you owe him */
+function payNote(p){var t=p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;return t&&/^Paid on my behalf/.test(t.description||'')?t.description:''}
+function pfmOwed(name){var k=personKey(name);return ppLoans('lent',k).slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)})}
+function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(function(a,b){return a.sort-b.sort});return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
+function openPfm(name){S.form={pfm:true,pfmName:name||''};var chips='';
+  if(!name){var seen={},names=[];['lent','borrowed'].forEach(function(d){personGroups(d).forEach(function(g){if(!seen[g.key]){seen[g.key]=1;names.push(g.name)}})});chips=names.length?'<div class="chiprow">'+names.slice(0,12).map(function(n){return '<button type="button" class="chip" data-act="pfm-pick" data-name="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':''}
+  showSheet('<h2>'+(name?esc(name)+' paid something for me':'He paid something for me')+'</h2><p class="sm muted">Use this when someone pays for you and you got no cash. It counts as your spending, your balances do not change, and it first reduces what they owe you. Anything extra becomes money you owe them.</p>'+
+   '<div class="field"><label for="pf-person">Person</label><input type="text" id="pf-person" maxlength="80" value="'+esc(name||'')+'"'+(name?' readonly':'')+' placeholder="Name">'+chips+'</div>'+
+   '<div class="field"><label for="pf-amt">Amount ('+esc(base())+')</label><input type="text" id="pf-amt" class="bigamt" inputmode="decimal"></div>'+
+   '<div class="field"><label for="pf-date">Date</label><input type="date" id="pf-date" value="'+today()+'"></div>'+
+   '<div class="field"><label for="pf-cat">Category</label><select id="pf-cat">'+pfmCats('')+'</select></div>'+
+   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+
+   '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount())+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div>'+
+   '<div id="pf-prev" class="sm muted" role="status"></div><div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev()}
+function pfmPrev(){var el=$('#pf-prev');if(!el||!S.form||!S.form.pfm)return;var nm=nameClean(($('#pf-person')||{}).value||''),amt=num(($('#pf-amt')||{}).value)||0;if(!nm||!(amt>0)){el.textContent='';return}
+  var owed=r2(pfmOwed(nm).reduce(function(t,l){return t+loanLeft(l)},0)),b=base();
+  el.textContent=owed<=0.004?'You will owe '+nm+' '+money(amt,b,2)+'. Your cash does not change.':(amt<=owed+0.004?'This takes '+money(amt,b,2)+' off what '+nm+' owes you. They will owe you '+money(r2(owed-amt),b,2)+'. Your cash does not change.':'This clears the '+money(owed,b,2)+' '+nm+' owes you, and you will owe them the other '+money(r2(amt-owed),b,2)+'. Your cash does not change.')}
+document.addEventListener('input',function(e){if(e.target&&(e.target.id==='pf-amt'||e.target.id==='pf-person'))pfmPrev()});
+async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
+  var person=canonName($('#pf-person').value),amt=r2(num($('#pf-amt').value)),date=$('#pf-date').value,cat=$('#pf-cat').value,note=$('#pf-note').value.trim(),acct=$('#pf-acct').value,a=acc(acct);
+  if(!person){err.textContent='Write the person\'s name.';return}if(!(amt>0)){err.textContent='Enter the amount.';return}if(amt>10000000){err.textContent='That amount looks too big. Check for an extra zero.';return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}if(!cat){err.textContent='Choose a category so this shows up in the right place.';return}
+  var tpo=top(cat);if(tpo&&tpo.name==='Other'&&!note){err.textContent='Write what it was for, so Other never hides anything.';return}
+  if(!a){err.textContent='Choose an account to record it in.';return}if(a.currency!==base()){err.textContent='Choose an account in '+base()+'.';return}
+  var owedL=pfmOwed(person),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
+  var desc='Paid on my behalf'+(note?': '+note:''),btn=document.querySelector('[data-act="pfm-save"]'),made={tx:[],pay:[],loan:null};btn.disabled=true;
+  try{
+    var t=(await insertRows('transactions',[{kind:'expense',account_id:acct,amount:amt,rate:1,date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat}]))[0];S.tx.push(t);made.tx.push(t.id);
+    for(var i=0;i<parts.length;i++){var p=await payOne(parts[i].l,parts[i].part,date,acct,'cash');made.pay.push(p.id);if(p.transaction_id){made.tx.push(p.transaction_id);var u=await updateRow('transactions',p.transaction_id,{description:desc.slice(0,120)});S.tx=S.tx.map(function(x){return x.id===u.id?u:x})}}
+    if(rem>0.004){var row={person:person,amount:r2(rem),date:date,due_date:null,note:desc.slice(0,200),direction:'borrowed'};var n=(await insertRows('loans',[row]))[0];made.loan=n.id;S.loans=S.loans.concat(n);
+      var it=await insertRows('transactions',[{kind:'income',account_id:acct,amount:r2(rem),rate:1,date:date,description:'Borrowed from '+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(it);made.tx.push(it[0].id)}
+    closeSheet();render();toast('Saved')}
+  catch(e){try{for(var k=made.pay.length-1;k>=0;k--)await deleteRow('loan_payments',made.pay[k]);if(made.loan)await deleteRow('loans',made.loan);for(var j=made.tx.length-1;j>=0;j--)await deleteRow('transactions',made.tx[j])}catch(e2){}
+    try{await loadAll()}catch(e3){}render();showSheet('<h2>Not saved</h2><p class="sm">'+esc(friendly(e))+' Nothing was changed.</p><button class="btn" data-act="close">Close</button>')}}
+Object.assign(ACT,{pfm:function(t){openPfm(t.dataset.name||'')},'pfm-pick':function(t){var i=$('#pf-person');if(i){i.value=t.dataset.name;pfmPrev()}},'pfm-save':function(){savePfm()}});

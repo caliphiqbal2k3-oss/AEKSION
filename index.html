@@ -766,7 +766,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-03.75';
+var APP_VERSION='2026-12-03.76';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1730,7 +1730,7 @@ document.addEventListener('input',function(e){if(e.target&&e.target.id==='lp-amt
 function loanTakenText(l){var o=loanFundOuts(l.id),ks=Object.keys(o).filter(function(k){return fnd(k)});if(!ks.length)return '';var f=ks.reduce(function(s,k){return s+o[k]},0),c=r2(+l.amount-f),p=[];if(c>0.004)p.push('Cash in hand '+money(c,base(),0));ks.forEach(function(k){p.push(fnd(k).name+' '+money(o[k],base(),0))});return 'Taken from: '+p.join(', ')+'. Repayments go back the same way.'}
 function openLoanForm(id,pre){var l=id?S.loans.find(function(x){return x.id===id}):null;S.form={loanEdit:id||null,ldir:pre?(pre.dir==='amana'?'borrowed':pre.dir):'lent',lmode:'new',lsManual:false,pre:pre||null};
   showSheet('<h2>'+(l?'Edit loan':'Add a loan')+'</h2>'+(!l?'<div class="seg" role="group" aria-label="Direction"><button data-act="l-dir" data-v="lent" aria-pressed="'+(!(pre&&(pre.dir==='borrowed'||pre.dir==='amana')))+'">I lent money</button><button data-act="l-dir" data-v="borrowed" aria-pressed="'+!!(pre&&(pre.dir==='borrowed'||pre.dir==='amana'))+'">I borrowed money</button></div>':'')+
-   '<div class="field"><label for="l-person">Person</label><input type="text" id="l-person" maxlength="80" value="'+esc(l?l.person:(pre?pre.person:''))+'" placeholder="Name"'+(pre?' readonly':'')+'>'+(!l&&!pre?'<div id="l-chips" class="chips"></div>':'')+'</div>'+
+   (!l&&!pre?'<button type="button" class="btn" id="l-pfm" data-act="pfm" data-name="" hidden>He paid something for me, I got no cash</button>':'')+'<div class="field"><label for="l-person">Person</label><input type="text" id="l-person" maxlength="80" value="'+esc(l?l.person:(pre?pre.person:''))+'" placeholder="Name"'+(pre?' readonly':'')+'>'+(!l&&!pre?'<div id="l-chips" class="chips"></div>':'')+'</div>'+
    '<div class="field"><label for="l-amt">Amount ('+esc(base())+')</label><input type="text" id="l-amt" class="bigamt" inputmode="decimal" value="'+(l?esc(+l.amount):'')+'"></div>'+(!l?'<div class="amn-wrap" id="l-amana-wrap" hidden><div class="amn-row"><label class="chk amn-chk"><input type="checkbox" id="l-amana"'+(pre&&pre.dir==='amana'?' checked':'')+'><span>This is an amana</span></label>'+amnInfo()+'</div><p class="sm muted amn-txt" hidden>'+AMN_TXT+'</p></div>':'')+
    '<div class="two"><div class="field"><label for="l-date">Date</label><input type="date" id="l-date" value="'+esc(l?l.date:today())+'"></div><div class="field" id="l-due-wrap"><label for="l-due">Pay back by (optional)</label><input type="date" id="l-due" value="'+esc(l&&l.due_date||'')+'"></div></div>'+
    (!l?'<div class="seg" role="group" aria-label="When"><button data-act="l-mode" data-v="new" aria-pressed="true">Money moves now</button><button data-act="l-mode" data-v="old" aria-pressed="false">It already happened</button></div><p class="sm muted" id="l-help">The money leaves your account today. It is not counted as spending.</p><div class="field" id="l-acct-wrap"><label for="l-acct" id="l-acct-l">Take it from</label><select id="l-acct">'+accOptions(lastAccount())+'</select></div><div id="l-src-wrap"><h3 class="ls-h">Which money is it?</h3><p class="sm muted">Choose cash in hand, a fund, or both. The parts must add up to the loan. When they pay you back, the money goes back the same way.</p><div id="l-src">'+lsRows()+'</div><p id="l-src-sum" class="sm ls-sum" role="status"></p></div>':'')+(!l?rcpField():'')+
@@ -1738,7 +1738,7 @@ function openLoanForm(id,pre){var l=id?S.loans.find(function(x){return x.id===id
    '<div class="err" id="l-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="loan-save">Save</button></div>');lHelp();lsAuto()}
 function lHelp(){var f=S.form,lent=f.ldir==='lent',el=$('#l-help');lChips();if(!el)return;
   el.textContent=f.lmode==='old'?'Only records it. Your account balances do not change.':(lent?'The money leaves your account today. It is not counted as spending.':'The money arrives in your account today. It is not counted as income.');
-  var aw=$('#l-amana-wrap');if(aw)aw.hidden=lent;var am=!lent&&$('#l-amana')&&$('#l-amana').checked;var dw=$('#l-due-wrap');if(dw)dw.hidden=!!am;if(am&&f.lmode!=='old')el.textContent='The money arrives in your account today. It is not counted as income, and it stays kept apart from your own money.';var w=$('#l-acct-wrap');if(w){w.hidden=f.lmode==='old';$('#l-acct-l').textContent=lent?'Take it from':'Put it into'}var sw=$('#l-src-wrap');if(sw)sw.hidden=!(lent&&f.lmode==='new')}
+  var aw=$('#l-amana-wrap');if(aw)aw.hidden=lent;var pb=$('#l-pfm');if(pb)pb.hidden=lent;var am=!lent&&$('#l-amana')&&$('#l-amana').checked;var dw=$('#l-due-wrap');if(dw)dw.hidden=!!am;if(am&&f.lmode!=='old')el.textContent='The money arrives in your account today. It is not counted as income, and it stays kept apart from your own money.';var w=$('#l-acct-wrap');if(w){w.hidden=f.lmode==='old';$('#l-acct-l').textContent=lent?'Take it from':'Put it into'}var sw=$('#l-src-wrap');if(sw)sw.hidden=!(lent&&f.lmode==='new')}
 async function saveLoan(){var f=S.form,id=f.loanEdit,err=$('#l-err'),person=canonName($('#l-person').value),amt=num($('#l-amt').value),date=$('#l-date').value,due=($('#l-due-wrap')&&$('#l-due-wrap').hidden)?null:($('#l-due').value||null),note=$('#l-note').value.trim()||null;
   if(!person){err.textContent='Write the person\'s name.';return}if(!(amt>0)){err.textContent='Enter the amount.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}
   if(due&&due<date){err.textContent='The pay-back date is before the loan date.';return}
@@ -1761,7 +1761,7 @@ function openLoan(id){var l=S.loans.find(function(x){return x.id===id});if(!l)re
   showSheet('<h2>'+esc(l.person)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':(am?'You still hold for them':'You still owe'))+'</span><div class="hero-num" style="font-size:36px">'+money(left,base())+'</div><p>'+(lent?'You lent ':(am?'They gave you ':'You borrowed '))+money(l.amount,base())+' on '+esc(fmtDay(l.date))+(left>0?(am?'':' · '+esc(di.txt)):(am?' · all given back':' · fully paid'))+'</p></div>'+
    '<div class="bar"><i style="width:'+Math.min(100,loanPaid(id)/loanTotal(l)*100).toFixed(0)+'%"></i></div>'+(loanExtra(id)>0?'<p class="sm muted">Includes extra charges of '+money(loanExtra(id),base())+'.</p>':'')+(lnote(l)?'<p class="sm muted">'+esc(lnote(l))+'</p>':'')+(lent&&loanTakenText(l)?'<p class="sm muted">'+esc(loanTakenText(l))+'</p>':'')+(lent&&left<0.005&&loanOpenBack(id).total>0?'<p class="sm" style="color:var(--warn)">Funds still short because you sent repayments elsewhere: '+Object.keys(loanOpenBack(id).by).map(function(k){return esc(fnd(k).name)+' '+money(loanOpenBack(id).by[k],base(),0)}).join(', ')+'.</p>':'')+
    '<div class="actions">'+(left>0?'<button class="btn primary" data-act="loan-pay">'+(lent?'They paid me':(am?'I gave it back':'I paid them'))+'</button>':'')+'<button class="btn" data-act="loan-edit" data-id="'+esc(id)+'">Edit</button></div>'+(am?(S.xOk?'<div class="actions" style="margin:0 0 10px">'+rcpBtn('loan',id,true).replace('Receipts for the money you sent','Receipts for the money received')+'</div>':''):extrasBlock(l))+
-   '<div class="card" style="box-shadow:none"><h2>'+(am?'Given back':'Payments')+'</h2><div class="list">'+(pays.length?pays.map(function(p){return '<div class="row"><span class="r-main"><b>'+money(p.amount,base())+'</b><small>'+esc(fmtDay(p.date))+'</small></span>'+rcpBtn('payment',p.id)+'<button class="icon-btn" data-act="pay-del" data-id="'+esc(p.id)+'" aria-label="Delete this payment">✕</button></div>'}).join(''):'<p class="muted sm">'+(am?'Nothing given back yet.':'No payments yet.')+'</p>')+'</div></div>'+
+   '<div class="card" style="box-shadow:none"><h2>'+(am?'Given back':'Payments')+'</h2><div class="list">'+(pays.length?pays.map(function(p){return '<div class="row"><span class="r-main"><b>'+money(p.amount,base())+'</b><small>'+esc(fmtDay(p.date))+(payNote(p)?' · '+esc(payNote(p)):'')+'</small></span>'+rcpBtn('payment',p.id)+'<button class="icon-btn" data-act="pay-del" data-id="'+esc(p.id)+'" aria-label="Delete this payment">✕</button></div>'}).join(''):'<p class="muted sm">'+(am?'Nothing given back yet.':'No payments yet.')+'</p>')+'</div></div>'+
    '<button class="btn danger" data-act="loan-del">'+(am?'Delete this amana':'Delete this loan')+'</button>'+personBack(l)+'<button class="btn" data-act="close">Close</button>')}
 function openLoanPay(){var id=S.form.loanId,l=S.loans.find(function(x){return x.id===id}),lent=l.direction==='lent';S.form={loanId:id,pay:true};
   showSheet('<h2>'+(lent?'Payment from ':(isAmana(l)?'Giving back to ':'Payment to '))+esc(l.person)+'</h2><div class="field"><label for="lp-amt">Amount ('+esc(base())+')</label><input type="text" id="lp-amt" class="bigamt" inputmode="decimal" value="'+esc(loanLeft(l))+'"></div>'+
@@ -2552,14 +2552,14 @@ function doneRow(g){var lent=g.dir==='lent';
   if(g.loans.length===1){var l=g.loans[0];return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(l.person)+'</b><small>'+(lent?'You lent':'You borrowed')+' '+plain(l.amount,0)+'</small></span><span class="pill">Paid</span></button>'}
   return '<button class="row" data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.loans.length+' loans · '+(lent?'lent ':'borrowed ')+plain(g.total,0)+'</small></span><span class="pill">Paid</span></button>'}
 function personBack(l){var g=personGroups(ldir(l)).find(function(x){return x.key===personKey(l.person)});
-  if(!g)return '';var stm='<button class="btn" data-act="person-stmt" data-key="'+esc(g.key)+'" data-dir="'+g.dir+'">Send statement (PDF)</button>';return stm+(g.loans.length<2?'<button class="btn" data-act="person-add" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">'+(g.dir==='amana'?'Add more':'Add another loan')+'</button>':'')+(g.loans.length>1?'<button class="btn" data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">All of '+esc(g.name)+(g.dir==='amana'?'\'s amana':'\'s loans')+'</button>':'<button class="btn" data-act="person-rename" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">Rename person</button>')}
+  if(!g)return '';var stm='<button class="btn" data-act="person-stmt" data-key="'+esc(g.key)+'" data-dir="'+g.dir+'">Send statement (PDF)</button>';return stm+(g.dir==='amana'?'':'<button class="btn" data-act="pfm" data-name="'+esc(g.name)+'">'+esc(g.name)+' paid something for me</button>')+(g.loans.length<2?'<button class="btn" data-act="person-add" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">'+(g.dir==='amana'?'Add more':'Add another loan')+'</button>':'')+(g.loans.length>1?'<button class="btn" data-act="person" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">All of '+esc(g.name)+(g.dir==='amana'?'\'s amana':'\'s loans')+'</button>':'<button class="btn" data-act="person-rename" data-dir="'+g.dir+'" data-key="'+esc(g.key)+'">Rename person</button>')}
 function lChips(){var el=$('#l-chips');if(!el||!S.form)return;var ck=$('#l-amana'),dir=ck&&ck.checked&&S.form.ldir==='borrowed'?'amana':S.form.ldir,gs=personGroups(dir).sort(function(a,b){return a.stamp<b.stamp?1:-1}).slice(0,12);
   el.innerHTML=gs.length?'<small class="muted">Lent before? Tap the name to use the exact spelling:</small><div class="chiprow">'+gs.map(function(g){return '<button type="button" class="chip" data-act="l-pick" data-name="'+esc(g.name)+'">'+esc(g.name)+'</button>'}).join('')+'</div>':''}
 function openPerson(dir,key){var g=personGroups(dir).find(function(x){return x.key===key});if(!g){closeSheet();return}S.form={pdir:dir,pkey:key};var lent=dir==='lent',am=dir==='amana',ls=g.loans.slice().sort(function(a,b){return a.date<b.date?1:-1});
   showSheet('<h2>'+esc(g.name)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':(am?'You still hold for them':'You still owe'))+'</span><div class="hero-num" style="font-size:36px">'+money(g.left,base())+'</div><p>'+(am?g.loans.length+' deposit'+(g.loans.length===1?'':'s')+' · received '+money(g.total,base())+' in total · given back '+money(g.paid,base()):g.loans.length+' loan'+(g.loans.length===1?'':'s')+' · '+(lent?'lent ':'borrowed ')+money(g.total,base())+' in total · paid back '+money(g.paid,base()))+'</p></div>'+
    '<div class="card" style="box-shadow:none"><h2>'+(am?'Money received':'Loans')+'</h2><div class="list">'+ls.map(function(l){var left=loanLeft(l),di=dueInfo(l);
      return '<button class="row" data-act="loan" data-id="'+esc(l.id)+'"><span class="r-main"><b>'+esc(fmtDay(l.date))+' · '+money(l.amount,base())+'</b><small class="'+(left>0&&di.cls==='bad'?'neg':'')+'">'+(am?(left>0?(left<loanTotal(l)?'Still holding '+money(left,base())+' · given back '+money(loanPaid(l.id),base()):'Holding all of it'):'All given back'):(left>0?(left<loanTotal(l)?'Left '+money(left,base())+' · ':'')+esc(di.txt):'Paid back'))+(lnote(l)?' · '+esc(lnote(l)):'')+'</small></span><span class="amt">'+money(left,base())+'</span></button>'}).join('')+'</div></div>'+
-   '<button class="btn primary" data-act="person-pay" data-dir="'+dir+'" data-key="'+esc(key)+'">'+(lent?'Record payment from '+esc(g.name):(am?'Give back to '+esc(g.name):'Record payment to '+esc(g.name)))+'</button><div class="actions"><button class="btn" data-act="person-add" data-dir="'+dir+'" data-key="'+esc(key)+'">'+(am?'Add more':'Add another loan')+'</button><button class="btn" data-act="person-rename" data-dir="'+dir+'" data-key="'+esc(key)+'">Rename person</button></div>'+'<button class="btn" data-act="person-stmt" data-key="'+esc(key)+'" data-dir="'+dir+'">Send statement (PDF)</button>'+'<button class="btn" data-act="close">Close</button>')}
+   '<button class="btn primary" data-act="person-pay" data-dir="'+dir+'" data-key="'+esc(key)+'">'+(lent?'Record payment from '+esc(g.name):(am?'Give back to '+esc(g.name):'Record payment to '+esc(g.name)))+'</button><div class="actions"><button class="btn" data-act="person-add" data-dir="'+dir+'" data-key="'+esc(key)+'">'+(am?'Add more':'Add another loan')+'</button><button class="btn" data-act="person-rename" data-dir="'+dir+'" data-key="'+esc(key)+'">Rename person</button></div>'+(am?'':'<button class="btn" data-act="pfm" data-name="'+esc(g.name)+'">'+esc(g.name)+' paid something for me</button>')+'<button class="btn" data-act="person-stmt" data-key="'+esc(key)+'" data-dir="'+dir+'">Send statement (PDF)</button>'+'<button class="btn" data-act="close">Close</button>')}
 function openRename(dir,key){var g=personGroups(dir).find(function(x){return x.key===key});if(!g)return;S.form={pdir:dir,pkey:key,rename:true};
   showSheet('<h2>Rename person</h2><p class="sm muted">This changes the name on all '+g.loans.length+' loan'+(g.loans.length===1?'':'s')+' for '+esc(g.name)+'. Amounts, payments and receipts stay the same.</p><div class="field"><label for="rn-name">Name</label><input type="text" id="rn-name" maxlength="80" value="'+esc(g.name)+'"></div><div class="err" id="rn-err" role="alert"></div><div class="actions"><button class="btn" data-act="person" data-dir="'+dir+'" data-key="'+esc(key)+'">Cancel</button><button class="btn primary" data-act="rename-save">Save</button></div>');var i=$('#rn-name');if(i){i.focus();i.select()}}
 async function renameSave(){var f=S.form,err=$('#rn-err');if(!f||!f.rename)return;var dir=f.pdir,key=f.pkey,g=personGroups(dir).find(function(x){return x.key===key});if(!g)return;
@@ -2828,19 +2828,23 @@ Object.assign(ACT,{profile:function(){openProfile()},'profile-save':function(){s
 /* v57: PDF statement for money lent to one person. Lists only the loans that still have something owed, with notes and payments. */
 function stmtData(key,dir,mode,from){dir=dir||'lent';mode=mode||'owed';var am=dir==='amana';
   var g=personGroups(dir).find(function(x){return x.key===key});if(!g)return null;
+  var soAll=function(l){return S.lpay.filter(function(p){return p.loan_id===l.id&&payNote(p)})},soSum=function(l){return r2(soAll(l).reduce(function(t,p){return t+(+p.amount)},0))},ded=[];
   var byDate=function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)};
-  var inRange=function(l){if(mode==='owed')return am||loanLeft(l)>0;if(mode==='all')return true;
+  var inRange=function(l){if(mode==='owed')return am||loanLeft(l)+soSum(l)>0.004;if(mode==='all')return true;
     if(l.date>=from)return true;
     return S.lpay.some(function(p){return p.loan_id===l.id&&p.date>=from})||(S.lex||[]).some(function(x){return x.loan_id===l.id&&x.date>=from})};
   var rows=g.loans.filter(inRange).sort(byDate).map(function(l){
     var pays=S.lpay.filter(function(p){return p.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
         ex=(S.lex||[]).filter(function(x){return x.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
         olderPay=0,olderEx=0;
+    var so=pays.filter(function(p){return payNote(p)&&(mode!=='date'||p.date>=from)}),soT=r2(so.reduce(function(t,p){return t+(+p.amount)},0));
+    pays=pays.filter(function(p){return so.indexOf(p)<0});so.forEach(function(p){ded.push({date:p.date,note:payNote(p),amount:+p.amount,ded:true,extras:[],pays:[],olderPay:0,olderEx:0})});
     if(mode==='date'){
       olderPay=r2(pays.filter(function(p){return p.date<from}).reduce(function(t,p){return t+(+p.amount)},0));pays=pays.filter(function(p){return p.date>=from});
       olderEx=r2(ex.filter(function(x){return x.date<from}).reduce(function(t,x){return t+(+x.amount)},0));ex=ex.filter(function(x){return x.date>=from})}
-    return {date:l.date,note:lnote(l),amount:+l.amount,extras:ex,pays:pays,olderPay:olderPay,olderEx:olderEx,paid:loanPaid(l.id),total:loanTotal(l),left:loanLeft(l)}});
-  return {name:g.name,am:am,dir:dir,mode:mode,from:from,rows:rows,recv:r2(rows.reduce(function(s,r){return s+r.total},0)),back:r2(rows.reduce(function(s,r){return s+r.paid},0)),left:r2(rows.reduce(function(s,r){return s+r.left},0))}}
+    return {date:l.date,note:lnote(l),amount:+l.amount,extras:ex,pays:pays,olderPay:olderPay,olderEx:olderEx,paid:r2(loanPaid(l.id)-soT),total:loanTotal(l),left:r2(loanLeft(l)+soT)}});
+  ded.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});var dsum=r2(ded.reduce(function(t,e){return t+e.amount},0));
+  return {name:g.name,am:am,dir:dir,mode:mode,from:from,rows:rows,ded:ded,recv:r2(rows.reduce(function(s,r){return s+r.total},0)),back:r2(rows.reduce(function(s,r){return s+r.paid},0)+dsum),left:r2(rows.reduce(function(s,r){return s+r.left},0)-dsum)}}
 function stmtWrap(ctx,text,maxW){
   var out=[],para=String(text||'').split(/\n/);
   para.forEach(function(p){var words=p.split(/\s+/).filter(Boolean),line='';
@@ -2919,21 +2923,23 @@ function stmtPages(d){
   if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,y+70,'400 26px '+SF,MUTE,'right');
   y+=225;
   tableHead();
-  d.rows.forEach(function(r,ri){
+  var items=d.rows.concat(d.ded||[]);
+  items.forEach(function(r,ri){
     x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-130),sub=[];
     if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx)});
     r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount)})});
     if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:'−'+fp(r.olderPay)});
-    r.pays.forEach(function(p){sub.push({t:(d.am?'Returned ':'Paid back ')+fd(p.date),v:'−'+fp(+p.amount)})});
+    r.pays.forEach(function(p){sub.push({t:(d.am?'Returned ':'Paid back ')+fd(p.date)+(payNote(p)?' · '+payNote(p).replace(/^Paid on my behalf:?\s*/,'on my behalf: ').replace(/: $/,'').slice(0,34):''),v:'−'+fp(+p.amount)})});
     var rh=Math.max(66,Math.max(1,lines.length)*38+24+sub.length*32);
-    var tail=(ri===d.rows.length-1)?44+92+((d.sig&&SIGIMG)?40+52+Math.round(300*SIGIMG.naturalHeight/SIGIMG.naturalWidth)+78:0):0;
+    var tail=(ri===items.length-1)?44+92+((d.sig&&SIGIMG)?40+52+Math.round(300*SIGIMG.naturalHeight/SIGIMG.naturalWidth)+78:0):0;
     if(y+rh>H-190||y+rh+tail>H-170){fresh();tableHead()}
     x.fillStyle=ri%2?'#F3F6FA':'#FFFFFF';x.fillRect(M,y,W-2*M,rh);
     txt(fd(r.date),col.d,y+43,'400 28px '+SF);
     lines.forEach(function(ln,i){txt(ln,col.n,y+43+i*38,'400 28px '+SF,r.note?INK:'#8A98AA')});
+    if(r.ded){txt('−'+fp(r.amount),col.l,y+43,'700 29px '+SF,'#8A5A12','right')}else{
     txt(fp(r.amount),col.a,y+43,'400 28px '+SF,INK,'right');
     txt(r.paid>0?fp(r.paid):'–',col.p,y+43,'400 28px '+SF,INK,'right');
-    txt(fp(r.left),col.l,y+43,'700 29px '+SF,NAVY,'right');
+    txt(fp(r.left),col.l,y+43,'700 29px '+SF,NAVY,'right')}
     var sy=y+43+(Math.max(1,lines.length)-1)*38+8;
     sub.forEach(function(sx){txt(sx.t,col.n,sy+24,'400 23px '+SF,'#6B7C92');txt(sx.v,col.l,sy+24,'400 23px '+SF,'#6B7C92','right');sy+=32});
     y+=rh});
@@ -3154,6 +3160,41 @@ Object.assign(BACT,{'oq-sync':function(){if(navigator.onLine===false||S.offline)
 (function(){var lk=document.getElementById('lock'),m=document.querySelector('meta[name="theme-color"]');if(!lk||!m)return;var orig=m.getAttribute('content');
   var sync=function(){m.setAttribute('content',lk.hidden?orig:'#020E1F')};
   try{new MutationObserver(sync).observe(lk,{attributes:true,attributeFilter:['hidden']})}catch(e){}sync()})();
+/* v76: "He paid something for me" - records an expense with no cash movement; reduces what he owes you first, any extra becomes a new loan you owe him */
+function payNote(p){var t=p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;return t&&/^Paid on my behalf/.test(t.description||'')?t.description:''}
+function pfmOwed(name){var k=personKey(name);return ppLoans('lent',k).slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)})}
+function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(function(a,b){return a.sort-b.sort});return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
+function openPfm(name){S.form={pfm:true,pfmName:name||''};var chips='';
+  if(!name){var seen={},names=[];['lent','borrowed'].forEach(function(d){personGroups(d).forEach(function(g){if(!seen[g.key]){seen[g.key]=1;names.push(g.name)}})});chips=names.length?'<div class="chiprow">'+names.slice(0,12).map(function(n){return '<button type="button" class="chip" data-act="pfm-pick" data-name="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':''}
+  showSheet('<h2>'+(name?esc(name)+' paid something for me':'He paid something for me')+'</h2><p class="sm muted">Use this when someone pays for you and you got no cash. It counts as your spending, your balances do not change, and it first reduces what they owe you. Anything extra becomes money you owe them.</p>'+
+   '<div class="field"><label for="pf-person">Person</label><input type="text" id="pf-person" maxlength="80" value="'+esc(name||'')+'"'+(name?' readonly':'')+' placeholder="Name">'+chips+'</div>'+
+   '<div class="field"><label for="pf-amt">Amount ('+esc(base())+')</label><input type="text" id="pf-amt" class="bigamt" inputmode="decimal"></div>'+
+   '<div class="field"><label for="pf-date">Date</label><input type="date" id="pf-date" value="'+today()+'"></div>'+
+   '<div class="field"><label for="pf-cat">Category</label><select id="pf-cat">'+pfmCats('')+'</select></div>'+
+   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+
+   '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount())+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div>'+
+   '<div id="pf-prev" class="sm muted" role="status"></div><div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev()}
+function pfmPrev(){var el=$('#pf-prev');if(!el||!S.form||!S.form.pfm)return;var nm=nameClean(($('#pf-person')||{}).value||''),amt=num(($('#pf-amt')||{}).value)||0;if(!nm||!(amt>0)){el.textContent='';return}
+  var owed=r2(pfmOwed(nm).reduce(function(t,l){return t+loanLeft(l)},0)),b=base();
+  el.textContent=owed<=0.004?'You will owe '+nm+' '+money(amt,b,2)+'. Your cash does not change.':(amt<=owed+0.004?'This takes '+money(amt,b,2)+' off what '+nm+' owes you. They will owe you '+money(r2(owed-amt),b,2)+'. Your cash does not change.':'This clears the '+money(owed,b,2)+' '+nm+' owes you, and you will owe them the other '+money(r2(amt-owed),b,2)+'. Your cash does not change.')}
+document.addEventListener('input',function(e){if(e.target&&(e.target.id==='pf-amt'||e.target.id==='pf-person'))pfmPrev()});
+async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
+  var person=canonName($('#pf-person').value),amt=r2(num($('#pf-amt').value)),date=$('#pf-date').value,cat=$('#pf-cat').value,note=$('#pf-note').value.trim(),acct=$('#pf-acct').value,a=acc(acct);
+  if(!person){err.textContent='Write the person\'s name.';return}if(!(amt>0)){err.textContent='Enter the amount.';return}if(amt>10000000){err.textContent='That amount looks too big. Check for an extra zero.';return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}if(!cat){err.textContent='Choose a category so this shows up in the right place.';return}
+  var tpo=top(cat);if(tpo&&tpo.name==='Other'&&!note){err.textContent='Write what it was for, so Other never hides anything.';return}
+  if(!a){err.textContent='Choose an account to record it in.';return}if(a.currency!==base()){err.textContent='Choose an account in '+base()+'.';return}
+  var owedL=pfmOwed(person),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
+  var desc='Paid on my behalf'+(note?': '+note:''),btn=document.querySelector('[data-act="pfm-save"]'),made={tx:[],pay:[],loan:null};btn.disabled=true;
+  try{
+    var t=(await insertRows('transactions',[{kind:'expense',account_id:acct,amount:amt,rate:1,date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat}]))[0];S.tx.push(t);made.tx.push(t.id);
+    for(var i=0;i<parts.length;i++){var p=await payOne(parts[i].l,parts[i].part,date,acct,'cash');made.pay.push(p.id);if(p.transaction_id){made.tx.push(p.transaction_id);var u=await updateRow('transactions',p.transaction_id,{description:desc.slice(0,120)});S.tx=S.tx.map(function(x){return x.id===u.id?u:x})}}
+    if(rem>0.004){var row={person:person,amount:r2(rem),date:date,due_date:null,note:desc.slice(0,200),direction:'borrowed'};var n=(await insertRows('loans',[row]))[0];made.loan=n.id;S.loans=S.loans.concat(n);
+      var it=await insertRows('transactions',[{kind:'income',account_id:acct,amount:r2(rem),rate:1,date:date,description:'Borrowed from '+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(it);made.tx.push(it[0].id)}
+    closeSheet();render();toast('Saved')}
+  catch(e){try{for(var k=made.pay.length-1;k>=0;k--)await deleteRow('loan_payments',made.pay[k]);if(made.loan)await deleteRow('loans',made.loan);for(var j=made.tx.length-1;j>=0;j--)await deleteRow('transactions',made.tx[j])}catch(e2){}
+    try{await loadAll()}catch(e3){}render();showSheet('<h2>Not saved</h2><p class="sm">'+esc(friendly(e))+' Nothing was changed.</p><button class="btn" data-act="close">Close</button>')}}
+Object.assign(ACT,{pfm:function(t){openPfm(t.dataset.name||'')},'pfm-pick':function(t){var i=$('#pf-person');if(i){i.value=t.dataset.name;pfmPrev()}},'pfm-save':function(){savePfm()}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
