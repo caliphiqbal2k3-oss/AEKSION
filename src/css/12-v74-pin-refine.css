@@ -1,0 +1,21 @@
+/* v74: PIN screen refinements (same design; finer alignment, lining numerals, calmer lock glow, visible gold curves) */
+.lock{--k:clamp(54px,calc((100dvh - 440px)/4.6),74px)}
+.lock .pad{gap:clamp(12px,2.1vh,18px) clamp(16px,5vw,22px)}
+.lock .pad button{border:1.2px solid #34506B;color:#FFFFFF;font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:400;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center;padding:0}
+.lock .pad button[data-pin="1"],.lock .pad button[data-pin="2"],.lock .pad button[data-pin="3"],.lock .pad button[data-pin="4"],.lock .pad button[data-pin="5"],.lock .pad button[data-pin="6"],.lock .pad button[data-pin="7"],.lock .pad button[data-pin="8"],.lock .pad button[data-pin="9"],.lock .pad button[data-pin="0"]{padding-bottom:3px}
+.lock .pad button.ok{padding:0;font-size:24px;font-weight:700;color:#0A1A2C}
+.lock .pad button svg{display:block;margin:0}
+/* lock icon: calm, symmetrical glow instead of the cut-off half circle */
+.lk-lock{position:relative}
+.lk-lock svg>path{display:none}
+.lk-lock::before{content:'';position:absolute;left:50%;top:64%;width:128px;height:128px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,216,117,.26) 0%,rgba(232,184,79,.12) 35%,rgba(232,184,79,.04) 58%,transparent 72%)}
+.lk-lock svg{position:relative;z-index:1}
+/* decorative gold curves, three thin parallel ones, top-right and bottom-left */
+.lk-wave{display:none!important}
+.lock::before,.lock::after{content:'';position:absolute;pointer-events:none;z-index:0;width:min(58vw,250px);height:min(30vw,125px);
+ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150' preserveAspectRatio='none' fill='none' stroke-linecap='round'><defs><linearGradient id='g' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='%23C9A24A' stop-opacity='0'/><stop offset='.5' stop-color='%23D9B25A' stop-opacity='.75'/><stop offset='1' stop-color='%23FFD36A' stop-opacity='1'/></linearGradient></defs><path vector-effect='non-scaling-stroke' stroke='url(%23g)' stroke-width='1.1' opacity='.45' d='M85 150 C165 146 235 118 300 70'/><path vector-effect='non-scaling-stroke' stroke='url(%23g)' stroke-width='1.2' opacity='.65' d='M40 150 C130 142 220 105 300 40'/><path vector-effect='non-scaling-stroke' stroke='url(%23g)' stroke-width='1.6' d='M0 150 C100 140 200 100 300 10'/></svg>") no-repeat center/100% 100%;filter:drop-shadow(0 0 3px rgba(255,211,106,.35))}
+.lock::before{top:0;right:0}
+.lock::after{bottom:0;left:0;transform:rotate(180deg);width:min(38vw,160px);height:min(20vw,84px);opacity:.8}
+.lock .so{align-self:center;justify-content:center;gap:9px;line-height:1}
+.lock .so svg{display:block;flex:none}
+.lock .so span{display:block;line-height:1}

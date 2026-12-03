@@ -24,49 +24,107 @@ function stmtWrap(ctx,text,maxW){
     out.push(line)});
   return out}
 function stmtPages(d){
-  var W=1240,H=1754,M=84,F='-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif',cur=base(),pages=[],c,x,y;
-  var col={d:M,n:M+210,a:800,p:970,l:W-M};
+  /* v74: premium AEKSION statement design (navy + gold ribbons, mint total box, navy table, gold total bar, signature block) */
+  var W=1240,H=1754,M=49,K=W/1054,SF='Newsreader,"Playfair Display",Georgia,"Times New Roman",serif',cur=base(),pages=[],c,x,y;
+  var NAVY='#0C2340',INK='#10243B',MUTE='#4A5C72',G1='#E9C45F',G2='#C79A35',LIM=H-250;
+  var col={d:M+34,n:M+255,a:832,p:962,l:W-M-30};
   var fm=function(n){return money(n,cur)},fp=function(n){return plain(n,2)},fd=function(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
-  var fresh=function(){c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(c);y=M};
-  var txt=function(t,px,py,f,color,align){x.font=f;x.fillStyle=color||'#10243B';x.textAlign=align||'left';x.fillText(t,px,py)};
-  var head=function(first){
-    if(first){
-      txt(d.am?'Statement of amana held':(d.dir==='borrowed'?'Statement of money borrowed':'Statement of money lent'),M,y+34,'700 44px '+F,'#10243B');y+=62;
-      var by=(typeof profName==='function'?profName():'')||'';
-      txt('For: '+d.name,M,y+30,'600 30px '+F);y+=42;
-      if(by){txt('From: '+by,M,y+28,'400 28px '+F,'#4A5C72');y+=40}
-      txt('Date: '+fd(today()),M,y+28,'400 28px '+F,'#4A5C72');y+=40;
-      txt(d.mode==='all'?'Showing: everything, including what is fully paid':(d.mode==='date'?'Showing: from '+fd(d.from)+' (earlier payments are added up in one line)':'Showing: only what is still '+(d.am?'held':'owed')),M,y+28,'400 26px '+F,'#4A5C72');y+=56;
-      x.fillStyle='#EEF6F1';x.fillRect(M,y,W-2*M,110);
-      txt(d.am?'Total still held for you':(d.dir==='borrowed'?'Total you still owe':'Total still owed'),M+28,y+44,'500 26px '+F,'#4A5C72');
-      txt(fm(d.left),M+28,y+92,'700 48px '+F,'#10243B');if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-28,y+92,'500 26px '+F,'#4A5C72','right');y+=146}
-    x.fillStyle='#10243B';x.fillRect(M,y,W-2*M,50);
-    txt('Date',col.d+14,y+34,'600 24px '+F,'#fff');txt('Details',col.n,y+34,'600 24px '+F,'#fff');
-    txt((d.am?'Received (':(d.dir==='borrowed'?'Borrowed (':'Lent ('))+cur+')',col.a,y+34,'600 24px '+F,'#fff','right');txt(d.am?'Returned':'Paid',col.p,y+34,'600 24px '+F,'#fff','right');txt(d.am?'Still held':'Still owed',col.l-14,y+34,'600 24px '+F,'#fff','right');y+=50};
-  fresh();head(true);
-  d.rows.forEach(function(r){
-    x.font='400 26px '+F;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-120),sub=[];
+  var T=d.am?{pre:'Statement of ',main:'Amana Held',tot:'Total Still Held',c1:'Received ('+cur+')',c2:'Returned',c3:'Still Held'}
+   :d.dir==='borrowed'?{pre:'Statement of ',main:'Money Borrowed',tot:'Total You Still Owe',c1:'Borrowed ('+cur+')',c2:'Paid',c3:'Still Owed'}
+   :{pre:'Statement of ',main:'Money Lent',tot:'Total Still Owed',c1:'Lent ('+cur+')',c2:'Paid',c3:'Still Owed'};
+  var txt=function(t,px,py,f,color,align){x.font=f;x.fillStyle=color||INK;x.textAlign=align||'left';x.fillText(t,px,py)};
+  var rr=function(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
+  var gold=function(x0,y0,x1,y1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#F6E0A0');g.addColorStop(.5,G1);g.addColorStop(1,G2);return g};
+  var spaced=function(t,cx,py,f,color,sp){x.font=f;x.fillStyle=color;x.textAlign='left';var w=0,i;for(i=0;i<t.length;i++)w+=x.measureText(t[i]).width+sp;w-=sp;var px=cx-w/2;for(i=0;i<t.length;i++){x.fillText(t[i],px,py);px+=x.measureText(t[i]).width+sp}};
+  var art=function(){
+    x.save();x.scale(K,K);
+    x.fillStyle='#F2F3F6';x.beginPath();x.moveTo(0,1492);x.lineTo(0,1405);x.bezierCurveTo(160,1460,380,1450,600,1492);x.closePath();x.fill();
+    var g=x.createLinearGradient(0,0,340,190);g.addColorStop(0,'#09203D');g.addColorStop(1,'#15396C');
+    x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(350,0);x.bezierCurveTo(230,40,90,100,0,190);x.closePath();x.fill();
+    x.lineCap='round';x.strokeStyle=gold(0,190,350,0);x.lineWidth=9;x.beginPath();x.moveTo(0,190);x.bezierCurveTo(90,100,230,40,350,0);x.stroke();
+    x.lineWidth=2;x.globalAlpha=.8;x.beginPath();x.moveTo(0,208);x.bezierCurveTo(100,114,240,50,330,10);x.stroke();
+    x.globalAlpha=.55;x.lineWidth=1.5;x.beginPath();x.moveTo(30,52);x.bezierCurveTo(70,32,110,18,150,10);x.stroke();x.globalAlpha=1;
+    g=x.createLinearGradient(1054,1262,700,1492);g.addColorStop(0,'#15396C');g.addColorStop(1,'#09203D');
+    x.fillStyle=g;x.beginPath();x.moveTo(1054,1262);x.bezierCurveTo(985,1335,860,1425,700,1492);x.lineTo(1054,1492);x.closePath();x.fill();
+    x.strokeStyle=gold(1054,1262,700,1492);x.lineWidth=9;x.beginPath();x.moveTo(1054,1258);x.bezierCurveTo(985,1331,860,1421,700,1488);x.stroke();
+    x.lineWidth=2;x.globalAlpha=.8;x.beginPath();x.moveTo(1054,1240);x.bezierCurveTo(980,1316,850,1408,690,1478);x.stroke();x.globalAlpha=1;
+    x.restore()};
+  var star=function(cx,cy,r){x.save();x.fillStyle=gold(cx-r,cy-r,cx+r,cy+r);x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx,cy,cx+r,cy);x.quadraticCurveTo(cx,cy,cx,cy+r);x.quadraticCurveTo(cx,cy,cx-r,cy);x.quadraticCurveTo(cx,cy,cx,cy-r);x.fill();x.restore()};
+  var icoPerson=function(cx,cy,s){x.fillStyle=INK;x.beginPath();x.arc(cx,cy-s*.2,s*.22,0,7);x.fill();x.beginPath();x.ellipse(cx,cy+s*.42,s*.44,s*.3,0,Math.PI,0);x.fill()};
+  var coinStack=function(cx,cy,s,fill,stroke){x.lineWidth=Math.max(2,s*.06);x.strokeStyle=stroke;for(var i=0;i<3;i++){var yy=cy+s*.28-i*s*.27;x.fillStyle=fill;x.beginPath();x.ellipse(cx,yy,s*.44,s*.17,0,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(cx-s*.44,yy);x.lineTo(cx-s*.44,yy+s*.1);x.moveTo(cx+s*.44,yy);x.lineTo(cx+s*.44,yy+s*.1);x.stroke()}};
+  var coinsPair=function(cx,cy,s){x.save();x.lineWidth=Math.max(6,s*.06);x.lineCap='round';var cg=x.createLinearGradient(cx-s/2,cy-s/2,cx+s/2,cy+s/2);cg.addColorStop(0,'#D6A63F');cg.addColorStop(1,'#B88A2A');x.strokeStyle=cg;
+    var st=function(px,top,n){var rx=s*.18,ry=s*.075,rh=s*.14;x.beginPath();x.ellipse(cx+px*s,cy+top*s,rx,ry,0,0,7);x.stroke();
+      x.beginPath();x.moveTo(cx+px*s-rx,cy+top*s);x.lineTo(cx+px*s-rx,cy+top*s+n*rh);x.moveTo(cx+px*s+rx,cy+top*s);x.lineTo(cx+px*s+rx,cy+top*s+n*rh);x.stroke();
+      for(var i=1;i<=n;i++){x.beginPath();x.ellipse(cx+px*s,cy+top*s+i*rh,rx,ry,0,0,Math.PI);x.stroke()}};
+    st(-.2,-.02,3);st(.12,-.3,4);x.restore()};
+  var icoCal=function(cx,cy,s,color){x.strokeStyle=color;x.lineWidth=2.6;x.lineCap='round';rr(cx-s*.42,cy-s*.34,s*.84,s*.78,6);x.stroke();x.beginPath();x.moveTo(cx-s*.42,cy-s*.1);x.lineTo(cx+s*.42,cy-s*.1);x.moveTo(cx-s*.2,cy-s*.5);x.lineTo(cx-s*.2,cy-s*.22);x.moveTo(cx+s*.2,cy-s*.5);x.lineTo(cx+s*.2,cy-s*.22);x.moveTo(cx-s*.18,cy+s*.3);x.lineTo(cx+s*.18,cy+s*.04);x.stroke()};
+  var icoInfo=function(cx,cy,s){x.strokeStyle=INK;x.lineWidth=2.6;x.beginPath();x.arc(cx,cy,s*.42,0,7);x.stroke();x.fillStyle=INK;x.beginPath();x.arc(cx,cy-s*.18,2.6,0,7);x.fill();x.fillRect(cx-1.6,cy-s*.06,3.2,s*.3)};
+  var footer=function(i,n){
+    x.strokeStyle=gold(235,0,1000,0);x.lineWidth=2;x.beginPath();x.moveTo(235,H-124);x.lineTo(575,H-124);x.moveTo(665,H-124);x.lineTo(1000,H-124);x.stroke();star(620,H-124,20);
+    txt('Page '+(i+1)+' of '+n,620,H-70,'italic 400 30px '+SF,MUTE,'center')};
+  var fresh=function(){c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#FDFDFE';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(c);art();y=250};
+  var tableHead=function(){
+    x.save();rr(M,y,W-2*M,64,16);x.clip();x.fillStyle=NAVY;x.fillRect(M,y,W-2*M,64);x.fillStyle=gold(M,0,W-M,0);x.fillRect(M,y+60,W-2*M,4);x.restore();
+    var hf='700 29px '+SF;txt('Date',col.d,y+41,hf,'#fff');txt('Details',col.n,y+41,hf,'#fff');txt(T.c1,col.a,y+41,hf,'#fff','right');txt(T.c2,col.p,y+41,hf,'#fff','right');txt(T.c3,col.l,y+41,hf,'#fff','right');y+=64};
+  fresh();
+  /* title */
+  var tp=64;x.font='400 '+tp+'px '+SF;var w1=x.measureText(T.pre).width;x.font='700 '+tp+'px '+SF;var w2=x.measureText(T.main).width;
+  if(w1+w2>720){tp=Math.floor(tp*720/(w1+w2));x.font='400 '+tp+'px '+SF;w1=x.measureText(T.pre).width;x.font='700 '+tp+'px '+SF;w2=x.measureText(T.main).width}
+  var tr=W-66,tl=tr-w1-w2;txt(T.pre,tl,122,'400 '+tp+'px '+SF,INK);txt(T.main,tl+w1,122,'700 '+tp+'px '+SF,INK);
+  x.fillStyle=gold(0,76,0,156);x.fillRect(tl-30,76,4,80);
+  var mid=(tl+tr)/2;spaced('FINANCIAL RECORD',mid,168,'600 24px '+SF,'#1B3556',9);
+  x.strokeStyle=gold(0,0,W,0);x.lineWidth=2;x.beginPath();x.moveTo(tl-4,160);x.lineTo(mid-218,160);x.moveTo(mid+218,160);x.lineTo(tr,160);x.stroke();
+  /* details */
+  var by=(typeof profName==='function'?profName():'')||'';
+  icoPerson(103,246,38);txt('For:',155,258,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(d.name,155+x.measureText('For:').width+14,258,'700 35px '+SF,NAVY);
+  coinStack(103,300,36,'#F1F4F8',INK);txt('From:',155,312,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(by||'—',155+x.measureText('From:').width+14,312,'400 31px '+SF,INK);
+  icoCal(103,352,36,INK);txt('Date:',155,364,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(fd(today()),155+x.measureText('Date:').width+14,364,'400 31px '+SF,INK);
+  icoInfo(103,404,36);txt(d.mode==='all'?'Showing: everything, including what is fully paid':(d.mode==='date'?'Showing: from '+fd(d.from)+' (earlier payments are added up in one line)':'Showing: only what is still '+(d.am?'held':'owed')),155,416,'400 29px '+SF,INK);
+  y=464;
+  /* summary box */
+  x.save();rr(M,y,W-2*M,180,26);x.clip();var sg=x.createLinearGradient(M,y,W-M,y+180);sg.addColorStop(0,'#E9F4EE');sg.addColorStop(1,'#D9EAE3');x.fillStyle=sg;x.fillRect(M,y,W-2*M,180);
+  x.lineCap='round';x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=30;x.beginPath();x.moveTo(W-M-480,y+200);x.bezierCurveTo(W-M-300,y+150,W-M-140,y+130,W-M+20,y+40);x.stroke();
+  x.strokeStyle='rgba(201,154,53,.45)';x.lineWidth=2;x.beginPath();x.moveTo(W-M-520,y+196);x.bezierCurveTo(W-M-320,y+140,W-M-150,y+120,W-M+10,y+30);x.stroke();x.restore();
+  x.strokeStyle=gold(M,y,W-M,y+180);x.lineWidth=2.5;rr(M+1,y+1,W-2*M-2,178,26);x.stroke();
+  coinsPair(132,y+90,150);
+  x.fillStyle=gold(0,y,0,y+180);x.fillRect(226,y+34,3,112);
+  txt(T.tot,268,y+70,'700 36px '+SF,INK);txt(fm(d.left),268,y+142,'700 68px '+SF,NAVY);
+  if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,y+70,'400 26px '+SF,MUTE,'right');
+  y+=225;
+  tableHead();
+  d.rows.forEach(function(r,ri){
+    x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-130),sub=[];
     if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx)});
     r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount)})});
     if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:'−'+fp(r.olderPay)});
     r.pays.forEach(function(p){sub.push({t:(d.am?'Returned ':'Paid back ')+fd(p.date),v:'−'+fp(+p.amount)})});
-    var need=Math.max(1,lines.length)*36+sub.length*32+28;
-    if(y+need>H-M-60){fresh();head(false)}
-    var top=y;
-    txt(fd(r.date),col.d+14,y+36,'500 24px '+F);
-    x.font='400 26px '+F;lines.forEach(function(ln,i){txt(ln,col.n,y+36+i*36,'400 26px '+F,r.note?'#10243B':'#8A98AA')});
-    txt(fp(r.amount),col.a,y+36,'400 26px '+F,'#10243B','right');
-    txt(r.paid>0?fp(r.paid):'-',col.p,y+36,'400 26px '+F,'#10243B','right');
-    txt(fp(r.left),col.l-14,y+36,'700 26px '+F,'#10243B','right');
-    y+=Math.max(1,lines.length)*36+4;
-    sub.forEach(function(s){txt(s.t,col.n,y+28,'400 22px '+F,'#6B7C92');txt(s.v,col.l-14,y+28,'400 22px '+F,'#6B7C92','right');y+=32});
-    y+=16;x.fillStyle='#DCE4EC';x.fillRect(M,y,W-2*M,2);y+=10});
-  if(y+90>H-M-30){fresh()}
-  y+=14;txt(d.am?'Total still held':(d.dir==='borrowed'?'Total you still owe':'Total still owed'),col.n,y+38,'600 28px '+F,'#10243B','left');txt(fm(d.left),col.l-14,y+38,'700 32px '+F,'#10243B','right');
-  if(d.sig&&SIGIMG){var sw=210,sh=Math.round(sw*SIGIMG.naturalHeight/SIGIMG.naturalWidth);y+=70;
-    if(y+sh+90>H-M-40){fresh()}
-    txt('Signed',M,y+24,'500 24px '+F,'#6B7C92');x.drawImage(SIGIMG,M,y+36,sw,sh);y+=36+sh+26;txt(fd(today()),M,y+10,'400 22px '+F,'#8A98AA')}
-  pages.forEach(function(p,i){var cx=p.getContext('2d');cx.font='400 22px '+F;cx.fillStyle='#8A98AA';cx.textAlign='center';cx.fillText('Page '+(i+1)+' of '+pages.length,W/2,H-40)});
+    var rh=Math.max(66,Math.max(1,lines.length)*38+24+sub.length*32);
+    var tail=(ri===d.rows.length-1)?44+92+((d.sig&&SIGIMG)?40+52+Math.round(300*SIGIMG.naturalHeight/SIGIMG.naturalWidth)+78:0):0;
+    if(y+rh>H-190||y+rh+tail>H-170){fresh();tableHead()}
+    x.fillStyle=ri%2?'#F3F6FA':'#FFFFFF';x.fillRect(M,y,W-2*M,rh);
+    txt(fd(r.date),col.d,y+43,'400 28px '+SF);
+    lines.forEach(function(ln,i){txt(ln,col.n,y+43+i*38,'400 28px '+SF,r.note?INK:'#8A98AA')});
+    txt(fp(r.amount),col.a,y+43,'400 28px '+SF,INK,'right');
+    txt(r.paid>0?fp(r.paid):'–',col.p,y+43,'400 28px '+SF,INK,'right');
+    txt(fp(r.left),col.l,y+43,'700 29px '+SF,NAVY,'right');
+    var sy=y+43+(Math.max(1,lines.length)-1)*38+8;
+    sub.forEach(function(sx){txt(sx.t,col.n,sy+24,'400 23px '+SF,'#6B7C92');txt(sx.v,col.l,sy+24,'400 23px '+SF,'#6B7C92','right');sy+=32});
+    y+=rh});
+  x.fillStyle='#DCE4EC';x.fillRect(M,y,W-2*M,2);y+=44;
+  /* total bar */
+  if(y+96>LIM){fresh()}
+  x.save();rr(M,y,W-2*M,92,18);x.clip();x.fillStyle=gold(M+700,y,W-M,y+92);x.fillRect(M,y,W-2*M,92);
+  var ng=x.createLinearGradient(M,y,M+720,y);ng.addColorStop(0,'#0A2140');ng.addColorStop(1,'#12335C');x.fillStyle=ng;x.beginPath();x.moveTo(M,y);x.lineTo(M+728,y);x.lineTo(M+640,y+92);x.lineTo(M,y+92);x.closePath();x.fill();
+  x.strokeStyle='rgba(255,236,170,.9)';x.lineWidth=3;x.beginPath();x.moveTo(M+736,y);x.lineTo(M+648,y+92);x.stroke();x.restore();
+  txt(T.tot,M+42,y+60,'700 40px '+SF,'#fff');txt(fm(d.left),W-M-34,y+62,'700 52px '+SF,NAVY,'right');y+=92;
+  /* signature */
+  if(d.sig&&SIGIMG){var sw=300,sh=Math.round(sw*SIGIMG.naturalHeight/SIGIMG.naturalWidth);y+=40;
+    if(y+52+sh+78>H-170){fresh();y=300}
+    x.fillStyle=gold(0,y,0,y+44);x.fillRect(M+20,y,4,44);txt('Signed',M+50,y+34,'400 32px '+SF,INK);
+    x.drawImage(SIGIMG,M+40,y+52,sw,sh);y+=52+sh+8;
+    x.strokeStyle='#9FB0C6';x.lineWidth=2;x.beginPath();x.moveTo(M+44,y);x.lineTo(M+360,y);x.stroke();
+    icoCal(M+62,y+34,30,'#C79A35');txt(fd(today()),M+92,y+43,'italic 400 27px '+SF,INK)}
+  pages.forEach(function(p,i){x=p.getContext('2d');footer(i,pages.length)});
   return pages}
 function stmtPdf(pages){
   var enc=new TextEncoder(),parts=[],len=0,offs=[];
@@ -97,7 +155,7 @@ function openStmtOpt(key,dir){var g=personGroups(dir).find(function(x){return x.
 var STM_HELP={owed:'Only entries with something still % (the usual statement).',all:'Every entry, including ones already paid off, with all payments.',date:'Entries and payments from this date on. Anything paid before it is added up in one line, so the totals still match.'};
 async function stmtMake(key,dir,mode,from){
   var d=stmtData(key,dir,mode,from);if(!d||!d.rows.length){toast(mode&&mode!=='owed'?'Nothing in that range':'Nothing is owed, so there is nothing to send');return}
-  d.sig=sigOn();if(d.sig)await sigLoad();
+  d.sig=sigOn();if(d.sig)await sigLoad();try{await Promise.race([Promise.all([document.fonts.load('400 30px Newsreader'),document.fonts.load('700 30px Newsreader')]),new Promise(function(r){setTimeout(r,2500)})])}catch(e){}
   var blob;try{blob=stmtPdf(stmtPages(d))}catch(e){toast('Could not make the PDF');return}
   var fn='Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+today()+'.pdf';
   try{var f=new File([blob],fn,{type:'application/pdf'});

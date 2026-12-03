@@ -2,7 +2,7 @@
    Everything else on the card stays as it was. */
 .card.allow{--v-ok:#FFD36A;--v-barok:#FFD36A;--v-warn:#D97732;--v-bad:#E85D5D;--v-ink:#FFFFFF;--v-track:#2A4560;
  background:linear-gradient(135deg,#010813 0%,#031326 55%,#05203A 100%)!important;
- box-shadow:0 0 16px 1px rgba(255,211,106,.5),0 12px 28px rgba(0,0,0,.35),inset 0 0 0 2.5px #E4BB51,inset 0 0 14px 2px rgba(255,211,106,.4)!important}
+ box-shadow:0 4px 10px rgba(0,0,0,.18),inset 0 0 0 2.5px #E4BB51,inset 0 0 14px 2px rgba(255,211,106,.4)!important}
 .card.allow .al-lab b,.card.allow.warn .al-lab b,.card.allow.bad .al-lab b{color:#FFD36A}
 .card.allow .al-bar i{background:#FFD36A}.card.allow .al-bar i.warn{background:#D97732}.card.allow .al-bar i.bad{background:#E85D5D}
 /* step 2: no glow; 4 thicker golden curved lines from the top right; gold Change button + pencil */

@@ -1,0 +1,7 @@
+/* v73: thicker, glowing curves on the Cash in hand card; gold sparkle on "Can I afford something?" */
+.hero.cash .sw{display:none!important}
+.hero.cash::after{content:'';position:absolute;right:0;top:0;width:34%;height:84px;pointer-events:none;z-index:0;border-top-right-radius:inherit;filter:drop-shadow(0 0 2px rgba(255,236,170,.5));
+ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' fill='none' stroke-linecap='round'><defs><linearGradient id='g' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='%23FFE9A8' stop-opacity='.1'/><stop offset='.5' stop-color='%23FFE9A8' stop-opacity='.8'/><stop offset='1' stop-color='%23FFF3C9' stop-opacity='1'/></linearGradient></defs><path vector-effect='non-scaling-stroke' stroke='url(%23g)' stroke-width='1.1' opacity='.45' d='M100 0 C90 44 66 88 30 100'/><path vector-effect='non-scaling-stroke' stroke='url(%23g)' stroke-width='1.1' opacity='.65' d='M100 0 C95 50 74 94 15 100'/><path vector-effect='non-scaling-stroke' stroke='url(%23g)' stroke-width='1.8' d='M100 0 C100 55 80 100 0 100'/></svg>") no-repeat right top/100% 100%}
+.btn.afford{position:relative;display:flex;align-items:center;justify-content:center}
+.btn.afford .af-ic{position:absolute;left:18px;top:50%;transform:translateY(-50%);display:inline-flex;color:#D9A23A}
+.btn.afford .af-ic svg{fill:currentColor;stroke:none;width:22px;height:22px}
