@@ -131,6 +131,7 @@ function accountsBody(){
 function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
+  h+='<div class="actions"><button class="btn" data-act="cap-import2" style="width:100%">Import payments file</button></div><input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
   h+='<div class="card stackf"><h2>Lock</h2><p class="sm muted">'+(s.pin_hash?'PIN lock is on. The app locks when you leave it for a minute.':'Add a PIN so nobody can open the app on your phone.')+'</p><div class="actions"><button class="btn" data-act="pin-set">'+(s.pin_hash?'Change PIN':'Set PIN')+'</button>'+(s.pin_hash?'<button class="btn" data-act="pin-off">Remove PIN</button>':'')+'</div>'+(s.pin_hash?lockSeg():'')+'</div>';
