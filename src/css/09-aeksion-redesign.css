@@ -71,3 +71,6 @@
 .lock h1{font-weight:500}
 
 .lgn h1,.hm-ov h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
+
+/* v77: home header sits lower, clear of the iPhone status-bar blur */
+.pagehead.hm{padding-top:26px}

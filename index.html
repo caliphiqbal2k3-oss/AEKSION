@@ -691,6 +691,9 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 .lock h1{font-weight:500}
 
 .lgn h1,.hm-ov h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
+
+/* v77: home header sits lower, clear of the iPhone status-bar blur */
+.pagehead.hm{padding-top:26px}
 /* v72: Monthly Allowance card, step 1: faint gold outline, near-black navy, gold accents.
    Everything else on the card stays as it was. */
 .card.allow{--v-ok:#FFD36A;--v-barok:#FFD36A;--v-warn:#D97732;--v-bad:#E85D5D;--v-ink:#FFFFFF;--v-track:#2A4560;
@@ -766,7 +769,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-03.76';
+var APP_VERSION='2026-12-04.77';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};

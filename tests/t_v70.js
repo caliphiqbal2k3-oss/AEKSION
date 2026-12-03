@@ -17,6 +17,6 @@ ok((await p.textContent('body')).includes('Paused. New payments'),'card says pau
 await p.click('[data-act=cap-pause]');await p.waitForTimeout(700);
 ok(await E("S.capPaused===false"),'switch turns capture back ON');
 ok(await E("CAP_SQL.indexOf('paused boolean')>0&&CAP_SQL.split('case when z').length===3"),'setup script has the paused column and both functions use it');
-ok(await E("APP_VERSION")==='2026-12-03.76','version is .71');
+ok(await E("APP_VERSION")==='2026-12-04.77','version is .71');
 ok(p.errs.length===0,'no page errors '+p.errs.join(';'));
 if(fails){console.log(fails+' FAILED');process.exit(1)}else console.log('ALL OK');await b.close()})();
