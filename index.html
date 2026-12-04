@@ -692,8 +692,11 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 
 .lgn h1,.hm-ov h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
 
-/* v77: home header sits lower, clear of the iPhone status-bar blur */
-.pagehead.hm{padding-top:18px}
+/* v79: Home header is a fixed bar (solid page colour, thin line) that also covers the iPhone status-bar strip */
+@media (max-width:700px){
+.pagehead.hm{position:sticky;top:0;z-index:30;margin-top:calc(-18px - env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 8px) 0 10px}
+.pagehead.hm{background:var(--bg);box-shadow:0 1px 0 100vmax var(--line),0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax -1px -100vmax)}
+}
 /* v78: profile photo in the round button and Profile sheet */
 .avabtn.hasphoto,.prof-ava.hasphoto{overflow:hidden;background:none}
 .avabtn img,.prof-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
@@ -772,7 +775,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-04.78';
+var APP_VERSION='2026-12-04.79';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
