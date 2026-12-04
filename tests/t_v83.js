@@ -1,0 +1,28 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:844,deviceScaleFactor:2,hasTouch:true,isMobile:true},colorScheme:'dark'});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-02T10:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+await p.evaluate(()=>{const d=window.__db;
+ d.loans=d.loans||[];d.loan_payments=d.loan_payments||[];
+ d.funds.push({id:'f1',user_id:'user-1',name:'Saving fund',kind:'savings',target_amount:null,target_date:null,archived:false,sort:0,created_at:'2026-11-01T00:00:00Z'});
+ d.fund_moves=d.fund_moves||[];d.fund_moves.push({id:'m1',user_id:'user-1',fund_id:'f1',kind:'in',amount:600,date:'2026-12-01',note:'start',created_at:'2026-12-01T10:00:00Z'});});
+await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(800);
+const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
+const T=async()=>await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
+ok(await E("APP_VERSION")==='2026-12-05.83','version');
+await E("S.view='plan';S.ptab='funds';render()");await p.waitForTimeout(200);
+ok(!/Amana fund/.test(await T()),'no Amana fund shown when holding none');
+await E('openLoanForm(null)');await p.waitForTimeout(300);await p.click('[data-act=l-dir][data-v=borrowed]');await p.waitForTimeout(150);
+await p.fill('#l-person','Awais Ahmad');await p.fill('#l-amt','200');await p.check('#l-amana');await p.click('[data-act=loan-save]');await p.waitForTimeout(600);
+await E("S.view='plan';S.ptab='funds';render()");await p.waitForTimeout(200);let t=await T();
+ok(/In funds \S*\s?600(\.00)? Free to spend/.test(t),'In funds 600 and Free to spend still shown '+t.slice(t.indexOf('SET ASIDE'),t.indexOf('SET ASIDE')+120));
+ok(/Amana fund\s?\S*\s?200(\.00)? Funds are labels/.test(t),'Amana fund 200 row under them');
+ok(!/Not counted here/.test(t),'old line removed');
+ok(/Saving fund .*Amana fund Amana \S*\s?200\.00 Held for Awais Ahmad · not your money/.test(t),'Amana fund card after Saving fund');
+if(process.env.SHOT){for(const th of ['dark','light']){await p.emulateMedia({colorScheme:th});await E("render()");await p.waitForTimeout(3500);await p.screenshot({path:'/home/claude/v83_'+th+'.png'})}}
+await p.click('.fcard[data-act=loan]');await p.waitForTimeout(400);ok(/Awais Ahmad/.test(await p.evaluate(()=>document.getElementById('sheet').innerText)),'tapping opens the amana details');
+ok(!p.errs.length,'no page errors '+p.errs.join('|'));console.log(fails?'SOME FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})();
