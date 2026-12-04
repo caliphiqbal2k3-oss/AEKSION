@@ -782,7 +782,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-04.81';
+var APP_VERSION='2026-12-04.82';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1315,6 +1315,7 @@ function openCats(){
   var pars=S.cats.filter(function(c){return !c.parent_id}).sort(function(a,b){return a.kind<b.kind?1:-1});
   showSheet('<h2>Categories</h2><p class="sm muted">Tap a category to rename, hide or delete it, or to add something inside it.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
    '<div class="card stackf"><h2>Add a category</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label><select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select></div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
+function catsBack(){openCats();var sh=$('#sheet');if(sh&&S.catScroll)sh.scrollTop=S.catScroll}
 function openCatEdit(id){var c=C(id);if(!c){openCats();return}var isTop=!c.parent_id,subs=S.cats.filter(function(x){return x.parent_id===id});
   showSheet('<h2>'+esc(c.name)+'</h2><p class="sm muted">'+(isTop?'Main category':'Inside '+esc(C(c.parent_id)?C(c.parent_id).name:''))+' · '+(c.kind==='income'?'Income':'Expense')+'</p>'+
    '<div class="field"><label for="kc-name">Name</label><input type="text" id="kc-name" maxlength="40" value="'+esc(c.name)+'"></div><div class="err" id="kc-err" role="alert"></div>'+
@@ -1322,10 +1323,10 @@ function openCatEdit(id){var c=C(id);if(!c){openCats();return}var isTop=!c.paren
    '<div class="card stackf" style="box-shadow:none"><div class="actions">'+(c.kind==='expense'?'<button class="chip" data-act="ce-ess" data-id="'+esc(id)+'" aria-pressed="'+!!c.essential+'">Essential</button>':'')+'<button class="chip" data-act="ce-arch" data-id="'+esc(id)+'">'+(c.archived?'Show again':'Hide')+'</button></div>'+
    (c.kind==='expense'?'<p class="sm muted">Essential means it counts toward your emergency fund target. Hide keeps old entries but removes it from the picker.</p>':'<p class="sm muted">Hide keeps old entries but removes it from the picker.</p>')+'</div>'+
    (isTop?'<div class="card stackf" style="box-shadow:none"><div class="field"><label for="kc-sub">Add something inside '+esc(c.name)+'</label><input type="text" id="kc-sub" maxlength="40" placeholder="e.g. Groceries"></div><button class="btn" data-act="ce-addsub" data-id="'+esc(id)+'">Add inside</button></div>':'')+
-   '<div class="actions"><button class="btn" data-act="cats">Back</button><button class="btn danger" data-act="cat-del" data-id="'+esc(id)+'">Delete</button></div>')}
+   '<div class="actions"><button class="btn" data-act="cats-back">Back</button><button class="btn danger" data-act="cat-del" data-id="'+esc(id)+'">Delete</button></div>')}
 async function ceSave(id){var n=$('#kc-name').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id);toast('Saved')}catch(e){$('#kc-err').textContent=friendly(e)}}
-async function cePatch(id,p){try{var u=await updateRow('categories',id,p);S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id)}catch(e){toast(friendly(e))}}
-async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);openCats();toast('Added')}catch(e){$('#kc-err').textContent=friendly(e)}}
+async function cePatch(id,p){try{var u=await updateRow('categories',id,p);S.cats=S.cats.map(function(c){return c.id===id?u:c});var sh=$('#sheet'),st=sh?sh.scrollTop:0;openCatEdit(id);if(sh)sh.scrollTop=st}catch(e){toast(friendly(e))}}
+async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);catsBack();toast('Added')}catch(e){$('#kc-err').textContent=friendly(e)}}
 function catFamily(id){var ids=[id];S.cats.forEach(function(c){if(c.parent_id===id)ids.push(c.id)});return ids}
 function openCatDel(id){var c=C(id),fam=catFamily(id),nTx=S.tx.filter(function(t){return fam.indexOf(t.category_id)>=0}).length,nRec=S.recs.filter(function(r){return fam.indexOf(r.category_id)>=0}).length,nBud=S.budgets.filter(function(b){return fam.indexOf(b.category_id)>=0}).length,nSub=fam.length-1;
   var opts=S.cats.filter(function(x){return x.kind===c.kind&&fam.indexOf(x.id)<0&&!x.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
@@ -2350,7 +2351,7 @@ var ACT={
   'pin-signout':function(){signOut()},signout:function(){signOut()},
   cats:function(){openCats()},'cat-add':function(){catAdd()},
   'cat-ess':function(t){var c=C(t.dataset.id);catPatch(c.id,{essential:!c.essential})},'cat-arch':function(t){var c=C(t.dataset.id);catPatch(c.id,{archived:!c.archived})},
-  deleted:function(){openDeleted()},'cat-edit':function(t){openCatEdit(t.dataset.id)},'ce-save':function(t){ceSave(t.dataset.id)},'ce-ess':function(t){var c=C(t.dataset.id);cePatch(c.id,{essential:!c.essential})},'ce-arch':function(t){var c=C(t.dataset.id);cePatch(c.id,{archived:!c.archived})},'ce-addsub':function(t){ceAddSub(t.dataset.id)},'cat-del':function(t){openCatDel(t.dataset.id)},'cat-del-go':function(t){delCat(t.dataset.id)},'fund-del':function(t){delFund(t.dataset.id,t)},
+  deleted:function(){openDeleted()},'cat-edit':function(t){var sh=$('#sheet');S.catScroll=sh?sh.scrollTop:0;openCatEdit(t.dataset.id)},'cats-back':function(){catsBack()},'ce-save':function(t){ceSave(t.dataset.id)},'ce-ess':function(t){var c=C(t.dataset.id);cePatch(c.id,{essential:!c.essential})},'ce-arch':function(t){var c=C(t.dataset.id);cePatch(c.id,{archived:!c.archived})},'ce-addsub':function(t){ceAddSub(t.dataset.id)},'cat-del':function(t){openCatDel(t.dataset.id)},'cat-del-go':function(t){delCat(t.dataset.id)},'fund-del':function(t){delFund(t.dataset.id,t)},
   restore:async function(t){try{var u=await updateRow('transactions',t.dataset.id,{deleted_at:null});S.tx=S.tx.map(function(x){return x.id===u.id?u:x});openDeleted();render()}catch(e){toast(friendly(e))}},
   purge:async function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again';return}try{await deleteRow('transactions',t.dataset.id);S.tx=S.tx.filter(function(x){return x.id!==t.dataset.id});openDeleted()}catch(e){toast(friendly(e))}},
   'export-json':exportJson,'export-csv':exportCsv
