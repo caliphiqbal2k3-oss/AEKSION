@@ -44,6 +44,7 @@ function txHtml(){
   if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
   h+=tagField(f);
+  if(mxOn(f))h+=mxHtml(f);
   if(ed)h+='<div class="actions sm2"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
   return h}
@@ -65,7 +66,7 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
   if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;
-  if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v}
+  if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v;(f.extra||[]).forEach(function(r,i){if((v=g('f-xa'+i))!=null)r.amount=v;if((v=g('f-xc'+i))!=null)r.cat=v;if((v=g('f-xd'+i))!=null)r.desc=v})}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
   readForm();var f=S.form,err=$('#f-err'),btn=$('#f-save'),a=acc(f.account_id);
@@ -82,6 +83,7 @@ async function saveTx(){
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}
   else if(!f.adjustment){if(f.kind==='expense'&&!f.category_id){err.textContent='Choose a category so this shows up in the right place.';return}if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
   if(!f.id&&f.kind==='expense'&&!f.adjustment&&amanaHeld()>0&&!f.amnOk){var aft=r2(totalBase(balances()).sum-r2(amt*rate));if(aft<amanaHeld()){f.amnOk=true;err.textContent='This would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';try{err.scrollIntoView({block:'center',behavior:'smooth'})}catch(e9){}return}}
+  if(mxOn(f)&&(f.extra||[]).length){var xr=mxRows(f,row,err);if(!xr)return;if(xr.length>1){await mxSave(f,xr,btn,err);return}}
   btn.disabled=true;btn.textContent='Saving…';
   try{
     var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}

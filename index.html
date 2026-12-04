@@ -782,7 +782,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-04.80';
+var APP_VERSION='2026-12-04.81';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1200,6 +1200,7 @@ function txHtml(){
   if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
   h+=tagField(f);
+  if(mxOn(f))h+=mxHtml(f);
   if(ed)h+='<div class="actions sm2"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
   return h}
@@ -1221,7 +1222,7 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
   if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;
-  if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v}
+  if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v;(f.extra||[]).forEach(function(r,i){if((v=g('f-xa'+i))!=null)r.amount=v;if((v=g('f-xc'+i))!=null)r.cat=v;if((v=g('f-xd'+i))!=null)r.desc=v})}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
   readForm();var f=S.form,err=$('#f-err'),btn=$('#f-save'),a=acc(f.account_id);
@@ -1238,6 +1239,7 @@ async function saveTx(){
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}
   else if(!f.adjustment){if(f.kind==='expense'&&!f.category_id){err.textContent='Choose a category so this shows up in the right place.';return}if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
   if(!f.id&&f.kind==='expense'&&!f.adjustment&&amanaHeld()>0&&!f.amnOk){var aft=r2(totalBase(balances()).sum-r2(amt*rate));if(aft<amanaHeld()){f.amnOk=true;err.textContent='This would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';try{err.scrollIntoView({block:'center',behavior:'smooth'})}catch(e9){}return}}
+  if(mxOn(f)&&(f.extra||[]).length){var xr=mxRows(f,row,err);if(!xr)return;if(xr.length>1){await mxSave(f,xr,btn,err);return}}
   btn.disabled=true;btn.textContent='Saving…';
   try{
     var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}
@@ -3044,11 +3046,12 @@ async function capDecline(id,t){if(t)t.disabled=true;var ok=await capMark(id,'de
 /* ---- split ---- */
 function capSplitHtml(){var sp=S.form.capSplit,c=capGet(sp.id);if(!c)return '';
   var tops=S.cats.filter(function(x){return !x.parent_id&&x.kind==='expense'&&!x.archived}).sort(function(a,b){return a.sort-b.sort}),names=capNames();
-  return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,base())+'. Type how much goes where. It does not have to be half.</p>'+
+  return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,base())+'. Type how much goes where: several categories, a friend\'s share, or both. Empty parts are skipped.</p>'+
    '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+accOptions(sp.acct)+'</select></div>'+
-   '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">My spending</h2><div class="two"><div class="field"><label for="cs-spend">Amount</label><input type="text" id="cs-spend" inputmode="decimal" value="'+esc(sp.spend)+'" placeholder="0"></div>'+
-   '<div class="field"><label for="cs-cat">Category</label><select id="cs-cat"><option value="">Choose</option>'+tops.map(function(x){return '<option value="'+esc(x.id)+'"'+(sp.cat===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div></div>'+
-   '<div class="field"><label for="cs-note">What was it</label><input type="text" id="cs-note" maxlength="120" value="'+esc(sp.note)+'"></div></div>'+
+   sp.spends.map(function(r,i){var sx=i?String(i):'';return '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">My spending'+(sp.spends.length>1?' '+(i+1):'')+'</h2><div class="two"><div class="field"><label for="cs-spend'+sx+'">Amount</label><input type="text" id="cs-spend'+sx+'" inputmode="decimal" value="'+esc(r.amount)+'" placeholder="0"></div>'+
+   '<div class="field"><label for="cs-cat'+sx+'">Category</label><select id="cs-cat'+sx+'"><option value="">Choose</option>'+tops.map(function(x){return '<option value="'+esc(x.id)+'"'+(r.cat===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div></div>'+
+   '<div class="field"><label for="cs-note'+sx+'">What was it</label><input type="text" id="cs-note'+sx+'" maxlength="120" value="'+esc(r.note)+'"></div>'+(i?'<div class="actions" style="margin-top:10px"><button class="btn" data-act="cs-delspend" data-i="'+i+'">Remove this part</button></div>':'')+'</div>'}).join('')+
+   '<div class="actions"><button class="btn" data-act="cs-addspend">Add another category</button></div>'+
    sp.loans.map(function(l,i){return '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">Lend to someone</h2><div class="two"><div class="field"><label for="cs-p'+i+'">Who</label><input type="text" id="cs-p'+i+'" maxlength="60" list="cs-names" value="'+esc(l.person)+'" placeholder="Name"></div>'+
      '<div class="field"><label for="cs-a'+i+'">Amount</label><input type="text" id="cs-a'+i+'" inputmode="decimal" value="'+esc(l.amount)+'" placeholder="0"></div></div></div>'}).join('')+
    '<datalist id="cs-names">'+names.map(function(n){return '<option value="'+esc(n)+'"></option>'}).join('')+'</datalist>'+
@@ -3056,23 +3059,22 @@ function capSplitHtml(){var sp=S.form.capSplit,c=capGet(sp.id);if(!c)return '';
    '<p class="sm" id="cs-left" aria-live="polite"></p><div class="err" id="cs-err" role="alert"></div>'+
    '<div class="actions"><button class="btn" data-act="cap-open">Back</button><button class="btn primary" data-act="cs-save" id="cs-save">Save split</button></div>'}
 function capSplitRead(){var sp=S.form&&S.form.capSplit;if(!sp)return;var g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
-  if((v=g('cs-acct'))!=null)sp.acct=v;if((v=g('cs-spend'))!=null)sp.spend=v;if((v=g('cs-cat'))!=null)sp.cat=v;if((v=g('cs-note'))!=null)sp.note=v;
+  if((v=g('cs-acct'))!=null)sp.acct=v;sp.spends.forEach(function(r,i){var sx=i?String(i):'';if((v=g('cs-spend'+sx))!=null)r.amount=v;if((v=g('cs-cat'+sx))!=null)r.cat=v;if((v=g('cs-note'+sx))!=null)r.note=v});
   sp.loans.forEach(function(l,i){if((v=g('cs-p'+i))!=null)l.person=v;if((v=g('cs-a'+i))!=null)l.amount=v})}
-function capLeft(){var sp=S.form&&S.form.capSplit,c=sp&&capGet(sp.id);if(!c)return 0;var t=num(sp.spend)||0;sp.loans.forEach(function(l){t+=num(l.amount)||0});return r2(+c.amount-t)}
+function capLeft(){var sp=S.form&&S.form.capSplit,c=sp&&capGet(sp.id);if(!c)return 0;var t=0;sp.spends.forEach(function(r){t+=num(r.amount)||0});sp.loans.forEach(function(l){t+=num(l.amount)||0});return r2(+c.amount-t)}
 function capLeftShow(){capSplitRead();var el=$('#cs-left');if(!el)return;var l=capLeft();el.textContent=l>0.004?'Left over: '+money(l,base())+'. It will not be recorded anywhere.':(l<-0.004?'Too much by '+money(-l,base())+'.':'Everything is placed.');el.style.color=l<-0.004?'var(--bad)':''}
-function capSplit(id){var c=capGet(id);if(!c)return;S.form={capSplit:{id:id,acct:capGuess(c),spend:'',cat:'',note:String(c.merchant||''),loans:[{person:'',amount:''}]}};showSheet(capSplitHtml());capLeftShow()}
+function capSplit(id){var c=capGet(id);if(!c)return;S.form={capSplit:{id:id,acct:capGuess(c),spends:[{amount:'',cat:'',note:String(c.merchant||'')}],loans:[{person:'',amount:''}]}};showSheet(capSplitHtml());capLeftShow()}
 async function capSplitSave(){capSplitRead();var sp=S.form.capSplit,c=capGet(sp.id),er=$('#cs-err');if(!c)return;er.textContent='';
   var a=acc(sp.acct);if(!a){er.textContent='Choose the account.';return}
-  var spend=r2(num(sp.spend)||0),loans=[];
+  var spends=[],loans=[];for(var j=0;j<sp.spends.length;j++){var R=sp.spends[j],am0=r2(num(R.amount)||0);if(!(am0>0)&&!R.cat)continue;if(!(am0>0)){er.textContent='Enter the amount for spending part '+(j+1)+'.';return}if(!R.cat){er.textContent=sp.spends.length>1?'Choose a category for spending part '+(j+1)+'.':'Choose a category for your spending.';return}spends.push({amount:am0,cat:R.cat,note:R.note})}var spend=0;spends.forEach(function(r){spend=r2(spend+r.amount)});
   for(var i=0;i<sp.loans.length;i++){var l=sp.loans[i],am=r2(num(l.amount)||0),pn=canonName(l.person||'');if(!pn&&!(am>0))continue;if(!pn){er.textContent='Write the name of who you lent to.';return}if(!(am>0)){er.textContent='Enter the amount for '+pn+'.';return}loans.push({person:pn,amount:am})}
   var tot=spend;loans.forEach(function(l){tot=r2(tot+l.amount)});
   if(!(tot>0)){er.textContent='Place some of the amount first.';return}
   if(tot>+c.amount+0.004){er.textContent='The parts add up to '+money(tot,base())+', more than the payment ('+money(+c.amount,base())+').';return}
-  if(spend>0&&!sp.cat){er.textContent='Choose a category for your spending.';return}
   var left=r2(+c.amount-tot);if(left>0.004&&!sp.leftOk){sp.leftOk=true;er.textContent=money(left,base())+' will not be recorded anywhere, so this account will be higher than your bank by that much. Tap Save split again to continue.';return}
   var btn=$('#cs-save');btn.disabled=true;btn.textContent='Saving…';var date=capDate(c),madeTx=[],madeLoans=[];
   try{
-    if(spend>0){var t1=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:spend,rate:1,date:date,description:(sp.note||c.merchant||'').trim().slice(0,120),notes:'From Apple Pay capture',is_refund:false,is_adjustment:false,category_id:sp.cat}]))[0];madeTx.push(t1)}
+    for(var q=0;q<spends.length;q++){var P=spends[q],t1=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:P.amount,rate:1,date:date,description:(P.note||c.merchant||'').trim().slice(0,120),notes:'From Apple Pay capture'+(spends.length>1?' (part '+(q+1)+' of '+spends.length+')':''),is_refund:false,is_adjustment:false,category_id:P.cat}]))[0];madeTx.push(t1)}
     for(var k=0;k<loans.length;k++){var L=loans[k],ln=(await insertRows('loans',[{person:L.person,amount:L.amount,date:date,due_date:null,note:'From a card payment'+(c.merchant?' at '+c.merchant:''),direction:'lent'}]))[0];madeLoans.push(ln);
       var tl=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:L.amount,rate:1,date:date,description:'Lent to '+L.person,is_adjustment:true,loan_id:ln.id}]))[0];madeTx.push(tl)}
     var ok=await capMark(c.id,'accepted');if(!ok)throw new Error('Could not mark the payment as done.');
@@ -3115,9 +3117,9 @@ function capCard(){if(S.offline)return '';
   var n=(S.cap||[]).length;var pz=S.capPauseOk?'<div class="actions"><button class="btn" data-act="cap-pause">Capture is '+(S.capPaused?'OFF. Tap to turn on':'ON. Tap to turn off')+'</button></div>':'<p class="sm muted">To get an on/off switch here, run the setup script once more (Shortcut and import, then Copy setup script).</p>';
   return '<div class="card stackf"><h2>Captured payments</h2><p class="sm muted">'+(S.capPaused?'Paused. New payments from your Shortcut are ignored.':(n?n+' waiting for your review.':'Nothing waiting.'))+'</p>'+pz+'<div class="actions"><button class="btn'+(n?' primary':'')+'" data-act="cap-open">To review</button><button class="btn" data-act="cap-setup">Shortcut and import</button></div></div>'}
 document.addEventListener('input',function(e){if(e.target&&/^cs-/.test(e.target.id||''))capLeftShow()});
-document.addEventListener('change',function(e){if(e.target&&(e.target.id==='cap-file'||e.target.id==='cap-file2')){capImport(e.target.files&&e.target.files[0])}if(e.target&&/^cs-(acct|cat)$/.test(e.target.id||''))capLeftShow()});
+document.addEventListener('change',function(e){if(e.target&&(e.target.id==='cap-file'||e.target.id==='cap-file2')){capImport(e.target.files&&e.target.files[0])}if(e.target&&/^cs-(acct|cat\d*)$/.test(e.target.id||''))capLeftShow()});
 Object.assign(BACT,{'cap-open':function(){openCap()},'cap-accept':function(t){capAccept(t.dataset.id)},'cap-decline':function(t){capDecline(t.dataset.id,t)},'cap-split':function(t){capSplit(t.dataset.id)},
- 'cs-addperson':function(){capSplitRead();var sp=S.form.capSplit;if(sp.loans.length<5)sp.loans.push({person:'',amount:''});showSheet(capSplitHtml());capLeftShow()},'cs-save':function(){capSplitSave()},
+ 'cs-addspend':function(){capSplitRead();var sp=S.form.capSplit;if(sp.spends.length<8)sp.spends.push({amount:'',cat:'',note:''});showSheet(capSplitHtml());capLeftShow();var e=document.getElementById('cs-spend'+(sp.spends.length-1));if(e)e.focus()},'cs-delspend':function(t){capSplitRead();var sp=S.form.capSplit,i=+t.dataset.i;if(i>0)sp.spends.splice(i,1);showSheet(capSplitHtml());capLeftShow()},'cs-addperson':function(){capSplitRead();var sp=S.form.capSplit;if(sp.loans.length<5)sp.loans.push({person:'',amount:''});showSheet(capSplitHtml());capLeftShow()},'cs-save':function(){capSplitSave()},
  'cap-setup':function(){openCapSetup()},'cap-copy-sql':function(){capCopy(CAP_SQL,'Copied. Now paste it in Supabase.')},'cap-retry':function(){capRetry()},
  'cap-copy-code':function(){capCopy(S.capCodeVal||'','Code copied')},'cap-copy-url':function(){capCopy(SUPABASE_URL+'/rest/v1/rpc/capture_payment','Web address copied')},'cap-copy-url2':function(){capCopy(SUPABASE_URL+'/rest/v1/rpc/capture_line','Nightly web address copied')},'cap-copy-key':function(){capCopy(SUPABASE_KEY,'Key copied')},
  'cap-newcode':function(){capShowSetup(true)},'cap-import':function(){var f=$('#cap-file');if(f)f.click()},'cap-import2':function(){var f=$('#cap-file2');if(f)f.click()},'cap-pause':async function(t){var next=!S.capPaused;if(t)t.disabled=true;try{var w=await sb.from('capture_codes').update({paused:next}).eq('user_id',S.session.user.id);if(w.error)throw w.error;S.capPaused=next;render();toast(next?'Capture is off. New payments are ignored.':'Capture is on.')}catch(e){if(t)t.disabled=false;toast('Could not change it. Run the setup script once more.')}}});
@@ -3225,6 +3227,41 @@ function photoSetupSheet(){showSheet('<h2>One setup step</h2><p class="sm">Your 
 Object.assign(ACT,{'pf-photo-clear':function(){savePhoto('')},'pf-photo-setup':function(){photoSetupSheet()},
   'pf-photo-copy':function(){var er=$('#pf-err');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(AVA_SQL):Promise.reject()).then(function(){toast('Copied')},function(){if(er)er.textContent='Could not copy. Select the script and copy it by hand.'})},
   'pf-photo-retry':async function(){var er=$('#pf-err');try{await loadAll();if(!avaOk())throw new Error('no');closeSheet();render();openProfile();toast('Photo is ready')}catch(e){if(er)er.textContent='Not ready yet. Run the script, wait a few seconds, then tap I did it again.'}}});
+/* v81: add several expenses at once from the + form. Each extra entry has its own amount, category and description; account, date and tag are shared. */
+function mxOn(f){return !!f&&!f.id&&f.kind==='expense'&&!f.adjustment&&!f.capId}
+function mxCatOpts(sel){var freq=catFreq(),tops=S.cats.filter(function(c){return !c.parent_id&&c.kind==='expense'&&!c.archived}).sort(function(x,y){return (freq[y.id]||0)-(freq[x.id]||0)||x.sort-y.sort}),o='';
+  tops.forEach(function(t){o+='<option value="'+esc(t.id)+'"'+(sel===t.id?' selected':'')+'>'+esc(t.name)+'</option>';S.cats.filter(function(c){return c.parent_id===t.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}).forEach(function(c){o+='<option value="'+esc(c.id)+'"'+(sel===c.id?' selected':'')+'>'+esc(t.name+' › '+c.name)+'</option>'})});return o}
+function mxHtml(f){var x=f.extra||[],h='';
+  if(x.length)h+='<p class="sm muted" style="margin:4px 0 0">The account, date and tag above are used for every entry.</p>';
+  x.forEach(function(r,i){h+='<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">Entry '+(i+2)+'</h2><div class="field"><label for="f-xa'+i+'">Amount</label><input type="text" id="f-xa'+i+'" inputmode="decimal" placeholder="0" value="'+esc(r.amount)+'" autocomplete="off"></div>'+
+    '<div class="field"><label for="f-xc'+i+'">Category</label><select id="f-xc'+i+'"><option value="">Choose</option>'+mxCatOpts(r.cat)+'</select></div>'+
+    '<div class="field"><label for="f-xd'+i+'">What was it</label><input type="text" id="f-xd'+i+'" maxlength="120" value="'+esc(r.desc)+'" autocomplete="off"></div>'+
+    '<div class="actions" style="margin-top:10px"><button class="btn" data-act="mx-del" data-i="'+i+'">Remove this entry</button></div></div>'});
+  h+='<div class="actions"><button class="btn" data-act="mx-add">Add another entry</button></div>';
+  if(x.length)h+='<p class="sm" id="f-total" aria-live="polite" style="font-weight:600">'+esc(mxTotalText(f))+'</p>';
+  return h}
+function mxTotalText(f){var a=acc(f.account_id),cur=a?a.currency:base(),t=num(f.amount)||0,n=num(f.amount)>0?1:0;(f.extra||[]).forEach(function(r){var v=num(r.amount);if(v>0){t+=v;n++}});return 'Total: '+money(r2(t),cur)+' ('+n+' entr'+(n===1?'y':'ies')+')'}
+function mxTotalShow(){var el=document.getElementById('f-total');if(!el||!S.form)return;readForm();el.textContent=mxTotalText(S.form)}
+function mxRows(f,row,err){var rows=[row],tot=row.amount;
+  for(var i=0;i<f.extra.length;i++){var r=f.extra[i],am=num(r.amount),d=String(r.desc||'').trim();
+    if(!(am>0)&&!r.cat&&!d)continue;
+    if(!(am>0)){err.textContent='Enter the amount for entry '+(i+2)+'.';return null}
+    if(am>10000000){err.textContent='Entry '+(i+2)+' looks too big. Check for an extra zero.';return null}
+    if(!r.cat){err.textContent='Choose a category for entry '+(i+2)+'.';return null}
+    var tp=top(r.cat);if(tp&&tp.name==='Other'&&!d){err.textContent='Write what entry '+(i+2)+' was for, so Other never hides anything.';return null}
+    var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});rows.push(o);tot=r2(tot+o.amount)}
+  if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
+  return rows}
+async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),n=rows.length,a=acc(rows[0].account_id);
+  try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
+    var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);
+    if(a&&a.currency!==base()&&!rateFor(a.currency)){var o={};o[a.currency]=rows[0].rate;await saveSettings({rates:Object.assign({},S.settings.rates,o)})}
+    S.form=null;closeSheet();render();toast('Saved '+n+' entries')}
+  catch(e){if(isNetErr(e)||/^You are offline/.test((e&&e.message)||'')){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
+    S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+' None of the entries were saved.'}}
+document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-amount'||/^f-xa\d+$/.test(id))mxTotalShow()});
+Object.assign(BACT,{'mx-add':function(){readForm();var f=S.form;f.extra=f.extra||[];if(f.extra.length>=15){toast('That is the most at once. Save these first.');return}f.extra.push({amount:'',cat:'',desc:''});redrawForm();var e=document.getElementById('f-xa'+(f.extra.length-1));if(e){e.focus();try{e.scrollIntoView({block:'center'})}catch(x){}}},
+  'mx-del':function(t){readForm();var f=S.form,i=+t.dataset.i;if(f.extra&&i>=0)f.extra.splice(i,1);redrawForm()}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
