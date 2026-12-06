@@ -11,7 +11,7 @@ function openTx(id,dup){
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
-  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment};
+  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
   else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',tag:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
   S.form=f;showSheet(txHtml());var el=$('#f-amount');if(el&&!id){var fine=false;try{fine=window.matchMedia('(pointer:fine)').matches}catch(e){}var sgb=fine&&document.querySelector('#sheet .seg button[aria-pressed="true"],#sheet .seg button.on');if(sgb)sgb.focus({preventScroll:true});else el.focus()}}
@@ -43,7 +43,7 @@ function txHtml(){
   h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
   if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
-  h+=tagField(f);
+  h+=fmField(f);h+=tagField(f);
   if(mxOn(f))h+=mxHtml(f);
   if(ed)h+='<div class="actions sm2"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
@@ -78,6 +78,7 @@ async function saveTx(){
   var rate=1;if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};
   if(tagsReady()&&f.kind!=='transfer'&&!f.adjustment)row.tag=canonTag(f.tag);
+  fmApply(f,row);
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}
@@ -100,7 +101,7 @@ async function saveTx(){
     var fa=freeMoney(),ow=isNew&&row.kind==='expense'&&!row.is_adjustment&&fa<0&&fa<freeBefore?'Your cash in hand is now '+money(fa,base(),0)+'. This uses money you set aside in funds.':'';
     if(ow){var anyF=activeFunds().some(function(f){return fundBal(f.id)>0});if(anyF&&freeBefore>=0){if(bn)toast(bn);setTimeout(function(){openCover(-fa)},350)}else toast(bn?ow+' '+bn:ow,anyF?'Cover from a fund':undefined,function(){openCover(-fa)})}
     else if(bn)toast(bn);
-    else if(isNew&&row.kind==='income'&&!row.is_refund&&!row.is_adjustment&&activeRules().length&&activeFunds().length)toast('Saved','Split salary',function(){openApply(r2(row.amount*row.rate))});
+    else if(isNew&&row.kind==='income'&&!row.is_refund&&!row.is_adjustment&&!row.budget_only&&activeRules().length&&activeFunds().length)toast('Saved','Split salary',function(){openApply(r2(row.amount*row.rate))});
     else toast('Saved')}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Save'}}
 async function softDelete(id){

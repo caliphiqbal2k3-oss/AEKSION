@@ -21,7 +21,7 @@ var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-
 function txRow(t){
   var a=acc(t.account_id),cur=a?a.currency:base(),to=t.to_account_id?acc(t.to_account_id):null,tr=t.kind==='transfer',inc=t.kind==='income';
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));
-  var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+esc(a?a.name:'')+(t.is_refund?' · Refund':'')+(t.date>today()?' · Upcoming':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');
+  var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+esc(a?a.name:'')+(t.is_refund?' · Refund':'')+(t.date>today()?' · Upcoming':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');sub=fmBadge(t)+sub;
   var amt=tr?money(t.amount,cur):(inc?'+':'−')+money(t.amount,cur);
   var second=(!tr&&cur!==base())?'<small>'+money(t.amount_base,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
   return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
@@ -110,7 +110,7 @@ function vHome(){
   h+='<div class="card"><h2>Accounts<button class="linkbtn" data-act="wtab" data-v="accounts">Manage</button></h2><div class="list">'+activeAccounts().map(function(a){return '<div class="row trow"><span class="tic t-b">'+ico('wallet',20)+'</span><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+(a.currency!==base()&&rateFor(a.currency)?'<small>'+money(b[a.id]*rateFor(a.currency),base())+'</small>':'')+'</span></div>'}).join('')+'</div></div>';
   return h}
 var txSort=function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)};
-function filteredTx(){var q=S.q.trim().toLowerCase();return liveTx().filter(function(t){return t.date.slice(0,7)===S.month&&(S.kind==='all'||t.kind===S.kind)&&(!q||((t.description||'')+' '+catLabel(t.category_id)+' '+(t.notes||'')+' '+(t.tag||'')).toLowerCase().indexOf(q)>=0)}).sort(txSort)}
+function filteredTx(){var q=S.q.trim().toLowerCase();return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)&&(!q||((t.description||'')+' '+catLabel(t.category_id)+' '+(t.notes||'')+' '+(t.tag||'')).toLowerCase().indexOf(q)>=0)}).sort(txSort)}
 function txListHtml(){
   var rows=filteredTx();if(!rows.length)return '<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>';
   var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});

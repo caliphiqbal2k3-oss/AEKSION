@@ -1,0 +1,40 @@
+/* v87: "Which month is it for?" on income. Salary that arrives at the end of a month can count for next month's plan.
+   Balance always uses the real date. "Budget only" income counts for the month's plan but never changes a balance. */
+var FM_SQL="alter table public.transactions add column if not exists for_month text;\nalter table public.transactions add column if not exists budget_only boolean not null default false;\nnotify pgrst, 'reload schema';";
+function fmReady(){return S.tx.some(function(t){return 'for_month' in t})}
+function fmIsPlanIncome(t){return t.kind==='income'&&!t.is_refund&&!t.is_adjustment}
+function txMonth(t){return fmIsPlanIncome(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
+function fmMoved(t){return fmIsPlanIncome(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
+function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
+function fmAuto(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')&&+d.slice(8,10)>=25}
+function fmShows(f){return f&&f.kind==='income'&&!f.refund&&!f.adjustment}
+function fmRoShows(f){return f&&(f.kind==='income'||f.kind==='expense')&&!f.adjustment}
+function fmRoHtml(f){return '<button type="button" class="chip" style="margin-top:10px" data-act="fm-budget" aria-pressed="'+!!f.budgetOnly+'">'+(f.budgetOnly?'✓ ':'')+'Record only</button>'+
+   '<p class="sm muted" style="margin:6px 2px 0">'+(f.budgetOnly?'Counts in that month’s '+(f.kind==='expense'?'spending':'plan')+', statement and sheet, but does not change any balance.':'Turn on only for old money that is already reflected in your balance.')+'</p>'}
+function fmField(f){if(!fmRoShows(f))return '';
+  if(!fmReady())return fmShows(f)?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this income is for (one-time setup)</button>':'';
+  var h='<div>';
+  if(fmShows(f)){var d=/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:today(),m=d.slice(0,7),n=shiftMonth(m,1);
+    if(!f.forTouched)f.forNext=fmAuto(d);
+    h+='<div class="lbl" style="margin-bottom:6px">Which month is it for?</div><div class="seg" role="group" aria-label="Which month is it for">'+[[false,'This month · '+monthName(m)],[true,'Next month · '+monthName(n)]].map(function(k){return '<button type="button" data-act="fm-pick" data-v="'+k[0]+'" aria-pressed="'+(!!f.forNext===k[0])+'">'+esc(k[1])+'</button>'}).join('')+'</div>'+
+     (!f.forTouched&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Suggested because it is late in the month. Tap to change.</p>':'')}
+  return h+fmRoHtml(f)+'</div>'}
+function fmApply(f,row){if(!fmReady())return;
+  row.for_month=fmShows(f)&&f.forNext?shiftMonth(row.date.slice(0,7),1):null;row.budget_only=fmRoShows(f)&&!!f.budgetOnly}
+function openFmSetup(){readForm();S.fmKeep=Object.assign({},S.form);
+  showSheet('<h2>Which month is it for?</h2><p class="sm muted">One small step in Supabase lets income count for next month’s plan (salary that comes on the 30th) and lets you add past salary as “budget only”. Nothing else changes.</p>'+
+   '<ol class="sm" style="padding-left:20px;line-height:1.6"><li>Tap <b>Copy setup script</b>.</li><li>In Supabase, open <b>SQL Editor</b>, paste it and tap <b>Run</b>.</li><li>Come back and tap <b>I ran it</b>.</li></ol>'+
+   '<div class="err" id="fm-err" role="alert"></div><div class="actions"><button class="btn" data-act="fm-copy">Copy setup script</button><button class="btn primary" data-act="fm-retry">I ran it</button></div><button class="btn linkbtn" data-act="fm-back">Back to the entry</button>')}
+function fmBack(){if(S.fmKeep){S.form=S.fmKeep;S.fmKeep=null;showSheet(txHtml())}else closeSheet()}
+function fmCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')},fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea readonly rows="4" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(FM_SQL)+'</textarea><button class="btn" data-act="fm-setup-again">Back</button>')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(FM_SQL).then(done,fb);else fb()}
+async function fmRetry(){var er=$('#fm-err'),keep=S.fmKeep;try{await loadAll();render();if(fmReady()){S.fmKeep=null;S.form=keep||S.form;showSheet(txHtml());toast('Ready')}else{if(er)er.textContent='Not found yet. Run the script, wait a few seconds, then tap again.'}}catch(e){if(er)er.textContent=friendly(e)}}
+Object.assign(BACT,{
+  'fm-pick':function(t){readForm();S.form.forNext=t.dataset.v==='true';S.form.forTouched=true;redrawForm()},
+  'fm-budget':function(){readForm();S.form.budgetOnly=!S.form.budgetOnly;redrawForm()},
+  'fm-setup':function(){openFmSetup()},
+  'fm-setup-again':function(){var k=S.fmKeep;openFmSetup();if(k)S.fmKeep=k},
+  'fm-copy':function(){fmCopy()},
+  'fm-retry':function(){fmRetry()},
+  'fm-back':function(){fmBack()}});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-date'&&S.form&&fmShows(S.form)&&!S.form.forTouched&&fmReady())redrawForm()});

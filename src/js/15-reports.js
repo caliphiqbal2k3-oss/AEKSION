@@ -11,11 +11,11 @@ function rpStatsPrev(a,rp,st){var pa=shiftMonth(a,-rpStep(rp)),r=rpRange(a,rp),t
 function rpStats(a,rp,lim){var r=rpRange(a,rp),inc=0,ref=0,exp=0,cat={},big=[],div=0,buckets={},order=[];
   if(rp==='month'){var dim=new Date(+a.slice(0,4),+a.slice(5),0).getDate();for(var w=0;w*7<dim;w++){var k='w'+w;order.push(k);buckets[k]={l:(w*7+1)+'–'+Math.min(dim,w*7+7),inc:0,sp:0}}}
   else r.ms.forEach(function(m){order.push(m);buckets[m]={l:mShort(m),inc:0,sp:0}});
-  var rows=liveTx().filter(function(t){return t.date>=r.s&&t.date<=r.e&&t.date<=today()&&(!lim||t.date<=lim)});
+  var rows=liveTx().filter(function(t){if(t.date>today()||(lim&&t.date>lim))return false;if(fmMoved(t))return r.ms.indexOf(txMonth(t))>=0;return t.date>=r.s&&t.date<=r.e});
   rows.forEach(function(t){var v=+t.amount_base||0;
     if(t.investment_id&&t.kind==='income'&&!t.is_adjustment)div+=v;
     if(t.is_adjustment||t.kind==='transfer')return;
-    var bk=rp==='month'?'w'+Math.floor((+t.date.slice(8)-1)/7):t.date.slice(0,7),tp=top(t.category_id),ck=tp?tp.id:'none';
+    var bk=fmMoved(t)?(rp==='month'?'w0':txMonth(t)):rp==='month'?'w'+Math.floor((+t.date.slice(8)-1)/7):t.date.slice(0,7),tp=top(t.category_id),ck=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){ref+=v;cat[ck]=(cat[ck]||0)-v;if(buckets[bk])buckets[bk].sp-=v}else{inc+=v;if(buckets[bk])buckets[bk].inc+=v}}
     else{exp+=v;cat[ck]=(cat[ck]||0)+v;if(buckets[bk])buckets[bk].sp+=v;big.push(t)}});
   var cats=Object.keys(cat).map(function(k){return {id:k,amount:r2(cat[k])}}).filter(function(x){return x.amount>0}).sort(function(a,b){return b.amount-a.amount}),sp=r2(exp-ref);
