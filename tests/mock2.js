@@ -14,7 +14,7 @@ window.supabase={createClient:function(){
   Q.prototype.range=function(a,b){this.rg=[a,b];return this};
   Q.prototype.then=function(res,rej){try{res(this.run())}catch(e){rej&&rej(e)}};
   Q.prototype.match=function(r){return this.f.every(function(x){return r[x[0]]===x[1]})};
-  Q.prototype.run=function(){
+  Q.prototype.run=function(){if(window.__failOnce&&this.op!=='select'){window.__failOnce--;return {data:null,error:{message:'permission denied for table '+this.t,code:'42501'}}}
     var t=this.t,rows=db[t],self=this;
     if(window.__netdown)return {data:null,error:{message:'Failed to fetch'}};
     if(!window.__capOn&&(t==='captured_payments'||t==='capture_codes'))return {data:null,error:{message:'relation does not exist',code:'42P01'}};
@@ -53,7 +53,7 @@ window.supabase={createClient:function(){
     if(this.op==='delete'){var gone=rows.filter(function(r){return self.match(r)}).map(function(r){return r.id});db[t]=rows.filter(function(r){return !self.match(r)});if(t==='investments')db.transactions.forEach(function(x){if(gone.indexOf(x.investment_id)>=0)x.investment_id=null});return {data:null,error:null}}
     var out2=rows.filter(function(r){return t==='captured_payments'?self.match(r):true}).map(function(r){return Object.assign({},r)});if(this.rg)out2=out2.slice(this.rg[0],this.rg[1]+1);return {data:out2,error:null}};
   return {
-    auth:{getSession:function(){return Promise.resolve({data:{session:session}})},
+    auth:{refreshSession:function(){window.__refreshed=(window.__refreshed||0)+1;return Promise.resolve(window.__refreshFail?{data:{session:null},error:{message:'Invalid Refresh Token'}}:{data:{session:session},error:null})},getSession:function(){return Promise.resolve({data:{session:session}})},
       signInWithPassword:function(c){if(c.password==='good'||(window.__good&&c.password===window.__good)){session={user:{id:uid,email:c.email,user_metadata:(session&&session.user.user_metadata)||window.__preMeta||{}}};return Promise.resolve({data:{session:session},error:null})}return Promise.resolve({data:{},error:{message:'bad'}})},
       signOut:function(){session=null;return Promise.resolve({})},
       resetPasswordForEmail:function(e,o){window.__reset={e:e,o:o};return Promise.resolve({data:{},error:null})},

@@ -81,7 +81,7 @@ async function offlineBoot(){
 function lockEnc(){$('#tabbar').hidden=true;$('#app').innerHTML='';lockBuf='';drawLock('');$('#lock').hidden=false}
 function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. You can still add entries. They upload when you are online.</span><button class="btn" data-act="go-online">Try again</button></div>'}
 function guardWrites(){var orig=sb.from.bind(sb);
-  sb.from=function(t){var q=orig(t);if(!S.offline)return q;
+  sb.from=function(t){var q=orig(t);if(!S.offline){['select','insert','update','upsert','delete'].forEach(function(k){var m=q[k];if(typeof m==='function')q[k]=function(){return sessWrap(m.apply(q,arguments))}});return q}
     var blocked=function(){var r={data:null,error:{message:'You are offline. Changes need internet.'}},th={then:function(a,b){return Promise.resolve(r).then(a,b)}};['select','eq','order','range'].forEach(function(k){th[k]=function(){return th}});return th};
     ['insert','update','upsert','delete'].forEach(function(k){q[k]=blocked});return q}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSnap(true)});

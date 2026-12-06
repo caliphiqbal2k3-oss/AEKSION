@@ -757,6 +757,15 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 .lock .so{align-self:center;justify-content:center;gap:9px;line-height:1}
 .lock .so svg{display:block;flex:none}
 .lock .so span{display:block;line-height:1}
+/* v90: Tags button beside the month bar in Activity */
+.mrow{display:flex;gap:8px;align-items:stretch}
+.mrow>.mnav{flex:1;justify-content:space-between;min-width:0}
+.mtag{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;min-height:44px}
+.mtag svg{width:16px;height:16px}
+@media (max-width:700px){
+.pagehead.fixhead:has(>.mrow){flex-wrap:wrap;row-gap:8px}
+.pagehead.fixhead>.mrow{order:9;flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -782,7 +791,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-07.89';
+var APP_VERSION='2026-12-07.90';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1124,7 +1133,7 @@ function txListHtml(){
   return order.map(function(d){return '<div class="dayhead">'+fmtDay(d)+'</div><div class="list">'+days[d].map(txRow).join('')+'</div>'}).join('')}
 function vActivity(){
   var ms=monthStats(S.month);
-  return '<div class="pagehead"><div><h1>Activity</h1></div>'+monthNav()+'</div>'+
+  return '<div class="pagehead"><div><h1>Activity</h1></div><div class="mrow">'+monthNav()+'<button class="mtag" data-act="tags" aria-label="Tags"><span aria-hidden="true" style="opacity:.7">#</span>Tags</button></div></div>'+
    '<div class="three"><div class="kpi"><span>Income</span><b>'+plain(ms.income,2)+'</b></div><div class="kpi"><span>Spent</span><b>'+plain(ms.spent,2)+'</b></div><div class="kpi"><span>Saved</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,2)+'</b></div></div>'+
    '<div class="seg" role="group" aria-label="Type">'+[['all','All'],['expense','Expenses'],['income','Income'],['transfer','Transfers']].map(function(k){return '<button data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(S.kind===k[0])+'">'+si(k[0]==='expense'||k[0]==='income'||k[0]==='transfer'||k[0]==='all'?k[0]:'all')+k[1]+'</button>'}).join('')+'</div>'+
    '<input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'" aria-label="Search">'+
@@ -3428,6 +3437,21 @@ Object.assign(BACT,{
   'fm-retry':function(){fmRetry()},
   'fm-back':function(){fmBack()}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-date'&&S.form&&fmShows(S.form)&&!S.form.forTouched&&fmReady())redrawForm()});
+/* v90: keep the sign-in fresh. iOS pauses the app in the background, so the hourly renewal can be missed.
+   On return the app renews first; if a save or read is still refused, it renews and retries once by itself. */
+function sessErr(e){var m=((e&&e.message)||'')+' '+((e&&e.code)||'');return /42501|permission denied|jwt|JWT|PGRST30[0-9]/.test(m)}
+var sessBusy=null;
+function sessRenew(){if(sessBusy)return sessBusy;
+  sessBusy=(async function(){try{var r=await sb.auth.refreshSession();if(r&&!r.error&&r.data&&r.data.session){S.session=r.data.session;return true}}catch(e){}
+    if(navigator.onLine!==false){S.sessDead=true;try{toast('Your sign-in has ended. Please sign in again.','Sign in',function(){signOut()})}catch(e){}}return false})();
+  sessBusy.finally(function(){sessBusy=null});return sessBusy}
+function sessWrap(b){if(!b||b.__sw||typeof b.then!=='function')return b;var raw=b.then.bind(b),run=function(){return new Promise(function(res,rej){raw(res,rej)})};b.__sw=1;
+  b.then=function(a,c){return run().then(function(r){if(r&&r.error&&sessErr(r.error))return sessRenew().then(function(ok){return ok?run():r});return r}).then(a,c)};return b}
+async function sessFresh(){if(!sb||!S.session||navigator.onLine===false)return;
+  try{var g=await sb.auth.getSession(),ss=g&&g.data&&g.data.session;if(!ss){await sessRenew();return}
+    var left=(ss.expires_at||0)*1000-Date.now();if(left<5*60*1000)await sessRenew()}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sessFresh()});
+window.addEventListener('online',function(){sessFresh()});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -3511,7 +3535,7 @@ async function offlineBoot(){
 function lockEnc(){$('#tabbar').hidden=true;$('#app').innerHTML='';lockBuf='';drawLock('');$('#lock').hidden=false}
 function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. You can still add entries. They upload when you are online.</span><button class="btn" data-act="go-online">Try again</button></div>'}
 function guardWrites(){var orig=sb.from.bind(sb);
-  sb.from=function(t){var q=orig(t);if(!S.offline)return q;
+  sb.from=function(t){var q=orig(t);if(!S.offline){['select','insert','update','upsert','delete'].forEach(function(k){var m=q[k];if(typeof m==='function')q[k]=function(){return sessWrap(m.apply(q,arguments))}});return q}
     var blocked=function(){var r={data:null,error:{message:'You are offline. Changes need internet.'}},th={then:function(a,b){return Promise.resolve(r).then(a,b)}};['select','eq','order','range'].forEach(function(k){th[k]=function(){return th}});return th};
     ['insert','update','upsert','delete'].forEach(function(k){q[k]=blocked});return q}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')saveSnap(true)});
