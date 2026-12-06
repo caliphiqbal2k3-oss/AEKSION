@@ -782,7 +782,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-07.87';
+var APP_VERSION='2026-12-07.88';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -818,7 +818,7 @@ function balances(){
 function totalBase(b){var sum=0,missing=[];activeAccounts().forEach(function(a){var r=rateFor(a.currency);if(r==null){if(missing.indexOf(a.currency)<0)missing.push(a.currency)}else sum+=(b[a.id]||0)*r});return {sum:r2(sum),missing:missing}}
 function monthStats(month){
   var income=0,spent=0,refunds=0,cat={};
-  liveTx().forEach(function(t){if(txMonth(t)!==month||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;var tp=top(t.category_id);var k=tp?tp.id:'none';
+  liveTx().forEach(function(t){if(txMonth(t)!==month||fmKept(t)||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;var tp=top(t.category_id);var k=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){refunds+=v;cat[k]=(cat[k]||0)-v}else income+=v}
     else{spent+=v;cat[k]=(cat[k]||0)+v}});
   var list=Object.keys(cat).map(function(k){return {id:k,amount:r2(cat[k])}}).filter(function(x){return x.amount>0}).sort(function(a,b){return b.amount-a.amount});
@@ -1373,7 +1373,7 @@ function invCalc(v){
   var val=r2(q*(+v.current_price||0));return {cost:cost,value:val,pl:r2(val-cost),pct:cost?(val-cost)/cost:0,divs:divs}}
 function worth(){
   var b=balances(),tb=totalBase(b);tb=Object.assign({},tb,{sum:r2(tb.sum-amanaHeld())});
-  var inv=r2(openInvs().reduce(function(s,v){return s+(+v.quantity||0)*(+v.current_price||0)},0));
+  var inv=r2(openInvs().reduce(function(s,v){return s+(+v.quantity||0)*(+v.current_price||0)},0)+(typeof fmKeptTotal==='function'?fmKeptTotal():0));
   var other=r2(S.assets.reduce(function(s,a){return s+(+a.value||0)},0)),debt=r2(S.debts.reduce(function(s,d){return s+(+d.balance||0)},0));
   var lt=loanTotals(),assets=r2(tb.sum+inv+other+lt.owed),liab=r2(debt+lt.owe);
   return {cash:tb.sum,inv:inv,other:other,owed:lt.owed,owe:lt.owe,assets:assets,liab:liab,netWorth:r2(assets-liab),missing:tb.missing}}
@@ -1477,7 +1477,7 @@ function openInv(id){
   showSheet('<h2>'+esc(v.name)+'</h2><p class="muted sm">'+esc(TYPES[v.type]||'Other')+(v.platform?' · '+esc(v.platform):'')+'</p><div class="list">'+
     row('Quantity',String(+v.quantity))+row('Bought',fmtDay(v.buy_date))+row('Paid per unit',money(v.buy_price,base()))+row('Fees',money(v.fees,base()))+row('Total paid',money(c.cost,base()))+
     (open?row('Price per unit now',money(v.current_price,base())+'<small>updated '+ageText(v.price_updated_at)+'</small>')+row('Worth today',money(c.value,base())):row('Sold',fmtDay(v.sold_date))+row('Sale price per unit',money(v.sold_price,base()))+row('Received after fees',money(c.proceeds,base())))+
-    pl+row('Dividends received',money(c.divs,base()))+row('Total return incl. dividends',sgn(r2(c.pl+c.divs),2),(c.pl+c.divs)<0?'neg':'pos')+'</div>'+purchSection(v)+(v.notes?'<p class="sm muted">'+esc(v.notes)+'</p>':'')+
+    pl+row('Dividends received',money(c.divs,base()))+(function(){var dl=liveTx().filter(function(t){return t.investment_id===v.id&&t.kind==='income'&&!t.is_adjustment}).map(function(t){return t.date}).sort().pop();return row('Dividends recorded up to',dl?new Date(dl+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'None yet')})()+row('Total return incl. dividends',sgn(r2(c.pl+c.divs),2),(c.pl+c.divs)<0?'neg':'pos')+'</div>'+purchSection(v)+(v.notes?'<p class="sm muted">'+esc(v.notes)+'</p>':'')+
     (open?'<div class="actions"><button class="btn primary" data-act="inv-more" data-id="'+esc(id)+'">'+moreWord(v)+'</button></div><div class="actions"><button class="btn" data-act="inv-price" data-id="'+esc(id)+'">Update price</button><button class="btn" data-act="inv-div" data-id="'+esc(id)+'">Record dividend</button></div><div class="actions"><button class="btn" data-act="inv-sell" data-id="'+esc(id)+'">Sell</button><button class="btn" data-act="inv-edit" data-id="'+esc(id)+'">Edit</button></div>':'')+
     '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn danger" data-act="inv-del" data-id="'+esc(id)+'">Delete</button></div>')}
 function openPrice(id){
@@ -1495,12 +1495,12 @@ async function savePricesAll(){
     closeSheet();render();toast(jobs.length?jobs.length+' prices updated':'No changes')}catch(e){$('#pp-err').textContent=friendly(e);render()}}
 function openDividend(id){
   var v=S.invs.find(function(x){return x.id===id});S.form={invId:id};
-  showSheet('<h2>Record dividend</h2><p class="muted">'+esc(v.name)+'</p><div class="field"><label for="d-amt">Amount received ('+esc(base())+')</label><input type="text" id="d-amt" class="bigamt" inputmode="decimal"></div><div class="two"><div class="field"><label for="d-date">Date</label><input type="date" id="d-date" value="'+today()+'"></div><div class="field"><label for="d-acct">Received in</label><select id="d-acct">'+accOptions('')+'</select></div></div><p class="sm muted">This counts as income this month.</p>'+(typeof fmReady==='function'&&fmReady()?'<label class="sm" style="display:flex;gap:10px;align-items:flex-start;margin:4px 2px"><input type="checkbox" id="d-ro" style="margin-top:3px"><span><b>Record only</b> · it stayed at the broker or is already in your balance, so no account changes</span></label>':'')+'<div class="err" id="d-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="div-save">Save</button></div>')}
+  showSheet('<h2>Record dividend</h2><p class="muted">'+esc(v.name)+'</p><div class="field"><label for="d-amt">Amount received ('+esc(base())+')</label><input type="text" id="d-amt" class="bigamt" inputmode="decimal"></div><div class="two"><div class="field"><label for="d-date">Date</label><input type="date" id="d-date" value="'+today()+'"></div><div class="field" id="d-acct-f"'+(typeof fmReady==='function'&&fmReady()?' hidden':'')+'><label for="d-acct">Received in</label><select id="d-acct">'+accOptions('')+'</select></div></div>'+(typeof fmReady==='function'&&fmReady()?'':'<p class="sm muted">This counts as income this month.</p>')+''+(typeof fmReady==='function'&&fmReady()?'<div class="seg" role="group" aria-label="Where is the dividend" style="margin-top:4px"><button type="button" data-act="div-where" data-v="broker" aria-pressed="true">Kept at broker</button><button type="button" data-act="div-where" data-v="bank" aria-pressed="false">Paid to my bank</button></div><p class="sm muted" id="d-where-note" style="margin:6px 2px 0">Added to this holding only. Counts in Investments and Net worth, not in your bank balance or monthly income.</p>':'')+'<div class="err" id="d-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="div-save">Save</button></div>')}
 async function saveDividend(){
   var id=S.form.invId,v=S.invs.find(function(x){return x.id===id}),amt=num($('#d-amt').value),date=$('#d-date').value,acct=$('#d-acct').value,err=$('#d-err');
-  if(!(amt>0)){err.textContent='Enter the amount.';return}if(!acct){err.textContent='Choose the account it was paid into.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')){err.textContent='Choose the date.';return}
+  if(!(amt>0)){err.textContent='Enter the amount.';return}var kept=typeof fmReady==='function'&&fmReady()&&S.form.divWhere!=='bank';if(kept&&!acct)acct=(activeAccounts()[0]||{}).id;if(!acct){err.textContent='Choose the account it was paid into.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')){err.textContent='Choose the date.';return}
   var dc=S.cats.find(function(c){return c.kind==='income'&&c.name==='Dividends'})||S.cats.find(function(c){return c.kind==='income'&&c.name==='Investment income'});
-  try{var t=await insertRows('transactions',[Object.assign({kind:'income',account_id:acct,amount:r2(amt),rate:1,date:date,description:'Dividend from '+v.name,category_id:dc?dc.id:null,investment_id:id},($('#d-ro')&&$('#d-ro').checked?{budget_only:true}:{}))]);S.tx=S.tx.concat(t);closeSheet();render();toast('Dividend recorded')}catch(e){err.textContent=friendly(e)}}
+  try{var t=await insertRows('transactions',[Object.assign({kind:'income',account_id:acct,amount:r2(amt),rate:1,date:date,description:'Dividend from '+v.name,category_id:dc?dc.id:null,investment_id:id},(kept?{budget_only:true}:{}))]);S.tx=S.tx.concat(t);closeSheet();render();toast(kept?'Dividend added to the holding':'Dividend recorded')}catch(e){err.textContent=friendly(e)}}
 function openSell(id){
   var v=S.invs.find(function(x){return x.id===id});S.form={invId:id};
   showSheet('<h2>Sell</h2><p class="muted">'+esc(v.name)+' · you hold '+String(+v.quantity)+'</p><div data-prev="sell" class="stackf"><div class="two"><div class="field"><label for="s-qty">Quantity sold</label><input type="text" id="s-qty" inputmode="decimal" value="'+esc(+v.quantity)+'"></div><div class="field"><label for="s-price">Sale price per unit</label><input type="text" id="s-price" inputmode="decimal" value="'+esc(+v.current_price)+'"></div></div>'+
@@ -1925,7 +1925,7 @@ function rpStats(a,rp,lim){var r=rpRange(a,rp),inc=0,ref=0,exp=0,cat={},big=[],d
   var rows=liveTx().filter(function(t){if(t.date>today()||(lim&&t.date>lim))return false;if(fmMoved(t))return r.ms.indexOf(txMonth(t))>=0;return t.date>=r.s&&t.date<=r.e});
   rows.forEach(function(t){var v=+t.amount_base||0;
     if(t.investment_id&&t.kind==='income'&&!t.is_adjustment)div+=v;
-    if(t.is_adjustment||t.kind==='transfer')return;
+    if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;
     var bk=fmMoved(t)?(rp==='month'?'w0':txMonth(t)):rp==='month'?'w'+Math.floor((+t.date.slice(8)-1)/7):t.date.slice(0,7),tp=top(t.category_id),ck=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){ref+=v;cat[ck]=(cat[ck]||0)-v;if(buckets[bk])buckets[bk].sp-=v}else{inc+=v;if(buckets[bk])buckets[bk].inc+=v}}
     else{exp+=v;cat[ck]=(cat[ck]||0)+v;if(buckets[bk])buckets[bk].sp+=v;big.push(t)}});
@@ -2253,7 +2253,7 @@ function groupedHtml(items,kp){
     return '<div><button class="row" data-act="grp-tog" data-k="'+esc(x.k)+'"><span class="r-main"><b>'+(op?'▾ ':'▸ ')+esc(o.n)+'</b><small>'+o.l.length+' times</small></span><span class="amt">'+money(r2(o.sum),base())+'</span></button>'+(op?'<div class="list" style="padding-left:12px">'+o.l.sort(stSort).map(txRow).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 function stData(m){
   var all=liveTx().filter(function(t){return txMonth(t)===m}).sort(stSort),up=all.filter(function(t){return t.date>today()}),rows=all.filter(function(t){return t.date<=today()}),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
-  rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'){other.push(t);return}
+  rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t)){other.push(t);return}
     var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'&&!t.is_refund){inc+=v;incItems.push(t);return}
     var c=cats[k]||(cats[k]={id:k,name:tp?tp.name:'No category',items:[],sum:0});c.items.push(t);
@@ -3308,7 +3308,7 @@ function gsPeopleFile(dir){var am=dir==='amana',lab=am?{f:'AEKSION Amana',t:'Rec
   tabs.unshift({name:'Overview',title:'Overview',subtitle:lab.sub+' · one tab per person',totalRow:gs.length>0,cards:[['People',gs.length,'int'],[lab.t,T,'money'],[lab.b,B,'money'],[lab.l,L,'money']],rows:ov,formats:['','0',GS_F.money,GS_F.money,GS_F.money,GS_F.date,'']});
   return {key:dir,name:lab.f,tabs:tabs,total:L}}
 var GS_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&t.date&&t.date<=td})}
+function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&!fmKept(t)&&t.date&&t.date<=td})}
 function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   list.forEach(function(t){var m=+txMonth(t).slice(5,7)-1;(byM[m]=byM[m]||[]).push(t)});
   var sum=[['Month','Entries','Spent','Received','Left over']];
@@ -3389,7 +3389,9 @@ function fmReady(){return S.tx.some(function(t){return 'for_month' in t})}
 function fmIsPlanIncome(t){return t.kind==='income'&&!t.is_refund&&!t.is_adjustment}
 function txMonth(t){return fmIsPlanIncome(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
 function fmMoved(t){return fmIsPlanIncome(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
-function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
+function fmKept(t){return t.kind==='income'&&!!t.investment_id&&!!t.budget_only&&!t.is_adjustment}
+function fmKeptTotal(){var ids={};openInvs().forEach(function(v){ids[v.id]=1});return r2(liveTx().filter(function(t){return fmKept(t)&&ids[t.investment_id]}).reduce(function(s,t){return s+(+t.amount_base||0)},0))}
+function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(fmKept(t))b.push('Kept at broker');else if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
 function fmAuto(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')&&+d.slice(8,10)>=25}
 function fmShows(f){return f&&f.kind==='income'&&!f.refund&&!f.adjustment}
 function fmRoShows(f){return f&&(f.kind==='income'||f.kind==='expense')&&!f.adjustment}
@@ -3414,6 +3416,7 @@ function fmCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(FM_SQL).then(done,fb);else fb()}
 async function fmRetry(){var er=$('#fm-err'),keep=S.fmKeep;try{await loadAll();render();if(fmReady()){S.fmKeep=null;S.form=keep||S.form;showSheet(txHtml());toast('Ready')}else{if(er)er.textContent='Not found yet. Run the script, wait a few seconds, then tap again.'}}catch(e){if(er)er.textContent=friendly(e)}}
 Object.assign(BACT,{
+  'div-where':function(t){var v=t.dataset.v;S.form.divWhere=v;document.querySelectorAll('[data-act=div-where]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});var f=$('#d-acct-f');if(f)f.hidden=v!=='bank';var n=$('#d-where-note');if(n)n.textContent=v==='bank'?'Counts as income this month and goes into the account you choose.':'Added to this holding only. Counts in Investments and Net worth, not in your bank balance or monthly income.'},
   'fm-pick':function(t){readForm();S.form.forNext=t.dataset.v==='true';S.form.forTouched=true;redrawForm()},
   'fm-budget':function(){readForm();S.form.budgetOnly=!S.form.budgetOnly;redrawForm()},
   'fm-setup':function(){openFmSetup()},

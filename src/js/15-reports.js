@@ -14,7 +14,7 @@ function rpStats(a,rp,lim){var r=rpRange(a,rp),inc=0,ref=0,exp=0,cat={},big=[],d
   var rows=liveTx().filter(function(t){if(t.date>today()||(lim&&t.date>lim))return false;if(fmMoved(t))return r.ms.indexOf(txMonth(t))>=0;return t.date>=r.s&&t.date<=r.e});
   rows.forEach(function(t){var v=+t.amount_base||0;
     if(t.investment_id&&t.kind==='income'&&!t.is_adjustment)div+=v;
-    if(t.is_adjustment||t.kind==='transfer')return;
+    if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;
     var bk=fmMoved(t)?(rp==='month'?'w0':txMonth(t)):rp==='month'?'w'+Math.floor((+t.date.slice(8)-1)/7):t.date.slice(0,7),tp=top(t.category_id),ck=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){ref+=v;cat[ck]=(cat[ck]||0)-v;if(buckets[bk])buckets[bk].sp-=v}else{inc+=v;if(buckets[bk])buckets[bk].inc+=v}}
     else{exp+=v;cat[ck]=(cat[ck]||0)+v;if(buckets[bk])buckets[bk].sp+=v;big.push(t)}});

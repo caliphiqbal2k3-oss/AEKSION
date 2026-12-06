@@ -7,7 +7,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-07.87','version');
+ok(await E('APP_VERSION')==='2026-12-07.88','version');
 // before setup: form shows setup link
 await E("openTx()");await p.waitForTimeout(200);await p.click('[data-act=form-kind][data-v=income]');await p.waitForTimeout(150);
 ok(!!(await p.$('[data-act=fm-setup]')),'setup link shown before the column exists');
@@ -74,9 +74,11 @@ ok((await E("monthStats('2026-06').spent"))===883,'June spending includes it');
 const inv=await p.evaluate(()=>{const d=window.__db;d.investments=d.investments||[];d.investments.push({id:'iv1',user_id:'user-1',name:'Apple',type:'stock',quantity:1.04,buy_price:900,fees:0,buy_date:'2025-06-01',current_price:1266,status:'open',currency:'AED',platform:'Sarwa',created_at:'2025-06-01T00:00:00Z'});return 1});
 await E("loadAll().then(render)");await p.waitForTimeout(500);
 const b1=await E("totalBase(balances()).sum");
-await E("openDividend('iv1')");await p.waitForTimeout(200);ok(!!(await p.$('#d-ro')),'dividend sheet has Record only');
-await p.fill('#d-amt','0.73');await p.fill('#d-date','2026-11-16');await p.check('#d-ro');await p.click('[data-act=div-save]');await p.waitForTimeout(600);
-ok(Math.abs((await E("totalBase(balances()).sum"))-b1)<0.01,'record-only dividend leaves balance unchanged');
+await E("openDividend('iv1')");await p.waitForTimeout(200);ok(!!(await p.$('[data-act=div-where][data-v=broker][aria-pressed=true]')),'dividend sheet defaults to Kept at broker');const w0=await E('worth().inv');const n0=await E("monthStats('2026-11').income");
+await p.fill('#d-amt','0.73');await p.fill('#d-date','2026-11-16');await p.click('[data-act=div-save]');await p.waitForTimeout(600);
+ok(Math.abs((await E("totalBase(balances()).sum"))-b1)<0.01,'kept dividend leaves bank balance unchanged');ok(Math.abs((await E('worth().inv'))-w0-0.73)<0.001,'kept dividend adds to investments');ok((await E("monthStats('2026-11').income"))===n0,'kept dividend not in monthly income');ok(!(await E('JSON.stringify(gsData())')).includes('Dividend from Apple","Main'),'kept dividend not in the expenses and income sheet');
 ok((await E("invCalc(S.invs.find(v=>v.id==='iv1')).divs"))===0.73,'dividend counted on the holding');
+const b2=await E("totalBase(balances()).sum");await E("openDividend('iv1')");await p.waitForTimeout(200);await p.click('[data-act=div-where][data-v=bank]');ok(await p.$eval('#d-acct-f',e=>!e.hidden),'bank choice shows the account');await p.fill('#d-amt','5');await p.fill('#d-date','2026-12-01');await p.click('[data-act=div-save]');await p.waitForTimeout(600);ok(Math.abs((await E("totalBase(balances()).sum"))-b2-5)<0.01,'paid-to-bank dividend raises the balance');
+await E("openInv('iv1')").catch(()=>{});await p.waitForTimeout(300);ok(/Dividends recorded up to\s*1 Dec 2026/.test(await p.evaluate(()=>document.getElementById('sheet').innerText)),'holding shows Dividends recorded up to 1 Dec 2026');
 ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
 console.log(fails?fails+' FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})();

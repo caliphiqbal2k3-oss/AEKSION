@@ -11,7 +11,7 @@ function balances(){
 function totalBase(b){var sum=0,missing=[];activeAccounts().forEach(function(a){var r=rateFor(a.currency);if(r==null){if(missing.indexOf(a.currency)<0)missing.push(a.currency)}else sum+=(b[a.id]||0)*r});return {sum:r2(sum),missing:missing}}
 function monthStats(month){
   var income=0,spent=0,refunds=0,cat={};
-  liveTx().forEach(function(t){if(txMonth(t)!==month||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;var tp=top(t.category_id);var k=tp?tp.id:'none';
+  liveTx().forEach(function(t){if(txMonth(t)!==month||fmKept(t)||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;var tp=top(t.category_id);var k=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){refunds+=v;cat[k]=(cat[k]||0)-v}else income+=v}
     else{spent+=v;cat[k]=(cat[k]||0)+v}});
   var list=Object.keys(cat).map(function(k){return {id:k,amount:r2(cat[k])}}).filter(function(x){return x.amount>0}).sort(function(a,b){return b.amount-a.amount});

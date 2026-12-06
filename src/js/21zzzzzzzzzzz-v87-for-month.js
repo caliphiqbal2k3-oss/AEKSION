@@ -5,7 +5,9 @@ function fmReady(){return S.tx.some(function(t){return 'for_month' in t})}
 function fmIsPlanIncome(t){return t.kind==='income'&&!t.is_refund&&!t.is_adjustment}
 function txMonth(t){return fmIsPlanIncome(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
 function fmMoved(t){return fmIsPlanIncome(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
-function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
+function fmKept(t){return t.kind==='income'&&!!t.investment_id&&!!t.budget_only&&!t.is_adjustment}
+function fmKeptTotal(){var ids={};openInvs().forEach(function(v){ids[v.id]=1});return r2(liveTx().filter(function(t){return fmKept(t)&&ids[t.investment_id]}).reduce(function(s,t){return s+(+t.amount_base||0)},0))}
+function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(fmKept(t))b.push('Kept at broker');else if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
 function fmAuto(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')&&+d.slice(8,10)>=25}
 function fmShows(f){return f&&f.kind==='income'&&!f.refund&&!f.adjustment}
 function fmRoShows(f){return f&&(f.kind==='income'||f.kind==='expense')&&!f.adjustment}
@@ -30,6 +32,7 @@ function fmCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(FM_SQL).then(done,fb);else fb()}
 async function fmRetry(){var er=$('#fm-err'),keep=S.fmKeep;try{await loadAll();render();if(fmReady()){S.fmKeep=null;S.form=keep||S.form;showSheet(txHtml());toast('Ready')}else{if(er)er.textContent='Not found yet. Run the script, wait a few seconds, then tap again.'}}catch(e){if(er)er.textContent=friendly(e)}}
 Object.assign(BACT,{
+  'div-where':function(t){var v=t.dataset.v;S.form.divWhere=v;document.querySelectorAll('[data-act=div-where]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});var f=$('#d-acct-f');if(f)f.hidden=v!=='bank';var n=$('#d-where-note');if(n)n.textContent=v==='bank'?'Counts as income this month and goes into the account you choose.':'Added to this holding only. Counts in Investments and Net worth, not in your bank balance or monthly income.'},
   'fm-pick':function(t){readForm();S.form.forNext=t.dataset.v==='true';S.form.forTouched=true;redrawForm()},
   'fm-budget':function(){readForm();S.form.budgetOnly=!S.form.budgetOnly;redrawForm()},
   'fm-setup':function(){openFmSetup()},

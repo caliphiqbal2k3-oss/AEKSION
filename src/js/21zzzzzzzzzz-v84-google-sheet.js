@@ -36,7 +36,7 @@ function gsPeopleFile(dir){var am=dir==='amana',lab=am?{f:'AEKSION Amana',t:'Rec
   tabs.unshift({name:'Overview',title:'Overview',subtitle:lab.sub+' · one tab per person',totalRow:gs.length>0,cards:[['People',gs.length,'int'],[lab.t,T,'money'],[lab.b,B,'money'],[lab.l,L,'money']],rows:ov,formats:['','0',GS_F.money,GS_F.money,GS_F.money,GS_F.date,'']});
   return {key:dir,name:lab.f,tabs:tabs,total:L}}
 var GS_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&t.date&&t.date<=td})}
+function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&!fmKept(t)&&t.date&&t.date<=td})}
 function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   list.forEach(function(t){var m=+txMonth(t).slice(5,7)-1;(byM[m]=byM[m]||[]).push(t)});
   var sum=[['Month','Entries','Spent','Received','Left over']];

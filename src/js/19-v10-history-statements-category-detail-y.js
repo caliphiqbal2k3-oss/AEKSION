@@ -14,7 +14,7 @@ function groupedHtml(items,kp){
     return '<div><button class="row" data-act="grp-tog" data-k="'+esc(x.k)+'"><span class="r-main"><b>'+(op?'▾ ':'▸ ')+esc(o.n)+'</b><small>'+o.l.length+' times</small></span><span class="amt">'+money(r2(o.sum),base())+'</span></button>'+(op?'<div class="list" style="padding-left:12px">'+o.l.sort(stSort).map(txRow).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 function stData(m){
   var all=liveTx().filter(function(t){return txMonth(t)===m}).sort(stSort),up=all.filter(function(t){return t.date>today()}),rows=all.filter(function(t){return t.date<=today()}),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
-  rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'){other.push(t);return}
+  rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t)){other.push(t);return}
     var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'&&!t.is_refund){inc+=v;incItems.push(t);return}
     var c=cats[k]||(cats[k]={id:k,name:tp?tp.name:'No category',items:[],sum:0});c.items.push(t);
