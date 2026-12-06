@@ -1,0 +1,46 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:844,deviceScaleFactor:2,hasTouch:true,isMobile:true},colorScheme:'dark'});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-02T10:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const posts=[];let reply={ok:true};
+await p.route(/script\.google\.com/,async r=>{posts.push(r.request().postData());await r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},body:JSON.stringify(reply)})});
+await p.evaluate(()=>{const d=window.__db;
+ const base={user_id:'user-1',currency:'AED',fees:0,price_updated_at:new Date().toISOString(),status:'open',sold_date:null,sold_price:null,sale_fees:0,notes:null,created_at:'2025-06-01T00:00:00Z',platform:'Sarwa'};
+ d.investments.push(Object.assign({},base,{id:'i1',name:'Salik',type:'stock',quantity:119,buy_price:(294.84+388.6)/119,fees:22.77,buy_date:'2025-06-02',current_price:6}),
+   Object.assign({},base,{id:'s1',name:'Emaar',type:'stock',quantity:65,buy_price:13.5,fees:12.77,buy_date:'2025-06-11',status:'sold',sold_date:'2025-09-01',sold_price:15,sale_fees:10,current_price:15}));
+ d.investment_purchases=d.investment_purchases||[];d.investment_purchases.push({id:'pu1',user_id:'user-1',investment_id:'i1',date:'2025-06-11',quantity:67,price:5.8,fees:11.51,tx_id:null,created_at:'2025-06-11T00:00:00Z'});
+ d.loans=d.loans||[];d.loan_payments=d.loan_payments||[];d.loan_extras=d.loan_extras||[];
+ d.loans.push({id:'l1',user_id:'user-1',direction:'lent',person:'Ali',amount:500,date:'2026-11-01',due_date:null,note:'dinner',created_at:'2026-11-01T00:00:00Z'},
+  {id:'l2',user_id:'user-1',direction:'borrowed',person:'Sami',amount:300,date:'2026-11-05',due_date:'2026-12-31',note:null,created_at:'2026-11-05T00:00:00Z'},
+  {id:'l3',user_id:'user-1',direction:'borrowed',person:'Awais Ahmad',amount:200,date:'2026-12-01',due_date:null,note:'[amana] keep safe',created_at:'2026-12-01T00:00:00Z'});
+ d.loan_payments.push({id:'p1',user_id:'user-1',loan_id:'l1',amount:200,date:'2026-11-20',transaction_id:null,created_at:'2026-11-20T00:00:00Z'},{id:'p2',user_id:'user-1',loan_id:'l3',amount:200,date:'2026-12-02',transaction_id:null,created_at:'2026-12-02T00:00:00Z'});
+ d.loan_extras.push({id:'x1',user_id:'user-1',loan_id:'l2',amount:26.5,date:'2026-11-30',note:'bank fee',created_at:'2026-11-30T00:00:00Z'});});
+await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(800);
+const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
+ok(await E('APP_VERSION')==='2026-12-06.84','version');
+await p.clock.runFor(5000);ok(posts.length===0,'nothing sent before a link is saved');
+await E("S.view='settings';render()");await p.waitForTimeout(200);await p.click('[data-act=gsheet]');await p.waitForSelector('#gs-url');
+await p.fill('#gs-url','https://example.com/x');await p.click('[data-act=gs-save]');ok(/Web app link/.test(await p.textContent('#gs-err')),'rejects a wrong link');
+const U='https://script.google.com/macros/s/AKfyTEST_123/exec';await p.fill('#gs-url',U);await p.click('[data-act=gs-save]');await p.waitForTimeout(600);
+ok(posts.length===1,'sent once after saving the link');if(process.env.SHOT){fs.writeFileSync('/tmp/gs_payload.json',posts[0]);await p.waitForTimeout(3500);await p.evaluate(()=>{const s=document.getElementById('sheet');if(s)s.scrollTop=0});await p.screenshot({path:'/home/claude/v84_settings.png'})}const d=JSON.parse(posts[0]);const tab=n=>d.tabs.find(t=>t.name===n).rows;
+ok(d.app==='AEKSION'&&d.tabs.map(t=>t.name).join()==='Summary,Holdings,Purchases,Sold,Money lent,Money borrowed,Amana,Loan history','tabs in order: '+d.tabs.map(t=>t.name).join());
+const h=tab('Holdings');ok(h[1][0]==='Salik'&&h[1][3]===119&&Math.abs(h[1][6]-706.21)<0.01&&h[1][8]===714,'Salik holding: 119 units, paid 706.21, worth 714 '+JSON.stringify(h[1]));
+const pu=tab('Purchases');ok(pu.length===4&&pu[1][0]==='2025-06-02'&&pu[1][4]===52&&Math.abs(pu[1][5]-5.67)<1e-6&&Math.abs(pu[1][7]-11.26)<1e-6&&Math.abs(pu[2][9]-706.21)<0.01,'purchases like his sheet (52 @5.67, then 67 @5.80, running total 706.21) '+JSON.stringify(pu.slice(1)));
+ok(pu[3][1]==='Emaar'&&pu[3][10]==='Sold','sold holding purchase listed with status Sold');
+const sd=tab('Sold');ok(sd[1][0]==='Emaar'&&Math.abs(sd[1][9]-965)<0.01&&Math.abs(sd[1][10]-(965-890.27))<0.01,'Emaar sold: received 965, profit 74.73');
+const le=tab('Money lent');ok(le[1][0]==='Ali'&&le[1][4]===200&&le[1][5]===300&&le[1][7]==='Open'&&le[1][8]==='dinner','Ali owes 300');
+const bo=tab('Money borrowed');ok(bo.length===2&&bo[1][0]==='Sami'&&bo[1][3]===26.5&&bo[1][5]===326.5,'Sami: you owe 326.50, amana not in borrowed');
+const am=tab('Amana');ok(am[1][0]==='Awais Ahmad'&&am[1][3]===200&&am[1][4]===0&&am[1][5]==='All given back'&&am[1][6]==='keep safe','amana kept with note, all given back');
+const lh=tab('Loan history');ok(lh.length===7&&lh.some(r=>r[3]==='Extra charge: bank fee')&&lh.some(r=>r[3]==='Given back'),'loan history has 6 events');
+const sm=tab('Summary');ok(sm[4][1]===300&&sm[5][1]===326.5&&sm[6][1]===0,'summary totals');
+ok(/Last updated/.test(await p.textContent('#gs-status')),'status shows last updated');
+await E('render()');await p.clock.runFor(4000);await p.waitForTimeout(300);ok(posts.length===1,'not sent again when nothing changed');
+await p.evaluate(()=>{window.__db.loans.push({id:'l4',user_id:'user-1',direction:'lent',person:'Omar',amount:50,date:'2026-12-02',due_date:null,note:null,created_at:'2026-12-02T09:00:00Z'})});await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);await p.clock.runFor(4000);await p.waitForTimeout(400);
+ok(posts.length===2&&JSON.parse(posts[1]).tabs.find(t=>t.name==='Money lent').rows.length===3,'sent again after a new loan');
+reply={ok:false,error:'boom'};await E("openGSheet()");await p.click('[data-act=gs-now]');await p.waitForTimeout(500);ok(/Last try failed/.test(await p.textContent('#gs-status')),'shows a failure');
+await p.click('[data-act=gs-off]');await p.click('[data-act=gs-off]');await p.waitForTimeout(200);ok(/Not connected/.test(await p.textContent('#gs-status')),'link removed');
+ok(!p.errs.length,'no page errors '+p.errs.join('|'));console.log(fails?'SOME FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})();
