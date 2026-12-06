@@ -21,6 +21,6 @@ await E("go('settings')").catch(()=>{});await p.waitForSelector('[data-act=cap-i
 ok(!!(await p.$('[data-act=cap-import2]')),'Settings has Import payments file button at top (v69)');
 ok(await p.evaluate(()=>{var b=document.querySelector('[data-act=cap-import2]');var h=document.querySelector('h1');return !!b&&!!h&&(h.compareDocumentPosition(b)&4)>0&&!document.querySelector('.card h2')||document.querySelector('[data-act=cap-import2]').getBoundingClientRect().top<document.querySelector('.card').getBoundingClientRect().top}),'button sits above the first Settings card');
 await p.setInputFiles('#cap-file2',{name:'payments.txt',mimeType:'text/plain',buffer:Buffer.from('2026-12-03T10:00:00+04:00|12.50|Test shop|Card')}).catch(e=>{});await p.waitForTimeout(500);
-ok(await E("APP_VERSION")==='2026-12-07.88','version is .70');
+ok(await E("APP_VERSION")==='2026-12-07.89','version is .70');
 ok(p.errs.length===0,'no page errors '+p.errs.join(';'));
 await b.close();process.exit(fails?1:0)})();

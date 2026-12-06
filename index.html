@@ -782,7 +782,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-07.88';
+var APP_VERSION='2026-12-07.89';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -827,7 +827,7 @@ function monthStats(month){
 function daySpent(d){var s=0,rf=0;liveTx().forEach(function(t){if(t.date!==d||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;if(t.kind==='income'){if(t.is_refund)rf+=v}else s+=v});return r2(Math.max(0,s-rf))}
 function monthName(m){return new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'})}
 /* ---------- data layer ---------- */
-function friendly(e){var m=(e&&e.message)||'';if(/^You are offline/.test(m))return m;if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database has not given this app permission yet. This is a database setting, not a problem with your data.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
+function friendly(e){var m=(e&&e.message)||'';if(/^You are offline/.test(m))return m;if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database did not accept this. Usually your sign-in has expired: close the app fully and open it again, or sign out and sign in. Your data is safe.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
 async function fetchAll(t){var out=[];for(var i=0;;i+=1000){var r=await sb.from(t).select('*').order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break}return out}
 async function insertRows(t,rows){var r=await sb.from(t).insert(rows).select();if(r.error)throw r.error;return r.data}
 async function updateRow(t,id,patch){var r=await sb.from(t).update(patch).eq('id',id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved');return r.data[0]}
@@ -1146,7 +1146,7 @@ function vSettings(){
   h+='<div class="card stackf"><h2>Secret word</h2><p class="sm muted">'+(recMeta().rec_hash?'A secret word is set. It is asked for if you ever reset your password.':'Set a secret word. It is asked for if you ever reset your password, so someone with only your email cannot get in.')+'</p><div class="actions"><button class="btn" data-act="sw-open">'+(recMeta().rec_hash?'Change secret word':'Set secret word')+'</button></div></div>';
   h+='<div class="card stackf"><h2>Display</h2><div class="seg" role="group" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(themeNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Text size (this device)</p><div class="seg" role="group" aria-label="Text size">'+[['normal','Normal'],['large','Large'],['larger','Largest']].map(function(t){return '<button data-act="textsize" data-v="'+t[0]+'" aria-pressed="'+(textNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Amounts in cards and boxes (this device). Lists, forms, receipts and statements always show fils.</p><div class="seg" role="group" aria-label="Big numbers">'+[['0','Show fils'],['1','Hide fils']].map(function(t){return '<button data-act="bigfils" data-v="'+t[0]+'" aria-pressed="'+((wholeBig()?'1':'0')===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   h+=backupCard();
-  h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="tags">Tags</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
+  h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
     '<div class="actions"><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
     '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past spending without typing each one.</p><div class="actions"><button class="btn" data-act="import">Import from budget app</button><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
   h+=capCard();
@@ -1945,7 +1945,7 @@ function barsSvg(data){
 function vReports(){
   var rp=S.rp,a=rpStart(S.ra,rp),st=rpStats(a,rp),pv=rpStatsPrev(a,rp,st),canNext=shiftMonth(a,rpStep(rp))<=today().slice(0,7);
   var delta=function(cur,prev){if(!(prev>0))return '';var d=(cur-prev)/prev*100;return ' <small class="'+(d>0?'neg':'pos')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(Math.round(d))+'%</small>'};
-  var h='<div class="pagehead"><div><h1>Reports</h1></div></div><button class="btn" data-go="history" style="width:100%">History: every month and year, every entry</button><button class="btn" data-act="tags" style="width:100%">Tags: total for a trip or event</button><div class="seg" role="group" aria-label="Period">'+[['month','Month'],['quarter','Quarter'],['year','Year']].map(function(x){return '<button data-act="rperiod" data-v="'+x[0]+'" aria-pressed="'+(rp===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
+  var h='<div class="pagehead"><div><h1>Reports</h1></div></div><button class="btn" data-go="history" style="width:100%">History: every month and year, every entry</button><div class="seg" role="group" aria-label="Period">'+[['month','Month'],['quarter','Quarter'],['year','Year']].map(function(x){return '<button data-act="rperiod" data-v="'+x[0]+'" aria-pressed="'+(rp===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
    '<div class="mnav"><button class="icon-btn" data-act="rprev" aria-label="Previous">‹</button><span>'+esc(rpTitle(a,rp))+'</span><button class="icon-btn" data-act="rnext" aria-label="Next"'+(canNext?'':' disabled')+'>›</button></div>';
   h+='<div class="three"><div class="kpi k-inc"><span>Income</span><b>'+plain(st.income,0)+'</b></div><div class="kpi k-out"><span>Spent</span><b>'+plain(st.spent,0)+'</b></div><div class="kpi k-left"><span>Saved</span><b class="'+(st.net<0?'neg':'pos')+'">'+plain(st.net,0)+'</b></div></div>';
   h+='<div class="card"><h2>At a glance</h2><div class="list"><div class="row"><span class="r-main"><b>Savings rate</b><small>Saved ÷ income</small></span><span class="amt">'+(st.income>0?Math.round(st.rate*100)+'%':'—')+'</span></div><div class="row"><span class="r-main"><b>Spent per day</b></span><span class="amt">'+money(st.perDay,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Compared with the last '+rp+'</b><small>Spending '+money(pv.spent,base(),0)+' before</small></span><span class="amt">'+(pv.spent>0?delta(st.spent,pv.spent):'—')+'</span></div><div class="row"><span class="r-main"><b>Entries</b></span><span class="amt">'+st.count+'</span></div></div></div>';
@@ -2269,9 +2269,9 @@ function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c
 
 /* --- history: every year and month --- */
 function vHistory(){
-  var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer')return;ms[t.date.slice(0,7)]=1});
+  var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});
   var months=Object.keys(ms).sort().reverse(),years=[];months.forEach(function(m){if(years.indexOf(m.slice(0,4))<0)years.push(m.slice(0,4))});
-  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p></div></div>';
+  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p></div></div>'+histTags();
   if(!months.length)return h+'<div class="card"><p class="muted">Nothing recorded yet.</p></div>';
   years.forEach(function(y){var mm=months.filter(function(m){return m.slice(0,4)===y}),inc=0,sp=0,cat={};
     var stats=mm.map(function(m){var s=monthStats(m);inc+=s.income;sp+=s.spent;s.cats.forEach(function(c){cat[c.id]=(cat[c.id]||0)+c.amount});return {m:m,s:s,n:stData(m).n}});
@@ -2328,6 +2328,9 @@ var YACT={
   'hy-csv':function(t){csvRange(t.dataset.y+'-01-01',t.dataset.y+'-12-31','records-'+t.dataset.y)}
 };
 
+
+function histTags(){if(typeof tagsReady!=='function')return '';if(!tagsReady())return '<div class="card"><h2><span>Tags</span><button class="linkbtn" data-act="tags">Set up</button></h2><p class="sm muted">Group entries from different categories for a trip or an event, and see their total here.</p></div>';var gs=tagGroups();if(!gs.length)return '<div class="card"><h2>Tags</h2><p class="sm muted">No tags yet. Add a tag when you save an entry (for a trip or an event), and it shows here with its total.</p></div>';
+  var top=gs.slice(0,5);return '<div class="card"><h2><span>Tags</span>'+'<button class="linkbtn" data-act="tags">'+(gs.length>5?'All '+gs.length+' tags':'All tags')+'</button>'+'</h2><div class="list">'+top.map(function(g){return '<button class="row" data-act="tag-open" data-k="'+esc(g.k)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.items.length+(g.items.length===1?' entry':' entries')+'</small></span><span class="amt">'+money(tagSpent(g.items),base(),0)+'</span></button>'}).join('')+'</div></div>'}
 /* ---------- events ---------- */
 function go(v){S.view=v;window.scrollTo(0,0);render()}
 var ACT={

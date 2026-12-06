@@ -10,7 +10,7 @@ async function boot(sch,flag){const ctx=await b.newContext({viewport:{width:390,
  await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(600);return p}
 
 const txt=p=>p.evaluate(()=>document.body.innerText);
-const goTags=async p=>{if(!(await p.$('[data-act=tags]')))await p.click('[data-go=reports]');await p.waitForTimeout(200);await p.click('[data-act=tags]')};
+const goTags=async p=>{if(!(await p.$('[data-act=tags]'))){await p.click('[data-go=reports]');await p.waitForTimeout(200);await p.click('[data-go=history]');await p.waitForTimeout(200)}await p.click('[data-act=tags]')};
 const mark=p=>p.evaluate(()=>{window.__db.transactions.forEach(t=>{if(!('tag' in t))t.tag=null})});
 const addEntry=async(p,amt,tag,pick)=>{await p.click('[data-act=add]');await p.waitForSelector('#f-amount');await p.fill('#f-amount',String(amt));await p.click('[data-act=pick-cat]');
  if(pick){await p.click('[data-act=pick-tag][data-v="'+pick+'"]')}
@@ -23,8 +23,8 @@ await p.click('[data-act=add]');await p.waitForSelector('#f-amount');
 ok(await p.evaluate(()=>!document.querySelector('#f-tag')),'no tag column yet -> no Tag box on the Add screen');
 await p.click('[data-act=close]');
 await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(400);
-await p.click('[data-go=reports]');await p.waitForTimeout(300);
-ok(/Tags: total for a trip or event/.test(await txt(p)),'Reports has a Tags button');
+await p.click('[data-go=reports]');await p.waitForTimeout(300);await p.click('[data-go=history]');await p.waitForTimeout(300);
+{const T=await txt(p);ok(/tags/i.test(T)&&!!(await p.$('[data-act=tags]')),'History has a Tags card')}
 await p.click('[data-act=tags]');await p.waitForTimeout(300);
 let sh=await p.evaluate(()=>document.querySelector('#sheet').innerText);
 ok(/One small step/.test(sh)&&/Copy setup script/.test(sh),'no column -> setup sheet with copy button');
@@ -57,7 +57,7 @@ await addEntry(p,10,'');tg=await tags(p);ok(tg.filter(x=>x===null).length>=1,'em
 await goTags(p);await p.waitForTimeout(300);
 sh=await p.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' '));
 ok(/Global Village/.test(sh)&&/3 entries/.test(sh)&&/AED 100/.test(sh),'Tags screen: Global Village, 3 entries, AED 100 -> '+sh);
-await p.click('[data-act=tag-open]');await p.waitForTimeout(300);
+await p.click('#sheet [data-act=tag-open]');await p.waitForTimeout(300);
 sh=await p.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' '));
 ok(/Total/i.test(sh)&&/100\.00/.test(sh)&&/By category/i.test(sh)&&/#Global Village/.test(sh),'tag detail: total, by category, entries show #tag -> '+sh.slice(0,200));
 await p.screenshot({path:dir+'out/v42-tag-detail.png'});
@@ -67,7 +67,7 @@ tg=await tags(p);ok(tg.filter(x=>x==='GV Trip').length===3&&!tg.includes('Global
 // merge
 await p.click('[data-act=close]');await addEntry(p,5,'Trip');
 await goTags(p);await p.waitForTimeout(300);
-await p.click('[data-act=tag-open][data-k="trip"]');await p.waitForTimeout(200);await p.click('[data-act=tag-rename]');await p.fill('#tg-name','gv trip');await p.click('[data-act=tag-rename-save]');await p.waitForTimeout(300);
+await p.click('#sheet [data-act=tag-open][data-k="trip"]');await p.waitForTimeout(200);await p.click('[data-act=tag-rename]');await p.fill('#tg-name','gv trip');await p.click('[data-act=tag-rename-save]');await p.waitForTimeout(300);
 sh=await p.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' '));
 ok(/Merge tags\?/.test(sh)&&/already exists/.test(sh),'renaming onto an existing tag asks before merging');
 await p.click('[data-merge="1"]');await p.waitForTimeout(500);

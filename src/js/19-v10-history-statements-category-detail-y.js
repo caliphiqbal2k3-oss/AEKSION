@@ -30,9 +30,9 @@ function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c
 
 /* --- history: every year and month --- */
 function vHistory(){
-  var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer')return;ms[t.date.slice(0,7)]=1});
+  var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});
   var months=Object.keys(ms).sort().reverse(),years=[];months.forEach(function(m){if(years.indexOf(m.slice(0,4))<0)years.push(m.slice(0,4))});
-  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p></div></div>';
+  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p></div></div>'+histTags();
   if(!months.length)return h+'<div class="card"><p class="muted">Nothing recorded yet.</p></div>';
   years.forEach(function(y){var mm=months.filter(function(m){return m.slice(0,4)===y}),inc=0,sp=0,cat={};
     var stats=mm.map(function(m){var s=monthStats(m);inc+=s.income;sp+=s.spent;s.cats.forEach(function(c){cat[c.id]=(cat[c.id]||0)+c.amount});return {m:m,s:s,n:stData(m).n}});
@@ -89,3 +89,6 @@ var YACT={
   'hy-csv':function(t){csvRange(t.dataset.y+'-01-01',t.dataset.y+'-12-31','records-'+t.dataset.y)}
 };
 
+
+function histTags(){if(typeof tagsReady!=='function')return '';if(!tagsReady())return '<div class="card"><h2><span>Tags</span><button class="linkbtn" data-act="tags">Set up</button></h2><p class="sm muted">Group entries from different categories for a trip or an event, and see their total here.</p></div>';var gs=tagGroups();if(!gs.length)return '<div class="card"><h2>Tags</h2><p class="sm muted">No tags yet. Add a tag when you save an entry (for a trip or an event), and it shows here with its total.</p></div>';
+  var top=gs.slice(0,5);return '<div class="card"><h2><span>Tags</span>'+'<button class="linkbtn" data-act="tags">'+(gs.length>5?'All '+gs.length+' tags':'All tags')+'</button>'+'</h2><div class="list">'+top.map(function(g){return '<button class="row" data-act="tag-open" data-k="'+esc(g.k)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.items.length+(g.items.length===1?' entry':' entries')+'</small></span><span class="amt">'+money(tagSpent(g.items),base(),0)+'</span></button>'}).join('')+'</div></div>'}
