@@ -19,7 +19,7 @@ var ACT={
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
   bigfils:function(t){lsSet('fcc_whole',t.dataset.v);render()},
   textsize:function(t){try{localStorage.setItem('fcc-text',t.dataset.v)}catch(e){}applyText();render()},
-  theme:function(t){try{localStorage.setItem('fcc-theme',t.dataset.v)}catch(e){}applyTheme();render()},
+  theme:function(t){try{localStorage.setItem('aek-look',t.dataset.v)}catch(e){}applyTheme();render()},
   'pin-set':function(){openPin()},'sw-open':function(){openSecret()},'sw-save':function(){saveSecret()},'pin-save':function(){savePin()},
   'pin-off':async function(){try{await saveSettings({pin_salt:null,pin_hash:null});S.offKey=null;saveSnap(true);render();toast('PIN removed')}catch(e){toast(friendly(e))}},
   'pin-signout':function(){signOut()},signout:function(){signOut()},

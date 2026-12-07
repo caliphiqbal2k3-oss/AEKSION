@@ -5,7 +5,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);const ST=()=>p.evaluate(()=>document.getElementById('sheet').scrollTop);
-ok(await E("APP_VERSION")==='2026-12-07.93','version');
+ok(await E("APP_VERSION")==='2026-12-07.94','version');
 await E("openCats()");await p.waitForSelector('[data-act=cat-edit]');
 const ids=await p.$$eval('[data-act=cat-edit]',b=>b.map(x=>x.dataset.id));const id=ids[Math.floor(ids.length*0.6)];
 await p.evaluate(i=>document.querySelector('[data-act=cat-edit][data-id="'+i+'"]').scrollIntoView({block:'center'}),id);await p.waitForTimeout(50);

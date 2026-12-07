@@ -4,7 +4,7 @@ const tag=process.argv[2]||'x',scheme=process.argv[3]||'dark';
 (async()=>{const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:393,height:852,deviceScaleFactor:3,hasTouch:true,isMobile:true},colorScheme:scheme});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
 await p.clock.install({time:new Date('2026-12-07T19:30:00')});
-await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={dirham:true};'});await p.addInitScript({content:mock});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={dirham:true};'+(process.env.LOOK?"try{localStorage.setItem('aek-look','"+process.env.LOOK+"')}catch(e){}":'')});await p.addInitScript({content:mock});
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-name','Khalifa');await p.fill('#o-open','2650');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 await p.evaluate(()=>{const d=window.__db,a=d.accounts[0].id,cat=n=>(d.categories.find(c=>c.name===n)||d.categories.find(c=>c.kind==='expense'&&!c.parent_id)).id;let i=0;

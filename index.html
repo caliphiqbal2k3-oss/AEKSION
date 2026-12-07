@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>try{var _l=localStorage.getItem('aek-look');if(_l==='white'||(_l==='phone'&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#040B18">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1053,6 +1054,71 @@ html[data-theme] body.gv .hero.invhero svg [fill]:not([fill=none]){fill:rgba(90,
 /* v93: older styles squeezed the light layer to 128px tall, so the sweep was almost invisible */
 html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{height:auto!important;top:-40%!important;bottom:-40%!important;width:40%!important;right:auto!important;opacity:1!important;filter:none!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)!important;z-index:2!important;pointer-events:none}
 html[data-theme] body.gv .hero.cash::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)!important}
+
+/* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
+:root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;
+  --p1:#3F7FE0;--p2:#13996B;--p3:#C9962F;--p4:#D9503F;--p5:#7E6FD8;--p6:#1BA5BE;--p7:#D2709C;--p8:#7A889C;--p9:#5FA33A;color-scheme:light}
+html[data-theme=light] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221,170,66,.16),transparent 60%),radial-gradient(90% 30% at 100% 25%,rgba(74,136,236,.06),transparent 70%),#F4F5F8;background-attachment:fixed;color:#0C1C34}
+html[data-theme=light][data-theme] body.gv .pagehead.fixhead{background:#F4F5F8;box-shadow:0 0 0 100vmax #F4F5F8;border-bottom-color:rgba(12,28,52,.08)}
+html[data-theme=light][data-theme] body.gv .pagehead .icon-btn{background:#FFFFFF;border-color:rgba(12,28,52,.09);color:#5E6E86;box-shadow:0 2px 8px rgba(12,28,52,.06)}
+html[data-theme=light][data-theme] body.gv .pagehead .avabtn{box-shadow:0 0 0 2px #F4F5F8,0 0 0 3.5px rgba(184,134,47,.6),0 0 16px rgba(184,134,47,.2)}
+html[data-theme=light][data-theme] body.gv .hm-name b{color:#0C1C34}
+/* plain cards: white on porcelain with a soft shadow */
+html[data-theme=light][data-theme] body.gv .card{background:#FFFFFF;border:1px solid rgba(12,28,52,.06);box-shadow:0 1px 2px rgba(12,28,52,.04),0 14px 34px -18px rgba(12,28,52,.18)}
+html[data-theme=light][data-theme] body.gv .three .kpi,html[data-theme=light][data-theme] body.gv .kpi{background:#FFFFFF;border-color:rgba(12,28,52,.06);box-shadow:0 10px 24px -18px rgba(12,28,52,.25)}
+html[data-theme=light][data-theme] body.gv .btn.afford,html[data-theme=light][data-theme] body.gv .btn.stmt,html[data-theme=light][data-theme] body.gv .mnav,html[data-theme=light][data-theme] body.gv .mtag,html[data-theme=light][data-theme] body.gv input[type=search]#q{background:#FFFFFF;border-color:rgba(12,28,52,.10);color:#0C1C34;box-shadow:0 8px 20px -16px rgba(12,28,52,.3)}
+html[data-theme=light][data-theme] body.gv .btn.afford{border-color:rgba(184,134,47,.3)}
+html[data-theme=light][data-theme] body.gv .btn:not(.primary):not(.afford):not(.stmt):not(.linkbtn){background:#FFFFFF;border-color:rgba(12,28,52,.12);color:#0C1C34}
+html[data-theme=light][data-theme] body.gv .seg{background:#ECEFF4;border-color:transparent}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true]{background:#FFFFFF;color:#0C1C34;box-shadow:0 1px 3px rgba(12,28,52,.14)}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true] .si2{color:#B8862F}
+html[data-theme=light][data-theme] body.gv .note{background:linear-gradient(90deg,rgba(221,170,66,.14),rgba(221,170,66,.04));border-color:rgba(184,134,47,.3);color:#0C1C34}
+html[data-theme=light][data-theme] body.gv .note b{color:#7A5414}
+html[data-theme=light][data-theme] body.gv .bar,html[data-theme=light][data-theme] body.gv .al-bar{background:#E9ECF2}
+html[data-theme=light][data-theme] body.gv .gv-next .fcbox{background:#F8F9FB}
+html[data-theme=light][data-theme] body.gv .gv-ico{background:rgba(12,28,52,.05)}
+html[data-theme=light][data-theme] body.gv .gv-out .empty{color:#0C1C34;background:linear-gradient(90deg,rgba(19,153,107,.08),rgba(19,153,107,0));border-color:rgba(19,153,107,.22)}
+html[data-theme=light][data-theme] body.gv .gv-lcard .prow2,html[data-theme=light][data-theme] body.gv .gv-amana .hrow{background:#F8F9FB;border-color:rgba(12,28,52,.06)}
+html[data-theme=light][data-theme] body.gv .gv-amana .notmine,html[data-theme=light][data-theme] body.gv .gv-amana .amn-txt{color:#0F6E4D;background:rgba(19,153,107,.07);border-color:rgba(19,153,107,.18)}
+html[data-theme=light][data-theme] body.gv .hrow .av{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3px rgba(184,134,47,.55),0 6px 14px rgba(12,28,52,.25)}
+html[data-theme=light][data-theme] body.gv .tabbar{background:rgba(255,255,255,.88);border-top-color:rgba(12,28,52,.08)}
+html[data-theme=light][data-theme] body.gv .tabbar button{color:#8A97AA}
+html[data-theme=light][data-theme] body.gv .tabbar button[aria-current=page]{color:#8F6418}
+html[data-theme=light][data-theme] body.gv .tabbar .plus{box-shadow:0 0 0 6px #F4F5F8,0 0 0 7px rgba(184,134,47,.35),0 10px 24px rgba(184,134,47,.4),inset 0 1px 0 rgba(255,248,210,.8)}
+/* the metal cards keep their own colours on the white page */
+html[data-theme=light][data-theme] body.gv .card.allow,html[data-theme=light][data-theme] body.gv .nwhero,html[data-theme=light][data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero){--ink:#F4F6FA;--muted:#A7B5CA;--hair:rgba(190,210,235,.12);--gold:#DDAA42;--gold-hi:#F7E2A3;--gold-lo:#9C6F22;--mint:#4FD1A1;--coral:#FF7A6B;color:#F4F6FA}
+html[data-theme=light][data-theme] body.gv .card.allow,html[data-theme=light][data-theme] body.gv .hero.cash,html[data-theme=light][data-theme] body.gv .nwhero,html[data-theme=light][data-theme] body.gv #app[data-view=wealth] section.hero,html[data-theme=light][data-theme] body.gv .hero.invhero{box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 26px 44px -22px rgba(12,28,52,.55),0 8px 16px -10px rgba(12,28,52,.35)!important}
+html[data-theme=light][data-theme] body.gv .card.allow .al-bar{background:rgba(255,255,255,.08)}
+html[data-theme=light][data-theme] body.gv .card.allow .al-sub b,html[data-theme=light][data-theme] body.gv .card.allow .al-sub small{color:inherit}
+html[data-theme=light][data-theme] body.gv .card.allow .al-sub small{color:#A7B5CA}
+/* forms in white */
+html[data-theme=light][data-theme] body.gv .scrim{background:rgba(12,28,52,.28)}
+html[data-theme=light][data-theme] body.gv .sheet{background:radial-gradient(120% 50% at 50% 0%,rgba(221,170,66,.10),transparent 60%),#FFFFFF;color:#0C1C34;box-shadow:0 -1px 0 rgba(184,134,47,.45),0 -30px 60px -20px rgba(12,28,52,.35)}
+html[data-theme=light][data-theme] body.gv .sheet p,html[data-theme=light][data-theme] body.gv .sheet .sm{color:#5E6E86}
+html[data-theme=light][data-theme] body.gv .sheet .gv-lab,html[data-theme=light][data-theme] body.gv .sheet h3.gv-lab{color:#33435C!important}
+html[data-theme=light][data-theme] body.gv .sheet input:not(.bigamt),html[data-theme=light][data-theme] body.gv .sheet select,html[data-theme=light][data-theme] body.gv .sheet textarea{background:#F6F7F9;border-color:rgba(12,28,52,.12);color:#0C1C34}
+html[data-theme=light][data-theme] body.gv .sheet .field.gv-amt input.bigamt{color:#0C1C34}
+html[data-theme=light][data-theme] body.gv .sheet .chip.quick{background:#FFFFFF;border-color:rgba(184,134,47,.3);color:#0C1C34}
+html[data-theme=light][data-theme] body.gv .sheet .chip.gv-cat{background:#FFFFFF;border-color:rgba(12,28,52,.08);color:#33435C}
+html[data-theme=light][data-theme] body.gv .sheet .chip.gv-cat .gv-ci{color:#8F6418;background:rgba(221,170,66,.12)}
+html[data-theme=light][data-theme] body.gv .sheet .chip.gv-cat[aria-pressed=true]{color:#7A5414;background:rgba(221,170,66,.10)}
+html[data-theme=light][data-theme] body.gv .sheet .gv-note{color:#33435C;background:#FAF8F3;border-color:rgba(184,134,47,.25)}
+html[data-theme=light][data-theme] body.gv .sheet .btn.linkbtn[data-act=show-note],html[data-theme=light][data-theme] body.gv .sheet .btn.linkbtn[data-act=fm-setup]{background:#FFFFFF;border-color:rgba(12,28,52,.10)}
+html[data-theme=light][data-theme] body.gv .sheet .card,html[data-theme=light][data-theme] body.gv .sheet fieldset,html[data-theme=light][data-theme] body.gv .sheet .box{background:linear-gradient(180deg,rgba(221,170,66,.06),rgba(221,170,66,0) 60%),#FFFFFF;border-color:rgba(184,134,47,.25)}
+html[data-theme=light][data-theme] body.gv .sheet .savebar{background:linear-gradient(180deg,rgba(255,255,255,0),#FFFFFF 35%);border-top-color:rgba(12,28,52,.08)}
+html[data-theme=light][data-theme] body.gv .sheet .savebar .btn:not(.primary){background:#FFFFFF;border-color:rgba(12,28,52,.12);color:#33435C}
+html[data-theme=light][data-theme] body.gv .sheet .av.gv-logo0{background:rgba(221,170,66,.08)!important}
+html[data-theme=light][data-theme] body.gv .sheet .seg button[aria-pressed=true]{color:#241603}
+html[data-theme=light][data-theme] body.gv .hero.cash .hero-num,html[data-theme=light][data-theme] body.gv .hero.cash .hero-num *,html[data-theme=light][data-theme] body.gv .hero.cash .hero-sub b,html[data-theme=light][data-theme] body.gv .hero.cash .hero-sub b *{color:#1E1202!important;-webkit-text-fill-color:#1E1202!important;background:none!important}
+html[data-theme=light][data-theme] body.gv .hero.cash .eyebrow,html[data-theme=light][data-theme] body.gv .hero.cash .eyebrow *,html[data-theme=light][data-theme] body.gv .hero.cash .hero-sub small{color:rgba(36,22,3,.72)!important;-webkit-text-fill-color:rgba(36,22,3,.72)!important}
+html[data-theme=light][data-theme] body.gv .pagehead .avabtn:not(.hasphoto){color:#2A1B05!important;background:conic-gradient(from 200deg,#F7E2A3,#DDAA42,#9C6F22,#DDAA42,#F7E2A3)!important;border:0!important}
+html[data-theme=light][data-theme] body.gv .gv-out .empty,html[data-theme=light][data-theme] body.gv .gv-out .empty span{color:#0C1C34!important;opacity:1!important}
+html[data-theme=light][data-theme] body.gv .gv-out .empty .btn.softadd{color:#8F6418!important}
+html[data-theme=light][data-theme] body.gv .sheet .seg button[aria-pressed=true],html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=true]{color:#241603!important;background:linear-gradient(180deg,#F3D58A,#D9A640 55%,#B98428)!important;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 16px -6px rgba(184,134,47,.55)!important}
+html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false]{color:#5E6E86!important}
+html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false] .si2,html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false] .gv-si{color:#8A97AA!important}
+html[data-theme=light][data-theme] body.gv #sheet .btn.primary,html[data-theme=light][data-theme] body.gv #sheet .savebar .btn.primary{color:#241603!important;border:0!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 12px 26px -12px rgba(184,134,47,.6)!important}
+html[data-theme=light][data-theme] body.gv #app .btn.primary{color:#241603!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;border:0!important}
 </style>
 </head>
 <body>
@@ -1078,7 +1144,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-07.93';
+var APP_VERSION='2026-12-07.94';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1226,8 +1292,10 @@ async function saveSecret(){var a=recWord($('#sw-1').value),b=recWord($('#sw-2')
     closeSheet();render();toast('Secret word saved')}catch(x){e.textContent=friendly(x)}}
 
 /* ---------- theme ---------- */
-/* v91: AEKSION is always navy */
-function applyTheme(){document.documentElement.setAttribute('data-theme','dark')}
+/* v94: look is Navy (default), White (Porcelain) or follow the phone. Stored under its own key so old light/dark choices don't carry over */
+function lookNow(){try{var v=localStorage.getItem('aek-look');return v==='white'||v==='phone'?v:'navy'}catch(e){return 'navy'}}
+function applyTheme(){var l=lookNow(),w=l==='white'||(l==='phone'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.setAttribute('data-theme',w?'light':'dark');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',w?'#F4F5F8':'#040B18')}
+try{if(window.matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(lookNow()==='phone'){applyTheme()}})}catch(e){}
 var TEXTS={normal:1,large:1.12,larger:1.25};
 function textNow(){try{return localStorage.getItem('fcc-text')||'normal'}catch(e){return 'normal'}}
 function applyText(){var z=TEXTS[textNow()]||1;var r=document.documentElement;r.style.zoom=z===1?'':String(z);if(z===1)r.removeAttribute('data-text');else r.setAttribute('data-text',textNow())}
@@ -1442,7 +1510,7 @@ function vSettings(){
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
   h+='<div class="card stackf"><h2>Lock</h2><p class="sm muted">'+(s.pin_hash?'PIN lock is on. The app locks when you leave it for a minute.':'Add a PIN so nobody can open the app on your phone.')+'</p><div class="actions"><button class="btn" data-act="pin-set">'+(s.pin_hash?'Change PIN':'Set PIN')+'</button>'+(s.pin_hash?'<button class="btn" data-act="pin-off">Remove PIN</button>':'')+'</div>'+(s.pin_hash?lockSeg():'')+'</div>';
   h+='<div class="card stackf"><h2>Secret word</h2><p class="sm muted">'+(recMeta().rec_hash?'A secret word is set. It is asked for if you ever reset your password.':'Set a secret word. It is asked for if you ever reset your password, so someone with only your email cannot get in.')+'</p><div class="actions"><button class="btn" data-act="sw-open">'+(recMeta().rec_hash?'Change secret word':'Set secret word')+'</button></div></div>';
-  h+='<div class="card stackf"><h2>Display</h2><p class="sm muted" style="margin:0 0 6px">Text size (this device)</p><div class="seg" role="group" aria-label="Text size">'+[['normal','Normal'],['large','Large'],['larger','Largest']].map(function(t){return '<button data-act="textsize" data-v="'+t[0]+'" aria-pressed="'+(textNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Amounts in cards and boxes (this device). Lists, forms, receipts and statements always show fils.</p><div class="seg" role="group" aria-label="Big numbers">'+[['0','Show fils'],['1','Hide fils']].map(function(t){return '<button data-act="bigfils" data-v="'+t[0]+'" aria-pressed="'+((wholeBig()?'1':'0')===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
+  h+='<div class="card stackf"><h2>Display</h2><p class="sm muted" style="margin:0 0 6px">Look (this device)</p><div class="seg" role="group" aria-label="Look">'+[['navy','Navy'],['white','White'],['phone','Same as phone']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(lookNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Text size (this device)</p><div class="seg" role="group" aria-label="Text size">'+[['normal','Normal'],['large','Large'],['larger','Largest']].map(function(t){return '<button data-act="textsize" data-v="'+t[0]+'" aria-pressed="'+(textNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Amounts in cards and boxes (this device). Lists, forms, receipts and statements always show fils.</p><div class="seg" role="group" aria-label="Big numbers">'+[['0','Show fils'],['1','Hide fils']].map(function(t){return '<button data-act="bigfils" data-v="'+t[0]+'" aria-pressed="'+((wholeBig()?'1':'0')===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   h+=backupCard();
   h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
     '<div class="actions"><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
@@ -2650,7 +2718,7 @@ var ACT={
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
   bigfils:function(t){lsSet('fcc_whole',t.dataset.v);render()},
   textsize:function(t){try{localStorage.setItem('fcc-text',t.dataset.v)}catch(e){}applyText();render()},
-  theme:function(t){try{localStorage.setItem('fcc-theme',t.dataset.v)}catch(e){}applyTheme();render()},
+  theme:function(t){try{localStorage.setItem('aek-look',t.dataset.v)}catch(e){}applyTheme();render()},
   'pin-set':function(){openPin()},'sw-open':function(){openSecret()},'sw-save':function(){saveSecret()},'pin-save':function(){savePin()},
   'pin-off':async function(){try{await saveSettings({pin_salt:null,pin_hash:null});S.offKey=null;saveSnap(true);render();toast('PIN removed')}catch(e){toast(friendly(e))}},
   'pin-signout':function(){signOut()},signout:function(){signOut()},
