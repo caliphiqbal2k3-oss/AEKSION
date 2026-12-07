@@ -1,8 +1,6 @@
+/* Built by tools/design/build_gold_vault.py from gold-vault-navy.css and gold-vault-white.css. Edit those, not this file. */
 /* ---------- v91 Gold Vault: navy, white and gold. Restyles existing screens; no layout of data changes ---------- */
-:root[data-theme][data-theme]{--bg:#040B18;--surface:#0A1A31;--surface2:#0F2442;--ink:#F4F6FA;--muted:#93A3BA;--line:rgba(190,210,235,.10);--accent:#4FD1A1;--accent-soft:rgba(79,209,161,.12);--bad:#FF7A6B;--bad-soft:rgba(255,122,107,.12);
-  --gold:#DDAA42;--gold-hi:#F7E2A3;--gold-lo:#9C6F22;--mint:#4FD1A1;--coral:#FF7A6B;--hair:rgba(190,210,235,.10);--navy:#0A1A31;--navy2:#0F2442;
-  --p1:#5B97F2;--p2:#4FD1A1;--p3:#E3B95A;--p4:#FF7A6B;--p5:#A094EF;--p6:#5FD4E8;--p7:#F2A0C4;--p8:#93A3BA;--p9:#9BD67A;
-  --gv-serif:'Playfair Display',Georgia,serif;--gv-sans:'Inter',system-ui,-apple-system,sans-serif;color-scheme:dark}
+:root[data-theme][data-theme]{--bg:#040B18;--surface:#0A1A31;--surface2:#0F2442;--ink:#F4F6FA;--muted:#93A3BA;--line:rgba(190,210,235,.10);--accent:#4FD1A1;--accent-soft:rgba(79,209,161,.12);--bad:#FF7A6B;--bad-soft:rgba(255,122,107,.12);--gold:#DDAA42;--gold-hi:#F7E2A3;--gold-lo:#9C6F22;--mint:#4FD1A1;--coral:#FF7A6B;--hair:rgba(190,210,235,.10);--navy:#0A1A31;--navy2:#0F2442;--p1:#5B97F2;--p2:#4FD1A1;--p3:#E3B95A;--p4:#FF7A6B;--p5:#A094EF;--p6:#5FD4E8;--p7:#F2A0C4;--p8:#93A3BA;--p9:#9BD67A;--gv-serif:'Playfair Display',Georgia,serif;--gv-sans:'Inter',system-ui,-apple-system,sans-serif;color-scheme:dark}
 html[data-theme] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221,170,66,.12),transparent 60%),radial-gradient(90% 30% at 100% 25%,rgba(60,110,190,.09),transparent 70%),#040B18;background-attachment:fixed;color:var(--ink);font-family:var(--gv-sans);-webkit-font-smoothing:antialiased}
 html[data-theme] body.gv .num,html[data-theme] body.gv .amt,html[data-theme] body.gv .hero-num,html[data-theme] body.gv .al-num{font-variant-numeric:tabular-nums}
 
@@ -30,7 +28,7 @@ html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash:
 @media (prefers-reduced-motion:reduce){html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero::after{animation:none;display:none}}
 
 /* 1. Monthly allowance: navy metal with a gold bevel */
-html[data-theme] body.gv .card.allow{padding:22px 22px 18px;color:var(--ink);background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(155deg,#12284A 0%,#0A1830 48%,#071224 100%);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 30px 50px -24px rgba(0,0,0,.85),0 10px 20px -10px rgba(0,0,0,.6)}
+html[data-theme] body.gv .card.allow{padding:22px 22px 18px;color:var(--ink)}
 html[data-theme] body.gv .card.allow::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:linear-gradient(140deg,var(--gold-hi),var(--gold) 22%,rgba(221,170,66,.25) 55%,var(--gold-lo) 80%,var(--gold) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 html[data-theme] body.gv .al-lab{color:var(--muted);font-size:13px;font-weight:500}
 html[data-theme] body.gv .al-lab b{color:var(--gold)!important;font-weight:600}
@@ -131,7 +129,7 @@ html[data-theme] body.gv .dayhead{color:var(--muted);font-weight:600}
 html[data-theme] body.gv .amt.income{color:var(--mint)}
 
 /* loans */
-html[data-theme] body.gv .lhead .ltile{background:rgba(160,148,239,.14);color:#C9C1FF;border-radius:14px}
+html[data-theme] body.gv .lhead .ltile{border-radius:14px}
 html[data-theme] body.gv .lhead .lbars{opacity:.35}
 html[data-theme] body.gv .kpi.lg b{color:var(--mint)}
 html[data-theme] body.gv .card.gv-lcard .ctitle{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -151,16 +149,16 @@ html[data-theme] body.gv .gv-lcard .bar.thin i{min-width:7px;background:linear-g
 html[data-theme] body.gv .gv-lcard .ptxt{color:var(--muted)}
 html[data-theme] body.gv .gv-out .empty{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;padding:14px;border-radius:18px;background:linear-gradient(90deg,rgba(79,209,161,.08),rgba(79,209,161,0));border:1px solid rgba(79,209,161,.18);color:var(--ink);font-weight:600}
 html[data-theme] body.gv .gv-out .empty .gv-shield{grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mint);background:rgba(79,209,161,.12);box-shadow:0 0 18px rgba(79,209,161,.25)}
-html[data-theme] body.gv .gv-out .empty .btn.softadd{grid-column:2;justify-self:start;padding:0;margin:0;border:0;background:none;color:var(--gold);font-weight:600;box-shadow:none;min-height:0}
+html[data-theme] body.gv .gv-out .empty .btn.softadd{grid-column:2;justify-self:start;margin:0;color:var(--gold);font-weight:600;box-shadow:none;min-height:0}
 html[data-theme] body.gv .gv-amana .notmine,html[data-theme] body.gv .gv-amana .amn-txt{border-radius:14px;color:#BFE9D8;background:rgba(79,209,161,.07);border:1px solid rgba(79,209,161,.16)}
 html[data-theme] body.gv .gv-amana .hrow,html[data-theme] body.gv .gv-amana .prow2{border-radius:18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
 html[data-theme] body.gv .frow .ftile.neg{background:rgba(221,170,66,.12)!important;color:var(--gold-hi)!important}
 
 /* investments: worth today in gold metal, holdings, split cards */
-html[data-theme] body.gv .hero.invhero{padding:22px;color:#241603;background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),linear-gradient(125deg,#F8E3A6 0%,#E3B95A 26%,#C9963B 48%,#E9C778 68%,#B98631 100%);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 30px 50px -22px rgba(0,0,0,.85)}
+html[data-theme] body.gv .hero.invhero{padding:22px;color:#241603;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 30px 50px -22px rgba(0,0,0,.85)}
 html[data-theme] body.gv .hero.invhero .eyebrow{color:rgba(36,22,3,.75)!important;text-transform:none;letter-spacing:0;font-weight:600}
 html[data-theme] body.gv .hero.invhero .hero-num{color:#1E1202;font-weight:700}
-html[data-theme] body.gv .hero.invhero svg{opacity:.55}
+
 html[data-theme] body.gv .hrow .av{box-shadow:0 0 0 2px #0A1A31,0 0 0 3px rgba(221,170,66,.55),0 6px 14px rgba(0,0,0,.45);background-image:radial-gradient(circle at 32% 26%,rgba(255,255,255,.25),transparent 50%)!important}
 html[data-theme] body.gv .gv-split .ctitle h3{display:flex;align-items:center;gap:12px}
 html[data-theme] body.gv .gv-gold .gv-tile{color:var(--gold-hi);background:rgba(221,170,66,.12);box-shadow:0 0 0 1px rgba(221,170,66,.28) inset}
@@ -195,7 +193,7 @@ html[data-theme] body.gv .sheet .field.gv-amt::after{content:'';display:block;wi
 html[data-theme] body.gv .sheet .lbl,html[data-theme] body.gv .sheet .field>label{color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
 html[data-theme] body.gv .sheet .chip.quick{border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--hair);color:var(--ink)}
 html[data-theme] body.gv .sheet .gv-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-html[data-theme] body.gv .sheet .chip.gv-cat{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px 10px;height:auto;min-height:0;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);font-size:11.5px;font-weight:600;color:#C9D3E2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html[data-theme] body.gv .sheet .chip.gv-cat{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px 10px;height:auto;min-height:0;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);font-weight:600;color:#C9D3E2;overflow:hidden;max-width:100%}
 html[data-theme] body.gv .sheet .chip.gv-cat .gv-ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--gold-hi);background:rgba(221,170,66,.10)}
 html[data-theme] body.gv .sheet .chip.gv-cat[aria-pressed=true]{border-color:rgba(221,170,66,.7);background:rgba(221,170,66,.08);box-shadow:0 0 0 3px rgba(221,170,66,.12);color:var(--gold-hi)}
 html[data-theme] body.gv .sheet input:not(.bigamt),html[data-theme] body.gv .sheet select,html[data-theme] body.gv .sheet textarea{background:rgba(255,255,255,.03);border:1px solid var(--hair);border-radius:14px;color:var(--ink)}
@@ -212,7 +210,7 @@ html[data-theme] body.gv .note b{color:var(--gold-hi)}
 html[data-theme] body.gv .note.info{background:linear-gradient(90deg,rgba(79,209,161,.10),rgba(79,209,161,.02));border-color:rgba(79,209,161,.28)}
 html[data-theme] body.gv .sheet h2,html[data-theme] body.gv .sheet h3{font-family:var(--gv-serif)!important;font-weight:500;color:var(--ink)}
 html[data-theme] body.gv .sheet p,html[data-theme] body.gv .sheet .sm{color:var(--muted)}
-html[data-theme] body.gv .sheet .card,html[data-theme] body.gv .sheet fieldset,html[data-theme] body.gv .sheet .box{background:rgba(255,255,255,.025);border:1px solid var(--hair);border-radius:18px}
+html[data-theme] body.gv .sheet .card,html[data-theme] body.gv .sheet fieldset,html[data-theme] body.gv .sheet .box{border:1px solid var(--hair);border-radius:18px}
 html[data-theme] body.gv .btn{border-color:var(--hair);color:var(--ink)}
 html[data-theme] body.gv .btn:not(.primary):not(.afford):not(.stmt):not(.linkbtn){background:rgba(255,255,255,.04)}
 html[data-theme] body.gv .btn.danger,html[data-theme] body.gv .btn.bad{color:var(--coral)}
@@ -223,7 +221,7 @@ html[data-theme] body.gv .scrim{background:rgba(2,6,14,.62);-webkit-backdrop-fil
 /* fixes after first real-screen check */
 :root[data-theme][data-theme]{--v-nw-bg:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(150deg,#3A5FA8 0%,#1D3F86 24%,#0F2559 52%,#0A1A42 74%,#24478C 100%)}
 html[data-theme] body.gv .nwhero,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero){border:0!important;border-radius:26px!important}
-html[data-theme] body.gv .hero.invhero{background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),linear-gradient(125deg,#F8E3A6 0%,#E3B95A 26%,#C9963B 48%,#E9C778 68%,#B98631 100%)!important;border:0!important;border-radius:26px!important}
+html[data-theme] body.gv .hero.invhero{border:0!important;border-radius:26px!important}
 html[data-theme] body.gv .hero.invhero::before{display:none}
 html[data-theme] body.gv .al-lab,html[data-theme] body.gv .al-lab b,html[data-theme] body.gv .kpi span,html[data-theme] body.gv .kpi .kl,html[data-theme] body.gv .three .kpi>span{text-transform:none!important;letter-spacing:0!important;font-size:13px}
 html[data-theme] body.gv .al-lab b{display:block;font-size:13px}
@@ -313,11 +311,11 @@ html[data-theme] body.gv .gv-acct .btn.gv-srow .gv-ri{background:rgba(255,122,10
 html[data-theme] body.gv .gv-scard .actions+.actions{margin-top:0}
 html[data-theme] body.gv .gv-scard .actions+.actions .btn.gv-srow:first-child{border-top:1px solid var(--hair)!important}
 /* v95: vault door photo behind the PIN screen (his own picture). Dark shade so the keypad stays easy to read */
-.lock#lock{background:linear-gradient(180deg,rgba(3,10,22,.55) 0%,rgba(3,10,22,.30) 22%,rgba(3,10,22,.45) 48%,rgba(3,10,22,.82) 66%,rgba(3,10,22,.92) 100%),url(vault-bg.jpg) center top/cover no-repeat,#040B18!important}
+
 .lock#lock .lk-wave{display:none}
-.lock#lock .lk-logo{box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 1px rgba(221,170,66,.45)}
+
 .lock#lock h1,.lock#lock .lk-sub{text-shadow:0 2px 12px rgba(0,0,0,.8)}
-.lock#lock .pad button:not(.ok){background:rgba(8,20,40,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
 /* v95b: keypad stands out in front of the vault */
 .lock#lock{background:linear-gradient(180deg,rgba(3,10,22,.55) 0%,rgba(3,10,22,.32) 20%,rgba(3,10,22,.55) 40%,rgba(3,10,22,.78) 58%,rgba(3,10,22,.9) 100%),url(vault-bg.jpg) center top/cover no-repeat,#040B18!important}
 .lock#lock h1{font-weight:600!important;font-size:clamp(30px,8.4vw,36px)!important;color:#FFF6DD!important;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.85)!important}
@@ -340,8 +338,7 @@ html[data-theme] body.gv .sheet .hero .eyebrow{color:#C3D2F0!important;-webkit-t
 html[data-theme] body.gv .btn.gv-paysbtn{width:100%;margin:10px 0}
 
 /* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
-:root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;
-  --p1:#3F7FE0;--p2:#13996B;--p3:#C9962F;--p4:#D9503F;--p5:#7E6FD8;--p6:#1BA5BE;--p7:#D2709C;--p8:#7A889C;--p9:#5FA33A;color-scheme:light}
+:root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;--p1:#3F7FE0;--p2:#13996B;--p3:#C9962F;--p4:#D9503F;--p5:#7E6FD8;--p6:#1BA5BE;--p7:#D2709C;--p8:#7A889C;--p9:#5FA33A;color-scheme:light}
 html[data-theme=light] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221,170,66,.16),transparent 60%),radial-gradient(90% 30% at 100% 25%,rgba(74,136,236,.06),transparent 70%),#F4F5F8;background-attachment:fixed;color:#0C1C34}
 html[data-theme=light][data-theme] body.gv .pagehead.fixhead{background:#F4F5F8;box-shadow:0 0 0 100vmax #F4F5F8;border-bottom-color:rgba(12,28,52,.08)}
 html[data-theme=light][data-theme] body.gv .pagehead .icon-btn{background:#FFFFFF;border-color:rgba(12,28,52,.09);color:#5E6E86;box-shadow:0 2px 8px rgba(12,28,52,.06)}
@@ -354,8 +351,8 @@ html[data-theme=light][data-theme] body.gv .btn.afford,html[data-theme=light][da
 html[data-theme=light][data-theme] body.gv .btn.afford{border-color:rgba(184,134,47,.3)}
 html[data-theme=light][data-theme] body.gv .btn:not(.primary):not(.afford):not(.stmt):not(.linkbtn){background:#FFFFFF;border-color:rgba(12,28,52,.12);color:#0C1C34}
 html[data-theme=light][data-theme] body.gv .seg{background:#ECEFF4;border-color:transparent}
-html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true]{background:#FFFFFF;color:#0C1C34;box-shadow:0 1px 3px rgba(12,28,52,.14)}
-html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true] .si2{color:#B8862F}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true]{background:#FFFFFF}
+
 html[data-theme=light][data-theme] body.gv .note{background:linear-gradient(90deg,rgba(221,170,66,.14),rgba(221,170,66,.04));border-color:rgba(184,134,47,.3);color:#0C1C34}
 html[data-theme=light][data-theme] body.gv .note b{color:#7A5414}
 html[data-theme=light][data-theme] body.gv .bar,html[data-theme=light][data-theme] body.gv .al-bar{background:#E9ECF2}

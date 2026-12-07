@@ -1,0 +1,77 @@
+
+/* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
+:root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;
+  --p1:#3F7FE0;--p2:#13996B;--p3:#C9962F;--p4:#D9503F;--p5:#7E6FD8;--p6:#1BA5BE;--p7:#D2709C;--p8:#7A889C;--p9:#5FA33A;color-scheme:light}
+html[data-theme=light] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221,170,66,.16),transparent 60%),radial-gradient(90% 30% at 100% 25%,rgba(74,136,236,.06),transparent 70%),#F4F5F8;background-attachment:fixed;color:#0C1C34}
+.L .pagehead.fixhead{background:#F4F5F8;box-shadow:0 0 0 100vmax #F4F5F8;border-bottom-color:rgba(12,28,52,.08)}
+.L .pagehead .icon-btn{background:#FFFFFF;border-color:rgba(12,28,52,.09);color:#5E6E86;box-shadow:0 2px 8px rgba(12,28,52,.06)}
+.L .pagehead .avabtn{box-shadow:0 0 0 2px #F4F5F8,0 0 0 3.5px rgba(184,134,47,.6),0 0 16px rgba(184,134,47,.2)}
+.L .hm-name b{color:#0C1C34}
+/* plain cards: white on porcelain with a soft shadow */
+.L .card{background:#FFFFFF;border:1px solid rgba(12,28,52,.06);box-shadow:0 1px 2px rgba(12,28,52,.04),0 14px 34px -18px rgba(12,28,52,.18)}
+.L .three .kpi,.L .kpi{background:#FFFFFF;border-color:rgba(12,28,52,.06);box-shadow:0 10px 24px -18px rgba(12,28,52,.25)}
+.L .btn.afford,.L .btn.stmt,.L .mnav,.L .mtag,.L input[type=search]#q{background:#FFFFFF;border-color:rgba(12,28,52,.10);color:#0C1C34;box-shadow:0 8px 20px -16px rgba(12,28,52,.3)}
+.L .btn.afford{border-color:rgba(184,134,47,.3)}
+.L .btn:not(.primary):not(.afford):not(.stmt):not(.linkbtn){background:#FFFFFF;border-color:rgba(12,28,52,.12);color:#0C1C34}
+.L .seg{background:#ECEFF4;border-color:transparent}
+.L .seg button[aria-pressed=true]{background:#FFFFFF;color:#0C1C34;box-shadow:0 1px 3px rgba(12,28,52,.14)}
+.L .seg button[aria-pressed=true] .si2{color:#B8862F}
+.L .note{background:linear-gradient(90deg,rgba(221,170,66,.14),rgba(221,170,66,.04));border-color:rgba(184,134,47,.3);color:#0C1C34}
+.L .note b{color:#7A5414}
+.L .bar,.L .al-bar{background:#E9ECF2}
+.L .gv-next .fcbox{background:#F8F9FB}
+.L .gv-ico{background:rgba(12,28,52,.05)}
+.L .gv-out .empty{color:#0C1C34;background:linear-gradient(90deg,rgba(19,153,107,.08),rgba(19,153,107,0));border-color:rgba(19,153,107,.22)}
+.L .gv-lcard .prow2,.L .gv-amana .hrow{background:#F8F9FB;border-color:rgba(12,28,52,.06)}
+.L .gv-amana .notmine,.L .gv-amana .amn-txt{color:#0F6E4D;background:rgba(19,153,107,.07);border-color:rgba(19,153,107,.18)}
+.L .hrow .av{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3px rgba(184,134,47,.55),0 6px 14px rgba(12,28,52,.25)}
+.L .tabbar{background:rgba(255,255,255,.88);border-top-color:rgba(12,28,52,.08)}
+.L .tabbar button{color:#8A97AA}
+.L .tabbar button[aria-current=page]{color:#8F6418}
+.L .tabbar .plus{box-shadow:0 0 0 6px #F4F5F8,0 0 0 7px rgba(184,134,47,.35),0 10px 24px rgba(184,134,47,.4),inset 0 1px 0 rgba(255,248,210,.8)}
+/* the metal cards keep their own colours on the white page */
+.L .card.allow,.L .nwhero,.L #app[data-view=wealth] section.hero:not(.invhero){--ink:#F4F6FA;--muted:#A7B5CA;--hair:rgba(190,210,235,.12);--gold:#DDAA42;--gold-hi:#F7E2A3;--gold-lo:#9C6F22;--mint:#4FD1A1;--coral:#FF7A6B;color:#F4F6FA}
+.L .card.allow,.L .hero.cash,.L .nwhero,.L #app[data-view=wealth] section.hero,.L .hero.invhero{box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 26px 44px -22px rgba(12,28,52,.55),0 8px 16px -10px rgba(12,28,52,.35)!important}
+.L .card.allow .al-bar{background:rgba(255,255,255,.08)}
+.L .card.allow .al-sub b,.L .card.allow .al-sub small{color:inherit}
+.L .card.allow .al-sub small{color:#A7B5CA}
+/* forms in white */
+.L .scrim{background:rgba(12,28,52,.28)}
+.L .sheet{background:radial-gradient(120% 50% at 50% 0%,rgba(221,170,66,.10),transparent 60%),#FFFFFF;color:#0C1C34;box-shadow:0 -1px 0 rgba(184,134,47,.45),0 -30px 60px -20px rgba(12,28,52,.35)}
+.L .sheet p,.L .sheet .sm{color:#5E6E86}
+.L .sheet .gv-lab,.L .sheet h3.gv-lab{color:#33435C!important}
+.L .sheet input:not(.bigamt),.L .sheet select,.L .sheet textarea{background:#F6F7F9;border-color:rgba(12,28,52,.12);color:#0C1C34}
+.L .sheet .field.gv-amt input.bigamt{color:#0C1C34}
+.L .sheet .chip.quick{background:#FFFFFF;border-color:rgba(184,134,47,.3);color:#0C1C34}
+.L .sheet .chip.gv-cat{background:#FFFFFF;border-color:rgba(12,28,52,.08);color:#33435C}
+.L .sheet .chip.gv-cat .gv-ci{color:#8F6418;background:rgba(221,170,66,.12)}
+.L .sheet .chip.gv-cat[aria-pressed=true]{color:#7A5414;background:rgba(221,170,66,.10)}
+.L .sheet .gv-note{color:#33435C;background:#FAF8F3;border-color:rgba(184,134,47,.25)}
+.L .sheet .btn.linkbtn[data-act=show-note],.L .sheet .btn.linkbtn[data-act=fm-setup]{background:#FFFFFF;border-color:rgba(12,28,52,.10)}
+.L .sheet .card,.L .sheet fieldset,.L .sheet .box{background:linear-gradient(180deg,rgba(221,170,66,.06),rgba(221,170,66,0) 60%),#FFFFFF;border-color:rgba(184,134,47,.25)}
+.L .sheet .savebar{background:linear-gradient(180deg,rgba(255,255,255,0),#FFFFFF 35%);border-top-color:rgba(12,28,52,.08)}
+.L .sheet .savebar .btn:not(.primary){background:#FFFFFF;border-color:rgba(12,28,52,.12);color:#33435C}
+.L .sheet .av.gv-logo0{background:rgba(221,170,66,.08)!important}
+.L .sheet .seg button[aria-pressed=true]{color:#241603}
+.L .hero.cash .hero-num,.L .hero.cash .hero-num *,.L .hero.cash .hero-sub b,.L .hero.cash .hero-sub b *{color:#1E1202!important;-webkit-text-fill-color:#1E1202!important;background:none!important}
+.L .hero.cash .eyebrow,.L .hero.cash .eyebrow *,.L .hero.cash .hero-sub small{color:rgba(36,22,3,.72)!important;-webkit-text-fill-color:rgba(36,22,3,.72)!important}
+.L .pagehead .avabtn:not(.hasphoto){color:#2A1B05!important;background:conic-gradient(from 200deg,#F7E2A3,#DDAA42,#9C6F22,#DDAA42,#F7E2A3)!important;border:0!important}
+.L .gv-out .empty,.L .gv-out .empty span{color:#0C1C34!important;opacity:1!important}
+.L .gv-out .empty .btn.softadd{color:#8F6418!important}
+.L .sheet .seg button[aria-pressed=true],.L #sheet .seg button[aria-pressed=true]{color:#241603!important;background:linear-gradient(180deg,#F3D58A,#D9A640 55%,#B98428)!important;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 16px -6px rgba(184,134,47,.55)!important}
+.L #sheet .seg button[aria-pressed=false]{color:#5E6E86!important}
+.L #sheet .seg button[aria-pressed=false] .si2,.L #sheet .seg button[aria-pressed=false] .gv-si{color:#8A97AA!important}
+.L #sheet .btn.primary,.L #sheet .savebar .btn.primary{color:#241603!important;border:0!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 12px 26px -12px rgba(184,134,47,.6)!important}
+.L #app .btn.primary{color:#241603!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;border:0!important}
+/* v95 white: visible empty part of bars, neutral tabs, gold outline buttons */
+.L .bar,.L .bar.thin,.L .gv-lcard .bar.thin,.L .gv-split .brow .bar{background:#DCE1E8!important}
+.L .seg button[aria-pressed=true]{color:#0C1C34!important;box-shadow:0 1px 3px rgba(12,28,52,.14)!important}
+.L .seg button[aria-pressed=true] .si2{color:#B8862F!important}
+.L .seg button:not([aria-pressed=true]) .si2{color:#8A97AA!important}
+.L .btn.softadd{background:#FFFBF2!important;border:1px solid rgba(184,134,47,.45)!important;color:#8F6418!important}
+.L .card svg path[style*="fill:var(--accent-soft)"]{fill:rgba(184,134,47,.12)!important}
+.L .lhead .ltile{background:rgba(221,170,66,.14)!important;color:#8F6418!important}
+.L .gv-pav{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px rgba(184,134,47,.6)}
+.L .gv-pv{color:#8F6418;border-color:rgba(184,134,47,.4)}
+.L .gv-scard .gv-tile,.L .btn.gv-srow .gv-ri{color:#8F6418;background:rgba(221,170,66,.14)}
+.L #app[data-view=settings]>.actions .btn.gv-srow{background:#FFFFFF!important;border-color:rgba(12,28,52,.08)!important}

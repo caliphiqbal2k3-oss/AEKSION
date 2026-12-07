@@ -22,8 +22,8 @@ function loansBody(){
   var t=loanTotals(),lent=openGroups('lent'),bor=openGroups('borrowed'),done=doneGroups();
   var h='<div class="three"><div class="kpi k-inc"><span>Owed to you</span><b>'+plain(t.owed,0)+'</b></div><div class="kpi k-out"><span>You owe</span><b>'+plain(t.owe,0)+'</b></div><div class="kpi k-left"><span>Net</span><b class="'+(t.owed-t.owe<0?'neg':'pos')+'">'+plain(r2(t.owed-t.owe),0)+'</b></div></div>';
   h+='<button class="btn primary" data-act="loan-add">Add a loan</button>';
-  h+='<div class="card"><h2>People who owe you</h2><div class="list">'+(lent.length?lent.map(personRow).join(''):'<p class="muted sm">Nobody owes you money.</p>')+'</div></div>';
-  h+='<div class="card"><h2>People you owe</h2><div class="list">'+(bor.length?bor.map(personRow).join(''):'<p class="muted sm">You do not owe anyone.</p>')+'</div></div>';
+  h+='<div class="card gv-lcard gv-in"><h2>People who owe you</h2><div class="list">'+(lent.length?lent.map(personRow).join(''):'<p class="muted sm">Nobody owes you money.</p>')+'</div></div>';
+  h+='<div class="card gv-lcard gv-out"><h2>People you owe</h2><div class="list">'+(bor.length?bor.map(personRow).join(''):'<p class="muted sm">You do not owe anyone.</p>')+'</div></div>';
   if(done.length)h+='<div class="card"><h2>Finished</h2><div class="list">'+done.map(doneRow).join('')+'</div></div>';
   return h}
 function homeLoans(){if(!S.loansOk)return '';var o=openGroups('lent').concat(openGroups('borrowed')).sort(function(a,b){return a.due.days-b.due.days});if(!o.length)return '';var t=loanTotals();

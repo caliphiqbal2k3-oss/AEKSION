@@ -1,12 +1,5 @@
 /* v25 light mode: green actions, gold plus */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .btn.primary{background:linear-gradient(145deg,#14A97D,#0B7F5E);color:#fff;border:0;box-shadow:0 6px 16px rgba(11,60,50,.25),inset 0 1px 0 rgba(255,255,255,.22)}
-:root:not([data-theme="dark"]) .chip[aria-pressed="true"]{background:#0B7F5E;border-color:#0B7F5E;color:#fff}
-:root:not([data-theme="dark"]) .tabbar button[aria-current="page"]{color:#0E9C73}
-:root:not([data-theme="dark"]) .card:not(.allow) h2 .linkbtn{color:#0E9C73}
-:root:not([data-theme="dark"]) .fundsC .bar i,:root:not([data-theme="dark"]) .fcard .bar i{background:linear-gradient(90deg,#14A97D,#0B7F5E)!important}
-:root:not([data-theme="dark"]) .btn.stmt .si{color:#0E9C73}
-:root:not([data-theme="dark"]) input[type=text]:focus,:root:not([data-theme="dark"]) input[type=number]:focus,:root:not([data-theme="dark"]) input[type=date]:focus,:root:not([data-theme="dark"]) input[type=search]:focus,:root:not([data-theme="dark"]) input[type=email]:focus,:root:not([data-theme="dark"]) input[type=password]:focus,:root:not([data-theme="dark"]) select:focus{outline:2px solid #0E9C73;border-color:#0E9C73}
-}
+
 :root[data-theme="light"] .btn.primary{background:linear-gradient(145deg,#14A97D,#0B7F5E);color:#fff;border:0;box-shadow:0 6px 16px rgba(11,60,50,.25),inset 0 1px 0 rgba(255,255,255,.22)}
 :root[data-theme="light"] .chip[aria-pressed="true"]{background:#0B7F5E;border-color:#0B7F5E;color:#fff}
 :root[data-theme="light"] .tabbar button[aria-current="page"]{color:#0E9C73}

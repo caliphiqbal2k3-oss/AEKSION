@@ -30,15 +30,7 @@
 .hm-ov h2{font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1.1;color:var(--ink)}
 .hm-ov p{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;font-weight:500}
 .lgn .btn.primary.lg-go{background:linear-gradient(135deg,#F3D58B 0%,#DDAA42 55%,#B98719 100%)!important;color:#2A1B05!important;box-shadow:0 8px 20px rgba(185,135,25,.35)!important}
-@media (prefers-color-scheme: dark){
-:root:not([data-theme="light"]) .lg-word,:root:not([data-theme="light"]) .hm-name b{color:#fff}
-:root:not([data-theme="light"]) .lg-tag,:root:not([data-theme="light"]) .hm-name span{color:#FFD36A}
-:root:not([data-theme="light"]) .lgn h1,:root:not([data-theme="light"]) .hm-ov h2{color:#F5F5F8}
-:root:not([data-theme="light"]) .lg-in{background:#0B2038;border-color:#29445E}
-:root:not([data-theme="light"]) .lg-in input{color:#F5F5F8}
-:root:not([data-theme="light"]) .lgn .linkbtn{color:#F5F5F8}
-:root:not([data-theme="light"]) .pagehead.hm .repbtn,:root:not([data-theme="light"]) .pagehead.hm .cogbtn{background:transparent;border-color:transparent;color:#FFD36A}
-}
+
 :root[data-theme="dark"] .lg-word,:root[data-theme="dark"] .hm-name b{color:#fff}
 :root[data-theme="dark"] .lg-tag,:root[data-theme="dark"] .hm-name span{color:#FFD36A}
 :root[data-theme="dark"] .lgn h1,:root[data-theme="dark"] .hm-ov h2{color:#F5F5F8}
@@ -51,7 +43,7 @@
 .lg-art svg{position:absolute;display:block;height:auto}
 .lg-art .tr{top:0;right:0;width:min(58vw,260px)}
 .lg-art .bl{left:0;bottom:0;width:min(100vw,520px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lg-art .navy{display:none}}
+
 :root[data-theme="dark"] .lg-art .navy{display:none}
 /* ---- PIN logo bigger ---- */
 .lk-logo,.lk-logo .logo{width:68px;height:68px;border-radius:23.5%}

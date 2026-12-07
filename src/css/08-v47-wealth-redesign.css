@@ -86,7 +86,7 @@
 .ftile.neg{background:var(--bad-soft);color:var(--bad)}
 .fam{font-weight:700;font-size:16px;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}.fam.pos{color:var(--accent)}.fam.neg{color:var(--bad)}
 .frow .hmain b{font-size:15px;font-weight:600}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ltile{background:#2b2350;color:#B9A0FF}:root:not([data-theme="light"]) .av.avb{background:#1d3358;color:#8DB8FF}:root:not([data-theme="light"]) .btn.softadd,:root:not([data-theme="light"]) .lk .kpi b.pos{color:#4fd6a0}}
+
 :root[data-theme="dark"] .ltile{background:#2b2350;color:#B9A0FF}:root[data-theme="dark"] .av.avb{background:#1d3358;color:#8DB8FF}:root[data-theme="dark"] .btn.softadd,:root[data-theme="dark"] .lk .kpi b.pos{color:#4fd6a0}
 .invhero .grow{position:absolute!important}
 .klab{font-size:10px;letter-spacing:.02em;gap:4px}.klab span{font-size:10px!important}
@@ -126,7 +126,7 @@
 .amn-i{border:0;background:var(--accent-soft);color:var(--accent);width:24px;height:24px;border-radius:50%;font-size:14px;line-height:1;padding:0;margin-left:6px;cursor:pointer;vertical-align:middle;flex:none}
 .amn-txt{margin:6px 0 0}
 .av.ava{background:#FFF1D6;color:#A8650B}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .av.ava{background:#4a3612;color:#F3C46B}}
+
 :root[data-theme="dark"] .av.ava{background:#4a3612;color:#F3C46B}
 .amana-card .two3 .big,.amana-card .big.num{font-size:clamp(17px,5.2vw,24px);white-space:nowrap}
 .kp3.lk .kpi b{font-size:clamp(11px,3.7vw,16px);white-space:nowrap;letter-spacing:-.02em}

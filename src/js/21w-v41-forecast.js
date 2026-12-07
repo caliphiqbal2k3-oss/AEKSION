@@ -24,7 +24,7 @@ function fcSpark(m){var all=m.known.concat(m.usual),mn=Math.min.apply(null,all.m
 function fcCard(){
   var m=fcModel(),hasRec=m.ev.length>0;
   if(!hasRec&&!(m.u>0))return '';
-  var h='<div class="card"><h2>Next 30 days'+(hasRec?'<button class="linkbtn" data-act="fc-open">Every item</button>':'')+'</h2><div class="list">';
+  var h='<div class="card gv-next"><h2>Next 30 days'+(hasRec?'<button class="linkbtn" data-act="fc-open">Every item</button>':'')+'</h2><div class="list">';
   h+='<div class="row"><span class="r-main"><b>Today</b><small>Cash in hand, outside your funds</small></span><span class="amt">'+money(m.start,base(),0)+'</span></div>';
   if(hasRec){var endK=m.known[FC_DAYS].v;h+='<div class="row"><span class="r-main"><b>In 30 days</b><small>Your bills and income only</small></span><span class="amt'+(endK<0?' neg':'')+'">'+money(endK,base(),0)+'</span></div>'}
   if(m.u>0){var endU=m.usual[FC_DAYS].v;h+='<div class="row"><span class="r-main"><b>With your usual spending</b><small>About '+money(m.u,base(),0)+' a day on top</small></span><span class="amt'+(endU<0?' neg':'')+'">'+money(endU,base(),0)+'</span></div>'}

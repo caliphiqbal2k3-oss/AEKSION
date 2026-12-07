@@ -1,6 +1,6 @@
 /* v34: charts in the navy+gold look, clearer focus outlines */
 :root{--chS:#D9B061}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--chS:#BF8A2C}}
+
 :root[data-theme="light"]{--chS:#BF8A2C}
 .chart rect[style*="--p1"]{fill:var(--chS)!important}
 .legend2 i[style*="--p1"]{background:var(--chS)!important}

@@ -3,9 +3,9 @@
 .pagehead h1{font-size:32px}
 .btn{border-radius:14px;font-family:'Manrope',var(--font-body);font-weight:600}
 .btn.primary,:root[data-theme="dark"] .btn.primary{background:linear-gradient(145deg,#FFE08A 0%,#E0A93A 55%,#B8801F 100%);border:0;color:#2A1B05;box-shadow:0 6px 16px rgba(160,110,20,.28),inset 0 1px 0 rgba(255,248,210,.7);font-weight:700}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2A1B05}}
+
 .chip[aria-pressed="true"],:root[data-theme="dark"] .chip[aria-pressed="true"]{background:linear-gradient(145deg,#FFE08A,#E0A93A);border-color:#E0A93A;color:#2A1B05;font-weight:600}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#2A1B05}}
+
 .kpi{border-radius:18px;padding:14px;box-shadow:var(--shadow)}.kpi span{font-family:'Manrope',var(--font-body);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
 .seg{border-radius:14px;padding:4px}.seg button{border-radius:11px;font-weight:600}.seg button[aria-pressed="true"]{box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .sheet{border-radius:26px 26px 0 0}.sheet h2{font-size:26px}

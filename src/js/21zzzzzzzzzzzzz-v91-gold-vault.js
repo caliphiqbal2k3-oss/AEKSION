@@ -86,7 +86,6 @@ function gvRows(root){
     var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);
     d.className='gv-ico';d.style.setProperty('--c',d.style.background||'var(--muted)');d.style.background='';d.innerHTML=gvSvg(k,18)})}
 
-function gvTitle(card,txt){var h=card.querySelector('.ctitle h3,h2,h3');return h&&(h.textContent||'').trim().indexOf(txt)===0}
 
 function gvDecorate(){var app=document.getElementById('app');if(!app)return;var v=S.view;
   document.body.classList.add('gv');
@@ -96,18 +95,8 @@ function gvDecorate(){var app=document.getElementById('app');if(!app)return;var 
   /* cash card: the gold chip and engraving */
   var cash=app.querySelector('.hero.cash');if(cash&&!cash.querySelector('.gv-chip')){var c=document.createElement('span');c.className='gv-chip';c.setAttribute('aria-hidden','true');cash.appendChild(c);var e=document.createElement('span');e.className='gv-engr';e.setAttribute('aria-hidden','true');e.textContent='AEKSION';cash.appendChild(e)}
   var af=app.querySelector('.btn.afford .af-ic');if(af&&!af.dataset.gv){af.dataset.gv='1';af.innerHTML=gvSvg('spark',18)}
-  /* cards by title */
-  app.querySelectorAll('.card').forEach(function(cd){if(cd.dataset.gvc)return;cd.dataset.gvc='1';
-    var h=cd.querySelector('.ctitle h3,h2');if(!h)return;var t=(h.textContent||'').trim();
-    if(t.indexOf('People who owe you')===0)gvLoanCard(cd,'in','arrIn','gv-in');
-    else if(t.indexOf('People you owe')===0)gvLoanCard(cd,'out','arrOut','gv-out');
-    else if(t.indexOf('Held for others')===0)gvLoanCard(cd,'amana','hand','gv-amana');
-    else if(t.indexOf('Where it is held')===0)cd.classList.add('gv-split','gv-gold');
-    else if(t.indexOf('By type')===0)cd.classList.add('gv-split','gv-sapph');
-    else if(t.indexOf('Spending and income')===0)cd.classList.add('gv-spend');
-    else if(t.indexOf('How this month is going')===0)cd.classList.add('gv-pace');
-    else if(t.indexOf('Next 30 days')===0)cd.classList.add('gv-next');
-  });
+  /* cards carry their own labels in the markup (gv-in, gv-out, gv-amana); add the icon tile once */
+  [['gv-in','arrIn'],['gv-out','arrOut'],['gv-amana','hand']].forEach(function(k){app.querySelectorAll('.card.gv-lcard.'+k[0]).forEach(function(cd){gvLoanCard(cd,k[1])})});
   app.querySelectorAll('.card.gv-split .ctitle h3').forEach(function(h){if(h.dataset.gv)return;h.dataset.gv='1';var s=h.querySelector('svg');var cd=h.closest('.card');var w=document.createElement('span');w.className='gv-tile';w.innerHTML=gvSvg(cd.classList.contains('gv-gold')?'bank':'layers',18);if(s)s.remove();h.insertBefore(w,h.firstChild)});
   /* empty "you owe" state becomes the calm debt-free row */
   app.querySelectorAll('.card.gv-out .empty').forEach(function(em){if(em.dataset.gv)return;em.dataset.gv='1';var sv=em.querySelector('svg');if(sv){var sh=document.createElement('span');sh.className='gv-shield';sh.innerHTML=gvSvg('shield',22);sv.replaceWith(sh)}});
@@ -125,7 +114,7 @@ function gvSettings(app){
   app.querySelectorAll('.btn[data-act]').forEach(function(b){if(b.classList.contains('primary')||b.querySelector('.gv-ri')||b.closest('.seg'))return;var k=GV_SET_A[b.dataset.act];if(!k)return;b.classList.add('gv-srow');var i=document.createElement('span');i.className='gv-ri';i.innerHTML=gvSvg(k,18);b.insertBefore(i,b.firstChild);var c=document.createElement('span');c.className='gv-rc';c.textContent='›';b.appendChild(c)});
 }
 
-function gvLoanCard(cd,k,icon,cls){cd.classList.add('gv-lcard',cls);var ct=cd.querySelector('.ctitle');if(!ct||ct.querySelector('.gv-tile'))return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(icon,18);ct.insertBefore(t,ct.firstChild)}
+function gvLoanCard(cd,icon){var ct=cd.querySelector('.ctitle');if(!ct||ct.querySelector('.gv-tile'))return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(icon,18);ct.insertBefore(t,ct.firstChild)}
 
 
 var GV_SUB={'New entry':'Record money you spent, received or moved.','Edit entry':'Change this entry and save.','Add a loan':'Record money you lent to someone or borrowed.','Add investment':'Record a stock, fund, gold, or other investment.','Payments to review':'','Split this payment':''};
