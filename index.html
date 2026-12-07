@@ -1054,6 +1054,55 @@ html[data-theme] body.gv .hero.invhero svg [fill]:not([fill=none]){fill:rgba(90,
 /* v93: older styles squeezed the light layer to 128px tall, so the sweep was almost invisible */
 html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{height:auto!important;top:-40%!important;bottom:-40%!important;width:40%!important;right:auto!important;opacity:1!important;filter:none!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)!important;z-index:2!important;pointer-events:none}
 html[data-theme] body.gv .hero.cash::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)!important}
+/* v95: last green leftovers become gold */
+html[data-theme] body.gv .btn.softadd{background:rgba(221,170,66,.06)!important;border:1px solid rgba(221,170,66,.45)!important;color:var(--gold-hi)!important;font-weight:600;box-shadow:none}
+html[data-theme] body.gv .card svg path[style*="stroke:var(--accent)"],html[data-theme] body.gv .card svg circle[style*="fill:var(--accent)"]{stroke:var(--gold)!important}
+html[data-theme] body.gv .card svg circle[style*="fill:var(--accent)"]{fill:var(--gold)!important;stroke:none!important}
+html[data-theme] body.gv .card svg path[style*="fill:var(--accent-soft)"]{fill:rgba(221,170,66,.12)!important}
+html[data-theme] body.gv .lhead .ltile{background:rgba(221,170,66,.12)!important;color:var(--gold-hi)!important;box-shadow:0 0 0 1px rgba(221,170,66,.28) inset}
+html[data-theme] body.gv .gv-out .empty .btn.softadd{border:0!important;background:none!important;padding:0!important;width:auto}
+/* v95 Settings: profile card, gold section icons, iPhone-style rows */
+html[data-theme] body.gv .gv-prof{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:16px 18px;margin-bottom:14px;cursor:pointer}
+html[data-theme] body.gv .gv-pav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:20px;color:#2A1B05;background:conic-gradient(from 200deg,#F7E2A3,#DDAA42,#9C6F22,#DDAA42,#F7E2A3);box-shadow:0 0 0 2px var(--navy),0 0 0 3.5px rgba(221,170,66,.6)}
+html[data-theme] body.gv .gv-pav img{width:100%;height:100%;object-fit:cover}
+html[data-theme] body.gv .gv-pm b{display:block;font-family:var(--gv-serif);font-weight:500;font-size:20px;color:var(--ink)}
+html[data-theme] body.gv .gv-pm small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] body.gv .gv-pv{font-size:12px;font-weight:600;color:var(--gold-hi);padding:4px 9px;border-radius:99px;border:1px solid rgba(221,170,66,.35)}
+html[data-theme] body.gv .card>h2.gv-sh{display:flex;align-items:center;justify-content:flex-start!important;gap:12px;text-align:left}
+html[data-theme] body.gv .gv-scard .gv-tile{width:36px;height:36px;border-radius:11px;color:var(--gold-hi);background:rgba(221,170,66,.12);box-shadow:0 0 0 1px rgba(221,170,66,.28) inset}
+html[data-theme] body.gv .gv-scard .actions{display:flex;flex-direction:column;gap:0;margin-top:6px}
+html[data-theme] body.gv .gv-scard .actions .btn.primary{margin-top:6px}
+html[data-theme] body.gv .btn.gv-srow{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;padding:0 4px!important;margin:0!important;border:0!important;border-top:1px solid var(--hair)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font-weight:500;text-align:left}
+html[data-theme] body.gv .gv-scard .actions .btn.gv-srow:first-child{border-top:0!important}
+html[data-theme] body.gv .btn.gv-srow .gv-ri{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--gold-hi);background:rgba(221,170,66,.10)}
+html[data-theme] body.gv .btn.gv-srow .gv-rc{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
+html[data-theme] body.gv #app[data-view=settings]>.actions .btn.gv-srow{border:1px solid var(--hair)!important;border-radius:18px!important;padding:0 14px!important;background:var(--navy)!important}
+html[data-theme] body.gv .gv-acct .btn.gv-srow,html[data-theme] body.gv .gv-acct .btn.gv-srow .gv-ri{color:var(--coral)!important}
+html[data-theme] body.gv .gv-acct .btn.gv-srow .gv-ri{background:rgba(255,122,107,.12)}
+html[data-theme] body.gv .gv-scard .actions+.actions{margin-top:0}
+html[data-theme] body.gv .gv-scard .actions+.actions .btn.gv-srow:first-child{border-top:1px solid var(--hair)!important}
+/* v95: vault door photo behind the PIN screen (his own picture). Dark shade so the keypad stays easy to read */
+.lock#lock{background:linear-gradient(180deg,rgba(3,10,22,.55) 0%,rgba(3,10,22,.30) 22%,rgba(3,10,22,.45) 48%,rgba(3,10,22,.82) 66%,rgba(3,10,22,.92) 100%),url(vault-bg.jpg) center top/cover no-repeat,#040B18!important}
+.lock#lock .lk-wave{display:none}
+.lock#lock .lk-logo{box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 1px rgba(221,170,66,.45)}
+.lock#lock h1,.lock#lock .lk-sub{text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.lock#lock .pad button:not(.ok){background:rgba(8,20,40,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* v95b: keypad stands out in front of the vault */
+.lock#lock{background:linear-gradient(180deg,rgba(3,10,22,.55) 0%,rgba(3,10,22,.32) 20%,rgba(3,10,22,.55) 40%,rgba(3,10,22,.78) 58%,rgba(3,10,22,.9) 100%),url(vault-bg.jpg) center top/cover no-repeat,#040B18!important}
+.lock#lock h1{font-weight:600!important;font-size:clamp(30px,8.4vw,36px)!important;color:#FFF6DD!important;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.85)!important}
+.lock#lock .lk-sub{font-weight:600!important;color:#E6ECF5!important;opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.9)!important}
+.lock#lock .pad button:not(.ok){background:radial-gradient(circle at 50% 30%,rgba(22,44,80,.95),rgba(6,16,34,.94) 75%)!important;border:1.5px solid rgba(221,170,66,.7)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#FFFFFF!important;font-weight:600!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.lock#lock .pad button:not(.ok):active{background:radial-gradient(circle at 50% 40%,rgba(221,170,66,.45),rgba(12,28,52,.95) 75%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 22px rgba(221,170,66,.55)!important}
+.lock#lock .pad button svg{stroke:#F7E2A3}
+.lock#lock .pad .ok{box-shadow:0 0 0 1.5px rgba(255,240,200,.65),0 10px 26px rgba(221,170,66,.45)!important}
+.lock#lock .dots i{width:15px!important;height:15px!important;border:2px solid #E8B84F!important;box-shadow:0 0 8px rgba(0,0,0,.8)}
+.lock#lock .dots i.on{background:#F3C95E!important;box-shadow:0 0 10px rgba(232,184,79,.7)}
+.lock#lock .so{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+/* bigger logo badge (smaller step on short screens) */
+.lock#lock .lk-logo,.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{width:94px!important;height:94px!important}
+.lock#lock .lk-logo{border-radius:24px!important;margin-bottom:10px!important;box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 0 1.5px rgba(232,184,79,.65),0 0 26px rgba(221,170,66,.35)!important}
+.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{border-radius:24px!important}
+@media (max-height:700px){.lock#lock .lk-logo,.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{width:70px!important;height:70px!important;border-radius:18px!important}.lock#lock .lk-logo{margin-bottom:4px!important}}
 
 /* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
 :root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;
@@ -1119,6 +1168,18 @@ html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false
 html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false] .si2,html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false] .gv-si{color:#8A97AA!important}
 html[data-theme=light][data-theme] body.gv #sheet .btn.primary,html[data-theme=light][data-theme] body.gv #sheet .savebar .btn.primary{color:#241603!important;border:0!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 12px 26px -12px rgba(184,134,47,.6)!important}
 html[data-theme=light][data-theme] body.gv #app .btn.primary{color:#241603!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;border:0!important}
+/* v95 white: visible empty part of bars, neutral tabs, gold outline buttons */
+html[data-theme=light][data-theme] body.gv .bar,html[data-theme=light][data-theme] body.gv .bar.thin,html[data-theme=light][data-theme] body.gv .gv-lcard .bar.thin,html[data-theme=light][data-theme] body.gv .gv-split .brow .bar{background:#DCE1E8!important}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true]{color:#0C1C34!important;box-shadow:0 1px 3px rgba(12,28,52,.14)!important}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true] .si2{color:#B8862F!important}
+html[data-theme=light][data-theme] body.gv .seg button:not([aria-pressed=true]) .si2{color:#8A97AA!important}
+html[data-theme=light][data-theme] body.gv .btn.softadd{background:#FFFBF2!important;border:1px solid rgba(184,134,47,.45)!important;color:#8F6418!important}
+html[data-theme=light][data-theme] body.gv .card svg path[style*="fill:var(--accent-soft)"]{fill:rgba(184,134,47,.12)!important}
+html[data-theme=light][data-theme] body.gv .lhead .ltile{background:rgba(221,170,66,.14)!important;color:#8F6418!important}
+html[data-theme=light][data-theme] body.gv .gv-pav{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px rgba(184,134,47,.6)}
+html[data-theme=light][data-theme] body.gv .gv-pv{color:#8F6418;border-color:rgba(184,134,47,.4)}
+html[data-theme=light][data-theme] body.gv .gv-scard .gv-tile,html[data-theme=light][data-theme] body.gv .btn.gv-srow .gv-ri{color:#8F6418;background:rgba(221,170,66,.14)}
+html[data-theme=light][data-theme] body.gv #app[data-view=settings]>.actions .btn.gv-srow{background:#FFFFFF!important;border-color:rgba(12,28,52,.08)!important}
 </style>
 </head>
 <body>
@@ -1144,7 +1205,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-07.94';
+var APP_VERSION='2026-12-07.95';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -2223,7 +2284,7 @@ function billsBody(){
   var oth=S.recs.filter(function(r){return !(r.is_subscription&&r.kind==='expense'&&r.active)&&!(r.active&&r.next_date>today())&&!(r.active&&!r.auto_post&&r.next_date<=today())});
   if(oth.length)h+='<div class="card"><h2>Other recurring</h2><div class="list">'+oth.map(recRow).join('')+'</div></div>';
   h+='<button class="btn primary" data-act="rec-add">Add recurring item</button>';return h}
-function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(function(a,b){return a.sort-b.sort});
+function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(catAZ);
   return '<optgroup label="'+(k==='expense'?'Expenses':'Income')+'">'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')+'</optgroup>'}).join('')}
 function openRec(id){var r=id?S.recs.find(function(x){return x.id===id}):null;S.form={recEdit:id||null};var v=r||S.recPre||null;S.recPre=null;
   var rem=[0,1,2,3,7];
@@ -3309,7 +3370,8 @@ function stmtPages(d){
   if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,y+70,'400 26px '+SF,MUTE,'right');
   y+=225;
   tableHead();
-  var items=d.rows.concat(d.ded||[]);
+  /* v95: one list in date order, so a 'paid on my behalf' on 6 Dec sits before a loan on 7 Dec (same day: loans first) */
+  var items=d.rows.map(function(r,i){return {r:r,k:0,i:i}}).concat((d.ded||[]).map(function(r,i){return {r:r,k:1,i:i}})).sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:(a.k-b.k)||(a.i-b.i)}).map(function(o){return o.r});
   items.forEach(function(r,ri){
     x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-130),sub=[];
     if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx)});
@@ -3552,7 +3614,9 @@ Object.assign(BACT,{'oq-sync':function(){if(navigator.onLine===false||S.offline)
 /* v76: "He paid something for me" - records an expense with no cash movement; reduces what he owes you first, any extra becomes a new loan you owe him */
 function payNote(p){var t=p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;return t&&/^Paid on my behalf/.test(t.description||'')?t.description:''}
 function pfmOwed(name){var k=personKey(name);return ppLoans('lent',k).slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)})}
-function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(function(a,b){return a.sort-b.sort});return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
+/* v95: A to Z, each main category followed by its own subcategories */
+function catAZ(a,b){var A=catLabel(a.id).toLowerCase(),B=catLabel(b.id).toLowerCase();return A<B?-1:A>B?1:0}
+function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(catAZ);return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
 function openPfm(name){S.form={pfm:true,pfmName:name||''};var chips='';
   if(!name){var seen={},names=[];['lent','borrowed'].forEach(function(d){personGroups(d).forEach(function(g){if(!seen[g.key]){seen[g.key]=1;names.push(g.name)}})});chips=names.length?'<div class="chiprow">'+names.slice(0,12).map(function(n){return '<button type="button" class="chip" data-act="pfm-pick" data-name="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':''}
   showSheet('<h2>'+(name?esc(name)+' paid something for me':'He paid something for me')+'</h2><p class="sm muted">Use this when someone pays for you and you got no cash. It counts as your spending, your balances do not change, and it first reduces what they owe you. Anything extra becomes money you owe them.</p>'+
@@ -3853,6 +3917,17 @@ var GV_IC={
   laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',
   brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.4-2-.4-1.1.3-2 1.5-2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="8" r="1.2"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/>',
+  db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+  logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  pulse:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
   spark:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/>'
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
@@ -3911,8 +3986,20 @@ function gvDecorate(){var app=document.getElementById('app');if(!app)return;var 
   app.querySelectorAll('.card.gv-split .ctitle h3').forEach(function(h){if(h.dataset.gv)return;h.dataset.gv='1';var s=h.querySelector('svg');var cd=h.closest('.card');var w=document.createElement('span');w.className='gv-tile';w.innerHTML=gvSvg(cd.classList.contains('gv-gold')?'bank':'layers',18);if(s)s.remove();h.insertBefore(w,h.firstChild)});
   /* empty "you owe" state becomes the calm debt-free row */
   app.querySelectorAll('.card.gv-out .empty').forEach(function(em){if(em.dataset.gv)return;em.dataset.gv='1';var sv=em.querySelector('svg');if(sv){var sh=document.createElement('span');sh.className='gv-shield';sh.innerHTML=gvSvg('shield',22);sv.replaceWith(sh)}});
+  if(v==='settings')try{gvSettings(app)}catch(e){}
   gvRows(app);
 }
+
+var GV_SET_T={'Lock':'lock','Secret word':'key','Display':'palette','Backup':'cloud','Your data':'db','Bring in entries':'down','Captured payments':'phone','Reminders':'bell','App':'refresh','Account':'user'};
+var GV_SET_A={'pin-set':'lock','pin-change':'lock','pin-off':'lock','sw-open':'key','export-json':'cloud','cats':'layers','deleted':'trash','gsheet':'grid','export-csv':'down','restore-backup':'undo','zakat':'give','import':'down','statement':'pen','cap-setup':'phone','cap-import2':'down','reminders':'bell','check-update':'refresh','health':'pulse','signout':'logout'};
+function gvSettings(app){
+  if(!app.querySelector('.gv-prof')){var ph=app.querySelector('.pagehead');if(ph){var nm='',em='',url='';try{nm=profName()||''}catch(e){}try{em=profEmail()||''}catch(e){}try{url=avaUrl()||''}catch(e){}
+    var c=document.createElement('button');c.className='card gv-prof';c.setAttribute('data-act','profile');
+    c.innerHTML='<span class="gv-pav">'+(url?'<img src="'+esc(url)+'" alt="">':esc((nm||em||'?').trim().charAt(0).toUpperCase()))+'</span><span class="gv-pm"><b>'+esc(nm||'Your profile')+'</b><small>'+esc(em)+'</small></span><span class="gv-pv">v'+esc(String(APP_VERSION).split('.').pop())+'</span>';ph.after(c)}}
+  app.querySelectorAll('.card>h2').forEach(function(h){if(h.querySelector('.gv-tile'))return;var k=GV_SET_T[(h.textContent||'').trim()];if(!k)return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(k,18);h.insertBefore(t,h.firstChild);h.classList.add('gv-sh');var cd=h.closest('.card');if(cd)cd.classList.add('gv-scard');if(k==='user'&&cd)cd.classList.add('gv-acct')});
+  app.querySelectorAll('.btn[data-act]').forEach(function(b){if(b.classList.contains('primary')||b.querySelector('.gv-ri')||b.closest('.seg'))return;var k=GV_SET_A[b.dataset.act];if(!k)return;b.classList.add('gv-srow');var i=document.createElement('span');i.className='gv-ri';i.innerHTML=gvSvg(k,18);b.insertBefore(i,b.firstChild);var c=document.createElement('span');c.className='gv-rc';c.textContent='›';b.appendChild(c)});
+}
+
 function gvLoanCard(cd,k,icon,cls){cd.classList.add('gv-lcard',cls);var ct=cd.querySelector('.ctitle');if(!ct||ct.querySelector('.gv-tile'))return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(icon,18);ct.insertBefore(t,ct.firstChild)}
 
 

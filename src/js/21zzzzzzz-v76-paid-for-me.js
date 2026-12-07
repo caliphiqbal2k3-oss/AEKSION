@@ -1,7 +1,9 @@
 /* v76: "He paid something for me" - records an expense with no cash movement; reduces what he owes you first, any extra becomes a new loan you owe him */
 function payNote(p){var t=p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;return t&&/^Paid on my behalf/.test(t.description||'')?t.description:''}
 function pfmOwed(name){var k=personKey(name);return ppLoans('lent',k).slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)})}
-function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(function(a,b){return a.sort-b.sort});return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
+/* v95: A to Z, each main category followed by its own subcategories */
+function catAZ(a,b){var A=catLabel(a.id).toLowerCase(),B=catLabel(b.id).toLowerCase();return A<B?-1:A>B?1:0}
+function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(catAZ);return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
 function openPfm(name){S.form={pfm:true,pfmName:name||''};var chips='';
   if(!name){var seen={},names=[];['lent','borrowed'].forEach(function(d){personGroups(d).forEach(function(g){if(!seen[g.key]){seen[g.key]=1;names.push(g.name)}})});chips=names.length?'<div class="chiprow">'+names.slice(0,12).map(function(n){return '<button type="button" class="chip" data-act="pfm-pick" data-name="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>':''}
   showSheet('<h2>'+(name?esc(name)+' paid something for me':'He paid something for me')+'</h2><p class="sm muted">Use this when someone pays for you and you got no cash. It counts as your spending, your balances do not change, and it first reduces what they owe you. Anything extra becomes money you owe them.</p>'+

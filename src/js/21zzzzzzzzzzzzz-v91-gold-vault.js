@@ -42,6 +42,17 @@ var GV_IC={
   laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',
   brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.4-2-.4-1.1.3-2 1.5-2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="8" r="1.2"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/>',
+  db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+  logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  pulse:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
   spark:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/>'
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
@@ -100,8 +111,20 @@ function gvDecorate(){var app=document.getElementById('app');if(!app)return;var 
   app.querySelectorAll('.card.gv-split .ctitle h3').forEach(function(h){if(h.dataset.gv)return;h.dataset.gv='1';var s=h.querySelector('svg');var cd=h.closest('.card');var w=document.createElement('span');w.className='gv-tile';w.innerHTML=gvSvg(cd.classList.contains('gv-gold')?'bank':'layers',18);if(s)s.remove();h.insertBefore(w,h.firstChild)});
   /* empty "you owe" state becomes the calm debt-free row */
   app.querySelectorAll('.card.gv-out .empty').forEach(function(em){if(em.dataset.gv)return;em.dataset.gv='1';var sv=em.querySelector('svg');if(sv){var sh=document.createElement('span');sh.className='gv-shield';sh.innerHTML=gvSvg('shield',22);sv.replaceWith(sh)}});
+  if(v==='settings')try{gvSettings(app)}catch(e){}
   gvRows(app);
 }
+
+var GV_SET_T={'Lock':'lock','Secret word':'key','Display':'palette','Backup':'cloud','Your data':'db','Bring in entries':'down','Captured payments':'phone','Reminders':'bell','App':'refresh','Account':'user'};
+var GV_SET_A={'pin-set':'lock','pin-change':'lock','pin-off':'lock','sw-open':'key','export-json':'cloud','cats':'layers','deleted':'trash','gsheet':'grid','export-csv':'down','restore-backup':'undo','zakat':'give','import':'down','statement':'pen','cap-setup':'phone','cap-import2':'down','reminders':'bell','check-update':'refresh','health':'pulse','signout':'logout'};
+function gvSettings(app){
+  if(!app.querySelector('.gv-prof')){var ph=app.querySelector('.pagehead');if(ph){var nm='',em='',url='';try{nm=profName()||''}catch(e){}try{em=profEmail()||''}catch(e){}try{url=avaUrl()||''}catch(e){}
+    var c=document.createElement('button');c.className='card gv-prof';c.setAttribute('data-act','profile');
+    c.innerHTML='<span class="gv-pav">'+(url?'<img src="'+esc(url)+'" alt="">':esc((nm||em||'?').trim().charAt(0).toUpperCase()))+'</span><span class="gv-pm"><b>'+esc(nm||'Your profile')+'</b><small>'+esc(em)+'</small></span><span class="gv-pv">v'+esc(String(APP_VERSION).split('.').pop())+'</span>';ph.after(c)}}
+  app.querySelectorAll('.card>h2').forEach(function(h){if(h.querySelector('.gv-tile'))return;var k=GV_SET_T[(h.textContent||'').trim()];if(!k)return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(k,18);h.insertBefore(t,h.firstChild);h.classList.add('gv-sh');var cd=h.closest('.card');if(cd)cd.classList.add('gv-scard');if(k==='user'&&cd)cd.classList.add('gv-acct')});
+  app.querySelectorAll('.btn[data-act]').forEach(function(b){if(b.classList.contains('primary')||b.querySelector('.gv-ri')||b.closest('.seg'))return;var k=GV_SET_A[b.dataset.act];if(!k)return;b.classList.add('gv-srow');var i=document.createElement('span');i.className='gv-ri';i.innerHTML=gvSvg(k,18);b.insertBefore(i,b.firstChild);var c=document.createElement('span');c.className='gv-rc';c.textContent='›';b.appendChild(c)});
+}
+
 function gvLoanCard(cd,k,icon,cls){cd.classList.add('gv-lcard',cls);var ct=cd.querySelector('.ctitle');if(!ct||ct.querySelector('.gv-tile'))return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(icon,18);ct.insertBefore(t,ct.firstChild)}
 
 

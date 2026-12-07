@@ -285,6 +285,55 @@ html[data-theme] body.gv .hero.invhero svg [fill]:not([fill=none]){fill:rgba(90,
 /* v93: older styles squeezed the light layer to 128px tall, so the sweep was almost invisible */
 html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{height:auto!important;top:-40%!important;bottom:-40%!important;width:40%!important;right:auto!important;opacity:1!important;filter:none!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)!important;z-index:2!important;pointer-events:none}
 html[data-theme] body.gv .hero.cash::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)!important}
+/* v95: last green leftovers become gold */
+html[data-theme] body.gv .btn.softadd{background:rgba(221,170,66,.06)!important;border:1px solid rgba(221,170,66,.45)!important;color:var(--gold-hi)!important;font-weight:600;box-shadow:none}
+html[data-theme] body.gv .card svg path[style*="stroke:var(--accent)"],html[data-theme] body.gv .card svg circle[style*="fill:var(--accent)"]{stroke:var(--gold)!important}
+html[data-theme] body.gv .card svg circle[style*="fill:var(--accent)"]{fill:var(--gold)!important;stroke:none!important}
+html[data-theme] body.gv .card svg path[style*="fill:var(--accent-soft)"]{fill:rgba(221,170,66,.12)!important}
+html[data-theme] body.gv .lhead .ltile{background:rgba(221,170,66,.12)!important;color:var(--gold-hi)!important;box-shadow:0 0 0 1px rgba(221,170,66,.28) inset}
+html[data-theme] body.gv .gv-out .empty .btn.softadd{border:0!important;background:none!important;padding:0!important;width:auto}
+/* v95 Settings: profile card, gold section icons, iPhone-style rows */
+html[data-theme] body.gv .gv-prof{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:16px 18px;margin-bottom:14px;cursor:pointer}
+html[data-theme] body.gv .gv-pav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:20px;color:#2A1B05;background:conic-gradient(from 200deg,#F7E2A3,#DDAA42,#9C6F22,#DDAA42,#F7E2A3);box-shadow:0 0 0 2px var(--navy),0 0 0 3.5px rgba(221,170,66,.6)}
+html[data-theme] body.gv .gv-pav img{width:100%;height:100%;object-fit:cover}
+html[data-theme] body.gv .gv-pm b{display:block;font-family:var(--gv-serif);font-weight:500;font-size:20px;color:var(--ink)}
+html[data-theme] body.gv .gv-pm small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] body.gv .gv-pv{font-size:12px;font-weight:600;color:var(--gold-hi);padding:4px 9px;border-radius:99px;border:1px solid rgba(221,170,66,.35)}
+html[data-theme] body.gv .card>h2.gv-sh{display:flex;align-items:center;justify-content:flex-start!important;gap:12px;text-align:left}
+html[data-theme] body.gv .gv-scard .gv-tile{width:36px;height:36px;border-radius:11px;color:var(--gold-hi);background:rgba(221,170,66,.12);box-shadow:0 0 0 1px rgba(221,170,66,.28) inset}
+html[data-theme] body.gv .gv-scard .actions{display:flex;flex-direction:column;gap:0;margin-top:6px}
+html[data-theme] body.gv .gv-scard .actions .btn.primary{margin-top:6px}
+html[data-theme] body.gv .btn.gv-srow{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;padding:0 4px!important;margin:0!important;border:0!important;border-top:1px solid var(--hair)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font-weight:500;text-align:left}
+html[data-theme] body.gv .gv-scard .actions .btn.gv-srow:first-child{border-top:0!important}
+html[data-theme] body.gv .btn.gv-srow .gv-ri{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--gold-hi);background:rgba(221,170,66,.10)}
+html[data-theme] body.gv .btn.gv-srow .gv-rc{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
+html[data-theme] body.gv #app[data-view=settings]>.actions .btn.gv-srow{border:1px solid var(--hair)!important;border-radius:18px!important;padding:0 14px!important;background:var(--navy)!important}
+html[data-theme] body.gv .gv-acct .btn.gv-srow,html[data-theme] body.gv .gv-acct .btn.gv-srow .gv-ri{color:var(--coral)!important}
+html[data-theme] body.gv .gv-acct .btn.gv-srow .gv-ri{background:rgba(255,122,107,.12)}
+html[data-theme] body.gv .gv-scard .actions+.actions{margin-top:0}
+html[data-theme] body.gv .gv-scard .actions+.actions .btn.gv-srow:first-child{border-top:1px solid var(--hair)!important}
+/* v95: vault door photo behind the PIN screen (his own picture). Dark shade so the keypad stays easy to read */
+.lock#lock{background:linear-gradient(180deg,rgba(3,10,22,.55) 0%,rgba(3,10,22,.30) 22%,rgba(3,10,22,.45) 48%,rgba(3,10,22,.82) 66%,rgba(3,10,22,.92) 100%),url(vault-bg.jpg) center top/cover no-repeat,#040B18!important}
+.lock#lock .lk-wave{display:none}
+.lock#lock .lk-logo{box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 1px rgba(221,170,66,.45)}
+.lock#lock h1,.lock#lock .lk-sub{text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.lock#lock .pad button:not(.ok){background:rgba(8,20,40,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* v95b: keypad stands out in front of the vault */
+.lock#lock{background:linear-gradient(180deg,rgba(3,10,22,.55) 0%,rgba(3,10,22,.32) 20%,rgba(3,10,22,.55) 40%,rgba(3,10,22,.78) 58%,rgba(3,10,22,.9) 100%),url(vault-bg.jpg) center top/cover no-repeat,#040B18!important}
+.lock#lock h1{font-weight:600!important;font-size:clamp(30px,8.4vw,36px)!important;color:#FFF6DD!important;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.85)!important}
+.lock#lock .lk-sub{font-weight:600!important;color:#E6ECF5!important;opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.9)!important}
+.lock#lock .pad button:not(.ok){background:radial-gradient(circle at 50% 30%,rgba(22,44,80,.95),rgba(6,16,34,.94) 75%)!important;border:1.5px solid rgba(221,170,66,.7)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#FFFFFF!important;font-weight:600!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.lock#lock .pad button:not(.ok):active{background:radial-gradient(circle at 50% 40%,rgba(221,170,66,.45),rgba(12,28,52,.95) 75%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 22px rgba(221,170,66,.55)!important}
+.lock#lock .pad button svg{stroke:#F7E2A3}
+.lock#lock .pad .ok{box-shadow:0 0 0 1.5px rgba(255,240,200,.65),0 10px 26px rgba(221,170,66,.45)!important}
+.lock#lock .dots i{width:15px!important;height:15px!important;border:2px solid #E8B84F!important;box-shadow:0 0 8px rgba(0,0,0,.8)}
+.lock#lock .dots i.on{background:#F3C95E!important;box-shadow:0 0 10px rgba(232,184,79,.7)}
+.lock#lock .so{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+/* bigger logo badge (smaller step on short screens) */
+.lock#lock .lk-logo,.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{width:94px!important;height:94px!important}
+.lock#lock .lk-logo{border-radius:24px!important;margin-bottom:10px!important;box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 0 1.5px rgba(232,184,79,.65),0 0 26px rgba(221,170,66,.35)!important}
+.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{border-radius:24px!important}
+@media (max-height:700px){.lock#lock .lk-logo,.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{width:70px!important;height:70px!important;border-radius:18px!important}.lock#lock .lk-logo{margin-bottom:4px!important}}
 
 /* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
 :root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;
@@ -350,3 +399,15 @@ html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false
 html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false] .si2,html[data-theme=light][data-theme] body.gv #sheet .seg button[aria-pressed=false] .gv-si{color:#8A97AA!important}
 html[data-theme=light][data-theme] body.gv #sheet .btn.primary,html[data-theme=light][data-theme] body.gv #sheet .savebar .btn.primary{color:#241603!important;border:0!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 12px 26px -12px rgba(184,134,47,.6)!important}
 html[data-theme=light][data-theme] body.gv #app .btn.primary{color:#241603!important;background:linear-gradient(180deg,#F8E3A6,#DDAA42 55%,#B8862F)!important;border:0!important}
+/* v95 white: visible empty part of bars, neutral tabs, gold outline buttons */
+html[data-theme=light][data-theme] body.gv .bar,html[data-theme=light][data-theme] body.gv .bar.thin,html[data-theme=light][data-theme] body.gv .gv-lcard .bar.thin,html[data-theme=light][data-theme] body.gv .gv-split .brow .bar{background:#DCE1E8!important}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true]{color:#0C1C34!important;box-shadow:0 1px 3px rgba(12,28,52,.14)!important}
+html[data-theme=light][data-theme] body.gv .seg button[aria-pressed=true] .si2{color:#B8862F!important}
+html[data-theme=light][data-theme] body.gv .seg button:not([aria-pressed=true]) .si2{color:#8A97AA!important}
+html[data-theme=light][data-theme] body.gv .btn.softadd{background:#FFFBF2!important;border:1px solid rgba(184,134,47,.45)!important;color:#8F6418!important}
+html[data-theme=light][data-theme] body.gv .card svg path[style*="fill:var(--accent-soft)"]{fill:rgba(184,134,47,.12)!important}
+html[data-theme=light][data-theme] body.gv .lhead .ltile{background:rgba(221,170,66,.14)!important;color:#8F6418!important}
+html[data-theme=light][data-theme] body.gv .gv-pav{box-shadow:0 0 0 2px #FFFFFF,0 0 0 3.5px rgba(184,134,47,.6)}
+html[data-theme=light][data-theme] body.gv .gv-pv{color:#8F6418;border-color:rgba(184,134,47,.4)}
+html[data-theme=light][data-theme] body.gv .gv-scard .gv-tile,html[data-theme=light][data-theme] body.gv .btn.gv-srow .gv-ri{color:#8F6418;background:rgba(221,170,66,.14)}
+html[data-theme=light][data-theme] body.gv #app[data-view=settings]>.actions .btn.gv-srow{background:#FFFFFF!important;border-color:rgba(12,28,52,.08)!important}

@@ -38,7 +38,7 @@ function billsBody(){
   var oth=S.recs.filter(function(r){return !(r.is_subscription&&r.kind==='expense'&&r.active)&&!(r.active&&r.next_date>today())&&!(r.active&&!r.auto_post&&r.next_date<=today())});
   if(oth.length)h+='<div class="card"><h2>Other recurring</h2><div class="list">'+oth.map(recRow).join('')+'</div></div>';
   h+='<button class="btn primary" data-act="rec-add">Add recurring item</button>';return h}
-function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(function(a,b){return a.sort-b.sort});
+function catOptions(sel){return ['expense','income'].map(function(k){var cs=S.cats.filter(function(c){return c.kind===k&&!c.archived}).sort(catAZ);
   return '<optgroup label="'+(k==='expense'?'Expenses':'Income')+'">'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')+'</optgroup>'}).join('')}
 function openRec(id){var r=id?S.recs.find(function(x){return x.id===id}):null;S.form={recEdit:id||null};var v=r||S.recPre||null;S.recPre=null;
   var rem=[0,1,2,3,7];

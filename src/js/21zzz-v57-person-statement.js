@@ -96,7 +96,8 @@ function stmtPages(d){
   if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,y+70,'400 26px '+SF,MUTE,'right');
   y+=225;
   tableHead();
-  var items=d.rows.concat(d.ded||[]);
+  /* v95: one list in date order, so a 'paid on my behalf' on 6 Dec sits before a loan on 7 Dec (same day: loans first) */
+  var items=d.rows.map(function(r,i){return {r:r,k:0,i:i}}).concat((d.ded||[]).map(function(r,i){return {r:r,k:1,i:i}})).sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:(a.k-b.k)||(a.i-b.i)}).map(function(o){return o.r});
   items.forEach(function(r,ri){
     x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-130),sub=[];
     if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx)});
