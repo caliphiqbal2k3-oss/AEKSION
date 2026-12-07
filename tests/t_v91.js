@@ -6,7 +6,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-07.91','version');
+ok(await E('APP_VERSION')==='2026-12-07.92','version');
 ok(await p.evaluate(()=>document.documentElement.getAttribute('data-theme'))==='dark','always navy');
 await p.evaluate(()=>{try{localStorage.setItem('fcc-theme','light')}catch(e){}});await E('applyTheme()');
 ok(await p.evaluate(()=>document.documentElement.getAttribute('data-theme'))==='dark','stays navy even with an old light setting');
@@ -26,5 +26,8 @@ ok(await p.evaluate(()=>window.__db.transactions.some(t=>t.kind==='income'&&+t.a
 await p.click('[data-act=add]');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>document.querySelectorAll('#sheet .gv-li').length>=3),'form labels have gold icons');
 ok(await p.$('#sheet .gv-sub')!==null,'form has a short line under the title');
+await p.evaluate(()=>{const c=document.querySelector('#sheet [data-act=close]');if(c)c.click()});await p.waitForTimeout(300);await p.click('[data-go=home]');await E("S.settings.allowance={};S.settings.allowance[today().slice(0,7)]=900;render()");await p.waitForTimeout(300);
+ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.card.allow'),'::after').animationIterationCount)==='infinite','light sweep keeps playing');
+ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.card.allow')).backgroundImage.indexOf('18, 40, 74')>=0),'allowance card uses the mockup navy');
 ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
 console.log(fails?'FAILED '+fails:'ALL PASS');await b.close();process.exit(fails?1:0)})();

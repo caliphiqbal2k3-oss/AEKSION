@@ -262,3 +262,23 @@ html[data-theme] body.gv .sheet .av.gv-logo0{background:rgba(221,170,66,.08)!imp
 html[data-theme] body.gv .sheet .btn.linkbtn[data-act=show-note],html[data-theme] body.gv .sheet .btn.linkbtn[data-act=fm-setup]{display:flex;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.025)}
 html[data-theme] body.gv .sheet .btn.linkbtn[data-act=show-note]::after,html[data-theme] body.gv .sheet .btn.linkbtn[data-act=fm-setup]::after{content:'›';margin-left:auto;padding-left:10px;font-size:20px;line-height:1;color:var(--muted)}
 html[data-theme] body.gv .sheet .btn.linkbtn[data-act=fm-setup]{margin-top:8px}
+
+/* v92: allowance card exactly like the mockup; slow light sweep on the three metal cards; readable Worth today */
+html[data-theme] body.gv .card.allow{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(155deg,#12284A 0%,#0A1830 48%,#071224 100%)!important;border:0!important;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 30px 50px -24px rgba(0,0,0,.85),0 10px 20px -10px rgba(0,0,0,.6)!important}
+html[data-theme] body.gv .card.allow::before{display:block!important}
+html[data-theme] body.gv .card.allow>svg,html[data-theme] body.gv .card.allow .sw{display:none!important}
+html[data-theme] body.gv .card.allow .al-chg{border:1px solid rgba(221,170,66,.45)!important;color:var(--gold-hi)!important;background:rgba(221,170,66,.06)!important;font-weight:600;border-radius:999px}
+html[data-theme] body.gv .card.allow .al-chg svg{display:none}
+html[data-theme] body.gv .card.allow .al-ic{color:var(--gold)}
+html[data-theme] body.gv .card.allow .al-msg{color:var(--muted)}
+html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{animation:gvSweepLoop 7.5s cubic-bezier(.35,.1,.25,1) infinite both}
+html[data-theme] body.gv .hero.cash::after{animation-delay:1.2s}
+html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{animation-delay:2.4s}
+@keyframes gvSweepLoop{0%{left:-60%}35%{left:140%}100%{left:140%}}
+@media (prefers-reduced-motion:reduce){html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero::after{animation:none!important;display:none}}
+html[data-theme] body.gv .hero.invhero{background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),linear-gradient(125deg,#E9CC86 0%,#CFA24A 30%,#B5862F 55%,#D2AE62 75%,#A8782A 100%)!important}
+html[data-theme] body.gv .hero.invhero .eyebrow,html[data-theme] body.gv .hero.invhero .eyebrow *{color:rgba(36,22,3,.78)!important;-webkit-text-fill-color:rgba(36,22,3,.78)}
+html[data-theme] body.gv .hero.invhero .hero-num,html[data-theme] body.gv .hero.invhero .hero-num *{color:#1E1202!important;-webkit-text-fill-color:#1E1202!important;background:none!important;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+html[data-theme] body.gv .hero.invhero svg{opacity:1}
+html[data-theme] body.gv .hero.invhero svg path,html[data-theme] body.gv .hero.invhero svg polyline{stroke:#5A3A0C!important}
+html[data-theme] body.gv .hero.invhero svg [fill]:not([fill=none]){fill:rgba(90,58,12,.12)!important}
