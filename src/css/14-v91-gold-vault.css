@@ -255,6 +255,7 @@ html[data-theme] body.gv .sheet .seg button{display:inline-flex;align-items:cent
 html[data-theme] body.gv .sheet .gv-si{display:inline-grid;place-items:center;flex:none}
 html[data-theme] body.gv .sheet .gv-note{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;color:#C9D3E2;background:rgba(255,255,255,.03);border:1px solid rgba(221,170,66,.22);line-height:1.45}
 html[data-theme] body.gv .sheet .gv-ni{flex:none;color:var(--gold);margin-top:1px}
+html[data-theme] body.gv .sheet .gv-nt{flex:1;min-width:0}
 html[data-theme] body.gv .sheet .gv-note[hidden]{display:none}
 html[data-theme] body.gv .sheet .av.gv-logo0{background:rgba(221,170,66,.08)!important;color:var(--gold)!important;border-radius:16px!important;box-shadow:0 0 0 1.5px var(--gold) inset,0 0 18px rgba(221,170,66,.25)}
 html[data-theme] body.gv .sheet .btn.linkbtn[data-act=show-note],html[data-theme] body.gv .sheet .btn.linkbtn[data-act=fm-setup]{display:flex;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.025)}

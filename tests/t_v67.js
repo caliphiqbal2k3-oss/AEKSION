@@ -8,11 +8,12 @@ await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.
 await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+ok(await E("/capture_line[\\s\\S]*raise exception 'bad code/.test(CAP_SQL)"),'wrong code is a real error so the Shortcut keeps payments.txt (v98)');
 ok(await E("CAP_SQL.indexOf('capture_line')>0&&CAP_SQL.indexOf('grant execute on function public.capture_line')>0"),'setup script contains the nightly capture_line function and its permission');
 await E("capShowSetup()");await p.waitForSelector('[data-act=cap-copy-url2]',{timeout:4000}).catch(()=>{});
-ok(!!(await p.$('[data-act=cap-copy-url2]')),'setup sheet has the Copy nightly web address button');
+ok(!!(await p.$('[data-act=cap-copy-url2]')),'setup sheet has the Copy web address button (capture_line)');
 ok(!!(await p.$('.sheet [data-act=cap-copy-sql], [data-act=cap-copy-sql]')),'setup sheet always has Copy setup script (v68)');
-ok((await p.textContent('body')).includes('Nightly upload'),'setup sheet explains the nightly upload steps');
+ok((await p.textContent('body')).includes('Upload Payments')&&(await p.textContent('body')).includes('mobiledata.txt'),'setup sheet matches the real iPhone setup (v98)');
 await p.evaluate(()=>{navigator.clipboard&&(navigator.clipboard.writeText=function(t){window.__clip=t;return Promise.resolve()})});
 await p.click('[data-act=cap-copy-url2]').catch(()=>{});await p.waitForTimeout(300);
 const clip=await p.evaluate(()=>window.__clip||'');
@@ -21,6 +22,6 @@ await E("go('settings')").catch(()=>{});await p.waitForSelector('[data-act=cap-i
 ok(!!(await p.$('[data-act=cap-import2]')),'Settings has Import payments file button at top (v69)');
 ok(await p.evaluate(()=>{var b=document.querySelector('[data-act=cap-import2]');var h=document.querySelector('h1');return !!b&&!!h&&(h.compareDocumentPosition(b)&4)>0&&!document.querySelector('.card h2')||document.querySelector('[data-act=cap-import2]').getBoundingClientRect().top<document.querySelector('.card:not(.gv-prof)').getBoundingClientRect().top}),'button sits above the first Settings card (profile card excluded, v95)');
 await p.setInputFiles('#cap-file2',{name:'payments.txt',mimeType:'text/plain',buffer:Buffer.from('2026-12-03T10:00:00+04:00|12.50|Test shop|Card')}).catch(e=>{});await p.waitForTimeout(500);
-ok(await E("APP_VERSION")==='2026-12-07.97','version is .70');
+ok(await E("APP_VERSION")==='2026-12-08.98','version is .70');
 ok(p.errs.length===0,'no page errors '+p.errs.join(';'));
 await b.close();process.exit(fails?1:0)})();

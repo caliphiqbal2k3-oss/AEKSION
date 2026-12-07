@@ -257,6 +257,7 @@ html[data-theme] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221
 .G .sheet .gv-si{display:inline-grid;place-items:center;flex:none}
 .G .sheet .gv-note{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;color:#C9D3E2;background:rgba(255,255,255,.03);border:1px solid rgba(221,170,66,.22);line-height:1.45}
 .G .sheet .gv-ni{flex:none;color:var(--gold);margin-top:1px}
+.G .sheet .gv-nt{flex:1;min-width:0}
 .G .sheet .gv-note[hidden]{display:none}
 .G .sheet .av.gv-logo0{background:rgba(221,170,66,.08)!important;color:var(--gold)!important;border-radius:16px!important;box-shadow:0 0 0 1.5px var(--gold) inset,0 0 18px rgba(221,170,66,.25)}
 .G .sheet .btn.linkbtn[data-act=show-note],.G .sheet .btn.linkbtn[data-act=fm-setup]{display:flex;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.025)}
