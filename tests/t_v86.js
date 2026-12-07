@@ -8,7 +8,7 @@ await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.
 await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-07.90','version');
+ok(await E('APP_VERSION')==='2026-12-07.91','version');
 await p.evaluate(()=>{const d=window.__db;const uid=d.accounts[0].user_id;d.loans=d.loans||[];
  d.loans.push({id:'l1',user_id:uid,direction:'lent',person:'Awais Ahmad',amount:50,date:'2026-11-30',due_date:null,note:null,created_at:'2026-11-30T00:00:00Z'},{id:'l2',user_id:uid,direction:'lent',person:'Salman',amount:20,date:'2026-12-01',due_date:null,note:null,created_at:'2026-12-01T00:00:00Z'},{id:'l3',user_id:uid,direction:'borrowed',person:'Borrow Only',amount:20,date:'2026-12-01',due_date:null,note:null,created_at:'2026-12-01T00:00:00Z'});
  d.captured_payments.push({id:'m1',user_id:uid,amount:100,merchant:'Carrefour',card:'Main',paid_at:'2026-12-03T09:30:00+04:00',source:'shortcut',ref:'rm1',status:'new',created_at:'2026-12-03T09:31:00Z'})});

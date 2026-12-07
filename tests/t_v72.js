@@ -9,11 +9,14 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.waitForSelector('#loginform');
 await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
-for(const [name,spent,col] of [['ontrack',100,'#FFD36A'],['low',210,'#D97732'],['over',270,'#E85D5D']]){
+for(const [name,spent,col] of [['ontrack',100,'#DDAA42'],['low',210,'#F0A35A'],['over',270,'#FF7A6B']]){
  await p.evaluate(([sp])=>window.__testHooks.ev("S.settings.allowance={'2026-12':250};S.tx=S.tx.filter(function(t){return t.id!=='zz1'});S.tx.push({id:'zz1',date:today(),amount_base:"+sp+",amount:"+sp+",kind:'expense',category_id:null,account_id:(S.accounts[0]||{}).id});render()"),[spent]);
  await p.waitForTimeout(300);
- const r=await p.evaluate(()=>{var c=document.querySelector('.card.allow');var q=s=>getComputedStyle(c.querySelector(s));return {bar:q('.al-bar i').backgroundColor,num:q('.al-num').color,ico:q('.al-ic').color,dec:q('.al-lab b').color,track:q('.al-bar').backgroundColor,border:q('.al-lab').color,w:c.getBoundingClientRect().width,msg:c.querySelector('.al-msg').textContent,pencil:!!c.querySelector('.al-chg svg')}});
- ok(r.bar===rgb(col),scheme+' '+name+' bar '+r.bar);ok(r.num===rgb(col),scheme+' '+name+' number');ok(r.ico===rgb(col),scheme+' '+name+' icon');ok(r.dec===rgb('#FFD36A'),'December gold');ok(r.track===rgb('#2A4560'),'track stays');ok(r.pencil,'pencil icon');
+ const r=await p.evaluate(()=>{var c=document.querySelector('.card.allow');var q=s=>getComputedStyle(c.querySelector(s));return {bar:q('.al-bar i').backgroundImage,num:q('.al-num').color,numImg:q('.al-num').backgroundImage,dec:q('.al-lab b').color,track:q('.al-bar').backgroundColor,w:c.getBoundingClientRect().width,msg:c.querySelector('.al-msg').textContent,pencil:!!c.querySelector('.al-chg svg')}});
+ /* v91 Gold Vault: gold when on track, orange when running low, coral when over */
+ ok(r.bar.indexOf(rgb(col))>=0,scheme+' '+name+' bar '+r.bar);
+ ok(name==='ontrack'?r.numImg.indexOf('gradient')>=0:r.num===rgb(col),scheme+' '+name+' number');
+ ok(r.dec===rgb('#DDAA42'),'December gold '+r.dec);ok(r.track!=='rgba(0, 0, 0, 0)','track shows');ok(r.pencil,'pencil icon');
  console.log('   msg:',r.msg.slice(0,90));
  if(SH){const el=await p.$('.card.allow');await el.screenshot({path:`${SH}/allow-${scheme}-${name}.png`})}}
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),scheme+' no sideways scroll');

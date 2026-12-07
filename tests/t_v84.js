@@ -22,7 +22,7 @@ await p.evaluate(()=>{const d=window.__db;
  d.loan_extras.push({id:'x1',user_id:'user-1',loan_id:'l2',amount:26.5,date:'2026-11-30',note:'bank fee',created_at:'2026-11-30T00:00:00Z'});});
 await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(800);
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-07.90','version');
+ok(await E('APP_VERSION')==='2026-12-07.91','version');
 await p.clock.runFor(5000);ok(posts.length===0,'nothing sent before a link is saved');
 await E("S.view='settings';render()");await p.waitForTimeout(200);await p.click('[data-act=gsheet]');await p.waitForSelector('#gs-url');
 await p.fill('#gs-url','https://example.com/x');await p.click('[data-act=gs-save]');ok(/Web app link/.test(await p.textContent('#gs-err')),'rejects a wrong link');

@@ -15,7 +15,7 @@ await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');aw
 await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 ok((await p.textContent('.pagehead.hm')).includes('THE ART OF MANAGING WEALTH'),W+' '+scheme+' home header has tagline');
-ok((await p.textContent('.hm-ov')).includes('Overview'),'Overview row');
+ok(/Good (morning|afternoon|evening)/.test(await p.textContent('.hm-ov')),'Greeting row (v91 replaces Overview)');
 ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),W+' '+scheme+' home no sideways scroll');
 ok(await p.evaluate(()=>{var h=document.querySelector('.pagehead.hm');return h.scrollWidth<=h.clientWidth+1}),'header fits');
 if(SH)await p.evaluate(()=>window.__testHooks.ev("S.settings.allowance={'2026-12':250};render()"));
