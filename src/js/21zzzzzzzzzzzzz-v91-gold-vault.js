@@ -166,3 +166,11 @@ function gvSheet(){var sh=document.getElementById('sheet');if(!sh)return;
   gvRows(sh)}
 (function(){var obs=null;function hook(){var sh=document.getElementById('sheet');if(!sh||obs)return;obs=new MutationObserver(function(){obs.disconnect();try{gvSheet()}catch(e){}obs.observe(sh,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})});obs.observe(sh,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();setTimeout(hook,500)})();
+
+/* v96: a person's payments on their own screen (paid back and paid on my behalf), newest first */
+function openPersonPays(dir,key){var g=personGroups(dir).find(function(x){return x.key===key});if(!g)return;var am=dir==='amana',ids=g.loans.map(function(l){return l.id});
+  var ps=S.lpay.filter(function(p){return ids.indexOf(p.loan_id)>=0}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:((a.created_at||'')<(b.created_at||'')?1:-1)});
+  var rows=ps.map(function(p){var pn=payNote(p),kind=pn?'Paid on my behalf':(am?'Given back':(dir==='lent'?'Paid back':'You paid back')),note=pn?pn.replace(/^Paid on my behalf:?\s*/,''):'',l=S.loans.find(function(x){return x.id===p.loan_id});
+    return '<button class="row" data-act="loan" data-id="'+esc(p.loan_id)+'"><span class="gv-ico" style="--c:'+(pn?'#E3B95A':'#4FD1A1')+'">'+gvSvg(pn?'gift':'down',18)+'</span><span class="r-main"><b>'+esc(kind)+(note?': '+esc(note):'')+'</b><small>'+esc(fmtDay(p.date))+(l?' · from the '+esc(fmtDay(l.date))+' loan':'')+'</small></span><span class="amt income">−'+money(+p.amount,base())+'</span></button>'}).join('');
+  showSheet('<h2>'+esc(g.name)+'</h2><p class="gv-sub">'+(am?'Everything given back':'Every payment, including what they paid on your behalf')+'</p><div class="card" style="box-shadow:none"><h2>'+(am?'Given back':'Payments')+' <small class="muted" style="font-family:var(--gv-sans);font-size:13px">'+money(g.paid,base())+' in total</small></h2><div class="list">'+(rows||'<p class="muted sm">No payments yet.</p>')+'</div></div><div class="actions"><button class="btn" data-act="person" data-dir="'+dir+'" data-key="'+esc(key)+'">Back</button></div>')}
+Object.assign(BACT,{'person-pays':function(t){openPersonPays(t.dataset.dir,t.dataset.key)}});

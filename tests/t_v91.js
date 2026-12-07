@@ -6,7 +6,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-07.95','version');
+ok(await E('APP_VERSION')==='2026-12-07.96','version');
 ok(await p.evaluate(()=>document.documentElement.getAttribute('data-theme'))==='dark','navy by default');
 await p.evaluate(()=>{try{localStorage.setItem('fcc-theme','light')}catch(e){}});await E('applyTheme()');
 ok(await p.evaluate(()=>document.documentElement.getAttribute('data-theme'))==='dark','an old light setting does not switch it');

@@ -8,12 +8,12 @@ await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();await p.waitForTimeout(400);
 ok(await p.evaluate(()=>document.querySelector('.avabtn')&&document.querySelector('.avabtn').innerText.trim()==='A'),nm+': profile icon shows the first letter of the email');
 await p.screenshot({path:dir+'out/v54-'+nm+'-home.png'});
-await p.click('.avabtn');await p.waitForSelector('#pf-name');
+await p.click('.avabtn');await p.waitForSelector('.gv-prof');await p.click('.gv-prof');await p.waitForSelector('#pf-name');
 ok(await p.evaluate(()=>/a@b\.c/.test(document.getElementById('sheet').innerText)&&/App version/.test(document.getElementById('sheet').innerText)),nm+': profile shows email and details');
 await p.screenshot({path:dir+'out/v54-'+nm+'-profile.png'});
 await p.fill('#pf-name','Test');await p.focus('#pf-name');await p.keyboard.press('Enter');await p.waitForTimeout(400);
-ok(await p.evaluate(()=>document.querySelector('.avabtn').innerText.trim()==='T'),nm+': after saving the name "Test" the icon shows T');
-await p.click('.avabtn');await p.waitForSelector('#pf-name');ok(await p.evaluate(()=>document.getElementById('pf-name').value==='Test'),nm+': the name is remembered');await p.keyboard.press('Escape');
+ok(await p.evaluate(()=>(document.querySelector('.avabtn')||document.querySelector('.gv-pav')).innerText.trim()==='T'),nm+': after saving the name "Test" the icon shows T');
+await p.waitForSelector('.gv-prof');await p.click('.gv-prof');await p.waitForSelector('#pf-name');ok(await p.evaluate(()=>document.getElementById('pf-name').value==='Test'),nm+': the name is remembered');await p.keyboard.press('Escape');
 if(nm==='laptop'){await p.click('.plus');await p.waitForSelector('#f-amount');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>/Expense/.test(document.activeElement.textContent)&&!!document.activeElement.closest('.seg')),'New entry opens with the cursor on Expense');
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(250);ok(await p.evaluate(()=>/Income/.test(document.activeElement.textContent)),'Right goes to Income');

@@ -13,7 +13,7 @@ function render(){
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   $('#app').setAttribute('data-view',S.view);
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
-  if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');var g=document.createElement('button');g.className='icon-btn cogbtn';g.setAttribute('data-go','settings');g.setAttribute('aria-label','Settings');g.innerHTML=ic('cog',20);ph.appendChild(g);var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
+  if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
   a11y();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500)}
 var A11Y={home:'Home',activity:'Activity',plan:'Plan',wealth:'Wealth',settings:'Settings',reports:'Reports',add:'Add an entry',close:'Close'};

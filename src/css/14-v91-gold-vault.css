@@ -334,6 +334,10 @@ html[data-theme] body.gv .gv-scard .actions+.actions .btn.gv-srow:first-child{bo
 .lock#lock .lk-logo{border-radius:24px!important;margin-bottom:10px!important;box-shadow:0 10px 28px rgba(0,0,0,.65),0 0 0 1.5px rgba(232,184,79,.65),0 0 26px rgba(221,170,66,.35)!important}
 .lock#lock .lk-logo img,.lock#lock .lk-logo .logo{border-radius:24px!important}
 @media (max-height:700px){.lock#lock .lk-logo,.lock#lock .lk-logo img,.lock#lock .lk-logo .logo{width:70px!important;height:70px!important;border-radius:18px!important}.lock#lock .lk-logo{margin-bottom:4px!important}}
+/* v96: person summary line readable on the navy box, payments button */
+html[data-theme] body.gv .sheet .hero p{color:rgba(230,238,250,.88)!important;font-size:14px;font-weight:500;-webkit-text-fill-color:currentColor}
+html[data-theme] body.gv .sheet .hero .eyebrow{color:#C3D2F0!important;-webkit-text-fill-color:#C3D2F0}
+html[data-theme] body.gv .btn.gv-paysbtn{width:100%;margin:10px 0}
 
 /* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
 :root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;
