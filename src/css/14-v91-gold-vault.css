@@ -282,3 +282,6 @@ html[data-theme] body.gv .hero.invhero .hero-num,html[data-theme] body.gv .hero.
 html[data-theme] body.gv .hero.invhero svg{opacity:1}
 html[data-theme] body.gv .hero.invhero svg path,html[data-theme] body.gv .hero.invhero svg polyline{stroke:#5A3A0C!important}
 html[data-theme] body.gv .hero.invhero svg [fill]:not([fill=none]){fill:rgba(90,58,12,.12)!important}
+/* v93: older styles squeezed the light layer to 128px tall, so the sweep was almost invisible */
+html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{height:auto!important;top:-40%!important;bottom:-40%!important;width:40%!important;right:auto!important;opacity:1!important;filter:none!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)!important;z-index:2!important;pointer-events:none}
+html[data-theme] body.gv .hero.cash::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)!important}
