@@ -1,9 +1,0 @@
-/* v90: Tags button beside the month bar in Activity */
-.mrow{display:flex;gap:8px;align-items:stretch}
-.mrow>.mnav{flex:1;justify-content:space-between;min-width:0}
-.mtag{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;min-height:44px}
-.mtag svg{width:16px;height:16px}
-@media (max-width:700px){
-.pagehead.fixhead:has(>.mrow){flex-wrap:wrap;row-gap:8px}
-.pagehead.fixhead>.mrow{order:9;flex:1 1 100%}
-}

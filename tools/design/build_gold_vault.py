@@ -1,4 +1,4 @@
-# Builds src/css/14-v91-gold-vault.css from the two readable design files in this folder.
+# Builds src/css/01-gold-vault.css from the two readable design files in this folder.
 #   gold-vault-navy.css  : rules start with ".G "  -> apply in both looks (Navy and White)
 #   gold-vault-white.css : rules start with ".L "  -> White look only
 # Then removes declarations that a later rule with the exact same selector already replaces (same place, not inside a different @media).
@@ -56,5 +56,5 @@ for idx,b in enumerate(bl):
         keep.append(dcl)
     if keep:out.append(b[1]+'{'+';'.join(keep)+'}')
 res='/* Built by tools/design/build_gold_vault.py from gold-vault-navy.css and gold-vault-white.css. Edit those, not this file. */\n'+''.join(out)
-open(os.path.join(root,'src','css','14-v91-gold-vault.css'),'w').write(res)
+open(os.path.join(root,'src','css','01-gold-vault.css'),'w').write(res)
 print('removed',removed,'replaced declarations; size',len(res))

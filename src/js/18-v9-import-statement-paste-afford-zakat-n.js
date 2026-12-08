@@ -1,20 +1,7 @@
 /* ---------- v9: statement paste, afford, zakat numbers, restore ---------- */
 function readFileText(f){return f.text?f.text():new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=no;r.readAsText(f)})}
-function parseCsv(t){t=String(t||'').replace(/^﻿/,'');var rows=[],row=[],cur='',q=false,i,c;
-  for(i=0;i<t.length;i++){c=t[i];
-    if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
-    else if(c==='"')q=true;
-    else if(c===','){row.push(cur);cur=''}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);cur='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}
-    else cur+=c}
-  row.push(cur);if(row.length>1||row[0]!=='')rows.push(row);return rows}
-function isoDate(s){s=String(s||'').trim();var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
-  m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);return ''}
-function expTops(){return S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1})}
 function xCatOpts(kind,sel,extra){var l=S.cats.filter(function(c){return c.kind===kind&&!c.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
   return (extra||'')+'<option value=""'+(!sel?' selected':'')+'>No category</option>'+l.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
-function guessCat(name){var n=String(name).toLowerCase(),b=S.cats.find(function(c){return c.kind==='expense'&&!c.archived&&!c.parent_id&&c.name.toLowerCase()===n});
-  if(!b)b=S.cats.find(function(c){return c.kind==='expense'&&!c.archived&&c.name.toLowerCase()===n});return b?b.id:''}
 function existingKeys(){var m={};liveTx().forEach(function(t){var k=t.date+'|'+r2(t.amount)+'|'+String(t.description||'').toLowerCase()+'|'+t.account_id;m[k]=(m[k]||0)+1});return m}
 function oneAccOpts(sel,baseOnly){return activeAccounts().filter(function(a){return !baseOnly||a.currency===base()}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+' ('+esc(a.currency)+')</option>'}).join('')}
 async function insertChunks(t,rows){var out=[];for(var i=0;i<rows.length;i+=200)out=out.concat(await insertRows(t,rows.slice(i,i+200)));return out}

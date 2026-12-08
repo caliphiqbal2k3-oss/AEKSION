@@ -40,3 +40,14 @@ Cards carry class names in their markup (gv-in, gv-out, gv-amana, gv-split gv-go
 - tools/design/gold-vault-white.css (White only, written with ".L ").
 - Build: python3 tools/design/build_gold_vault.py && node tools/build.js
 - Check nothing moved: node tests/vis.js before (and LOOK=white), change things, run again with another tag, compare the folders in /tmp/vis.
+
+## Removing overruled old styles (done in v100)
+tools/cleanup holds the scripts used on 8 Dec 2026. They work in /tmp/cssclean:
+1. node tools/cleanup/mkcov.js .  (makes index_cov.html with one style block per file)
+2. node tools/cleanup/cov.js <navy|white> <width> /tmp/cssclean/cov_<name>.json  (run for 393, 820, 1280 in both looks)
+3. python3 tools/cleanup/analyze.py, then python3 tools/cleanup/remove.py  (drops rules that matched but never won anywhere; Gold Vault file untouched)
+4. Proof: tools/cleanup/swap.js swaps old and new styles on each of 74 screens and compares every computed property; it must report 0 differences.
+Delete index_cov.html, index_before.html and index_after.html before committing.
+After the clean-up (v100) the app has only two style files:
+- src/css/00-structure.css: layout and parts of every screen (the 14 older files folded together, in their original order, minus 113 overruled rules and 404 overruled lines).
+- src/css/01-gold-vault.css: the look. Built by build_gold_vault.py from gold-vault-navy.css and gold-vault-white.css. Edit those, not this file.
