@@ -352,6 +352,15 @@ html[data-theme] body.gv .sv-card .sv-bar i.neg{background:var(--coral)}
 html[data-theme] body.gv .sv-card .sv-col small{color:var(--muted);font-size:11px}
 html[data-theme] body.gv .sv-card .sv-col b{font-size:12px;color:var(--ink)}
 html[data-theme] body.gv .sv-card .sv-col.cur small,html[data-theme] body.gv .sv-card .sv-col.cur b{color:var(--gold)}
+/* v101 folded setup steps */
+html[data-theme] body.gv .sheet details.gv-fold{border:1px solid rgba(201,162,39,.35);border-radius:14px;margin:12px 0;padding:0 12px;background:rgba(255,255,255,.02)}
+html[data-theme] body.gv .sheet details.gv-fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 26px 12px 0;position:relative;min-height:44px;justify-content:center}
+html[data-theme] body.gv .sheet details.gv-fold>summary::-webkit-details-marker{display:none}
+html[data-theme] body.gv .sheet details.gv-fold>summary span{font-weight:600;color:var(--gold-hi)}
+html[data-theme] body.gv .sheet details.gv-fold>summary small{color:var(--muted);font-size:13px}
+html[data-theme] body.gv .sheet details.gv-fold>summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+html[data-theme] body.gv .sheet details.gv-fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+html[data-theme] body.gv .sheet details.gv-fold[open]{padding-bottom:10px}
 
 /* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
 :root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;--p1:#3F7FE0;--p2:#13996B;--p3:#C9962F;--p4:#D9503F;--p5:#7E6FD8;--p6:#1BA5BE;--p7:#D2709C;--p8:#7A889C;--p9:#5FA33A;color-scheme:light}
@@ -432,3 +441,6 @@ html[data-theme=light][data-theme] body.gv #app[data-view=settings]>.actions .bt
 html[data-theme=light][data-theme] body.gv .sv-card .sv-big{color:#9C6F22}
 html[data-theme=light][data-theme] body.gv .sv-card .sv-bar{background:#F1ECE1}
 html[data-theme=light][data-theme] body.gv .sv-card .sv-col.cur small,html[data-theme=light][data-theme] body.gv .sv-card .sv-col.cur b{color:#9C6F22}
+/* v101 folded setup steps */
+html[data-theme=light][data-theme] body.gv .sheet details.gv-fold{background:#FBF8F2;border-color:#E6D6B0}
+html[data-theme=light][data-theme] body.gv .sheet details.gv-fold>summary span{color:#9C6F22}

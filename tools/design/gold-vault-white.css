@@ -79,3 +79,6 @@ html[data-theme=light] body.gv{background:radial-gradient(120% 40% at 50% -6%,rg
 .L .sv-card .sv-big{color:#9C6F22}
 .L .sv-card .sv-bar{background:#F1ECE1}
 .L .sv-card .sv-col.cur small,.L .sv-card .sv-col.cur b{color:#9C6F22}
+/* v101 folded setup steps */
+.L .sheet details.gv-fold{background:#FBF8F2;border-color:#E6D6B0}
+.L .sheet details.gv-fold>summary span{color:#9C6F22}

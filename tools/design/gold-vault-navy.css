@@ -354,3 +354,12 @@ html[data-theme] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221
 .G .sv-card .sv-col small{color:var(--muted);font-size:11px}
 .G .sv-card .sv-col b{font-size:12px;color:var(--ink)}
 .G .sv-card .sv-col.cur small,.G .sv-card .sv-col.cur b{color:var(--gold)}
+/* v101 folded setup steps */
+.G .sheet details.gv-fold{border:1px solid rgba(201,162,39,.35);border-radius:14px;margin:12px 0;padding:0 12px;background:rgba(255,255,255,.02)}
+.G .sheet details.gv-fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 26px 12px 0;position:relative;min-height:44px;justify-content:center}
+.G .sheet details.gv-fold>summary::-webkit-details-marker{display:none}
+.G .sheet details.gv-fold>summary span{font-weight:600;color:var(--gold-hi)}
+.G .sheet details.gv-fold>summary small{color:var(--muted);font-size:13px}
+.G .sheet details.gv-fold>summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.G .sheet details.gv-fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.G .sheet details.gv-fold[open]{padding-bottom:10px}
