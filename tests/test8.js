@@ -6,38 +6,8 @@ const txt=async s=>(await p.locator(s||'body').innerText()).replace(/ /g,' ');
 await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
 const relogin=async()=>{await p.click('[data-go=home]');await p.click('[data-go=settings]');await p.click('[data-act=signout]');await p.waitForSelector('#em');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#tabbar button')};
 const bal=async()=>p.evaluate(()=>{const d=window.__db;return d.transactions.filter(t=>!t.deleted_at).reduce((s,t)=>s+(t.kind==='income'?1:t.kind==='expense'?-1:0)*t.amount*t.rate,0)+d.accounts[0].opening_balance});
-// ---- import
-const csv='﻿Date,Person,Month,Category,Meal type,Description,Amount (AED)\r\n2026-10-03,Khalifa,2026-10,Food,lunch,"Shawarma, large",25.5\r\n2026-10-04,Khalifa,2026-10,Food,dinner,,40\r\n2026-10-09,Khalifa,2026-10,Transport,,Taxi,18\r\n2026-11-01,Khalifa,2026-11,Essentials,,Soap,12.75\r\n2026-11-02,Khalifa,2026-11,Other,,,bad\r\n';
-fs.writeFileSync(dir+'out/hist.csv',csv);
-await p.click('[data-go=settings]');await p.click('[data-act=import]');
-await p.setInputFiles('#imp-file',dir+'out/hist.csv');await p.waitForSelector('#imp-acc');
-let t=await txt('#sheet');
-ok(t.includes('4 expenses')&&t.includes('96.25'),'reads 4 good rows, total 96.25: '+t.replace(/\s+/g,' ').slice(0,200));
-ok(t.includes('1 rows were unreadable'),'bad row reported');
-ok(/Create .Essentials/.test(t),'unknown category offers to create it');
-const foodSel=await p.$eval('#sheet select[data-cat="Food"]',e=>e.selectedOptions[0].textContent);ok(foodSel==='Food','Food matched to existing Food category: '+foodSel);
-const b0=await bal();
-await p.click('[data-act=imp-go]');await p.waitForTimeout(400);
-let r=await p.evaluate(()=>{const d=window.__db;return {imp:d.transactions.filter(t=>(t.notes||'').startsWith('Imported')).length,fix:d.transactions.filter(t=>t.description==='Import balance fix').length,cats:d.categories.filter(c=>c.name==='Essentials').length,fixAmt:(d.transactions.find(t=>t.description==='Import balance fix')||{}).amount,desc:d.transactions.filter(t=>t.notes==='Imported from budget app · lunch').map(t=>t.description)}});
-ok(r.imp===4&&r.fix===1&&r.fixAmt===96.25&&r.cats===1,'4 imported + balance fix 96.25 + new category: '+JSON.stringify(r));
-ok(Math.abs(await bal()-b0)<0.001,'balance unchanged after import ('+b0+')');
-ok(r.desc[0]==='Shawarma, large','quoted comma description kept');
-// reports see it
-await p.click('[data-go=home]');await p.click('[data-go=reports]');await p.click('[data-act=rprev]');t=await txt();ok(t.includes('Food'),'import visible in reports (previous month)');
-// second import skips duplicates
-await p.click('[data-go=settings]');await p.click('[data-act=import]');await p.setInputFiles('#imp-file',dir+'out/hist.csv');await p.waitForSelector('#imp-acc');t=await txt('#sheet');
-ok(t.includes('4 look like they are already'),'second run detects duplicates: '+t.replace(/\s+/g,' ').slice(0,260));
-await p.click('[data-act=imp-go]');await p.waitForTimeout(300);t=await txt('#sheet');
-ok(t.includes('Nothing new'),'nothing re-imported');
-await p.click('[data-act=close]');
-r=await p.evaluate(()=>window.__db.transactions.filter(t=>(t.notes||'').startsWith('Imported')).length);ok(r===4,'still 4 imported');
-// take-from-balance mode
-fs.writeFileSync(dir+'out/hist2.csv','Date,Person,Month,Category,Meal type,Description,Amount (AED)\n2026-09-01,Me,2026-09,Transport,,Bus,10\n2026-09-02,Other,2026-09,Transport,,Bus2,20\n');
-const b1=await bal();await p.click('[data-act=import]');await p.setInputFiles('#imp-file',dir+'out/hist2.csv');await p.waitForSelector('#imp-who');
-await p.selectOption('#imp-who','Me');await p.waitForSelector('#imp-acc');await p.click('[data-act=imp-bal][data-v=take]');await p.click('[data-act=imp-go]');await p.waitForTimeout(300);
-ok(Math.abs((await bal())-(b1-10))<0.001,'take-from-balance lowers balance by 10 and picks only my rows');
-// wrong file
-await p.click('[data-act=import]');await p.fill('#imp-text','hello,world\n1,2');await p.click('[data-act=imp-read]');t=await txt('#sheet');ok(t.includes('does not look like'),'wrong file explained');await p.click('[data-act=close]');
+// ---- import from budget app was removed in v99
+await p.click('[data-go=settings]');let t,r;ok(!(await p.$('[data-act=import]')),'Import from budget app button is gone (v99)');
 // ---- statement
 await p.click('[data-act=statement]');
 const today=new Date().toLocaleDateString('en-CA');

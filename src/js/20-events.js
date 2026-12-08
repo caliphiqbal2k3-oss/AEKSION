@@ -13,7 +13,7 @@ var ACT={
   'pick-cat':function(t){readForm();S.form.category_id=S.form.category_id===t.dataset.id?'':t.dataset.id;redrawForm()},
   quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
   'save-tx':function(){saveTx()},
-  'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Tap again to delete';return}softDelete(S.form.id)},
+  'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=bmHit(bmTxPairs(S.tx.find(function(x){return x.id===S.form.id})))?'Bank-matched month. Tap again to delete':'Tap again to delete';return}softDelete(S.form.id)},
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},
   archive:async function(t){var a=acc(t.dataset.id);try{var u=await updateRow('accounts',a.id,{archived:!a.archived});S.accounts=S.accounts.map(function(x){return x.id===a.id?u:x});closeSheet();render()}catch(e){toast(friendly(e))}},
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},

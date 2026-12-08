@@ -1,7 +1,8 @@
 /* ---------- calculations ---------- */
-function balances(){
+function balances(){return balancesAt(today())}
+/* v99: balance of every account at the end of a given day (used by the monthly bank match) */
+function balancesAt(td0){
   var m={};S.accounts.forEach(function(a){m[a.id]=+a.opening_balance||0});
-  var td0=today();
   liveTx().forEach(function(t){
     if(t.date>td0||t.budget_only)return;
     if(t.kind==='income')m[t.account_id]=(m[t.account_id]||0)+ +t.amount;

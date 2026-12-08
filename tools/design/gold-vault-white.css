@@ -75,3 +75,7 @@ html[data-theme=light] body.gv{background:radial-gradient(120% 40% at 50% -6%,rg
 .L .gv-pv{color:#8F6418;border-color:rgba(184,134,47,.4)}
 .L .gv-scard .gv-tile,.L .btn.gv-srow .gv-ri{color:#8F6418;background:rgba(221,170,66,.14)}
 .L #app[data-view=settings]>.actions .btn.gv-srow{background:#FFFFFF!important;border-color:rgba(12,28,52,.08)!important}
+/* v99 savings rate card */
+.L .sv-card .sv-big{color:#9C6F22}
+.L .sv-card .sv-bar{background:#F1ECE1}
+.L .sv-card .sv-col.cur small,.L .sv-card .sv-col.cur b{color:#9C6F22}

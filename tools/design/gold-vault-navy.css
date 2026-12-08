@@ -339,3 +339,18 @@ html[data-theme] body.gv{background:radial-gradient(120% 40% at 50% -6%,rgba(221
 .G .sheet .hero p{color:rgba(230,238,250,.88)!important;font-size:14px;font-weight:500;-webkit-text-fill-color:currentColor}
 .G .sheet .hero .eyebrow{color:#C3D2F0!important;-webkit-text-fill-color:#C3D2F0}
 .G .btn.gv-paysbtn{width:100%;margin:10px 0}
+/* v99 savings rate card */
+.G .sv-card .sv-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
+.G .sv-card .sv-big{font-family:var(--gv-serif);font-size:40px;line-height:1;color:var(--gold-hi)}
+.G .sv-card .sv-big.neg{color:var(--coral)}
+.G .sv-card .sv-sub{color:var(--muted);font-size:14px;min-width:0}
+.G .sv-card .sv-cmp{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:12px}
+.G .sv-card .sv-cmp b{color:var(--ink);margin-left:4px}
+.G .sv-card .sv-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end}
+.G .sv-card .sv-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.G .sv-card .sv-bar{height:64px;width:100%;max-width:28px;display:flex;align-items:flex-end;border-radius:8px;background:rgba(255,255,255,.04);overflow:hidden}
+.G .sv-card .sv-bar i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo))}
+.G .sv-card .sv-bar i.neg{background:var(--coral)}
+.G .sv-card .sv-col small{color:var(--muted);font-size:11px}
+.G .sv-card .sv-col b{font-size:12px;color:var(--ink)}
+.G .sv-card .sv-col.cur small,.G .sv-card .sv-col.cur b{color:var(--gold)}

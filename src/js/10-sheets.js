@@ -45,7 +45,7 @@ function txHtml(){
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
   h+=fmField(f);h+=tagField(f);
   if(mxOn(f))h+=mxHtml(f);
-  if(ed)h+='<div class="actions sm2"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
+  if(ed)h+='<div class="actions sm2">'+(S.histOk?'<button class="btn" data-act="tx-hist">History</button>':'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
   return h}
 function descLabel(f){
@@ -74,6 +74,7 @@ async function saveTx(){
   if(amt>10000000){err.textContent='That amount looks too big. The most you can enter is 10,000,000. Check for an extra zero.';return}
   if(!a){err.textContent='Choose an account.';return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')){err.textContent='Choose a date.';return}
+  if(!f.bmOk){var bmh=bmFormHit();if(bmh){f.bmOk=true;err.textContent='This changes a balance you already matched with your bank ('+monthName(bmh.month.slice(0,7))+'). That month will show "Changed after matching". Tap Save again to go ahead.';return}}
   if(f.kind==='expense'&&!f.adjustment){var tpo=top(f.category_id);if(tpo&&tpo.name==='Other'&&!f.desc.trim()&&!f.notes.trim()){err.textContent='Write what it was for in Description, so Other never hides anything.';return}}
   var rate=1;if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};

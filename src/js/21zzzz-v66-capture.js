@@ -5,11 +5,21 @@ function capChips(i,typed){var q=String(typed||'').trim().toLowerCase(),gs=perso
   return gs.length?'<small class="muted">'+(q?'Matching people:':'Lent before? Tap a name:')+'</small><div class="chiprow">'+gs.map(function(g){return '<button type="button" class="chip" data-act="cs-pick" data-i="'+i+'" data-name="'+esc(g.name)+'">'+esc(g.name)+'</button>'}).join('')+'</div>':''}
 function capNames(){var seen={},o=[];personGroups('lent').forEach(function(g){if(!seen[g.key]){seen[g.key]=1;o.push(g.name)}});return o}
 async function capLoad(){if(S.offline||!sb||!S.session)return;
+  try{await v99Load()}catch(e0){}
   try{var r=await sb.from('captured_payments').select('*').eq('status','new').order('paid_at',{ascending:false}).limit(200);
     if(r.error){S.capOk=false;S.cap=[];return}S.capOk=true;S.cap=r.data||[];
+    try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount').eq('source','shortcut').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
     try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}}catch(e){}}
-function capBanner(){var n=(S.cap||[]).length;if(!S.capOk||!n)return '';
-  return '<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
+/* v99: health line. When did the Shortcut last deliver a payment? */
+function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created_at).getTime();if(!isFinite(t))return null;return (Date.now()-t)/864e5}
+function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
+  var when=(day===today()?'today':day===y?'yesterday':fmtDay(day))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+')':'')}
+function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3}
+function capQuietBanner(){if(!capQuiet())return '';var n=Math.floor(capAgoDays());
+  return '<div class="note" id="capquiet"><span><b>No Apple Pay payment has arrived for '+n+' days.</b> If you have paid since then, a Shortcut may have stopped. Open Upload Payments once to check.</span><button class="btn" data-act="cap-setup">Check setup</button></div>'}
+function capBanner(){var q=capQuietBanner();var n=(S.cap||[]).length;if(!S.capOk||!n)return q;
+  return q+'<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
 function capDate(c){try{return new Date(c.paid_at).toLocaleDateString('en-CA')}catch(e){return today()}}
 function capTime(c){try{return new Date(c.paid_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function capGuess(c){var w=String(c.card||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(x){return x.length>=3&&!/^(visa|master|mastercard|card|debit|credit|apple|pay)$/.test(x)}),hit=null;
@@ -74,7 +84,7 @@ async function capCode(make){try{var r=await sb.from('capture_codes').select('co
 async function capShowSetup(make){
   showSheet('<h2>Shortcut and import</h2><p class="sm muted">Getting your code…</p>');var code=await capCode(!!make);
   if(!code){showSheet('<h2>Shortcut and import</h2><p class="err">Could not get your code. Check your internet and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>');return}
-  S.capCodeVal=code;
+  S.capCodeVal=code;await capSqlCheck();
   var OL='<ol class="sm cap-steps" style="padding-left:18px;line-height:1.55;margin:6px 0 10px">',H=function(t,sub){return '<h2>'+t+'</h2>'+(sub?'<p class="sm muted">'+sub+'</p>':'')};
   showSheet('<h2>Shortcut and import</h2><p class="sm muted">This is your iPhone setup: 2 files, 2 shortcuts and 25 automations. Each Apple Pay payment is saved to a file first, then uploaded to your To review list when you have internet.</p>'+
    '<div class="card" style="box-shadow:none;padding:12px"><b>Your secret code</b><p class="sm" style="word-break:break-all;margin:6px 0"><code>'+esc(code)+'</code></p><div class="actions" style="margin:0"><button class="btn" data-act="cap-copy-code">Copy code</button><button class="btn" data-act="cap-copy-url2">Copy web address</button><button class="btn" data-act="cap-copy-key">Copy key</button></div><p class="sm muted">Keep the code private. Anyone with it can only add notes to your review list. They cannot touch your real entries. Tap <b>New code</b> if you ever share it by mistake, then paste the new code into Upload Payments. Until you do, uploads stop and payments wait safely in payments.txt.</p></div>'+
@@ -98,7 +108,7 @@ async function capShowSetup(make){
    '<li>Shortcuts, Automation, +, <b>Time of Day</b>. Set <b>12:30 AM</b>, <b>Daily</b>, <b>Run Immediately</b>.</li><li>Add one action: <b>Run</b> Upload Payments.</li><li>Do the same for 1:30 AM, 2:30 AM and so on, up to <b>11:30 PM</b>. That makes 24.</li></ol>'+
    '<p class="sm muted">The same payment sent twice is only added once. If a payment did not arrive, tap <b>Import file</b> and pick payments.txt.</p>'+
    '<div class="actions"><button class="btn" data-act="cap-import">Import file (payments.txt)</button><button class="btn" data-act="cap-newcode">New code</button></div><input type="file" id="cap-file" accept=".txt,.csv,text/plain" hidden>'+
-   '<p class="sm muted">Database script: only needed if the app asks for it. Open Supabase, SQL Editor, New query, paste and Run. It is safe to run again.</p><div class="actions" style="margin:0"><button class="btn" data-act="cap-copy-sql">Copy setup script</button></div>'+
+   (S.capSqlState==='old'?'<div class="note"><span><b>One database update is waiting.</b> Tap Copy setup script. In Supabase open SQL Editor, New query, paste and Run. It is safe to run again.</span></div><div class="actions" style="margin:0"><button class="btn" data-act="cap-copy-sql">Copy setup script</button></div>':'')+
    '<div class="actions"><button class="btn" data-act="cap-open">Back to review</button><button class="btn" data-act="close">Close</button></div>')}
 function capParse(text){var rows=[],bad=0;String(text||'').split(/\r?\n/).forEach(function(line){line=line.trim();if(!line)return;var p=line.split('|');if(p.length<2){bad++;return}
     var d=new Date(p[0].trim()),am=num(String(p[1]).replace(/[^0-9.,\-]/g,''));if(isNaN(d.getTime())||!(am>0)||am>=10000000){bad++;return}
@@ -107,10 +117,13 @@ async function capImport(file){if(!file)return;var txt;try{txt=await file.text()
   var o=capParse(txt);if(!o.rows.length){toast(o.bad?'No payments found in that file':'The file is empty');return}
   try{var before=(S.cap||[]).length;var r=await sb.from('captured_payments').upsert(o.rows,{onConflict:'user_id,ref',ignoreDuplicates:true}).select();if(r.error)throw r.error;
     await capLoad();var added=r.data?r.data.length:0;render();openCap();toast(added+' new, '+(o.rows.length-added)+' already there'+(o.bad?', '+o.bad+' lines skipped':''))}catch(e){toast(friendly(e))}}
+/* v99: is the server's capture script the latest one? A wrong code must come back as an error (so the Shortcut keeps payments.txt). */
+async function capSqlCheck(){try{if(!sb||!sb.rpc||S.offline)return;var r=await sb.rpc('capture_line',{p_code:'__aeksion_check__',p_line:''});
+    if(r&&r.error){S.capSqlState=/bad code/i.test(r.error.message||'')?'new':'unknown'}else if(r&&r.data==='bad code')S.capSqlState='old'}catch(e){}}
 function capCard(){if(S.offline)return '';
   if(!S.capOk)return '<div class="card stackf"><h2>Captured payments</h2><p class="sm muted">Catch Apple Pay payments in a review list where you accept, split or decline each one.</p><button class="btn" data-act="cap-setup">Set up</button></div>';
   var n=(S.cap||[]).length;var pz=S.capPauseOk?'<div class="actions"><button class="btn" data-act="cap-pause">Capture is '+(S.capPaused?'OFF. Tap to turn on':'ON. Tap to turn off')+'</button></div>':'<p class="sm muted">To get an on/off switch here, run the setup script once more (Shortcut and import, then Copy setup script).</p>';
-  return '<div class="card stackf"><h2>Captured payments</h2><p class="sm muted">'+(S.capPaused?'Paused. New payments from your Shortcut are ignored.':(n?n+' waiting for your review.':'Nothing waiting.'))+'</p>'+pz+'<div class="actions"><button class="btn'+(n?' primary':'')+'" data-act="cap-open">To review</button><button class="btn" data-act="cap-setup">Shortcut and import</button></div></div>'}
+  return '<div class="card stackf"><h2>Captured payments</h2><p class="sm" id="caplast">'+capLastText()+'</p><p class="sm muted">'+(S.capPaused?'Paused. New payments from your Shortcut are ignored.':(n?n+' waiting for your review.':'Nothing waiting.'))+'</p>'+pz+'<div class="actions"><button class="btn'+(n?' primary':'')+'" data-act="cap-open">To review</button><button class="btn" data-act="cap-setup">Shortcut and import</button></div></div>'}
 document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(/^cs-/.test(id))capLeftShow();var m=id.match(/^cs-p(\d+)$/);if(m){var box=document.getElementById('cs-pc'+m[1]);if(box)box.innerHTML=capChips(+m[1],e.target.value)}});
 document.addEventListener('change',function(e){if(e.target&&(e.target.id==='cap-file'||e.target.id==='cap-file2')){capImport(e.target.files&&e.target.files[0])}if(e.target&&/^cs-(acct|cat\d*)$/.test(e.target.id||''))capLeftShow()});
 Object.assign(BACT,{'cs-pick':function(t){var i=t.dataset.i,inp=document.getElementById('cs-p'+i);if(!inp)return;inp.value=t.dataset.name;var box=document.getElementById('cs-pc'+i);if(box)box.innerHTML='';capSplitRead();var a=document.getElementById('cs-a'+i);if(a&&!a.value)a.focus()},'cap-open':function(){openCap()},'cap-accept':function(t){capAccept(t.dataset.id)},'cap-decline':function(t){capDecline(t.dataset.id,t)},'cap-split':function(t){capSplit(t.dataset.id)},

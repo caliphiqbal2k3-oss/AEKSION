@@ -97,6 +97,7 @@ function vHome(){
   var ht=S.homeTab==='six'||S.homeTab==='year'?S.homeTab:'month';
   h+='<div class="card gv-spend"><h2>Spending and income</h2><div class="seg hseg" role="group" aria-label="Spending view"><button data-act="home-tab" data-v="month" aria-pressed="'+(ht==='month')+'"><span>This month</span></button><button data-act="home-tab" data-v="six" aria-pressed="'+(ht==='six')+'"><span>6 months</span></button><button data-act="home-tab" data-v="year" aria-pressed="'+(ht==='year')+'"><span>1 year</span></button></div>'+
   (ht==='six'?chart6(6):ht==='year'?chart6(12):(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'<button class="btn stmt" data-act="sm-open" data-m="'+today().slice(0,7)+'" style="margin-top:10px"><span class="si">'+VIC2.doc+'</span>Open this month\'s full statement<span class="sc">'+VIC2.chev+'</span></button>')+'</div>';
+  h+=savingsCard();
   h+=recSuggestCard();
   h+=homePlanBits()+homeBills();
   h+=goingCard();
@@ -133,6 +134,7 @@ function accountsBody(){
 function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
+  h+=ffHtml();
   h+='<div class="actions"><button class="btn" data-act="cap-import2" style="width:100%">Import payments file</button></div><input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
@@ -140,9 +142,10 @@ function vSettings(){
   h+='<div class="card stackf"><h2>Secret word</h2><p class="sm muted">'+(recMeta().rec_hash?'A secret word is set. It is asked for if you ever reset your password.':'Set a secret word. It is asked for if you ever reset your password, so someone with only your email cannot get in.')+'</p><div class="actions"><button class="btn" data-act="sw-open">'+(recMeta().rec_hash?'Change secret word':'Set secret word')+'</button></div></div>';
   h+='<div class="card stackf"><h2>Display</h2><p class="sm muted" style="margin:0 0 6px">Look (this device)</p><div class="seg" role="group" aria-label="Look">'+[['navy','Navy'],['white','White'],['phone','Same as phone']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(lookNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Text size (this device)</p><div class="seg" role="group" aria-label="Text size">'+[['normal','Normal'],['large','Large'],['larger','Largest']].map(function(t){return '<button data-act="textsize" data-v="'+t[0]+'" aria-pressed="'+(textNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Amounts in cards and boxes (this device). Lists, forms, receipts and statements always show fils.</p><div class="seg" role="group" aria-label="Big numbers">'+[['0','Show fils'],['1','Hide fils']].map(function(t){return '<button data-act="bigfils" data-v="'+t[0]+'" aria-pressed="'+((wholeBig()?'1':'0')===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   h+=backupCard();
-  h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
+  h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="hist-all">Change history</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
     '<div class="actions"><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
-    '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past spending without typing each one.</p><div class="actions"><button class="btn" data-act="import">Import from budget app</button><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
+    '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past entries without typing each one.</p><div class="actions"><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
+  h+=bmCard();
   h+=capCard();
   h+='<div class="card stackf"><h2>Reminders</h2><p class="sm muted">Get a nudge for bills, money owed, budgets and month end.</p><button class="btn" data-act="reminders">Set up reminders</button></div>';
   h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><div class="actions"><button class="btn" data-act="check-update">Check for updates</button><button class="btn" data-act="health">Health check</button></div></div>';

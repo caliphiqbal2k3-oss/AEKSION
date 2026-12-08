@@ -1091,6 +1091,21 @@ html[data-theme] body.gv .gv-scard .actions+.actions .btn.gv-srow:first-child{bo
 html[data-theme] body.gv .sheet .hero p{color:rgba(230,238,250,.88)!important;font-size:14px;font-weight:500;-webkit-text-fill-color:currentColor}
 html[data-theme] body.gv .sheet .hero .eyebrow{color:#C3D2F0!important;-webkit-text-fill-color:#C3D2F0}
 html[data-theme] body.gv .btn.gv-paysbtn{width:100%;margin:10px 0}
+/* v99 savings rate card */
+html[data-theme] body.gv .sv-card .sv-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
+html[data-theme] body.gv .sv-card .sv-big{font-family:var(--gv-serif);font-size:40px;line-height:1;color:var(--gold-hi)}
+html[data-theme] body.gv .sv-card .sv-big.neg{color:var(--coral)}
+html[data-theme] body.gv .sv-card .sv-sub{color:var(--muted);font-size:14px;min-width:0}
+html[data-theme] body.gv .sv-card .sv-cmp{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:12px}
+html[data-theme] body.gv .sv-card .sv-cmp b{color:var(--ink);margin-left:4px}
+html[data-theme] body.gv .sv-card .sv-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end}
+html[data-theme] body.gv .sv-card .sv-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+html[data-theme] body.gv .sv-card .sv-bar{height:64px;width:100%;max-width:28px;display:flex;align-items:flex-end;border-radius:8px;background:rgba(255,255,255,.04);overflow:hidden}
+html[data-theme] body.gv .sv-card .sv-bar i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo))}
+html[data-theme] body.gv .sv-card .sv-bar i.neg{background:var(--coral)}
+html[data-theme] body.gv .sv-card .sv-col small{color:var(--muted);font-size:11px}
+html[data-theme] body.gv .sv-card .sv-col b{font-size:12px;color:var(--ink)}
+html[data-theme] body.gv .sv-card .sv-col.cur small,html[data-theme] body.gv .sv-card .sv-col.cur b{color:var(--gold)}
 
 /* ---------- v94 White (Porcelain): same design on a cool white page; the metal cards stay metal ---------- */
 :root[data-theme=light][data-theme][data-theme]{--bg:#F4F5F8;--surface:#FFFFFF;--surface2:#EEF1F6;--ink:#0C1C34;--muted:#5E6E86;--line:rgba(12,28,52,.09);--hair:rgba(12,28,52,.09);--navy:#FFFFFF;--navy2:#EEF1F6;--accent:#13996B;--accent-soft:rgba(19,153,107,.10);--bad:#D9503F;--bad-soft:rgba(217,80,63,.10);--gold:#B8862F;--gold-hi:#8F6418;--gold-lo:#7A5414;--mint:#13996B;--coral:#D9503F;--p1:#3F7FE0;--p2:#13996B;--p3:#C9962F;--p4:#D9503F;--p5:#7E6FD8;--p6:#1BA5BE;--p7:#D2709C;--p8:#7A889C;--p9:#5FA33A;color-scheme:light}
@@ -1167,6 +1182,10 @@ html[data-theme=light][data-theme] body.gv .gv-pav{box-shadow:0 0 0 2px #FFFFFF,
 html[data-theme=light][data-theme] body.gv .gv-pv{color:#8F6418;border-color:rgba(184,134,47,.4)}
 html[data-theme=light][data-theme] body.gv .gv-scard .gv-tile,html[data-theme=light][data-theme] body.gv .btn.gv-srow .gv-ri{color:#8F6418;background:rgba(221,170,66,.14)}
 html[data-theme=light][data-theme] body.gv #app[data-view=settings]>.actions .btn.gv-srow{background:#FFFFFF!important;border-color:rgba(12,28,52,.08)!important}
+/* v99 savings rate card */
+html[data-theme=light][data-theme] body.gv .sv-card .sv-big{color:#9C6F22}
+html[data-theme=light][data-theme] body.gv .sv-card .sv-bar{background:#F1ECE1}
+html[data-theme=light][data-theme] body.gv .sv-card .sv-col.cur small,html[data-theme=light][data-theme] body.gv .sv-card .sv-col.cur b{color:#9C6F22}
 </style>
 </head>
 <body>
@@ -1192,7 +1211,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-08.98';
+var APP_VERSION='2026-12-08.99';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1216,9 +1235,10 @@ function topColor(id){var t=top(id);if(!t)return 'var(--muted)';var tops=S.cats.
 function wholeBig(){return lsGet('fcc_whole')==='1'}
 function moneyBig(n){return money(n,base(),0,wholeBig())}
 /* ---------- calculations ---------- */
-function balances(){
+function balances(){return balancesAt(today())}
+/* v99: balance of every account at the end of a given day (used by the monthly bank match) */
+function balancesAt(td0){
   var m={};S.accounts.forEach(function(a){m[a.id]=+a.opening_balance||0});
-  var td0=today();
   liveTx().forEach(function(t){
     if(t.date>td0||t.budget_only)return;
     if(t.kind==='income')m[t.account_id]=(m[t.account_id]||0)+ +t.amount;
@@ -1266,7 +1286,7 @@ async function boot(){
 async function startApp(){
   $('#app').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   var slowT=setTimeout(function(){if(!S.ready&&!S.offline&&$('#app')&&$('#app').querySelector('.skel')){$('#app').insertAdjacentHTML('afterbegin','<div class="note" id="slownote"><span><b>Slow connection.</b> Your records are taking a long time to load.</span><button class="btn" data-act="open-saved">Open saved copy</button></div>')}},8000);
-  try{var t0=Date.now();await loadAll();clearTimeout(slowT);S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(function(){var kk=function(){return (S.cap||[]).length+':'+!!S.capOk},k0=kk();capLoad().then(function(){if(kk()!==k0&&$('#scrim').hidden&&!S.form)render()});oqFlush()},700);setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){clearTimeout(slowT);if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
+  try{var t0=Date.now();await loadAll();clearTimeout(slowT);S.loadMs=Date.now()-t0;S.offline=false;S.ready=true;S.err=null;saveSnap();setTimeout(function(){var kk=function(){return (S.cap||[]).length+':'+!!S.capOk+':'+!!S.matchOk+':'+!!S.histOk+':'+!!capQuiet()},k0=kk();capLoad().then(function(){if(kk()!==k0&&$('#scrim').hidden&&!S.form)render()});oqFlush()},700);setTimeout(processRecurring,600);setTimeout(function(){try{bkPull()}catch(e){}},900)}catch(e){clearTimeout(slowT);if(await offlineStart(e))return;S.err=friendly(e);$('#app').innerHTML='<div class="center"><h1>Cannot load</h1><p class="muted">'+esc(S.err)+'</p><p class="sm muted">Details: '+esc((e&&(e.message||e.code))||'unknown')+'</p><button class="btn primary" data-act="retry">Try again</button><button class="btn" data-act="signout">Sign out</button></div>';return}
   if(S.settings&&S.settings.pin_hash){lockNow()}
   render();checkUpdate(false);offerPin();registerSW();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
 var LGART='<div class="lg-art" aria-hidden="true"><svg class="tr" viewBox="0 0 220 190"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A12"/><stop offset=".35" stop-color="#F8DC86"/><stop offset=".7" stop-color="#D49A28"/><stop offset="1" stop-color="#FFE9A8"/></linearGradient><filter id="lgG"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M60 0H78C128 52 176 84 220 88V100C160 98 104 60 60 0Z" fill="url(#lgA)"/><path d="M60 0H78C128 52 176 84 220 88V100C160 98 104 60 60 0Z" fill="#FFD36A" opacity=".35" filter="url(#lgG)"/><path d="M220 126C186 122 150 100 122 58" fill="none" stroke="url(#lgA)" stroke-width="3.2" stroke-linecap="round"/><path d="M220 140C176 134 136 108 108 64" fill="none" stroke="#F3CE70" stroke-opacity=".5" stroke-width="1.2"/></svg><svg class="bl" viewBox="0 0 390 170"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".4" stop-color="#D49A28"/><stop offset="1" stop-color="#8A5A12"/></linearGradient><filter id="lgH"><feGaussianBlur stdDeviation="3"/></filter></defs><path class="navy" d="M0 36C80 92 168 122 268 128C326 132 366 148 390 170H0Z" fill="#071A35"/><path d="M0 22C78 78 160 110 268 116C330 120 368 140 390 164V172C360 150 330 134 266 130C160 124 76 92 0 36Z" fill="url(#lgB)"/><path d="M0 22C78 78 160 110 268 116C330 120 368 140 390 164V172C360 150 330 134 266 130C160 124 76 92 0 36Z" fill="#FFD36A" opacity=".3" filter="url(#lgH)"/><path d="M0 120C90 126 210 146 330 170" fill="none" stroke="url(#lgB)" stroke-width="2.6" stroke-linecap="round"/><path d="M0 134C100 138 220 156 300 170" fill="none" stroke="#F3CE70" stroke-opacity=".5" stroke-width="1.1"/></svg></div>';
@@ -1517,6 +1537,7 @@ function vHome(){
   var ht=S.homeTab==='six'||S.homeTab==='year'?S.homeTab:'month';
   h+='<div class="card gv-spend"><h2>Spending and income</h2><div class="seg hseg" role="group" aria-label="Spending view"><button data-act="home-tab" data-v="month" aria-pressed="'+(ht==='month')+'"><span>This month</span></button><button data-act="home-tab" data-v="six" aria-pressed="'+(ht==='six')+'"><span>6 months</span></button><button data-act="home-tab" data-v="year" aria-pressed="'+(ht==='year')+'"><span>1 year</span></button></div>'+
   (ht==='six'?chart6(6):ht==='year'?chart6(12):(ms.cats.length?donut(ms.cats,ms.cats.reduce(function(s,x){return s+x.amount},0)):'<p class="muted sm">No spending recorded this month yet. Tap + to add your first expense.</p>')+'<button class="btn stmt" data-act="sm-open" data-m="'+today().slice(0,7)+'" style="margin-top:10px"><span class="si">'+VIC2.doc+'</span>Open this month\'s full statement<span class="sc">'+VIC2.chev+'</span></button>')+'</div>';
+  h+=savingsCard();
   h+=recSuggestCard();
   h+=homePlanBits()+homeBills();
   h+=goingCard();
@@ -1553,6 +1574,7 @@ function accountsBody(){
 function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
+  h+=ffHtml();
   h+='<div class="actions"><button class="btn" data-act="cap-import2" style="width:100%">Import payments file</button></div><input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
@@ -1560,9 +1582,10 @@ function vSettings(){
   h+='<div class="card stackf"><h2>Secret word</h2><p class="sm muted">'+(recMeta().rec_hash?'A secret word is set. It is asked for if you ever reset your password.':'Set a secret word. It is asked for if you ever reset your password, so someone with only your email cannot get in.')+'</p><div class="actions"><button class="btn" data-act="sw-open">'+(recMeta().rec_hash?'Change secret word':'Set secret word')+'</button></div></div>';
   h+='<div class="card stackf"><h2>Display</h2><p class="sm muted" style="margin:0 0 6px">Look (this device)</p><div class="seg" role="group" aria-label="Look">'+[['navy','Navy'],['white','White'],['phone','Same as phone']].map(function(t){return '<button data-act="theme" data-v="'+t[0]+'" aria-pressed="'+(lookNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Text size (this device)</p><div class="seg" role="group" aria-label="Text size">'+[['normal','Normal'],['large','Large'],['larger','Largest']].map(function(t){return '<button data-act="textsize" data-v="'+t[0]+'" aria-pressed="'+(textNow()===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><p class="sm muted" style="margin:12px 0 6px">Amounts in cards and boxes (this device). Lists, forms, receipts and statements always show fils.</p><div class="seg" role="group" aria-label="Big numbers">'+[['0','Show fils'],['1','Hide fils']].map(function(t){return '<button data-act="bigfils" data-v="'+t[0]+'" aria-pressed="'+((wholeBig()?'1':'0')===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
   h+=backupCard();
-  h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
+  h+='<div class="card stackf"><h2>Your data</h2><div class="actions"><button class="btn" data-act="cats">Categories</button><button class="btn" data-act="deleted">Recently deleted</button><button class="btn" data-act="hist-all">Change history</button><button class="btn" data-act="gsheet">Google Sheet copy</button></div>'+
     '<div class="actions"><button class="btn" data-act="export-csv">Export transactions</button></div><div class="actions"><button class="btn" data-act="restore-backup">Restore from backup</button><button class="btn" data-act="zakat">Zakat numbers</button></div><p class="sm muted">Your data is stored privately under your login. Export a backup now and then.</p></div>'+
-    '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past spending without typing each one.</p><div class="actions"><button class="btn" data-act="import">Import from budget app</button><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
+    '<div class="card stackf"><h2>Bring in entries</h2><p class="sm muted">Add past entries without typing each one.</p><div class="actions"><button class="btn" data-act="statement">Paste from bank statement</button></div></div>';
+  h+=bmCard();
   h+=capCard();
   h+='<div class="card stackf"><h2>Reminders</h2><p class="sm muted">Get a nudge for bills, money owed, budgets and month end.</p><button class="btn" data-act="reminders">Set up reminders</button></div>';
   h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><div class="actions"><button class="btn" data-act="check-update">Check for updates</button><button class="btn" data-act="health">Health check</button></div></div>';
@@ -1616,7 +1639,7 @@ function txHtml(){
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
   h+=fmField(f);h+=tagField(f);
   if(mxOn(f))h+=mxHtml(f);
-  if(ed)h+='<div class="actions sm2"><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
+  if(ed)h+='<div class="actions sm2">'+(S.histOk?'<button class="btn" data-act="tx-hist">History</button>':'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
   return h}
 function descLabel(f){
@@ -1645,6 +1668,7 @@ async function saveTx(){
   if(amt>10000000){err.textContent='That amount looks too big. The most you can enter is 10,000,000. Check for an extra zero.';return}
   if(!a){err.textContent='Choose an account.';return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')){err.textContent='Choose a date.';return}
+  if(!f.bmOk){var bmh=bmFormHit();if(bmh){f.bmOk=true;err.textContent='This changes a balance you already matched with your bank ('+monthName(bmh.month.slice(0,7))+'). That month will show "Changed after matching". Tap Save again to go ahead.';return}}
   if(f.kind==='expense'&&!f.adjustment){var tpo=top(f.category_id);if(tpo&&tpo.name==='Other'&&!f.desc.trim()&&!f.notes.trim()){err.textContent='Write what it was for in Description, so Other never hides anything.';return}}
   var rate=1;if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};
@@ -2433,7 +2457,7 @@ function exportCsv(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.
   var rows=[['Date','Type','Amount','Currency','Rate','Amount in '+base(),'Category','Description','Account','To account','Note']].concat(liveTx().sort(txSort).map(function(t){var a=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,t.amount,a?a.currency:'',t.rate,t.amount_base,t.kind==='transfer'?'':catLabel(t.category_id),t.description,a?a.name:'',to?to.name:'',t.notes]}));
   download('transactions-'+today()+'.csv','﻿'+rows.map(function(r){return r.map(q).join(',')}).join('\n'),'text/csv');toast('File downloaded')}
 
-/* ---------- v9: import, statement paste, afford, zakat numbers, restore ---------- */
+/* ---------- v9: statement paste, afford, zakat numbers, restore ---------- */
 function readFileText(f){return f.text?f.text():new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=no;r.readAsText(f)})}
 function parseCsv(t){t=String(t||'').replace(/^﻿/,'');var rows=[],row=[],cur='',q=false,i,c;
   for(i=0;i<t.length;i++){c=t[i];
@@ -2445,7 +2469,6 @@ function parseCsv(t){t=String(t||'').replace(/^﻿/,'');var rows=[],row=[],cur='
   row.push(cur);if(row.length>1||row[0]!=='')rows.push(row);return rows}
 function isoDate(s){s=String(s||'').trim();var m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
   m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);return ''}
-var IMP_NOTE='Imported from budget app';
 function expTops(){return S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1})}
 function xCatOpts(kind,sel,extra){var l=S.cats.filter(function(c){return c.kind===kind&&!c.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
   return (extra||'')+'<option value=""'+(!sel?' selected':'')+'>No category</option>'+l.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
@@ -2454,62 +2477,6 @@ function guessCat(name){var n=String(name).toLowerCase(),b=S.cats.find(function(
 function existingKeys(){var m={};liveTx().forEach(function(t){var k=t.date+'|'+r2(t.amount)+'|'+String(t.description||'').toLowerCase()+'|'+t.account_id;m[k]=(m[k]||0)+1});return m}
 function oneAccOpts(sel,baseOnly){return activeAccounts().filter(function(a){return !baseOnly||a.currency===base()}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+' ('+esc(a.currency)+')</option>'}).join('')}
 async function insertChunks(t,rows){var out=[];for(var i=0;i<rows.length;i+=200)out=out.concat(await insertRows(t,rows.slice(i,i+200)));return out}
-
-/* --- import from the budget app --- */
-function openImport(){S.imp=null;
-  showSheet('<h2>Import from budget app</h2><p class="sm muted">In the budget app, tap <b>Download my history</b>. Then choose that file here. Your past expenses are added as records, with categories you pick. Your account balance stays as it is.</p>'+
-   '<div class="field"><label for="imp-file">Choose the file</label><input type="file" id="imp-file" accept=".csv,text/csv,text/plain" data-chg="imp-file"></div>'+
-   '<div class="field"><label for="imp-text">Or paste the file contents here</label><textarea id="imp-text" rows="4" placeholder="Date,Person,Month,Category,..." style="width:100%"></textarea></div>'+
-   '<div class="err" id="imp-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="imp-read">Read it</button></div>')}
-function impParse(text){
-  var rows=parseCsv(text);if(rows.length<2)return {err:'That file has no rows.'};
-  var h=rows[0].map(function(x){return String(x).trim().toLowerCase()}),ix=function(re){for(var i=0;i<h.length;i++)if(re.test(h[i]))return i;return -1};
-  var d=ix(/^date/),c=ix(/^category/),a=ix(/^amount/),n=ix(/^desc|^note/),m=ix(/^meal/),p=ix(/^person/);
-  if(d<0||c<0||a<0)return {err:'This does not look like the budget app history file. It needs Date, Category and Amount columns.'};
-  var out=[],bad=0,persons=[];
-  rows.slice(1).forEach(function(r){var date=isoDate(r[d]),amt=num(r[a]);if(!date||!(amt>0)){bad++;return}
-    var who=p>=0?String(r[p]||'').trim():'';if(who&&persons.indexOf(who)<0)persons.push(who);
-    out.push({date:date,cat:String(r[c]||'Other').trim()||'Other',meal:m>=0?String(r[m]||'').trim():'',desc:n>=0?String(r[n]||'').trim():'',amt:r2(amt),who:who})});
-  if(!out.length)return {err:'No usable rows were found.'};
-  return {rows:out,bad:bad,persons:persons}}
-async function impRead(){var err=$('#imp-err'),f=$('#imp-file').files&&$('#imp-file').files[0],t=$('#imp-text').value;
-  try{if(f)t=await readFileText(f)}catch(e){err.textContent='Could not read that file.';return}
-  if(!String(t||'').trim()){err.textContent='Choose the file or paste its contents first.';return}
-  var r=impParse(t);if(r.err){err.textContent=r.err;return}
-  r.person=r.persons.length>1?'':(r.persons[0]||'');S.imp=r;impReview()}
-function impRows(){var r=S.imp;return r.rows.filter(function(x){return !r.person||x.who===r.person})}
-function impReview(){var r=S.imp,rows=impRows(),keys=existingKeys(),acc0=activeAccounts().filter(function(a){return a.currency===base()});
-  if(!acc0.length){showSheet('<h2>Import</h2><p class="muted">Add an account in '+esc(base())+' first. The budget app amounts are in '+esc(base())+'.</p><button class="btn" data-act="close">Close</button>');return}
-  var need=r.persons.length>1&&!r.person;
-  var h='<h2>Check before importing</h2>';
-  if(r.persons.length>1)h+='<div class="field"><label for="imp-who">This file has several people. Whose expenses are yours?</label><select id="imp-who" data-chg="imp-who"><option value="">Choose…</option>'+r.persons.map(function(p){return '<option'+(p===r.person?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>';
-  if(need){showSheet(h+'<div class="actions"><button class="btn" data-act="close">Cancel</button></div>');return}
-  var groups={},dup=0,used={};rows.forEach(function(x){var g=groups[x.cat]||(groups[x.cat]={n:0,sum:0});g.n++;g.sum+=x.amt;
-    var k=x.date+'|'+x.amt+'|'+(x.desc||x.cat+(x.meal?' – '+x.meal:'')).toLowerCase()+'|';var any=Object.keys(keys).some(function(kk){return kk.indexOf(k)===0&&(keys[kk]-(used[kk]||0))>0&&(used[kk]=(used[kk]||0)+1)});if(any)dup++});
-  var dates=rows.map(function(x){return x.date}).sort(),total=r2(rows.reduce(function(s,x){return s+x.amt},0));
-  h+='<p class="muted">'+rows.length+' expenses from '+fmtDay(dates[0])+' to '+fmtDay(dates[dates.length-1])+', total <b>'+money(total,base())+'</b>.'+(dup?' '+dup+' look like they are already in the app and will be skipped.':'')+(r.bad?' '+r.bad+' rows were unreadable and skipped.':'')+'</p>';
-  h+='<div class="field"><label for="imp-acc">Add them to which account?</label><select id="imp-acc">'+oneAccOpts('',true)+'</select></div>';
-  h+='<div class="lbl" style="margin:6px 0">Where should each budget app category go?</div><div class="stackf">'+Object.keys(groups).sort().map(function(k,i){var g=groups[k],gu=guessCat(k);
-    return '<div class="field"><label for="imp-c'+i+'">'+esc(k)+' · '+g.n+' · '+money(g.sum,base(),0)+'</label><select id="imp-c'+i+'" data-cat="'+esc(k)+'">'+xCatOpts('expense',gu,'<option value="__new"'+(gu?'':' selected')+'>Create “'+esc(k)+'”</option><option value="__skip">Do not import these</option>').replace(/<option value="" selected>/,'<option value="">')+'</select></div>'}).join('')+'</div>';
-  h+='<div class="seg" role="group" aria-label="Balance"><button data-act="imp-bal" data-v="keep" aria-pressed="'+(r.keep!==false)+'">Keep my balance as it is</button><button data-act="imp-bal" data-v="take" aria-pressed="'+(r.keep===false)+'">Take from balance</button></div>';
-  h+='<p class="sm muted">'+(r.keep===false?'Your account balance will go down by the total, as if you spent it now.':'Recommended. These were spent in the past, so your balance already reflects them. A small balance-fix entry keeps the total unchanged.')+'</p>';
-  h+='<div class="err" id="imp-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="imp-go" id="imp-go">Import '+(rows.length-dup)+'</button></div>';
-  showSheet(h)}
-async function impGo(){var r=S.imp,rows=impRows(),err=$('#imp-err'),btn=$('#imp-go'),accId=$('#imp-acc').value,map={},sels=document.querySelectorAll('#sheet select[data-cat]');
-  sels.forEach(function(s){map[s.dataset.cat]=s.value});btn.disabled=true;btn.textContent='Importing…';
-  try{
-    var keys=existingKeys(),made={},list=[];
-    for(var k in map){if(map[k]==='__new'&&rows.some(function(x){return x.cat===k})){var ex=S.cats.find(function(c){return c.kind==='expense'&&!c.parent_id&&c.name.toLowerCase()===k.toLowerCase()});
-      if(ex)made[k]=ex.id;else{var ins=await insertRows('categories',[{name:k,kind:'expense',sort:S.cats.filter(function(c){return !c.parent_id&&c.kind==='expense'}).length}]);S.cats=S.cats.concat(ins);made[k]=ins[0].id}}}
-    rows.forEach(function(x){var m=map[x.cat];if(m==='__skip')return;var cid=m==='__new'?made[x.cat]:(m||null);
-      var desc=(x.desc||x.cat+(x.meal?' – '+x.meal:'')).slice(0,120),key=x.date+'|'+x.amt+'|'+desc.toLowerCase()+'|'+accId;
-      if(keys[key]>0){keys[key]--;return}
-      list.push({kind:'expense',account_id:accId,amount:x.amt,rate:1,date:x.date,description:desc,notes:IMP_NOTE+(x.meal&&x.desc?' · '+x.meal:''),is_refund:false,is_adjustment:false,to_account_id:null,to_amount:null,category_id:cid})});
-    if(!list.length){err.textContent='Nothing new to import. Everything is already in the app.';btn.disabled=false;btn.textContent='Import';return}
-    var saved=await insertChunks('transactions',list),total=r2(list.reduce(function(s,x){return s+x.amount},0));S.tx=S.tx.concat(saved);
-    if(r.keep!==false){var fix=await insertRows('transactions',[{kind:'income',account_id:accId,amount:total,rate:1,date:today(),description:'Import balance fix',notes:'Keeps your balance unchanged after importing '+list.length+' past expenses',is_refund:false,is_adjustment:true}]);S.tx=S.tx.concat(fix)}
-    S.imp=null;closeSheet();render();toast('Imported '+list.length+' expenses')}
-  catch(e){err.textContent=friendly(e)+' If it stopped half way, run the import again. Repeats are skipped.';btn.disabled=false;btn.textContent='Try again'}}
 
 /* --- paste bank statement lines --- */
 var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -2637,8 +2604,6 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
   catch(e){err.textContent=friendly(e)+' Nothing was deleted. You can run the restore again.';btn.disabled=false;btn.textContent='Try again'}}
 
 var XACT={
-  import:function(){openImport()},'imp-read':function(){impRead()},'imp-go':function(){impGo()},
-  'imp-bal':function(t){S.imp.keep=t.dataset.v==='keep';var a=$('#imp-acc').value,m={};document.querySelectorAll('#sheet select[data-cat]').forEach(function(s){m[s.dataset.cat]=s.value});impReview();$('#imp-acc').value=a;document.querySelectorAll('#sheet select[data-cat]').forEach(function(s){if(m[s.dataset.cat]!=null)s.value=m[s.dataset.cat]})},
   statement:function(){openStatement()},'stm-read':function(){stmRead()},'stm-go':function(){stmGo()},
   'stm-kind':function(t){stmRead2();var r=S.stm.rows[+t.dataset.i];r.kind=r.kind==='income'?'expense':'income';r.cat='';var s=$('#sheet').scrollTop;stmReview();$('#sheet').scrollTop=s},
   afford:function(){openAfford()},'afford-add':function(){var v=$('#af-amt').value;closeSheet();if(!activeAccounts().length){toast('Add an account first');return}openTx(null);var el=$('#f-amount');if(el&&num(v)>0)el.value=String(num(v))},
@@ -2646,9 +2611,7 @@ var XACT={
   'restore-backup':function(){openRestore()},'rst-go':function(){rstGo()}
 };
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset)return;
-  if(t.dataset.chg==='imp-file'&&t.files&&t.files[0]){impRead()}
-  else if(t.dataset.chg==='rst-file'&&t.files&&t.files[0]){rstRead(t.files[0])}
-  else if(t.dataset.chg==='imp-who'){S.imp.person=t.value;impReview()}});
+  if(t.dataset.chg==='rst-file'&&t.files&&t.files[0]){rstRead(t.files[0])}});
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='af-amt')affordCalc()});
 
 /* ---------- v10: history, statements, category detail, your 8 categories ---------- */
@@ -2760,7 +2723,7 @@ var ACT={
   'pick-cat':function(t){readForm();S.form.category_id=S.form.category_id===t.dataset.id?'':t.dataset.id;redrawForm()},
   quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
   'save-tx':function(){saveTx()},
-  'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Tap again to delete';return}softDelete(S.form.id)},
+  'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=bmHit(bmTxPairs(S.tx.find(function(x){return x.id===S.form.id})))?'Bank-matched month. Tap again to delete':'Tap again to delete';return}softDelete(S.form.id)},
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},
   archive:async function(t){var a=acc(t.dataset.id);try{var u=await updateRow('accounts',a.id,{archived:!a.archived});S.accounts=S.accounts.map(function(x){return x.id===a.id?u:x});closeSheet();render()}catch(e){toast(friendly(e))}},
   reconcile:function(t){openReconcile(t.dataset.id)},'rec-save':function(t){saveRec(t.dataset.id)},
@@ -3451,11 +3414,21 @@ function capChips(i,typed){var q=String(typed||'').trim().toLowerCase(),gs=perso
   return gs.length?'<small class="muted">'+(q?'Matching people:':'Lent before? Tap a name:')+'</small><div class="chiprow">'+gs.map(function(g){return '<button type="button" class="chip" data-act="cs-pick" data-i="'+i+'" data-name="'+esc(g.name)+'">'+esc(g.name)+'</button>'}).join('')+'</div>':''}
 function capNames(){var seen={},o=[];personGroups('lent').forEach(function(g){if(!seen[g.key]){seen[g.key]=1;o.push(g.name)}});return o}
 async function capLoad(){if(S.offline||!sb||!S.session)return;
+  try{await v99Load()}catch(e0){}
   try{var r=await sb.from('captured_payments').select('*').eq('status','new').order('paid_at',{ascending:false}).limit(200);
     if(r.error){S.capOk=false;S.cap=[];return}S.capOk=true;S.cap=r.data||[];
+    try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount').eq('source','shortcut').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
     try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}}catch(e){}}
-function capBanner(){var n=(S.cap||[]).length;if(!S.capOk||!n)return '';
-  return '<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
+/* v99: health line. When did the Shortcut last deliver a payment? */
+function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created_at).getTime();if(!isFinite(t))return null;return (Date.now()-t)/864e5}
+function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
+  var when=(day===today()?'today':day===y?'yesterday':fmtDay(day))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+')':'')}
+function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3}
+function capQuietBanner(){if(!capQuiet())return '';var n=Math.floor(capAgoDays());
+  return '<div class="note" id="capquiet"><span><b>No Apple Pay payment has arrived for '+n+' days.</b> If you have paid since then, a Shortcut may have stopped. Open Upload Payments once to check.</span><button class="btn" data-act="cap-setup">Check setup</button></div>'}
+function capBanner(){var q=capQuietBanner();var n=(S.cap||[]).length;if(!S.capOk||!n)return q;
+  return q+'<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
 function capDate(c){try{return new Date(c.paid_at).toLocaleDateString('en-CA')}catch(e){return today()}}
 function capTime(c){try{return new Date(c.paid_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function capGuess(c){var w=String(c.card||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(x){return x.length>=3&&!/^(visa|master|mastercard|card|debit|credit|apple|pay)$/.test(x)}),hit=null;
@@ -3520,7 +3493,7 @@ async function capCode(make){try{var r=await sb.from('capture_codes').select('co
 async function capShowSetup(make){
   showSheet('<h2>Shortcut and import</h2><p class="sm muted">Getting your code…</p>');var code=await capCode(!!make);
   if(!code){showSheet('<h2>Shortcut and import</h2><p class="err">Could not get your code. Check your internet and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>');return}
-  S.capCodeVal=code;
+  S.capCodeVal=code;await capSqlCheck();
   var OL='<ol class="sm cap-steps" style="padding-left:18px;line-height:1.55;margin:6px 0 10px">',H=function(t,sub){return '<h2>'+t+'</h2>'+(sub?'<p class="sm muted">'+sub+'</p>':'')};
   showSheet('<h2>Shortcut and import</h2><p class="sm muted">This is your iPhone setup: 2 files, 2 shortcuts and 25 automations. Each Apple Pay payment is saved to a file first, then uploaded to your To review list when you have internet.</p>'+
    '<div class="card" style="box-shadow:none;padding:12px"><b>Your secret code</b><p class="sm" style="word-break:break-all;margin:6px 0"><code>'+esc(code)+'</code></p><div class="actions" style="margin:0"><button class="btn" data-act="cap-copy-code">Copy code</button><button class="btn" data-act="cap-copy-url2">Copy web address</button><button class="btn" data-act="cap-copy-key">Copy key</button></div><p class="sm muted">Keep the code private. Anyone with it can only add notes to your review list. They cannot touch your real entries. Tap <b>New code</b> if you ever share it by mistake, then paste the new code into Upload Payments. Until you do, uploads stop and payments wait safely in payments.txt.</p></div>'+
@@ -3544,7 +3517,7 @@ async function capShowSetup(make){
    '<li>Shortcuts, Automation, +, <b>Time of Day</b>. Set <b>12:30 AM</b>, <b>Daily</b>, <b>Run Immediately</b>.</li><li>Add one action: <b>Run</b> Upload Payments.</li><li>Do the same for 1:30 AM, 2:30 AM and so on, up to <b>11:30 PM</b>. That makes 24.</li></ol>'+
    '<p class="sm muted">The same payment sent twice is only added once. If a payment did not arrive, tap <b>Import file</b> and pick payments.txt.</p>'+
    '<div class="actions"><button class="btn" data-act="cap-import">Import file (payments.txt)</button><button class="btn" data-act="cap-newcode">New code</button></div><input type="file" id="cap-file" accept=".txt,.csv,text/plain" hidden>'+
-   '<p class="sm muted">Database script: only needed if the app asks for it. Open Supabase, SQL Editor, New query, paste and Run. It is safe to run again.</p><div class="actions" style="margin:0"><button class="btn" data-act="cap-copy-sql">Copy setup script</button></div>'+
+   (S.capSqlState==='old'?'<div class="note"><span><b>One database update is waiting.</b> Tap Copy setup script. In Supabase open SQL Editor, New query, paste and Run. It is safe to run again.</span></div><div class="actions" style="margin:0"><button class="btn" data-act="cap-copy-sql">Copy setup script</button></div>':'')+
    '<div class="actions"><button class="btn" data-act="cap-open">Back to review</button><button class="btn" data-act="close">Close</button></div>')}
 function capParse(text){var rows=[],bad=0;String(text||'').split(/\r?\n/).forEach(function(line){line=line.trim();if(!line)return;var p=line.split('|');if(p.length<2){bad++;return}
     var d=new Date(p[0].trim()),am=num(String(p[1]).replace(/[^0-9.,\-]/g,''));if(isNaN(d.getTime())||!(am>0)||am>=10000000){bad++;return}
@@ -3553,10 +3526,13 @@ async function capImport(file){if(!file)return;var txt;try{txt=await file.text()
   var o=capParse(txt);if(!o.rows.length){toast(o.bad?'No payments found in that file':'The file is empty');return}
   try{var before=(S.cap||[]).length;var r=await sb.from('captured_payments').upsert(o.rows,{onConflict:'user_id,ref',ignoreDuplicates:true}).select();if(r.error)throw r.error;
     await capLoad();var added=r.data?r.data.length:0;render();openCap();toast(added+' new, '+(o.rows.length-added)+' already there'+(o.bad?', '+o.bad+' lines skipped':''))}catch(e){toast(friendly(e))}}
+/* v99: is the server's capture script the latest one? A wrong code must come back as an error (so the Shortcut keeps payments.txt). */
+async function capSqlCheck(){try{if(!sb||!sb.rpc||S.offline)return;var r=await sb.rpc('capture_line',{p_code:'__aeksion_check__',p_line:''});
+    if(r&&r.error){S.capSqlState=/bad code/i.test(r.error.message||'')?'new':'unknown'}else if(r&&r.data==='bad code')S.capSqlState='old'}catch(e){}}
 function capCard(){if(S.offline)return '';
   if(!S.capOk)return '<div class="card stackf"><h2>Captured payments</h2><p class="sm muted">Catch Apple Pay payments in a review list where you accept, split or decline each one.</p><button class="btn" data-act="cap-setup">Set up</button></div>';
   var n=(S.cap||[]).length;var pz=S.capPauseOk?'<div class="actions"><button class="btn" data-act="cap-pause">Capture is '+(S.capPaused?'OFF. Tap to turn on':'ON. Tap to turn off')+'</button></div>':'<p class="sm muted">To get an on/off switch here, run the setup script once more (Shortcut and import, then Copy setup script).</p>';
-  return '<div class="card stackf"><h2>Captured payments</h2><p class="sm muted">'+(S.capPaused?'Paused. New payments from your Shortcut are ignored.':(n?n+' waiting for your review.':'Nothing waiting.'))+'</p>'+pz+'<div class="actions"><button class="btn'+(n?' primary':'')+'" data-act="cap-open">To review</button><button class="btn" data-act="cap-setup">Shortcut and import</button></div></div>'}
+  return '<div class="card stackf"><h2>Captured payments</h2><p class="sm" id="caplast">'+capLastText()+'</p><p class="sm muted">'+(S.capPaused?'Paused. New payments from your Shortcut are ignored.':(n?n+' waiting for your review.':'Nothing waiting.'))+'</p>'+pz+'<div class="actions"><button class="btn'+(n?' primary':'')+'" data-act="cap-open">To review</button><button class="btn" data-act="cap-setup">Shortcut and import</button></div></div>'}
 document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(/^cs-/.test(id))capLeftShow();var m=id.match(/^cs-p(\d+)$/);if(m){var box=document.getElementById('cs-pc'+m[1]);if(box)box.innerHTML=capChips(+m[1],e.target.value)}});
 document.addEventListener('change',function(e){if(e.target&&(e.target.id==='cap-file'||e.target.id==='cap-file2')){capImport(e.target.files&&e.target.files[0])}if(e.target&&/^cs-(acct|cat\d*)$/.test(e.target.id||''))capLeftShow()});
 Object.assign(BACT,{'cs-pick':function(t){var i=t.dataset.i,inp=document.getElementById('cs-p'+i);if(!inp)return;inp.value=t.dataset.name;var box=document.getElementById('cs-pc'+i);if(box)box.innerHTML='';capSplitRead();var a=document.getElementById('cs-a'+i);if(a&&!a.value)a.focus()},'cap-open':function(){openCap()},'cap-accept':function(t){capAccept(t.dataset.id)},'cap-decline':function(t){capDecline(t.dataset.id,t)},'cap-split':function(t){capSplit(t.dataset.id)},
@@ -4040,6 +4016,144 @@ function openPersonPays(dir,key){var g=personGroups(dir).find(function(x){return
     return '<button class="row" data-act="loan" data-id="'+esc(p.loan_id)+'"><span class="gv-ico" style="--c:'+(pn?'#E3B95A':'#4FD1A1')+'">'+gvSvg(pn?'gift':'down',18)+'</span><span class="r-main"><b>'+esc(kind)+(note?': '+esc(note):'')+'</b><small>'+esc(fmtDay(p.date))+(l?' · from the '+esc(fmtDay(l.date))+' loan':'')+'</small></span><span class="amt income">−'+money(+p.amount,base())+'</span></button>'}).join('');
   showSheet('<h2>'+esc(g.name)+'</h2><p class="gv-sub">'+(am?'Everything given back':'Every payment, including what they paid on your behalf')+'</p><div class="card" style="box-shadow:none"><h2>'+(am?'Given back':'Payments')+' <small class="muted" style="font-family:var(--gv-sans);font-size:13px">'+money(g.paid,base())+' in total</small></h2><div class="list">'+(rows||'<p class="muted sm">No payments yet.</p>')+'</div></div><div class="actions"><button class="btn" data-act="person" data-dir="'+dir+'" data-key="'+esc(key)+'">Back</button></div>')}
 Object.assign(BACT,{'person-pays':function(t){openPersonPays(t.dataset.dir,t.dataset.key)}});
+/* v99: savings rate card on Home, edit history, monthly bank match, Find a feature. */
+/* ---- savings rate: (income - spending) / income for a month. Uses the same month rules as Activity (salary "for next month" counts there). ---- */
+function svRate(m){var ms=monthStats(m);return ms.income>0?{m:m,rate:ms.net/ms.income*100,inc:ms.income,net:ms.net}:{m:m,rate:null,inc:0,net:ms.net}}
+function svFmt(v){return v==null?'—':(v<0?'−':'')+Math.abs(Math.round(v))+'%'}
+function savingsCard(){var now=today().slice(0,7),ms=[];for(var i=5;i>=0;i--)ms.push(svRate(shiftMonth(now,-i)));
+  if(!ms.some(function(x){return x.rate!=null}))return '';
+  var cur=ms[5],last=ms[4],past=ms.slice(0,5).filter(function(x){return x.rate!=null}),avg=past.length?past.reduce(function(s,x){return s+x.rate},0)/past.length:null;
+  var mx=Math.max(20,Math.max.apply(null,ms.map(function(x){return Math.abs(x.rate||0)})));mx=Math.min(mx,100);
+  var bars=ms.map(function(x,i){var v=x.rate,h=v==null?0:Math.min(100,Math.abs(v)/mx*100);return '<span class="sv-col'+(i===5?' cur':'')+'"><span class="sv-bar"><i class="'+(v!=null&&v<0?'neg':'')+'" style="height:'+(v==null?0:Math.max(3,h)).toFixed(0)+'%"></i></span><small>'+esc(monthName(x.m).slice(0,3))+'</small><b>'+svFmt(v)+'</b></span>'}).join('');
+  var head=cur.rate==null?'<b class="sv-big">—</b><span class="sv-sub">No income recorded for '+esc(monthName(now))+' yet</span>':'<b class="sv-big'+(cur.rate<0?' neg':'')+'">'+svFmt(cur.rate)+'</b><span class="sv-sub">of your income kept in '+esc(monthName(now))+' so far</span>';
+  return '<div class="card sv-card" id="svcard"><h2>Savings rate</h2><div class="sv-top">'+head+'</div>'+
+   '<div class="sv-cmp"><span>Last month <b>'+svFmt(last.rate)+'</b></span><span>5-month average <b>'+svFmt(avg)+'</b></span></div>'+
+   '<div class="sv-bars" role="img" aria-label="Savings rate for the last 6 months">'+bars+'</div>'+
+   '<p class="sm muted">Income minus spending, divided by income. Loans, amana and moves between funds are left out.</p></div>'}
+
+/* ---- shared setup step (one script for edit history and bank match) ---- */
+var V99_SQL="-- AEKSION v99: edit history and monthly bank match (run once in Supabase SQL Editor; safe to run again)\n-- 1) Edit history: the database itself records every change and delete, so nothing can be lost silently.\ncreate table if not exists public.entry_history (\n  id bigint generated always as identity primary key,\n  user_id uuid not null references auth.users(id) on delete cascade,\n  tbl text not null,\n  row_id text not null,\n  action text not null,\n  old_row jsonb,\n  new_row jsonb,\n  changed_at timestamptz not null default now()\n);\ncreate index if not exists entry_history_row on public.entry_history (user_id, row_id);\ncreate index if not exists entry_history_time on public.entry_history (user_id, changed_at desc);\nalter table public.entry_history enable row level security;\ndrop policy if exists \"own history\" on public.entry_history;\ncreate policy \"own history\" on public.entry_history for select to authenticated using (user_id = auth.uid());\nrevoke all on public.entry_history from anon, authenticated;\ngrant select on public.entry_history to authenticated;\n\ncreate or replace function public.aek_log_change() returns trigger\nlanguage plpgsql security definer set search_path = public as $$\ndeclare o jsonb; n jsonb; act text;\nbegin\n  o := to_jsonb(old);\n  if tg_op = 'DELETE' then\n    insert into public.entry_history (user_id, tbl, row_id, action, old_row)\n    values ((o->>'user_id')::uuid, tg_table_name, o->>'id', 'delete', o);\n    return old;\n  end if;\n  n := to_jsonb(new);\n  if n = o then return new; end if;\n  act := case\n    when (o->>'deleted_at') is null and (n->>'deleted_at') is not null then 'deleted'\n    when (o->>'deleted_at') is not null and (n->>'deleted_at') is null then 'restored'\n    else 'edit' end;\n  insert into public.entry_history (user_id, tbl, row_id, action, old_row, new_row)\n  values ((n->>'user_id')::uuid, tg_table_name, n->>'id', act, o, n);\n  return new;\nend $$;\nrevoke all on function public.aek_log_change() from public, anon, authenticated;\n\ndo $$\ndeclare t text;\nbegin\n  foreach t in array array['transactions','loans','loan_payments','loan_extras','fund_moves','funds','accounts','investments','investment_purchases']\n  loop\n    if to_regclass('public.' || t) is not null then\n      execute format('drop trigger if exists aek_history on public.%I', t);\n      execute format('create trigger aek_history after update or delete on public.%I for each row execute function public.aek_log_change()', t);\n    end if;\n  end loop;\nend $$;\n\n-- 2) Monthly bank match: what the bank showed at the end of a month, per account.\ncreate table if not exists public.bank_matches (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  account_id uuid not null references public.accounts(id) on delete cascade,\n  month date not null,\n  bank_balance numeric(16,2) not null,\n  app_balance numeric(16,2) not null,\n  matched_at timestamptz not null default now(),\n  unique (user_id, account_id, month)\n);\nalter table public.bank_matches enable row level security;\ndrop policy if exists \"owner only\" on public.bank_matches;\ncreate policy \"owner only\" on public.bank_matches for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\nrevoke all on public.bank_matches from anon;\ngrant select, insert, update, delete on public.bank_matches to authenticated;\nnotify pgrst, 'reload schema';\n";
+async function v99Load(){if(S.offline||!sb||!S.session)return;
+  try{var m=await sb.from('bank_matches').select('*');if(m.error){S.matchOk=false;S.matches=[]}else{S.matchOk=true;S.matches=m.data||[]}}catch(e){S.matchOk=false;S.matches=[]}
+  try{var h=await sb.from('entry_history').select('id').limit(1);S.histOk=!h.error}catch(e){S.histOk=false}}
+function v99Setup(){showSheet('<h2>One small step</h2><p class="sm muted">Edit history and the monthly bank match need one change in your database. It takes about a minute and is safe to run again.</p><ol class="sm" style="padding-left:18px;line-height:1.6"><li>Tap <b>Copy setup script</b>.</li><li>In Supabase open <b>SQL Editor</b>, then <b>New query</b>, paste it and tap <b>Run</b>.</li><li>Come back here and tap <b>I did it</b>.</li></ol><div class="err" id="v9-err" role="alert"></div><div class="actions"><button class="btn primary" data-act="v99-copy">Copy setup script</button><button class="btn" data-act="v99-retry">I did it</button><button class="btn" data-act="close">Close</button></div>')}
+async function v99Retry(){await v99Load();if(S.matchOk&&S.histOk){closeSheet();render();toast('Done. Edit history and bank match are on.')}else{var e=$('#v9-err');if(e)e.textContent='Not found yet. Run the script, wait a few seconds, then tap again.'}}
+
+/* ---- edit history ---- */
+var HX_F=[['kind','Type'],['amount','Amount'],['to_amount','Amount received'],['date','Date'],['account_id','Account'],['to_account_id','To account'],['category_id','Category'],['description','Description'],['notes','Notes'],['tag','Tag'],['for_month','For month'],['budget_only','Record only'],['rate','Rate'],['person','Person'],['due_date','Due date'],['name','Name'],['target_amount','Target'],['target_date','Target date'],['opening_balance','Opening balance'],['units','Units'],['price','Price'],['fees','Fees'],['value','Value'],['quantity','Quantity'],['archived','Archived']];
+var HX_T={transactions:'Entry',loans:'Loan',loan_payments:'Loan payment',loan_extras:'Extra charge',fund_moves:'Fund move',funds:'Fund',accounts:'Account',investments:'Investment',investment_purchases:'Purchase'};
+function hxVal(k,v){if(v==null||v==='')return 'empty';if(k==='account_id'||k==='to_account_id'){var a=acc(v);return a?a.name:'another account'}if(k==='category_id')return catLabel(v)||'no category';
+  if(k==='date'||k==='due_date'||k==='target_date')return fmtDay(String(v).slice(0,10));if(k==='for_month')return monthName(v);if(v===true)return 'yes';if(v===false)return 'no';
+  if(/amount|balance|price|fees|value/.test(k)&&isFinite(+v))return plain(+v,2);return String(v).slice(0,60)}
+function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k];if(String(a==null?'':a)===String(b==null?'':b))return;
+    if(/amount|balance|price|fees|value|rate|units|quantity/.test(k)&&+a===+b)return;out.push('<b>'+f[1]+'</b>: '+esc(hxVal(k,a))+' → '+esc(hxVal(k,b)))});return out}
+function hxWhen(ts){var d=new Date(ts);return fmtDay(d.toLocaleDateString('en-CA'))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function hxLine(h){var w='<small class="muted">'+esc(hxWhen(h.changed_at))+'</small>';
+  if(h.action==='deleted')return w+'<div>Deleted (moved to Recently deleted)</div>';if(h.action==='restored')return w+'<div>Restored</div>';if(h.action==='delete')return w+'<div>Deleted for good</div>';
+  var d=hxDiff(h.old_row,h.new_row);return w+'<div>'+(d.length?d.join('<br>'):'Saved with no visible change')+'</div>'}
+async function openTxHist(id){var t=S.tx.find(function(x){return x.id===id});showSheet('<h2>History</h2><p class="sm muted">Loading…</p>');
+  try{var r=await sb.from('entry_history').select('*').eq('row_id',id).order('changed_at',{ascending:false}).limit(100);if(r.error)throw r.error;var l=r.data||[];
+    showSheet('<h2>History</h2><p class="sm muted">'+esc(t?(t.description||catLabel(t.category_id)||'Entry'):'Entry')+'. Every change is saved by the database and cannot be edited.</p><div class="list hx">'+l.map(function(h){return '<div class="row hx-row"><span class="r-main">'+hxLine(h)+'</span></div>'}).join('')+
+     (t?'<div class="row hx-row"><span class="r-main"><small class="muted">'+esc(hxWhen(t.created_at))+'</small><div>Created</div></span></div>':'')+'</div>'+(l.length?'':'<p class="sm muted">No changes since it was created.</p>')+
+     '<div class="actions">'+(t&&!t.deleted_at?'<button class="btn" data-act="hx-back" data-id="'+esc(id)+'">Back to entry</button>':'')+'<button class="btn" data-act="close">Close</button></div>')}
+  catch(e){showSheet('<h2>History</h2><p class="err">'+esc(friendly(e))+'</p><button class="btn" data-act="close">Close</button>')}}
+function hxName(h){var r=h.new_row||h.old_row||{};if(h.tbl==='transactions')return r.description||catLabel(r.category_id)||'Entry';return r.name||r.person||r.description||''}
+async function openHistAll(){if(!S.histOk){v99Setup();return}showSheet('<h2>Change history</h2><p class="sm muted">Loading…</p>');
+  try{var r=await sb.from('entry_history').select('*').order('changed_at',{ascending:false}).limit(100);if(r.error)throw r.error;var l=r.data||[];
+    showSheet('<h2>Change history</h2><p class="sm muted">The last 100 edits and deletes, newest first. Recorded by the database, so they cannot be changed. Tap an entry to open it.</p>'+(l.length?'<div class="list hx">'+l.map(function(h){var live=h.tbl==='transactions'&&S.tx.some(function(x){return x.id===h.row_id&&!x.deleted_at});
+      return '<'+(live?'button data-act="hx-open" data-id="'+esc(h.row_id)+'"':'div')+' class="row hx-row"><span class="r-main"><b>'+esc(HX_T[h.tbl]||h.tbl)+(hxName(h)?': '+esc(String(hxName(h)).slice(0,50)):'')+'</b>'+hxLine(h)+'</span></'+(live?'button':'div')+'>'}).join('')+'</div>':'<p class="muted">No changes yet. From now on, every edit and delete shows here.</p>')+'<button class="btn" data-act="close">Close</button>')}
+  catch(e){showSheet('<h2>Change history</h2><p class="err">'+esc(friendly(e))+'</p><button class="btn" data-act="close">Close</button>')}}
+
+/* ---- monthly bank match ---- */
+function bmLastDay(m){var d=new Date(+m.slice(0,4),+m.slice(5,7),0);return d.toLocaleDateString('en-CA')}
+function bmDefault(){var now=today().slice(0,7);return shiftMonth(now,-1)}
+function bmAccs(m){var end=bmLastDay(m);return S.accounts.filter(function(a){return (!a.archived||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))&&String(a.created_at||'').slice(0,10)<=end})}
+function bmRow(aid,m){return (S.matches||[]).find(function(x){return x.account_id===aid&&x.month.slice(0,7)===m})}
+function bmStatus(m){var b=balancesAt(bmLastDay(m)),as=bmAccs(m);if(!as.length)return {state:'none',n:0};var done=0,changed=0;
+  var diff=0;as.forEach(function(a){var r=bmRow(a.id,m);if(!r)return;var k=bmRowState(r,b[a.id]||0);if(k==='ok')done++;else if(k==='changed')changed++;else diff++});
+  return {state:done===as.length?'matched':changed?'changed':diff?'diff':done?'part':'open',n:as.length,done:done,changed:changed,diff:diff}}
+function bmRowState(r,app){if(r2(+r.bank_balance)===r2(app))return 'ok';if(r2(+r.bank_balance)===r2(+r.app_balance))return 'changed';return 'diff'}
+function bmLabel(st){return st.state==='matched'?'Matched ✓':st.state==='changed'?'Changed after matching':st.state==='diff'?'Difference to check':st.state==='part'?st.done+' of '+st.n+' accounts matched':'Not matched yet'}
+function bmCard(){if(S.offline)return '';var m=bmDefault();
+  if(!S.matchOk)return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm muted">Once a month, type what each bank showed on the last day. AEKSION checks it against your entries and marks the month as matched.</p><button class="btn" data-act="v99-setup">Set up</button></div>';
+  var st=bmStatus(m);return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm"><b>'+esc(monthName(m))+'</b>: <span class="'+(st.state==='matched'?'pos':st.state==='changed'||st.state==='diff'?'neg':'')+'">'+esc(bmLabel(st))+'</span></p><p class="sm muted">Type what each bank showed on the last day of the month. If an old entry changes later, the month shows "Changed after matching".</p><button class="btn" data-act="mt-open" data-m="'+m+'">'+(st.state==='matched'?'View':'Match '+esc(monthName(m)))+'</button></div>'}
+function openBm(m){if(!S.matchOk){v99Setup();return}S.bmMonth=m=m||S.bmMonth||bmDefault();var end=bmLastDay(m),b=balancesAt(end),as=bmAccs(m),st=bmStatus(m),nxt=shiftMonth(m,1);
+  var h='<h2>Bank match</h2><div class="mnav mt-nav"><button class="icon-btn" data-act="mt-open" data-m="'+shiftMonth(m,-1)+'" aria-label="Previous month">‹</button><b>'+esc(fmtMonth(m))+'</b><button class="icon-btn" data-act="mt-open" data-m="'+nxt+'" aria-label="Next month"'+(nxt>=today().slice(0,7)?' disabled':'')+'>›</button></div>'+
+   '<p class="sm muted">For each account, type the balance your bank app showed at the end of <b>'+esc(fmtDay(end))+'</b>.</p><p class="sm" id="mt-st"><b>'+esc(bmLabel(st))+'</b></p>';
+  if(!as.length)h+='<p class="muted">No accounts existed in this month.</p>';
+  h+=as.map(function(a){var r=bmRow(a.id,m),app=r2(b[a.id]||0),v=r?String(+r.bank_balance):'';var rs=r?bmRowState(r,app):'',ok=rs==='ok';
+    return '<div class="card mt-acc" style="box-shadow:none;padding:12px"><div class="b-top" style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(a.name)+'</b><span class="pill '+(ok?'ok':r?'bad':'')+'">'+(ok?'Matched ✓':rs==='changed'?'Changed after matching':r?'Difference':'Open')+'</span></div>'+
+     '<p class="sm muted" style="margin:4px 0">In AEKSION on that day: <b class="num">'+money(app,a.currency)+'</b></p><div class="field"><label for="mt-v-'+esc(a.id)+'">Bank showed ('+esc(a.currency)+')</label><input type="text" id="mt-v-'+esc(a.id)+'" inputmode="decimal" data-mt="'+esc(a.id)+'" value="'+esc(v)+'" autocomplete="off"></div><div class="sm" id="mt-d-'+esc(a.id)+'">'+bmDiffText(a.id,m,v)+'</div>'+
+     '<div class="actions"><button class="btn primary" data-act="mt-save" data-id="'+esc(a.id)+'">Save</button><button class="btn" data-act="mt-fix" data-id="'+esc(a.id)+'" id="mt-f-'+esc(a.id)+'"'+(bmDiff(a.id,m,v)?'':' hidden')+'>Record difference</button></div>'+(r?'<p class="sm muted" style="margin:0">Saved '+esc(hxWhen(r.matched_at))+'</p>':'')+'</div>'}).join('');
+  h+='<div class="err" id="mt-err" role="alert"></div><button class="btn" data-act="close">Done</button>';showSheet(h)}
+function bmDiff(aid,m,v){var x=num(v);if(String(v).trim()===''||!isFinite(x))return 0;return r2(x-(balancesAt(bmLastDay(m))[aid]||0))}
+function bmDiffText(aid,m,v){if(String(v).trim()===''||!isFinite(num(v)))return '';var d=bmDiff(aid,m,v),a=acc(aid);if(d===0)return '<span class="pos">It matches.</span>';
+  return 'Difference: <b class="'+(d>0?'pos':'neg')+'">'+(d>0?'+':'−')+money(Math.abs(d),a?a.currency:base())+'</b>. Find the missing entry, or tap Record difference to add a balance adjustment on '+esc(fmtDay(bmLastDay(m)))+'.'}
+async function bmSave(aid,quiet){var m=S.bmMonth,inp=document.getElementById('mt-v-'+aid),v=inp?inp.value:'',x=num(v),err=$('#mt-err');if(String(v).trim()===''||!isFinite(x)){if(err)err.textContent='Type the balance the bank showed.';return false}
+  var app=r2(balancesAt(bmLastDay(m))[aid]||0),row={account_id:aid,month:m+'-01',bank_balance:r2(x),app_balance:app,matched_at:new Date().toISOString()};
+  try{var r=await sb.from('bank_matches').upsert(row,{onConflict:'user_id,account_id,month'}).select();if(r.error)throw r.error;var saved=(r.data&&r.data[0])||row;
+    S.matches=(S.matches||[]).filter(function(y){return !(y.account_id===aid&&y.month.slice(0,7)===m)}).concat([saved]);if(!quiet){openBm(m);render();toast(r2(x)===app?'Matched':'Saved. There is a difference to check.')}return true}
+  catch(e){if(err)err.textContent=friendly(e);return false}}
+async function bmFix(aid){var m=S.bmMonth,inp=document.getElementById('mt-v-'+aid),d=bmDiff(aid,m,inp?inp.value:''),a=acc(aid);if(!d||!a)return;
+  try{var row=await insertRows('transactions',[{kind:d>0?'income':'expense',account_id:aid,amount:Math.abs(d),rate:rateFor(a.currency)||1,date:bmLastDay(m),description:'Balance adjustment',notes:'Bank match '+fmtMonth(m),is_adjustment:true}]);
+    S.tx=S.tx.concat(row);await bmSave(aid,true);openBm(m);render();toast('Difference recorded. '+monthName(m)+' matches now.')}catch(e){var er=$('#mt-err');if(er)er.textContent=friendly(e)}}
+/* warn before changing an entry that a saved bank match already counted */
+function bmHit(pairs){if(!S.matchOk||!(S.matches||[]).length)return null;var hit=null;pairs.forEach(function(p){if(hit||!p[0]||!p[1])return;(S.matches||[]).forEach(function(x){if(!hit&&x.account_id===p[1]&&bmLastDay(x.month.slice(0,7))>=p[0])hit=x})});return hit}
+function bmTxPairs(t){if(!t||t.budget_only)return [];return [[t.date,t.account_id],[t.date,t.to_account_id]]}
+function bmFormHit(){var f=S.form;if(!f)return null;var old=f.id?S.tx.find(function(x){return x.id===f.id}):null;return bmHit(bmTxPairs(old).concat(f.budgetOnly?[]:[[f.date,f.account_id],[f.date,f.kind==='transfer'?f.to_account_id:null]]))}
+
+/* ---- Find a feature ---- */
+var FF=[
+ ['Check balance','balance match bank reconcile account wrong','Wealth → Accounts → tap an account',['wtab','accounts']],
+ ['Monthly bank match','bank match reconcile month statement balance','Settings → Monthly bank match',['mt-open']],
+ ['Change history','edit history changes log audit who changed','Settings → Your data',['hist-all']],
+ ['Recently deleted','deleted restore undo trash bin','Settings → Your data',['deleted']],
+ ['Can I afford something?','afford buy purchase can i','Home, under Cash in hand',['afford']],
+ ['This month\'s statement','statement month pdf share report','Home → Spending and income',['sm-open']],
+ ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
+ ['Tags','tags tag trip label','Activity → # Tags',['tags']],
+ ['Categories','categories category add rename hide essential','Settings → Your data',['cats']],
+ ['Back up now','backup save export file password','Settings → Backup',['export-json']],
+ ['Restore from backup','restore backup import file','Settings → Your data',['restore-backup']],
+ ['Export transactions','export csv excel download','Settings → Your data',['export-csv']],
+ ['Google Sheet copy','google sheet spreadsheet copy','Settings → Your data',['gsheet']],
+ ['Zakat numbers','zakat nisab','Settings → Your data',['zakat']],
+ ['Paste from bank statement','paste statement bank lines import','Settings → Bring in entries',['statement']],
+ ['Payments to review','apple pay captured review shortcut','Settings → Captured payments',['cap-open']],
+ ['Shortcut and import','shortcut iphone setup code capture wallet','Settings → Captured payments',['cap-setup']],
+ ['Import payments file','payments.txt import file shortcut','Settings, at the top',['cap-import2']],
+ ['Reminders','reminders notifications push alerts bills','Settings → Reminders',['reminders']],
+ ['PIN lock','pin lock code','Settings → Lock',['pin-set']],
+ ['Secret word','secret word forgot password reset','Settings → Secret word',['sw-open']],
+ ['Look, text size and fils','look navy white dark light text size fils dirham display','Settings → Display',['go','settings']],
+ ['Health check','health check problems tables','Settings → App',['health']],
+ ['Check for updates','update version new','Settings → App',['check-update']],
+ ['Funds','funds savings goals set aside move between funds','Plan → Funds',['goplan','funds']],
+ ['Emergency fund months','emergency fund months essential','Plan → Funds (a fund of type Emergency fund)',['goplan','funds']],
+ ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],
+ ['Bills and salary','bills recurring subscriptions salary repeating','Plan → Bills',['goplan','bills']],
+ ['Salary split','salary split percent allocate','Plan → Split',['goplan','split']],
+ ['Monthly allowance','allowance monthly limit new month','Home, top card',['go','home']],
+ ['Savings rate','savings rate kept percent','Home → Savings rate',['go','home']],
+ ['Net worth','net worth assets debts','Wealth → Net worth',['wtab','networth']],
+ ['Investments','investments stocks funds buy more dividends','Wealth → Investments',['wtab','investments']],
+ ['Loans and people','loans lent borrowed owed friend person statement pdf','Wealth → Loans',['wtab','loans']],
+ ['Amana (held for others)','amana held for others trust safekeeping','Wealth → Loans',['wtab','loans']],
+ ['He paid on my behalf','paid on my behalf friend paid for me','Wealth → Loans → a person',['wtab','loans']],
+ ['Add an entry','add new expense income transfer entry','The + button',['add']]];
+function ffHtml(){return '<div class="field ff"><label for="ff-q">Find a feature</label><input type="search" id="ff-q" placeholder="e.g. balance, backup, tags" autocomplete="off" aria-label="Find a feature"></div><div id="ff-res" class="list"></div>'}
+function ffSearch(q){var box=$('#ff-res');if(!box)return;q=String(q||'').trim().toLowerCase();if(!q){box.innerHTML='';return}var w=q.split(/\s+/);
+  var l=FF.map(function(f,i){var hay=(f[0]+' '+f[1]).toLowerCase(),sc=0;w.forEach(function(x){if(hay.indexOf(x)>=0)sc+=f[0].toLowerCase().indexOf(x)>=0?2:1});return {i:i,sc:sc}}).filter(function(x){return x.sc>=w.length}).sort(function(a,b){return b.sc-a.sc}).slice(0,6);
+  box.innerHTML=l.length?l.map(function(x){var f=FF[x.i];return '<button class="row ff-row" data-act="ff-go" data-i="'+x.i+'"><span class="r-main"><b>'+esc(f[0])+'</b><small>'+esc(f[2])+'</small></span><span aria-hidden="true">›</span></button>'}).join(''):'<p class="sm muted">Nothing found. Try another word.</p>'}
+function ffGo(i){var f=FF[+i];if(!f)return;var a=f[3],k=a[0];closeSheet();
+  if(k==='go'){go(a[1]);return}if(k==='sm-open'){var e=document.createElement('button');e.dataset.act='sm-open';e.dataset.m=today().slice(0,7);ACT['sm-open'](e);return}
+  if(k==='mt-open'){go('settings');openBm(bmDefault());return}
+  var el=document.createElement('button');el.dataset.act=k;if(a[1])el.dataset.v=a[1];if(k==='cap-import2'||k==='export-json'||k==='health'||k==='check-update'||k==='reminders')go('settings');if(ACT[k])ACT[k](el)}
+document.addEventListener('input',function(e){var t=e.target;if(!t)return;if(t.id==='ff-q')ffSearch(t.value);
+  if(t.dataset&&t.dataset.mt){var aid=t.dataset.mt,d=document.getElementById('mt-d-'+aid),fx=document.getElementById('mt-f-'+aid);if(d)d.innerHTML=bmDiffText(aid,S.bmMonth,t.value);if(fx)fx.hidden=!bmDiff(aid,S.bmMonth,t.value)}});
+Object.assign(BACT,{'v99-setup':function(){v99Setup()},'v99-copy':function(){capCopy(V99_SQL,'Copied. Now paste it in Supabase.')},'v99-retry':function(){v99Retry()},
+ 'tx-hist':function(){if(S.form&&S.form.id)openTxHist(S.form.id)},'hx-back':function(t){openTx(t.dataset.id)},'hx-open':function(t){openTx(t.dataset.id)},'hist-all':function(){openHistAll()},
+ 'mt-open':function(t){openBm(t&&t.dataset&&t.dataset.m)},'mt-save':function(t){bmSave(t.dataset.id)},'mt-fix':function(t){bmFix(t.dataset.id)},'ff-go':function(t){ffGo(t.dataset.i)}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
