@@ -36,7 +36,7 @@ function homeAmana(){if(!S.loansOk)return '';var held=amanaHeld();if(!(held>0))r
 /* v35: choose which money a loan comes from (cash in hand and/or funds) */
 function lsAvail(){return Math.max(0,freeMoney())}
 function lsFunds(){return activeFunds().filter(function(f){return fundBal(f.id)>0}).sort(function(a,b){return fundBal(b.id)-fundBal(a.id)})}
-function lsRows(){return '<div class="ls-row"><label for="ls-cash">Cash in hand<small>'+money(lsAvail(),base(),0)+' available</small></label><input type="text" id="ls-cash" class="ls-in" inputmode="decimal" placeholder="0"></div>'+
+function lsRows(){return '<div class="ls-row"><label for="ls-cash">From the account<small>'+money(lsAvail(),base(),0)+' free to spend</small></label><input type="text" id="ls-cash" class="ls-in" inputmode="decimal" placeholder="0"></div>'+
   lsFunds().map(function(f){return '<div class="ls-row"><label for="ls-f-'+esc(f.id)+'">'+esc(f.name)+'<small>'+money(fundBal(f.id),base(),0)+' in this fund</small></label><input type="text" id="ls-f-'+esc(f.id)+'" class="ls-in" data-fund="'+esc(f.id)+'" inputmode="decimal" placeholder="0"></div>'}).join('')}
 function lsPut(el,v){if(el)el.value=v>0?String(r2(v)):''}
 function lsAuto(){var amt=num(($('#l-amt')||{}).value)||0,rem=amt,c=Math.min(rem,lsAvail());rem=r2(rem-c);lsPut($('#ls-cash'),c);

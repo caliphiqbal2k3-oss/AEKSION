@@ -80,7 +80,7 @@ const mock=fs.readFileSync(dir+'mock.js','utf8');
  await p.click('[data-go=home]');
  await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=funds]');t=await txt('#emcard');
  // essentials last month 1200; emergency fund holds 1,000 -> 0.8 of 6 months
- ok(t.includes('0.8')&&t.includes('of 6 months')&&t.includes('1,200'),'emergency fund months covered: '+t.replace(/\s+/g,' '));
+ ok(t.includes('0.8')&&t.includes('goal 6')&&t.includes('1,200'),'emergency fund months covered: '+t.replace(/\s+/g,' '));
  await p.click('[data-go=home]');ok((await txt()).includes('EMERGENCY FUND')||(await txt()).includes('Emergency fund'),'emergency card on home');
  await p.click('[data-go=plan]');await p.screenshot({path:dir+'out/shot-plan-light.png'});
  await p.click('[data-act=ptab][data-v=budgets]');await p.screenshot({path:dir+'out/shot-bud-light.png'});

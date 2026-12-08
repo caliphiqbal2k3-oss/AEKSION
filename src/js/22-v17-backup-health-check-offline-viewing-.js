@@ -101,15 +101,15 @@ async function runHealth(){
     if(!bad.length&&!miss.length)add('ok','Your data tables','All '+tabs.length+' can be read.');
     else{if(miss.length)add('bad','Missing tables',miss.join(', ')+'. The setup script for these has not been run.');if(bad.length)add('bad','Tables that cannot be read',bad.join(', ')+'. This is usually a permission problem in Supabase.')}}
   add('ok','Your records',S.tx.length+' entries in '+S.accounts.length+' account'+(S.accounts.length===1?'':'s')+(S.loadMs?'. Loaded in '+S.loadMs+' ms.':'.'));
-  if(!pushSupported()){add('warn','Reminders on this phone',isIos()&&!isStandalone()?'Open the app from the Home Screen icon to use reminders.':'This browser cannot show reminders.')}
-  else if(window.Notification.permission==='denied')add('bad','Reminders on this phone','Notifications are blocked in your phone settings.');
-  else if(window.Notification.permission!=='granted')add('warn','Reminders on this phone','Optional, and not turned on yet. Open Settings, Reminders if you want them.');
+  if(!pushSupported()){add('warn','Reminders on this device',isIos()&&!isStandalone()?'Open the app from the Home Screen icon to use reminders.':'This browser cannot show reminders.')}
+  else if(window.Notification.permission==='denied')add('bad','Reminders on this device','Notifications are blocked in your phone settings.');
+  else if(window.Notification.permission!=='granted')add('warn','Reminders on this device','Optional, and not turned on yet. Open Settings, Reminders if you want them.');
   else{var sub=null;try{var reg=await navigator.serviceWorker.getRegistration();sub=reg?await reg.pushManager.getSubscription():null}catch(e){}
-    if(!sub)add('warn','Reminders on this phone','Allowed, but this phone is not signed up. Open Reminders and tap Turn on.');
-    else if(S.offline)add('ok','Reminders on this phone','Signed up on this phone.');
+    if(!sub)add('warn','Reminders on this device','Allowed, but this device is not signed up. Open Reminders and tap Turn on.');
+    else if(S.offline)add('ok','Reminders on this device','Signed up on this device.');
     else{try{var q2=await sb.from('push_subscriptions').select('endpoint').eq('endpoint',sub.endpoint);if(q2.error)throw q2.error;
-        if(q2.data&&q2.data.length)add('ok','Reminders on this phone','Signed up and saved in your database.');else add('bad','Reminders on this phone','Allowed, but not saved in your database. Turn reminders off and on again.')}
-      catch(e){add('warn','Reminders on this phone','Could not check: '+friendly(e))}}}
+        if(q2.data&&q2.data.length)add('ok','Reminders on this device','Signed up and saved in your database.');else add('bad','Reminders on this device','Allowed, but not saved in your database. Turn reminders off and on again.')}
+      catch(e){add('warn','Reminders on this device','Could not check: '+friendly(e))}}}
   if(!S.offline){
     try{var tok=(await sb.auth.getSession()).data.session.access_token;
       var fr=await fetch(SUPABASE_URL+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:SUPABASE_KEY},body:'{}'});
@@ -119,9 +119,9 @@ async function runHealth(){
       else add('warn','Reminder function','Answered with code '+fr.status+'.')}
     catch(e){add('warn','Reminder function','Could not reach it. Check your internet.')}}
   try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.'+(sn.enc?' Locked with your PIN.':(S.settings&&S.settings.pin_hash?'':' Not locked: set a PIN to lock it.')):'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
-  add(window.__libHasCopy&&window.__libHasCopy()?'ok':'warn','Database library for offline start',window.__libHasCopy&&window.__libHasCopy()?'Saved on this phone, so the app starts even with no signal.':'Not saved yet. Open the app once with internet and wait a few seconds.');
-  if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this phone.':'Not saved yet. Close and open the app once more.')}
-  var lb=lsGet(lbKey()),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
+  add(window.__libHasCopy&&window.__libHasCopy()?'ok':'warn','Database library for offline start',window.__libHasCopy&&window.__libHasCopy()?'Saved on this device, so the app starts even with no signal.':'Not saved yet. Open the app once with internet and wait a few seconds.');
+  if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this device.':'Not saved yet. Close and open the app once more.')}
+  var lb=lsGet(lbKey()),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this device yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
   return rows}
 async function openHealth(){
   showSheet('<h2>Health check</h2><p class="muted">Checking…</p>');

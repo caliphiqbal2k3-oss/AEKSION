@@ -55,7 +55,7 @@ function bmStatus(m){var b=balancesAt(bmLastDay(m)),as=bmAccs(m);if(!as.length)r
   var diff=0;as.forEach(function(a){var r=bmRow(a.id,m);if(!r)return;var k=bmRowState(r,b[a.id]||0);if(k==='ok')done++;else if(k==='changed')changed++;else diff++});
   return {state:done===as.length?'matched':changed?'changed':diff?'diff':done?'part':'open',n:as.length,done:done,changed:changed,diff:diff}}
 function bmRowState(r,app){if(r2(+r.bank_balance)===r2(app))return 'ok';if(r2(+r.bank_balance)===r2(+r.app_balance))return 'changed';return 'diff'}
-function bmLabel(st){return st.state==='matched'?'Matched ✓':st.state==='changed'?'Changed after matching':st.state==='diff'?'Difference to check':st.state==='part'?st.done+' of '+st.n+' accounts matched':'Not matched yet'}
+function bmLabel(st){return st.state==='matched'?'Matched ✓':st.state==='changed'?'Changed after matching':st.state==='diff'?'Difference to check':st.state==='part'?st.done+' of '+st.n+' accounts matched':st.n===0?'Nothing to match':'Not matched yet'}
 function bmCard(){if(S.offline)return '';var m=bmDefault();
   if(!S.matchOk)return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm muted">Once a month, type what each bank showed on the last day. AEKSION checks it against your entries and marks the month as matched.</p><button class="btn" data-act="v99-setup">Set up</button></div>';
   var st=bmStatus(m);return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm"><b>'+esc(monthName(m))+'</b>: <span class="'+(st.state==='matched'?'pos':st.state==='changed'||st.state==='diff'?'neg':'')+'">'+esc(bmLabel(st))+'</span></p><p class="sm muted">Type what each bank showed on the last day of the month. If an old entry changes later, the month shows "Changed after matching".</p><button class="btn" data-act="mt-open" data-m="'+m+'">'+(st.state==='matched'?'View':'Match '+esc(monthName(m)))+'</button></div>'}
@@ -103,7 +103,7 @@ var FF=[
  ['Paste from bank statement','paste statement bank lines import','Settings → Bring in entries',['statement']],
  ['Payments to review','apple pay captured review shortcut','Settings → Captured payments',['cap-open']],
  ['Shortcut and import','shortcut iphone setup code capture wallet','Settings → Captured payments',['cap-setup']],
- ['Import payments file','payments.txt import file shortcut','Settings, at the top',['cap-import2']],
+ ['Import payments file','payments.txt import file shortcut','Settings → Captured payments → Shortcut and import',['cap-setup']],
  ['Reminders','reminders notifications push alerts bills','Settings → Reminders',['reminders']],
  ['PIN lock','pin lock code','Settings → Lock',['pin-set']],
  ['Secret word','secret word forgot password reset','Settings → Secret word',['sw-open']],

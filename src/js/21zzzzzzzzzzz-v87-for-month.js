@@ -1,7 +1,7 @@
 /* v87: "Which month is it for?" on income. Salary that arrives at the end of a month can count for next month's plan.
    Balance always uses the real date. "Budget only" income counts for the month's plan but never changes a balance. */
 var FM_SQL="alter table public.transactions add column if not exists for_month text;\nalter table public.transactions add column if not exists budget_only boolean not null default false;\nnotify pgrst, 'reload schema';";
-function fmReady(){return S.tx.some(function(t){return 'for_month' in t})}
+function fmReady(){return S.fmCol===true||S.tx.some(function(t){return 'for_month' in t})}
 function fmIsPlanIncome(t){return t.kind==='income'&&!t.is_refund&&!t.is_adjustment}
 function txMonth(t){return fmIsPlanIncome(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
 function fmMoved(t){return fmIsPlanIncome(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
@@ -14,7 +14,7 @@ function fmRoShows(f){return f&&(f.kind==='income'||f.kind==='expense')&&!f.adju
 function fmRoHtml(f){return '<button type="button" class="chip" style="margin-top:10px" data-act="fm-budget" aria-pressed="'+!!f.budgetOnly+'">'+(f.budgetOnly?'✓ ':'')+'Record only</button>'+
    '<p class="sm muted" style="margin:6px 2px 0">'+(f.budgetOnly?'Counts in that month’s '+(f.kind==='expense'?'spending':'plan')+', statement and sheet, but does not change any balance.':'Turn on only for old money that is already reflected in your balance.')+'</p>'}
 function fmField(f){if(!fmRoShows(f))return '';
-  if(!fmReady())return fmShows(f)?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this income is for (one-time setup)</button>':'';
+  if(!fmReady())return fmShows(f)&&S.tx.length?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this income is for (one-time setup)</button>':'';
   var h='<div>';
   if(fmShows(f)){var d=/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:today(),m=d.slice(0,7),n=shiftMonth(m,1);
     if(!f.forTouched)f.forNext=fmAuto(d);

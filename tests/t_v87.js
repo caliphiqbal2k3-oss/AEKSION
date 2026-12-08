@@ -7,10 +7,10 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-09.102','version');
+ok(await E('APP_VERSION')==='2026-12-09.103','version');
 // before setup: form shows setup link
 await E("openTx()");await p.waitForTimeout(200);await p.click('[data-act=form-kind][data-v=income]');await p.waitForTimeout(150);
-ok(!!(await p.$('[data-act=fm-setup]')),'setup link shown before the column exists');
+ok(!(await p.$('[data-act=fm-setup]')),'no setup link on an empty account (v103)');
 await E("closeSheet()");
 // add columns to mock rows (simulates SQL step)
 await p.evaluate(()=>{const d=window.__db,a=d.accounts[0].id,sal=d.categories.find(c=>c.kind==='income'&&!c.parent_id).id;

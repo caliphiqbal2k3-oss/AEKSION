@@ -19,7 +19,7 @@ ok(rows.some(r=>/Apple/.test(r)&&/Invested AED\s*950/.test(r)&&/\+AED\s*416/.tes
 ok(await p.evaluate(()=>{const r=[...document.querySelectorAll('.hrow')].find(x=>/Loser/.test(x.innerText));return !r||r.querySelector('small.neg')!==null}),'loss shown red (or not in top 4)');
 ok(!(await p.$('.hrow svg[viewBox="0 0 24 24"] circle[fill="#e8b94a"]')),'no gold coin');
 ok(await p.$('.hrow .av')!==null,'initial/logo icon shown');
-ok(await p.$('.invhero .grow')!==null,'decorative green line kept');
+ok(await p.$('.invhero .grow')===null,'no fake growth line (v103)');
 ok(await p.$('.avabtn[data-go=settings]')!==null,'photo button opens Settings (v96: no separate settings icon)');
 const cards=await p.$$eval('.card h2, .card h3',a=>a.map(x=>x.innerText.trim().toLowerCase()));
 ok(cards.some(x=>/where it is held/.test(x))&&cards.some(x=>/by type/.test(x)),'held + by type cards exist');

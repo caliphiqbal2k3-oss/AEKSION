@@ -5,13 +5,13 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+__dirname+'/../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();await p.waitForTimeout(400);
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-09.102','version is .80');
+ok(await E('APP_VERSION')==='2026-12-09.103','version is .80');
 for(const v of ['home','activity','plan','wealth']){
  await E("S.view='"+v+"';render()");await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
  const r=await p.evaluate(()=>{const e=document.querySelector('#app .pagehead');const c=getComputedStyle(e);const a=e.querySelector('.avabtn');return {fixed:e.classList.contains('fixhead'),pos:c.position,bg:c.backgroundColor,sh:c.boxShadow,av:a?a.getBoundingClientRect().width:0}});
  ok(r.fixed&&r.pos==='sticky',v+': header is a fixed bar');
  ok(r.sh.indexOf(r.bg)===0,v+': side areas use the page colour, not grey ('+r.sh+')');
- ok(r.av===40,v+': photo button is 40 wide, gold ring (v91) ('+r.av+')');
+ ok(v==='activity'?r.av===0:r.av===40,v+': photo button is 40 wide, gold ring (v91) ('+r.av+')');
  await p.evaluate(()=>{document.getElementById('app').style.minHeight='3000px';window.scrollTo(0,600)});await p.waitForTimeout(150);
  const t=await p.evaluate(()=>document.querySelector('#app .pagehead').getBoundingClientRect().top);ok(Math.abs(t)<2,v+': header stays at top while scrolling ('+t+')');
 }

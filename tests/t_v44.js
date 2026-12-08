@@ -27,7 +27,7 @@ ok(tx.length===1&&tx[0].amount===84&&tx[0].kind==='expense'&&tx[0].is_adjustment
 // whole amount mode + fees, no account
 await open('Apple');await p.click('[data-act=inv-more]');await p.waitForSelector('#bm-qty');
 await p.fill('#bm-qty','1');await p.click('[data-act=bm-mode][data-v=total]');await p.fill('#bm-price','200');await p.fill('#bm-fees','5');await p.waitForTimeout(200);
-await p.click('[data-act=bm-save]');await p.waitForTimeout(500);
+await p.selectOption('#bm-acct','');await p.click('[data-act=bm-save]');await p.waitForTimeout(500);
 const i2=await p.evaluate(()=>window.__db.investments.find(i=>i.id==='i1'));
 ok(i2.quantity===3&&Math.abs(i2.buy_price-(2*112+200)/3)<1e-4&&i2.fees===5,'whole amount: qty 3 avg '+i2.buy_price+' fees '+i2.fees);
 ok((await p.evaluate(()=>window.__db.transactions.filter(x=>x.investment_id==='i1').length))===1,'no account chosen -> no new payment');

@@ -636,3 +636,21 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 }
 /* v102: even, lining numbers everywhere (Playfair defaults to old-style) */
 body,input,button,select,textarea,h1,h2,h3,.amt,.bigamt{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+/* v103: Activity header: month bar on its own line on phones, never over the title */
+html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow){flex-wrap:wrap;row-gap:8px}
+@media (max-width:760px){html[data-theme] body.gv #app .pagehead.fixhead>.mrow{order:9;flex:1 1 100%;min-width:0}}
+/* v103: White look: readable text on the gold card and the Add entry button */
+html[data-theme=light][data-theme] body.gv .hero.cash .hero-note,html[data-theme=light][data-theme] body.gv .hero.cash .hero-sub,html[data-theme=light][data-theme] body.gv .hero.cash .hero-sub *{color:#3A2706!important;opacity:1!important}
+html[data-theme=light][data-theme] body.gv #tabbar .plus,html[data-theme=light][data-theme] body.gv #tabbar .plus *{color:#241603!important;stroke:#241603}
+/* v103: checkboxes match the gold look */
+input[type=checkbox]{accent-color:var(--gold,#DDAA42);width:20px;height:20px}
+/* v103: file pickers look like buttons */
+input[type=file]::file-selector-button{font:inherit;font-weight:600;padding:8px 14px;margin-right:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface2,#0F2442);color:var(--ink);cursor:pointer}
+/* v103: summary boxes in sheets use the navy and gold look, not the old teal */
+html[data-theme] body.gv #sheet .hero:not(.cash){background:linear-gradient(160deg,#13294A,#0A1A31)!important;border:1px solid rgba(221,170,66,.35)!important;color:#F4F6FA!important;box-shadow:none!important}
+html[data-theme] body.gv #sheet .hero:not(.cash) .eyebrow{color:#C9D3E2!important}
+html[data-theme] body.gv #sheet .hero:not(.cash) .hero-num{color:#F7E2A3!important;font-family:var(--gv-serif)}
+/* v103: Activity title lines up with the month bar and Tags */
+html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow){align-items:center}
+html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow)>div:first-child{display:flex;align-items:center;flex:0 0 auto}
+html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow) h1{margin:0;line-height:1.1}

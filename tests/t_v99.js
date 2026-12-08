@@ -62,6 +62,6 @@ await p.E("openTx('"+nid+"')");await p.waitForSelector('[data-act=del-tx]');awai
 await p.click('[data-act=del-tx]');await p.waitForTimeout(300);
 await p.E("go('settings')");await p.click('[data-act=hist-all]');await p.waitForSelector('.hx-row');t=await p.textContent('#sheet');
 ok(t.includes('Deleted')&&t.includes('Rent Nov')&&t.includes('Rent Dec'),'Change history lists the delete and both edits');
-ok(await p.E("APP_VERSION")==='2026-12-09.102','version 99');
+ok(await p.E("APP_VERSION")==='2026-12-09.103','version 99');
 ok(p.errs.length===0,'no page errors (B) '+p.errs.join(';'));
 await b.close();process.exit(fails?1:0)})();

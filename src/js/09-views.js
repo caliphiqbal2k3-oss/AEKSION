@@ -13,7 +13,7 @@ function render(){
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   $('#app').setAttribute('data-view',S.view);
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
-  if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
+  if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
   a11y();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500)}
 var A11Y={home:'Home',activity:'Activity',plan:'Plan',wealth:'Wealth',settings:'Settings',reports:'Reports',add:'Add an entry',close:'Close'};
@@ -112,9 +112,9 @@ function vHome(){
   h+='<div class="card"><h2>Accounts<button class="linkbtn" data-act="wtab" data-v="accounts">Manage</button></h2><div class="list">'+activeAccounts().map(function(a){return '<div class="row trow"><span class="tic t-b">'+ico('wallet',20)+'</span><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+(a.currency!==base()&&rateFor(a.currency)?'<small>'+money(b[a.id]*rateFor(a.currency),base())+'</small>':'')+'</span></div>'}).join('')+'</div></div>';
   return h}
 var txSort=function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)};
-function filteredTx(){var q=S.q.trim().toLowerCase();return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)&&(!q||((t.description||'')+' '+catLabel(t.category_id)+' '+(t.notes||'')+' '+(t.tag||'')).toLowerCase().indexOf(q)>=0)}).sort(txSort)}
+function filteredTx(){var q=S.q.trim().toLowerCase();return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)&&(!q||((t.description||'')+' '+catLabel(t.category_id)+' '+(t.notes||'')+' '+(t.tag||'')+' '+(+t.amount).toFixed(2)+' '+String(+t.amount)).toLowerCase().indexOf(q)>=0)}).sort(txSort)}
 function txListHtml(){
-  var rows=filteredTx();if(!rows.length)return '<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>';
+  var rows=filteredTx();if(!rows.length)return '<p class="muted" style="padding:10px 0">'+(S.q.trim()?'No entries match "'+esc(S.q.trim())+'" this month.':'Nothing here. Tap + to add an entry.')+'</p>';
   var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
   return order.map(function(d){return '<div class="dayhead">'+fmtDay(d)+'</div><div class="list">'+days[d].map(txRow).join('')+'</div>'}).join('')}
 function vActivity(){
@@ -135,7 +135,7 @@ function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
   h+=ffHtml();
-  h+='<div class="actions"><button class="btn" data-act="cap-import2" style="width:100%">Import payments file</button></div><input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
+  h+='<input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
     cur.map(function(c){return '<div class="field"><label for="r-'+c+'">1 '+c+' equals ('+esc(base())+')</label><input type="text" id="r-'+c+'" inputmode="decimal" data-chg="rate" data-cur="'+c+'" value="'+esc(s.rates&&s.rates[c]||'')+'" placeholder="e.g. 0.013"></div>'}).join('')+'</div>';
   h+='<div class="card stackf"><h2>Lock</h2><p class="sm muted">'+(s.pin_hash?'PIN lock is on. The app locks when you leave it for a minute.':'Add a PIN so nobody can open the app on your phone.')+'</p><div class="actions"><button class="btn" data-act="pin-set">'+(s.pin_hash?'Change PIN':'Set PIN')+'</button>'+(s.pin_hash?'<button class="btn" data-act="pin-off">Remove PIN</button>':'')+'</div>'+(s.pin_hash?lockSeg():'')+'</div>';

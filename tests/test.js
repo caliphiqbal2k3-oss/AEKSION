@@ -82,7 +82,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.fill('#f-desc','Carrefour');await p.dispatchEvent('#f-desc','change');
   ok(await p.locator('[data-act=pick-cat][aria-pressed=true]').count()>0,'category auto-suggested from description');await p.click('[data-act=close]');
   // PIN
-  await p.click('[data-go=settings]');await p.click('[data-act=pin-set]');await p.fill('#n-pin','1234');await p.fill('#n-pin2','1234');await p.click('[data-act=pin-save]');await p.waitForTimeout(500);
+  await p.click('[data-go=home]');await p.click('[data-go=settings]');await p.click('[data-act=pin-set]');await p.fill('#n-pin','1234');await p.fill('#n-pin2','1234');await p.click('[data-act=pin-save]');await p.waitForTimeout(500);
   const hs=await p.evaluate(()=>window.__db.settings[0]);ok(hs.pin_hash&&hs.pin_hash!=='1234'&&hs.pin_salt,'PIN stored hashed');
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
   await p.evaluate(()=>{window.__realNow=Date.now;Date.now=()=>window.__realNow()+120000});

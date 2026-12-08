@@ -10,7 +10,7 @@ async function boot(flag){const ctx=await b.newContext({viewport:{width:390,heig
  await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);return p}
 const open=async(p,name)=>{await p.click('[data-go=wealth]');await p.waitForTimeout(200);await p.click('[data-act=wtab][data-v=investments]');await p.waitForTimeout(200);await p.click('[data-act=inv]:has-text("'+name+'")');await p.waitForTimeout(250)};
 const sh=p=>p.evaluate(()=>document.querySelector('#sheet').innerText);
-const buy=async(p,q,pr,acct)=>{await p.click('[data-act=inv-more]');await p.waitForSelector('#bm-qty');await p.fill('#bm-qty',q);await p.fill('#bm-price',pr);await p.fill('#bm-now',pr);if(acct)await p.selectOption('#bm-acct',{index:1});await p.click('[data-act=bm-save]');await p.waitForTimeout(450)};
+const buy=async(p,q,pr,acct)=>{await p.click('[data-act=inv-more]');await p.waitForSelector('#bm-qty');await p.fill('#bm-qty',q);await p.fill('#bm-price',pr);await p.fill('#bm-now',pr);await p.selectOption('#bm-acct',acct?{index:1}:{index:0});await p.click('[data-act=bm-save]');await p.waitForTimeout(450)};
 // A. table missing
 let p=await boot('window.__noPurch=true;');
 await open(p,'Apple');

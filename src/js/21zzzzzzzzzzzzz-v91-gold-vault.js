@@ -105,7 +105,7 @@ function gvDecorate(){var app=document.getElementById('app');if(!app)return;var 
 }
 
 var GV_SET_T={'Lock':'lock','Secret word':'key','Display':'palette','Backup':'cloud','Your data':'db','Bring in entries':'down','Captured payments':'phone','Reminders':'bell','App':'refresh','Account':'user'};
-var GV_SET_A={'pin-set':'lock','pin-change':'lock','pin-off':'lock','sw-open':'key','export-json':'cloud','cats':'layers','deleted':'trash','gsheet':'grid','export-csv':'down','restore-backup':'undo','zakat':'give','import':'down','statement':'pen','cap-setup':'phone','cap-import2':'down','reminders':'bell','check-update':'refresh','health':'pulse','signout':'logout'};
+var GV_SET_A={'pin-set':'lock','pin-change':'lock','pin-off':'lock','sw-open':'key','export-json':'cloud','cats':'layers','deleted':'trash','hist-all':'undo','gsheet':'grid','export-csv':'down','restore-backup':'undo','zakat':'give','import':'down','statement':'pen','cap-setup':'phone','cap-import2':'down','reminders':'bell','check-update':'refresh','health':'pulse','signout':'logout'};
 function gvSettings(app){
   if(!app.querySelector('.gv-prof')&&S.view!=='activity'){var ph=app.querySelector('.pagehead');if(ph){var nm='',em='',url='';try{nm=profName()||''}catch(e){}try{em=profEmail()||''}catch(e){}try{url=avaUrl()||''}catch(e){}
     var c=document.createElement('button');c.className='card gv-prof';c.setAttribute('data-act','profile');

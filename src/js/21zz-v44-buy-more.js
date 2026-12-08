@@ -53,7 +53,7 @@ function openBuyMore(id){
    '<div class="field"><label>What you paid for these ('+esc(base())+')</label><div class="seg" role="group" style="margin-bottom:2px"><button type="button" data-act="bm-mode" data-v="unit" aria-pressed="true">Per unit</button><button type="button" data-act="bm-mode" data-v="total" aria-pressed="false">Whole amount</button></div><input type="text" id="bm-price" inputmode="decimal" placeholder="Price of one unit"></div>'+
    '<div class="two"><div class="field"><label for="bm-fees">Fees (optional)</label><input type="text" id="bm-fees" inputmode="decimal" placeholder="0"></div><div class="field"><label for="bm-date">Date</label><input type="date" id="bm-date" value="'+today()+'"></div></div>'+
    '<div class="field"><label for="bm-now">Worth per unit today (optional)</label><input type="text" id="bm-now" inputmode="decimal" value="'+esc(+v.current_price)+'"></div>'+
-   '<div class="field"><label for="bm-acct">Pay from</label><select id="bm-acct">'+accOptions('','Do not take from an account')+'</select></div>'+
+   '<div class="field"><label for="bm-acct">Pay from</label><select id="bm-acct">'+accOptions((baseAccs()[0]||{}).id,'Do not take from an account')+'</select></div>'+
    '<div id="bm-prev" class="muted sm"></div></div><div class="err" id="bm-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="bm-save">Save</button></div></div>')}
 async function saveBuyMore(){
   var err=$('#bm-err'),n=bmNums();if(!n)return;var v=n.v;
