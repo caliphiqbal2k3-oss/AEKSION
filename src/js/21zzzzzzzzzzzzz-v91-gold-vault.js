@@ -57,6 +57,15 @@ var GV_IC={
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
 function gvCatIcon(name){var n=String(name||'').toLowerCase();
+  if(/netflix|spotify|youtube|prime|osn|shahid|subscr/.test(n))return 'repeat';
+  if(/gym|fitness|insur|clinic|dent/.test(n))return 'heart';
+  if(/tuition|exam|supplies|stationer/.test(n))return 'cap';
+  if(/salik|parking|toll|service|repair/.test(n))return 'car';
+  if(/maint|furnit|water|dewa|etisalat|\bdu\b/.test(n))return 'house';
+  if(/electronic|gadget|personal care|beauty|salon|barber/.test(n))return 'bag';
+  if(/hobb|outing|cinema|concert|event|party|wedding/.test(n))return 'game';
+  if(/support|parents|mother|father|brother|sister/.test(n))return 'people';
+  if(/misc|other/.test(n))return 'layers';
   if(/food|grocer|restaur|cafe|coffee|eat|lunch|dinner/.test(n))return 'food';
   if(/health|medic|doctor|pharm/.test(n))return 'heart';
   if(/transport|taxi|ride|\bcar\b|fuel|petrol|metro|\bbus/.test(n))return 'car';
@@ -83,7 +92,7 @@ function gvRows(root){
   /* turn coloured dots into tinted category tiles */
   root.querySelectorAll('.row .dot').forEach(function(d){if(d.dataset.gv)return;d.dataset.gv='1';
     var row=d.closest('.row'),sm=row&&row.querySelector('.r-main small'),txt=sm?sm.textContent:'',cat=txt.split('·')[0].replace(/^\s*(For [A-Za-z]+\.?\s*)/,'').trim();
-    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);
+    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);if(k==='dots'){var bt=row&&row.querySelector('.r-main b');k=gvCatIcon(bt?bt.textContent:'')}
     d.className='gv-ico';d.style.setProperty('--c',d.style.background||'var(--muted)');d.style.background='';d.innerHTML=gvSvg(k,18)})}
 
 

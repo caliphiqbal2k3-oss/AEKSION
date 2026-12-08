@@ -13,7 +13,7 @@ await p.evaluate(()=>{const d=window.__db;
 await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(800);
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
 const T=async()=>await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
-ok(await E("APP_VERSION")==='2026-12-09.103','version');
+ok(await E("APP_VERSION")==='2026-12-09.104','version');
 await E("S.view='plan';S.ptab='funds';render()");await p.waitForTimeout(200);
 ok(!/Amana fund/.test(await T()),'no Amana fund shown when holding none');
 await E('openLoanForm(null)');await p.waitForTimeout(300);await p.click('[data-act=l-dir][data-v=borrowed]');await p.waitForTimeout(150);

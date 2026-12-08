@@ -7,7 +7,7 @@ await p.route(/script\.google\.com/,async r=>{const d=JSON.parse(r.request().pos
   await r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},body:JSON.stringify({ok:true,files:(d.files||[]).map(f=>f.name),v:4})})});
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E("APP_VERSION")==='2026-12-09.103','version 102');
+ok(await E("APP_VERSION")==='2026-12-09.104','version 102');
 await E("gsSave({url:'https://script.google.com/macros/s/AKfyTEST/exec',hash:'',fh:{}})");
 const keys=()=>posts[posts.length-1].files.map(f=>f.key).join(',');
 posts=[];await E("gsSend(true)");ok(posts.length===1&&posts[0].files.length>=4,'first send: every spreadsheet ('+keys()+')');

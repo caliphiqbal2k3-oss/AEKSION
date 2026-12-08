@@ -26,11 +26,11 @@ await p.fill('#ff-q','balance');await p.waitForSelector('.ff-row');t=await p.tex
 await p.fill('#ff-q','zzzz');ok((await p.textContent('#ff-res')).includes('Nothing found'),'Find a feature: nothing found message');
 await p.fill('#ff-q','check balance');await p.click('.ff-row');await p.waitForTimeout(200);ok(await p.evaluate(()=>window.__testHooks.ev("S.view+'/'+S.wtab"))==='wealth/accounts','tapping Check balance opens Wealth → Accounts');
 /* health line */
-await p.E("S.capOk=true;S.capPaused=false;S.capLast={created_at:new Date(Date.now()-5*864e5).toISOString(),merchant:'Carrefour',amount:12};go('home')");await p.waitForSelector('#capquiet');
+await p.waitForTimeout(1500);await p.E("S.capOk=true;S.capPaused=false;S.capLast={created_at:new Date(Date.now()-5*864e5).toISOString(),merchant:'Carrefour',amount:12};go('home')");await p.waitForSelector('#capquiet');
 ok((await p.textContent('#capquiet')).includes('5 days'),'Home warns after 5 quiet days');
 await p.E("S.capLast={created_at:new Date(Date.now()-3600e3).toISOString(),merchant:'Carrefour'};render()");ok(!(await p.$('#capquiet')),'no warning when a payment came an hour ago');
 await p.E("S.capLast.created_at=new Date(Date.now()-5*864e5).toISOString();S.capPaused=true;render()");ok(!(await p.$('#capquiet')),'no warning while capture is paused');
-await p.E("S.capPaused=false;S.capLast={created_at:new Date(Date.now()-3600e3).toISOString(),merchant:'Carrefour'};go('settings')");await p.waitForSelector('#caplast');ok(/Last payment received: today/.test(await p.textContent('#caplast'))&&(await p.textContent('#caplast')).includes('Carrefour'),'Settings shows Last payment received: today (Carrefour)');
+await p.E("go('settings')");await p.waitForTimeout(600);await p.E("S.capOk=true;S.capPaused=false;S.capLast={created_at:new Date(Date.now()-3600e3).toISOString(),merchant:'Carrefour'};render()");await p.waitForSelector('#caplast');ok(/Last payment received: today/.test(await p.textContent('#caplast'))&&(await p.textContent('#caplast')).includes('Carrefour'),'Settings shows Last payment received: today (Carrefour)');
 ok(p.errs.length===0,'no page errors (A) '+p.errs.join(';'));
 /* ---- B: after the setup script ---- */
 p=await boot(b,'window.__v99On=true;');const aid=await p.evaluate(seed);await p.evaluate(()=>window.__testHooks.startApp());await p.waitForSelector('.hero');await p.waitForFunction(()=>window.__testHooks.ev('!!S.matchOk&&!!S.histOk'),null,{timeout:20000});
@@ -62,6 +62,6 @@ await p.E("openTx('"+nid+"')");await p.waitForSelector('[data-act=del-tx]');awai
 await p.click('[data-act=del-tx]');await p.waitForTimeout(300);
 await p.E("go('settings')");await p.click('[data-act=hist-all]');await p.waitForSelector('.hx-row');t=await p.textContent('#sheet');
 ok(t.includes('Deleted')&&t.includes('Rent Nov')&&t.includes('Rent Dec'),'Change history lists the delete and both edits');
-ok(await p.E("APP_VERSION")==='2026-12-09.103','version 99');
+ok(await p.E("APP_VERSION")==='2026-12-09.104','version 99');
 ok(p.errs.length===0,'no page errors (B) '+p.errs.join(';'));
 await b.close();process.exit(fails?1:0)})();

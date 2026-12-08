@@ -22,6 +22,6 @@ ok(/\/rest\/v1\/rpc\/capture_line$/.test(clip),'nightly address ends with /rest/
 await E("go('settings')").catch(()=>{});await p.waitForSelector('[data-act=cap-import2]',{timeout:4000}).catch(()=>{});
 ok(!(await p.$('#app > .actions [data-act=cap-import2]')),'Import payments file moved into Shortcut and import (v103)');
 await p.setInputFiles('#cap-file2',{name:'payments.txt',mimeType:'text/plain',buffer:Buffer.from('2026-12-03T10:00:00+04:00|12.50|Test shop|Card')}).catch(e=>{});await p.waitForTimeout(500);
-ok(await E("APP_VERSION")==='2026-12-09.103','version is .70');
+ok(await E("APP_VERSION")==='2026-12-09.104','version is .70');
 ok(p.errs.length===0,'no page errors '+p.errs.join(';'));
 await b.close();process.exit(fails?1:0)})();

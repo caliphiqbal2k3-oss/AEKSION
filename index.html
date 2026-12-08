@@ -1168,7 +1168,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-09.103';
+var APP_VERSION='2026-12-09.104';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1971,7 +1971,7 @@ function fundsBody(){var fs=activeFunds(),tot=fundsTotal(),h='';
   h+='<div class="actions"><button class="btn primary" data-act="fund-add">New fund</button>'+(fs.length>1?'<button class="btn" data-act="xfer-open">Move between funds</button>':'')+'</div>';return h}
 function fundHist(id){return S.fmoves.filter(function(m){return m.fund_id===id}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)}).slice(0,40)}
 function openFund(id){var f=fnd(id);if(!f)return;S.form={fundId:id};var b=fundBal(id),hist=fundHist(id);
-  showSheet('<h2>'+esc(f.name)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">Balance</span><div class="hero-num" style="font-size:36px">'+money(b,base())+'</div></div>'+fundCard(f).replace('data-act="fund"','data-act="noop"')+
+  showSheet('<h2>'+esc(f.name)+'</h2>'+fundCard(f).replace('data-act="fund"','data-act="noop"')+
    '<div class="actions"><button class="btn primary" data-act="fm" data-v="in">Add money</button><button class="btn" data-act="fm" data-v="out">Take out</button>'+(activeFunds().length>1?'<button class="btn" data-act="fm" data-v="move">Move</button>':'')+'</div>'+
    '<div class="card" style="box-shadow:none"><h2>History</h2><div class="list">'+(hist.length?hist.map(function(m){return '<div class="row"><span class="r-main"><b>'+esc(m.note||(m.kind==='in'?'Added':'Taken out'))+'</b><small>'+esc(fmtDay(m.date))+'</small></span><span class="amt '+(m.kind==='in'?'income':'')+'">'+(m.kind==='in'?'+':'−')+money(m.amount,base())+'</span><button class="icon-btn" data-act="fmove-del" data-id="'+esc(m.id)+'" aria-label="Delete this entry">✕</button></div>'}).join(''):'<p class="muted sm">No movements yet.</p>')+'</div></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn" data-act="fund-edit" data-id="'+esc(id)+'">Edit fund</button></div>')}
@@ -3871,6 +3871,15 @@ var GV_IC={
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
 function gvCatIcon(name){var n=String(name||'').toLowerCase();
+  if(/netflix|spotify|youtube|prime|osn|shahid|subscr/.test(n))return 'repeat';
+  if(/gym|fitness|insur|clinic|dent/.test(n))return 'heart';
+  if(/tuition|exam|supplies|stationer/.test(n))return 'cap';
+  if(/salik|parking|toll|service|repair/.test(n))return 'car';
+  if(/maint|furnit|water|dewa|etisalat|\bdu\b/.test(n))return 'house';
+  if(/electronic|gadget|personal care|beauty|salon|barber/.test(n))return 'bag';
+  if(/hobb|outing|cinema|concert|event|party|wedding/.test(n))return 'game';
+  if(/support|parents|mother|father|brother|sister/.test(n))return 'people';
+  if(/misc|other/.test(n))return 'layers';
   if(/food|grocer|restaur|cafe|coffee|eat|lunch|dinner/.test(n))return 'food';
   if(/health|medic|doctor|pharm/.test(n))return 'heart';
   if(/transport|taxi|ride|\bcar\b|fuel|petrol|metro|\bbus/.test(n))return 'car';
@@ -3897,7 +3906,7 @@ function gvRows(root){
   /* turn coloured dots into tinted category tiles */
   root.querySelectorAll('.row .dot').forEach(function(d){if(d.dataset.gv)return;d.dataset.gv='1';
     var row=d.closest('.row'),sm=row&&row.querySelector('.r-main small'),txt=sm?sm.textContent:'',cat=txt.split('·')[0].replace(/^\s*(For [A-Za-z]+\.?\s*)/,'').trim();
-    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);
+    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);if(k==='dots'){var bt=row&&row.querySelector('.r-main b');k=gvCatIcon(bt?bt.textContent:'')}
     d.className='gv-ico';d.style.setProperty('--c',d.style.background||'var(--muted)');d.style.background='';d.innerHTML=gvSvg(k,18)})}
 
 
