@@ -27,7 +27,7 @@ var HX_T={transactions:'Entry',loans:'Loan',loan_payments:'Loan payment',loan_ex
 function hxVal(k,v){if(v==null||v==='')return 'empty';if(k==='account_id'||k==='to_account_id'){var a=acc(v);return a?a.name:'another account'}if(k==='category_id')return catLabel(v)||'no category';
   if(k==='date'||k==='due_date'||k==='target_date')return fmtDay(String(v).slice(0,10));if(k==='for_month')return monthName(v);if(v===true)return 'yes';if(v===false)return 'no';
   if(/amount|balance|price|fees|value/.test(k)&&isFinite(+v))return plain(+v,2);return String(v).slice(0,60)}
-function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k];if(String(a==null?'':a)===String(b==null?'':b))return;
+function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k];if(String(a==null?'':a)===String(b==null?'':b))return;if(k==='description'&&/^Payment from /.test(a||'')&&/^Paid on my behalf/.test(b||''))return;
     if(/amount|balance|price|fees|value|rate|units|quantity/.test(k)&&+a===+b)return;out.push('<b>'+f[1]+'</b>: '+esc(hxVal(k,a))+' → '+esc(hxVal(k,b)))});return out}
 function hxWhen(ts){var d=new Date(ts);return fmtDay(d.toLocaleDateString('en-CA'))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function hxLine(h){var w='<small class="muted">'+esc(hxWhen(h.changed_at))+'</small>';
@@ -136,3 +136,5 @@ document.addEventListener('input',function(e){var t=e.target;if(!t)return;if(t.i
 Object.assign(BACT,{'v99-setup':function(){v99Setup()},'v99-copy':function(){capCopy(V99_SQL,'Copied. Now paste it in Supabase.')},'v99-retry':function(){v99Retry()},
  'tx-hist':function(){if(S.form&&S.form.id)openTxHist(S.form.id)},'hx-back':function(t){openTx(t.dataset.id)},'hx-open':function(t){openTx(t.dataset.id)},'hist-all':function(){openHistAll()},
  'mt-open':function(t){openBm(t&&t.dataset&&t.dataset.m)},'mt-save':function(t){bmSave(t.dataset.id)},'mt-fix':function(t){bmFix(t.dataset.id)},'ff-go':function(t){ffGo(t.dataset.i)}});
+/* v102: older amana entries were saved as "Borrowed from"; show them as amana */
+(function(){var _la=loadAll;loadAll=async function(){var r=await _la.apply(this,arguments);try{S.tx.forEach(function(t){if(t.loan_id&&/^Borrowed from /.test(t.description||'')){var l=S.loans.find(function(x){return x.id===t.loan_id});if(l&&isAmana(l))t.description=t.description.replace(/^Borrowed from /,'Amana from ')}})}catch(e){}return r}})();

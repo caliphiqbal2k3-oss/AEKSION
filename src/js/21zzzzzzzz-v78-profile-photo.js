@@ -4,7 +4,7 @@ function avaOk(){return !!(S.settings&&Object.prototype.hasOwnProperty.call(S.se
 function avaUrl(){return avaOk()&&S.settings.avatar?String(S.settings.avatar):''}
 function avaInner(){var u=avaUrl();return u?'<img src="'+esc(u)+'" alt="">':'<span>'+profInitial()+'</span>'}
 function profBtn(){return '<button class="icon-btn avabtn'+(avaUrl()?' hasphoto':'')+'" data-go="settings" aria-label="Settings and profile: '+esc(profName()||profEmail())+'" title="'+esc(profName()||profEmail())+'">'+avaInner()+'</button>'}
-function openProfile(){var nm=profName(),em=profEmail(),lb=lsGet(LB_KEY),u=avaUrl();
+function openProfile(){var nm=profName(),em=profEmail(),lb=lsGet(lbKey()),u=avaUrl();
   var photoRow=avaOk()?'<div class="field"><label>Your photo</label><div class="logorow"><label class="btn lgbtn" for="pf-photo">'+ico('cam',18)+' '+(u?'Change photo':'Choose a photo')+'</label><input type="file" id="pf-photo" accept="image/*" hidden>'+(u?'<button type="button" class="btn" data-act="pf-photo-clear">Remove</button>':'')+'</div></div>':'<div class="field"><button type="button" class="linkbtn" data-act="pf-photo-setup">Add your photo (one-time setup)</button></div>';
   showSheet('<h2>Profile</h2><div class="prof-top"><span class="prof-ava'+(u?' hasphoto':'')+'">'+avaInner()+'</span><div><b>'+esc(nm||'No name yet')+'</b><small>'+esc(em)+'</small></div></div>'+photoRow+
    '<div class="field"><label for="pf-name">Your name</label><input id="pf-name" maxlength="40" value="'+esc(nm)+'" placeholder="For example Khalifa, or Test"></div>'+

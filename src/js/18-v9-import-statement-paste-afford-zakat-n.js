@@ -51,12 +51,13 @@ async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Try again'}}
 
 /* --- can I afford this? --- */
+function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.recurring_id&&!t.is_adjustment&&!t.is_refund)s+=+t.amount_base||+t.amount||0});return r2(s)}
 function daysLeftInMonth(){var d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,0);return e.getDate()-d.getDate()+1}
 function openAfford(){S.form={};
-  showSheet('<h2>Can I afford this?</h2><p class="sm muted">Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills still due this month.</p>'+
+  showSheet('<h2>Can I afford this?</h2><p class="sm muted">Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills and future entries still due this month.</p>'+
    '<div class="field"><label for="af-amt">Price ('+esc(base())+')</label><input type="text" id="af-amt" class="bigamt" inputmode="decimal" placeholder="0" autocomplete="off"></div><div id="af-out" class="stackf"></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="afford-add">Add as expense</button></div>');$('#af-amt').focus()}
-function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=upcomingBills(),safe=r2(tb.sum-ft-ub-amanaHeld());
+function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=r2(upcomingBills()+upcomingTxOut()),safe=r2(tb.sum-ft-ub-amanaHeld());
   if(!(p>0)){o.innerHTML='<p class="muted">Cash in hand after bills: <b>'+money(safe,base(),0)+'</b></p>';return}
   var left=r2(safe-p),dl=daysLeftInMonth(),cls,msg;
   if(p>tb.sum-ub-amanaHeld()){cls='note bad';msg='<b>No.</b> This is more than you have, even if you used your funds. Your own money in accounts is '+money(r2(tb.sum-amanaHeld()),base(),0)+' and bills due this month are '+money(ub,base(),0)+'.'}

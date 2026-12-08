@@ -9,7 +9,7 @@ function purchSection(v){
   var items=purchOf(v.id);if(!items.length&&!open)return '';
   var Q=+v.quantity,sq=0,sc=0,sf=0;items.forEach(function(p){sq+=+p.quantity;sc+=(+p.quantity)*(+p.price);sf+=+p.fees||0});
   var bq=Math.round((Q-sq)*1e6)/1e6,rows='',cnt=0;
-  var line=function(date,q,pr,fees,btn){cnt++;return '<div class="row"><span class="r-main"><b>'+esc(fmtDay(date))+'</b><small>'+esc(String(Math.round(q*1e6)/1e6))+' units at '+money(pr,base(),2)+(fees>0?' · fees '+money(fees,base(),2):'')+'</small></span><span class="amt">'+money(q*pr+fees,base())+(btn||'')+'</span></div>'};
+  var line=function(date,q,pr,fees,btn){cnt++;return '<div class="row"><span class="r-main"><b>'+esc(fmtDay(date))+'</b><small>'+esc(String(Math.round(q*1e6)/1e6))+(q==1?' unit at ':' units at ')+money(pr,base(),2)+(fees>0?' · fees '+money(fees,base(),2):'')+'</small></span><span class="amt">'+money(q*pr+fees,base())+(btn||'')+'</span></div>'};
   var sibs=open?S.invs.filter(function(x){return x.id!==v.id&&x.status==='sold'&&x.name===v.name&&x.buy_date===v.buy_date&&(x.platform||'')===(v.platform||'')}):[],sQ=0,sB=0,sF=0;
   sibs.forEach(function(x){sQ+=+x.quantity;sB+=(+x.quantity)*(+x.buy_price);sF+=+x.fees||0});
   if(sibs.length){var ob=Math.round((Q+sQ-sq)*1e6)/1e6;if(ob>1e-6){var obp=Math.max(0,(Q*(+v.buy_price)+sB-sc)/ob);rows+=line(v.buy_date,ob,obp,Math.max(0,(+v.fees||0)+sF-sf),'')}}
@@ -24,7 +24,7 @@ function purchCopy(){var done=function(){toast('Copied. Now paste it in Supabase
 async function purchRetry(){var er=$('#pu-err');try{await loadAll();render();if(S.purchOk){closeSheet();toast('Done. Each purchase will now be listed.')}else{openPurchSetup();var e2=$('#pu-err');if(e2)e2.textContent='Not found yet. Run the script, wait a few seconds, then tap again.'}}catch(e){if(er)er.textContent=friendly(e)}}
 function openPurchUndo(pid){
   var p=(S.purch||[]).find(function(x){return x.id===pid});if(!p)return;var v=S.invs.find(function(x){return x.id===p.investment_id});if(!v)return;
-  showSheet('<h2>Undo this purchase?</h2><p class="sm muted">'+esc(v.name)+' · '+esc(fmtDay(p.date))+' · '+esc(String(+p.quantity))+' units at '+money(p.price,base(),2)+'</p><p class="sm">These units will be taken out of your holding and the average price worked out again.'+(p.tx_id?' The payment taken from your account will be removed too.':'')+'</p><div class="err" id="pu-err" role="alert"></div><div class="actions"><button class="btn" data-act="inv" data-id="'+esc(v.id)+'">Keep it</button><button class="btn danger" data-act="purch-undo-do" data-id="'+esc(pid)+'">Undo purchase</button></div>')}
+  showSheet('<h2>Undo this purchase?</h2><p class="sm muted">'+esc(v.name)+' · '+esc(fmtDay(p.date))+' · '+esc(String(+p.quantity))+(+p.quantity==1?' unit at ':' units at ')+money(p.price,base(),2)+'</p><p class="sm">These units will be taken out of your holding and the average price worked out again.'+(p.tx_id?' The payment taken from your account will be removed too.':'')+'</p><div class="err" id="pu-err" role="alert"></div><div class="actions"><button class="btn" data-act="inv" data-id="'+esc(v.id)+'">Keep it</button><button class="btn danger" data-act="purch-undo-do" data-id="'+esc(pid)+'">Undo purchase</button></div>')}
 async function doPurchUndo(pid){
   var err=$('#pu-err'),p=(S.purch||[]).find(function(x){return x.id===pid});if(!p)return;var v=S.invs.find(function(x){return x.id===p.investment_id});if(!v)return;
   var Q=+v.quantity,pq=+p.quantity,nq=Math.round((Q-pq)*1e6)/1e6;

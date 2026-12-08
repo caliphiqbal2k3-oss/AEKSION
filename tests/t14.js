@@ -11,7 +11,7 @@ const rd=(p,l)=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('fcc',1);q
 const relogin=async p=>{await p.click('[data-go=home]');await p.click('[data-go=settings]');await p.click('[data-act=signout]');await p.waitForSelector('#em');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#tabbar button');if(await p.locator('[data-act=pin-later]').count())await p.click('[data-act=pin-later]');await p.click('[data-go=home]')};
 (async()=>{const b=await chromium.launch();let p=await boot(b);const txt=async s=>(await p.locator(s||'body').innerText()).replace(/ /g,' ');
 await seed(p,40);await relogin(p);await p.waitForTimeout(1200);
-const check=async(date,lb,expect,label)=>{await p.clock.setFixedTime(new Date(date+'T09:00:00+04:00'));await p.evaluate(l=>{try{l?localStorage.setItem('fcc-lastbackup',l):localStorage.removeItem('fcc-lastbackup')}catch(e){}},lb);
+const check=async(date,lb,expect,label)=>{await p.clock.setFixedTime(new Date(date+'T09:00:00+04:00'));await p.evaluate(l=>{try{l?localStorage.setItem(window.__lbKey(),l):localStorage.removeItem(window.__lbKey())}catch(e){}},lb);
  await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(400);await p.click('[data-go=home]');const t=await txt();const m=t.match(/Your (\w+) backup is not made yet/);
  ok(expect===null?!m:(m&&m[1]===expect),label+' -> '+(m?m[1]:'none'))};
 await check('2026-11-15','2026-11-02',null,'mid Nov, backed up 2 Nov (Oct covered)');
@@ -31,7 +31,7 @@ await p.clock.setFixedTime(new Date('2026-12-10T09:00:00+04:00'));await p.evalua
 await p.click('[data-act=reminders]');await p.waitForSelector('#sheet .row');t=await txt('#sheet');ok(/One small step for the backup reminder/.test(t)&&!/Backup reminder time/.test(t),'asks for the small setup step when column is missing');
 await p.click('#sheet [data-act=close]');
 await p.evaluate(()=>{const r=window.__db.push_prefs[0];r.backup=true;r.backup_time='21:00';r.last_backup=null});
-await p.evaluate(()=>localStorage.setItem('fcc-lastbackup','2026-12-02'));
+await p.evaluate(()=>localStorage.setItem(window.__lbKey(),'2026-12-02'));
 await p.click('[data-act=reminders]');await p.waitForSelector('#rm-btime');t=await txt('#sheet');ok(/Backup day/.test(t)&&!/One small step/.test(t),'backup row appears after setup');
 ok(await p.evaluate(()=>window.__db.push_prefs[0].last_backup)==='2026-12-02','phone date synced to server');
 await p.click('[data-act=rm-tog][data-k=backup]');await p.waitForTimeout(200);ok(await p.evaluate(()=>window.__db.push_prefs[0].backup)===false,'switch saves');

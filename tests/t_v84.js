@@ -22,7 +22,7 @@ await p.evaluate(()=>{const d=window.__db;
  d.loan_extras.push({id:'x1',user_id:'user-1',loan_id:'l2',amount:26.5,date:'2026-11-30',note:'bank fee',created_at:'2026-11-30T00:00:00Z'});});
 await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(800);
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-08.101','version');
+ok(await E('APP_VERSION')==='2026-12-09.102','version');
 await p.clock.runFor(5000);ok(posts.length===0,'nothing sent before a link is saved');
 await E("S.view='settings';render()");await p.waitForTimeout(200);await p.click('[data-act=gsheet]');await p.waitForSelector('#gs-url');
 await p.fill('#gs-url','https://example.com/x');await p.click('[data-act=gs-save]');ok(/Web app link/.test(await p.textContent('#gs-err')),'rejects a wrong link');
@@ -52,6 +52,6 @@ ok(/Sent just now/.test(await p.textContent('#gs-status')),'status shows a clear
 await E('render()');await p.clock.runFor(4000);await p.waitForTimeout(300);ok(posts.length===1,'not sent again when nothing changed');
 await p.evaluate(()=>{window.__db.loans.push({id:'l4',user_id:'user-1',direction:'lent',person:'Omar',amount:50,date:'2026-12-02',due_date:null,note:null,created_at:'2026-12-02T09:00:00Z'})});await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(500);await p.clock.runFor(4000);await p.waitForTimeout(400);
 ok(posts.length===2&&JSON.parse(posts[1]).files[1].tabs.map(t=>t.name).join()==='Overview,Ali,Omar','sent again after a new loan, Omar gets his own tab');
-reply={ok:false,error:'boom'};await E("openGSheet()");await p.click('[data-act=gs-now]');await p.waitForTimeout(500);await p.waitForTimeout(100);ok(/Last try failed|Could not/.test(await p.textContent('#gs-status')),'shows a failure');
+reply={ok:false,error:'boom'};await E("openGSheet()");await E('gsSend(true,true)');await p.waitForTimeout(500);await p.waitForTimeout(100);ok(/Last try failed|Could not/.test(await p.textContent('#gs-status')),'shows a failure');
 await p.click('[data-act=gs-off]');await p.click('[data-act=gs-off]');await p.waitForTimeout(200);ok(/Not connected/.test(await p.textContent('#gs-status')),'link removed');ok(await E("S.session.user.user_metadata.gsheet_url")==='','link removed from the login too');
 ok(!p.errs.length,'no page errors '+p.errs.join('|'));console.log(fails?'SOME FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})();

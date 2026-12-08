@@ -4,7 +4,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};window.__capOn=true;'});await p.addInitScript({content:mock});
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','100');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E("APP_VERSION")==='2026-12-08.101','version 100');
+ok(await E("APP_VERSION")==='2026-12-09.102','version 100');
 ok(await E("/insertImage\\(LOGO/.test(GS_SCRIPT)&&/setWarningOnly\\(true\\)/.test(GS_SCRIPT)&&/VERSION=4/.test(GS_SCRIPT)"),'sheet script v4 has the logo and warning protection');
 ok(await E("document.styleSheets.length")>=1&&await E("[...document.querySelectorAll('style')].length")>=1,'styles load');
 await E("gsSave({url:'https://script.google.com/macros/s/abc/exec',sent:new Date(Date.now()-3600e3).toISOString(),sv:3})");

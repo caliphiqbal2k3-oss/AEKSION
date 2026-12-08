@@ -634,3 +634,5 @@ span.dhw{display:inline!important;flex-direction:initial!important}
 .pagehead.fixhead:has(>.mrow){flex-wrap:wrap;row-gap:8px}
 .pagehead.fixhead>.mrow{order:9;}
 }
+/* v102: even, lining numbers everywhere (Playfair defaults to old-style) */
+body,input,button,select,textarea,h1,h2,h3,.amt,.bigamt{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}

@@ -77,7 +77,7 @@ async function saveLoan(){var f=S.form,id=f.loanEdit,err=$('#l-err'),person=cano
     if(src.cash>lsAvail()+0.001){err.textContent='Cash in hand only has '+money(lsAvail(),base())+'.';return}
     for(var q=0;q<src.funds.length;q++){var ff=fnd(src.funds[q].id);if(!ff||src.funds[q].amount>fundBal(ff.id)+0.001){err.textContent=(ff?ff.name:'A fund')+' does not have that much.';return}}}
   try{var n=(await insertRows('loans',[row]))[0];
-    if(acct){try{var t=await insertRows('transactions',[{kind:f.ldir==='lent'?'expense':'income',account_id:acct,amount:r2(amt),rate:1,date:date,description:(f.ldir==='lent'?'Lent to ':'Borrowed from ')+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(t)}
+    if(acct){try{var t=await insertRows('transactions',[{kind:f.ldir==='lent'?'expense':'income',account_id:acct,amount:r2(amt),rate:1,date:date,description:(f.ldir==='lent'?'Lent to ':(String(note||'').indexOf(AMN)===0?'Amana from ':'Borrowed from '))+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(t)}
       catch(e2){try{await deleteRow('loans',n.id)}catch(e3){}throw e2}}
     if(src&&src.funds.length){try{var fm=await insertRows('fund_moves',src.funds.map(function(x){return {fund_id:x.id,kind:'out',amount:x.amount,date:date,note:'Lent to '+person,transfer_group:n.id}}));S.fmoves=S.fmoves.concat(fm)}
       catch(e4){try{var tx0=S.tx.filter(function(x){return x.loan_id===n.id});for(var z=0;z<tx0.length;z++)await deleteRow('transactions',tx0[z].id);S.tx=S.tx.filter(function(x){return x.loan_id!==n.id});await deleteRow('loans',n.id)}catch(e5){}throw e4}}

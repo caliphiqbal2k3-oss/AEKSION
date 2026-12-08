@@ -23,7 +23,7 @@ await p.click('[data-go=home]').catch(()=>{});await p.waitForTimeout(300);
 let c=await getCard(p);console.log(c);
 const todayV=num((c.match(/Today Cash in hand, outside your funds AED ([\-\d,\.]+)/)||[])[1]);
 ok(todayV>0,'Today balance shown: '+todayV);
-const end1=num((c.match(/In 30 days Your bills and income only AED ([\-\d,\.]+)/)||[])[1]);
+const end1=num((c.match(/In 30 days Bills, income and future entries AED ([\-\d,\.]+)/)||[])[1]);
 ok(Math.abs(end1-(todayV+450))<0.5,'in 30 days = today + 1500 - 1000 - 50 -> '+end1);
 const end2=num((c.match(/About AED 12\.50 a day on top AED ([\-\d,\.]+)/)||[])[1]);
 ok(/About AED 12\.50 a day/.test(c),'usual spending about 12.5/day (600 over 48 days)');

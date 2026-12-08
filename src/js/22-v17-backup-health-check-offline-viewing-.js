@@ -1,5 +1,7 @@
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
-var LB_KEY='fcc-lastbackup',BK_LATER='fcc-bk-later';
+function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
+try{window.__lbKey=lbKey}catch(e){}
+var BK_LATER='fcc-bk-later';
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function daysSince(d){if(!d)return null;return Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/86400000)}
@@ -12,9 +14,9 @@ async function bkKey(pw,salt,it){var km=await crypto.subtle.importKey('raw',new 
 async function bkEncrypt(txt,pw){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=200000,k=await bkKey(pw,salt,it),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(txt));
   return JSON.stringify({app:'aeksion',encrypted:true,v:1,kdf:'PBKDF2-SHA256',iterations:it,salt:b64e(salt),iv:b64e(iv),data:b64e(new Uint8Array(ct))})}
 async function bkDecrypt(o,pw){var k=await bkKey(pw,b64d(o.salt),o.iterations),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.iv)},k,b64d(o.data));return new TextDecoder().decode(pt)}
-function bkMark(){var t=today();lsSet(LB_KEY,t);try{if(S.session&&!S.offline){var uid=S.session.user.id;sb.from('push_prefs').update({last_backup:t}).eq('user_id',uid).select().then(function(r){if(!r.error&&(!r.data||!r.data.length))sb.from('push_prefs').upsert({user_id:uid,last_backup:t}).then(function(){},function(){})},function(){})}}catch(e){}}
+function bkMark(){var t=today();lsSet(lbKey(),t);try{if(S.session&&!S.offline){var uid=S.session.user.id;sb.from('push_prefs').update({last_backup:t}).eq('user_id',uid).select().then(function(r){if(!r.error&&(!r.data||!r.data.length))sb.from('push_prefs').upsert({user_id:uid,last_backup:t}).then(function(){},function(){})},function(){})}}catch(e){}}
 async function bkPull(){/* other devices: learn the last backup day from the server, so the banner clears everywhere */
-  if(!S.session||S.offline)return;try{var r=await sb.from('push_prefs').select('last_backup').eq('user_id',S.session.user.id);if(r.error||!r.data||!r.data[0])return;var sv=r.data[0].last_backup,lb=lsGet(LB_KEY);if(sv&&/^\d{4}-\d{2}-\d{2}$/.test(sv)&&(!lb||sv>lb)){lsSet(LB_KEY,sv);render()}}catch(e){}}
+  if(!S.session||S.offline)return;try{var r=await sb.from('push_prefs').select('last_backup').eq('user_id',S.session.user.id);if(r.error||!r.data||!r.data[0])return;var sv=r.data[0].last_backup,lb=lsGet(lbKey());if(sv&&/^\d{4}-\d{2}-\d{2}$/.test(sv)&&(!lb||sv>lb)){lsSet(lbKey(),sv);render()}}catch(e){}}
 function bkDone(msg){bkMark();closeSheet();toast(msg);render()}
 function openBackup(){if(S.offline){toast('You are offline. Try again when you have internet.');return}
   showSheet('<h2>Back up now</h2><p class="sm muted">Choose a backup password. The file is scrambled with it, so nobody who opens it in Files can read your money.</p>'+
@@ -43,12 +45,12 @@ async function backupNow(){openBackup()}
 function lastDayOf(y,m){return new Date(y,m,0).getDate()}
 function bkDue(){var q=today().split('-'),y=+q[0],m=+q[1],d=+q[2];if(d!==lastDayOf(y,m)){m--;if(m<1){m=12;y--}}return {ym:y+'-'+pad2(m),date:y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}}
 function bkNext(){var q=today().split('-'),y=+q[0],m=+q[1];return y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}
-function backupCard(){var lb=lsGet(LB_KEY),d=daysSince(lb);
+function backupCard(){var lb=lsGet(lbKey()),d=daysSince(lb);
   return '<div class="card stackf"><h2>Backup</h2><p class="sm"><b>'+(lb?'Last backup: '+esc(niceDate(lb))+(d>0?' ('+d+' day'+(d===1?'':'s')+' ago)':' (today)'):'No backup made on this phone yet')+'</b></p>'+
    '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>AEKSION Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
    '<p class="sm muted">Next backup day: <b>'+esc(niceDate(bkNext()))+'</b>.</p>'+
    '<div class="actions"><button class="btn primary" data-act="export-json">Back up now</button></div></div>'}
-function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(LB_KEY),m=bkDue();try{var sb2=typeof RM!=='undefined'&&RM.prefs&&RM.prefs.last_backup;if(sb2&&(!lb||sb2>lb))lb=sb2}catch(e){}if(lb&&lb>=m.date)return '';
+function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(lbKey()),m=bkDue();try{var sb2=typeof RM!=='undefined'&&RM.prefs&&RM.prefs.last_backup;if(sb2&&(!lb||sb2>lb))lb=sb2}catch(e){}if(lb&&lb>=m.date)return '';
   var mn=new Date(+m.ym.slice(0,4),+m.ym.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'});
   return '<div class="note"><span><b>Monthly backup.</b> Your '+mn+' backup is not made yet'+(lb?' (last one: '+esc(niceDate(lb))+')':'')+'. This stays here until you do it.</span><span class="actions" style="flex:none"><button class="btn primary" data-act="export-json">Back up now</button></span></div>'}
 
@@ -119,7 +121,7 @@ async function runHealth(){
   try{var sn=await idbGet('snap');add(sn?'ok':'warn','Offline copy',sn?'Saved on '+niceDate(sn.saved_at)+' ('+sn.n+' entries). Updated whenever you leave the app.'+(sn.enc?' Locked with your PIN.':(S.settings&&S.settings.pin_hash?'':' Not locked: set a PIN to lock it.')):'Not saved yet. It is saved when you open the app online.')}catch(e){add('warn','Offline copy','This browser cannot keep an offline copy.')}
   add(window.__libHasCopy&&window.__libHasCopy()?'ok':'warn','Database library for offline start',window.__libHasCopy&&window.__libHasCopy()?'Saved on this phone, so the app starts even with no signal.':'Not saved yet. Open the app once with internet and wait a few seconds.');
   if(navigator.serviceWorker){add(navigator.serviceWorker.controller?'ok':'warn','App files for offline use',navigator.serviceWorker.controller?'Saved on this phone.':'Not saved yet. Close and open the app once more.')}
-  var lb=lsGet(LB_KEY),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
+  var lb=lsGet(lbKey()),dd=daysSince(lb);add(!lb?'warn':dd>35?'warn':'ok','Backup',!lb?'No backup made on this phone yet.':'Last backup '+niceDate(lb)+' ('+dd+' day'+(dd===1?'':'s')+' ago).');
   return rows}
 async function openHealth(){
   showSheet('<h2>Health check</h2><p class="muted">Checking…</p>');

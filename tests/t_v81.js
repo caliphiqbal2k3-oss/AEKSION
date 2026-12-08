@@ -10,7 +10,7 @@ const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
 const bal=()=>E("Math.round(totalBase(balances()).sum*100)/100");
 const b0=await bal();
-ok(await E('APP_VERSION')==='2026-12-08.101','version is .81');
+ok(await E('APP_VERSION')==='2026-12-09.102','version is .81');
 await p.evaluate(()=>{const d=window.__db;const uid=d.accounts[0].user_id;d.captured_payments.push({id:'m1',user_id:uid,amount:100,merchant:'Carrefour',card:'Main',paid_at:'2026-12-03T09:30:00+04:00',source:'shortcut',ref:'rm1',status:'new',created_at:'2026-12-03T09:31:00Z'})});
 await E("capLoad().then(function(){openCap()})");await p.waitForSelector('[data-act=cap-split][data-id=m1]');await p.click('[data-act=cap-split][data-id=m1]');await p.waitForSelector('#cs-spend');
 ok(!!(await p.$('[data-act=cs-addspend]')),'split screen has Add another category');
