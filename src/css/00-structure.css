@@ -654,3 +654,7 @@ html[data-theme] body.gv #sheet .hero:not(.cash) .hero-num{color:#F7E2A3!importa
 html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow){align-items:center}
 html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow)>div:first-child{display:flex;align-items:center;flex:0 0 auto}
 html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow) h1{margin:0;line-height:1.1}
+/* v106: type options are equal boxes, four per row, names wrap neatly */
+html[data-theme] body.gv .sheet .chips.subchips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;flex-wrap:initial}
+html[data-theme] body.gv .sheet .chips.subchips .chip.gv-cat{width:auto;min-width:0;max-width:none!important;margin:0;padding:12px 4px 10px!important;min-height:96px;justify-content:flex-start;font-size:11px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none;letter-spacing:-.01em}
+html[data-theme] body.gv .sheet .chips.subchips .chip.gv-cat .gv-ci{flex:none}

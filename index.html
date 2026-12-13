@@ -697,6 +697,10 @@ html[data-theme] body.gv #sheet .hero:not(.cash) .hero-num{color:#F7E2A3!importa
 html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow){align-items:center}
 html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow)>div:first-child{display:flex;align-items:center;flex:0 0 auto}
 html[data-theme] body.gv #app .pagehead.fixhead:has(>.mrow) h1{margin:0;line-height:1.1}
+/* v106: type options are equal boxes, four per row, names wrap neatly */
+html[data-theme] body.gv .sheet .chips.subchips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;flex-wrap:initial}
+html[data-theme] body.gv .sheet .chips.subchips .chip.gv-cat{width:auto;min-width:0;max-width:none!important;margin:0;padding:12px 4px 10px!important;min-height:96px;justify-content:flex-start;font-size:11px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:none;letter-spacing:-.01em}
+html[data-theme] body.gv .sheet .chips.subchips .chip.gv-cat .gv-ci{flex:none}
 /* Built by tools/design/build_gold_vault.py from gold-vault-navy.css and gold-vault-white.css. Edit those, not this file. */
 /* ---------- v91 Gold Vault: navy, white and gold. Restyles existing screens; no layout of data changes ---------- */
 :root[data-theme][data-theme]{--bg:#040B18;--surface:#0A1A31;--surface2:#0F2442;--ink:#F4F6FA;--muted:#93A3BA;--line:rgba(190,210,235,.10);--accent:#4FD1A1;--accent-soft:rgba(79,209,161,.12);--bad:#FF7A6B;--bad-soft:rgba(255,122,107,.12);--gold:#DDAA42;--gold-hi:#F7E2A3;--gold-lo:#9C6F22;--mint:#4FD1A1;--coral:#FF7A6B;--hair:rgba(190,210,235,.10);--navy:#0A1A31;--navy2:#0F2442;--p1:#5B97F2;--p2:#4FD1A1;--p3:#E3B95A;--p4:#FF7A6B;--p5:#A094EF;--p6:#5FD4E8;--p7:#F2A0C4;--p8:#93A3BA;--p9:#9BD67A;--gv-serif:'Playfair Display',Georgia,serif;--gv-sans:'Inter',system-ui,-apple-system,sans-serif;color-scheme:dark}
@@ -1168,7 +1172,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-13.105';
+var APP_VERSION='2026-12-13.106';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1590,7 +1594,7 @@ function txHtml(){
       var tops=S.cats.filter(function(c){return !c.parent_id&&c.kind===ck&&!c.archived}).sort(function(x,y){return (freq[y.id]||0)-(freq[x.id]||0)||x.sort-y.sort});
       var sel=top(f.category_id),subs=sel?S.cats.filter(function(c){return c.parent_id===sel.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}):[];
       h+='<div><div class="lbl" style="margin-bottom:6px">Category'+(f.refund?' (what was refunded)':'')+'</div><div class="chips">'+tops.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(sel&&sel.id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>';
-      if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
+      if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips subchips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
   h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
   if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
