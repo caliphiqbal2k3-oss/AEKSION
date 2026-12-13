@@ -15,6 +15,7 @@ begin
   if upper(trim(coalesce(parts[2], ''))) = 'SMS' then
     src := 'sms';
     msg := regexp_replace(array_to_string(parts[3:array_length(parts, 1)], '|'), '\s+', ' ', 'g');
+    if trim(coalesce(msg, '')) = '' then return 'empty'; end if;
     begin amt := replace(substring(msg from '(?i)AED\s*[-+]?\s*([0-9][0-9,]*(?:\.[0-9]+)?)'), ',', '')::numeric; exception when others then amt := null; end;
     shop := trim(substring(msg from '(?i) at (.+?)(?: using |\. |\.$| Avl | Available )'));
     card := substring(msg from '(?i)(?:ending with |a/c \*|X)([0-9]{3,4})');
