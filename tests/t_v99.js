@@ -28,6 +28,8 @@ await p.fill('#ff-q','check balance');await p.click('.ff-row');await p.waitForTi
 /* health line */
 await p.waitForTimeout(1500);await p.E("S.capOk=true;S.capPaused=false;S.capLast={created_at:new Date(Date.now()-5*864e5).toISOString(),merchant:'Carrefour',amount:12};go('home')");await p.waitForSelector('#capquiet');
 ok((await p.textContent('#capquiet')).includes('5 days'),'Home warns after 5 quiet days');
+await p.click('[data-act=cap-nopay]');await p.waitForTimeout(200);ok(!(await p.$('#capquiet')),'I haven\'t paid hides the warning');await p.E("render()");ok(!(await p.$('#capquiet')),'stays hidden after refresh');
+await p.E("localStorage.setItem('aek-capquiet',JSON.stringify({last:S.capLast.created_at,at:Date.now()-4*864e5}));render()");ok(!!(await p.$('#capquiet')),'comes back after another 3 days');await p.E("localStorage.removeItem('aek-capquiet')");
 await p.E("S.capLast={created_at:new Date(Date.now()-3600e3).toISOString(),merchant:'Carrefour'};render()");ok(!(await p.$('#capquiet')),'no warning when a payment came an hour ago');
 await p.E("S.capLast.created_at=new Date(Date.now()-5*864e5).toISOString();S.capPaused=true;render()");ok(!(await p.$('#capquiet')),'no warning while capture is paused');
 await p.E("go('settings')");await p.waitForTimeout(600);await p.E("S.capOk=true;S.capPaused=false;S.capLast={created_at:new Date(Date.now()-3600e3).toISOString(),merchant:'Carrefour'};render()");await p.waitForSelector('#caplast');ok(/Last payment received: today/.test(await p.textContent('#caplast'))&&(await p.textContent('#caplast')).includes('Carrefour'),'Settings shows Last payment received: today (Carrefour)');
@@ -62,6 +64,6 @@ await p.E("openTx('"+nid+"')");await p.waitForSelector('[data-act=del-tx]');awai
 await p.click('[data-act=del-tx]');await p.waitForTimeout(300);
 await p.E("go('settings')");await p.click('[data-act=hist-all]');await p.waitForSelector('.hx-row');t=await p.textContent('#sheet');
 ok(t.includes('Deleted')&&t.includes('Rent Nov')&&t.includes('Rent Dec'),'Change history lists the delete and both edits');
-ok(await p.E("APP_VERSION")==='2026-12-13.108','version 99');
+ok(await p.E("APP_VERSION")==='2026-12-13.109','version 99');
 ok(p.errs.length===0,'no page errors (B) '+p.errs.join(';'));
 await b.close();process.exit(fails?1:0)})();

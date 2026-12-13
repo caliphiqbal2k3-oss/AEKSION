@@ -1178,7 +1178,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-13.108';
+var APP_VERSION='2026-12-13.109';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -3378,9 +3378,11 @@ function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created
 function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
   var when=(day===today()?'today':day===y?'yesterday':fmtDay(day))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+')':'')}
-function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3}
+function capSnoozed(){try{var z=JSON.parse(localStorage.getItem('aek-capquiet')||'null');var last=S.capLast?S.capLast.created_at:'';return !!z&&z.last===last&&Date.now()-z.at<3*864e5}catch(e){return false}}
+function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3&&!capSnoozed()}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-act=cap-nopay]');if(!t)return;try{localStorage.setItem('aek-capquiet',JSON.stringify({last:S.capLast?S.capLast.created_at:'',at:Date.now()}))}catch(x){}var n=document.getElementById('capquiet');if(n)n.remove();toast('Hidden until your next payment arrives')});
 function capQuietBanner(){if(!capQuiet())return '';var n=Math.floor(capAgoDays());
-  return '<div class="note" id="capquiet"><span><b>No Apple Pay payment has arrived for '+n+' days.</b> If you have paid since then, a Shortcut may have stopped. Open Upload Payments once to check.</span><button class="btn" data-act="cap-setup">Check setup</button></div>'}
+  return '<div class="note" id="capquiet"><span><b>No Apple Pay payment has arrived for '+n+' days.</b> If you have paid since then, a Shortcut may have stopped. Open Upload Payments once to check.</span><div class="actions"><button class="btn" data-act="cap-nopay">I haven\'t paid</button><button class="btn" data-act="cap-setup">Check setup</button></div></div>'}
 function capBanner(){var q=capQuietBanner();var n=(S.cap||[]).length;if(!S.capOk||!n)return q;
   return q+'<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
 function capDate(c){try{return new Date(c.paid_at).toLocaleDateString('en-CA')}catch(e){return today()}}

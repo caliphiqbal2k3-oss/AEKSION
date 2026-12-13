@@ -15,9 +15,11 @@ function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created
 function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
   var when=(day===today()?'today':day===y?'yesterday':fmtDay(day))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+')':'')}
-function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3}
+function capSnoozed(){try{var z=JSON.parse(localStorage.getItem('aek-capquiet')||'null');var last=S.capLast?S.capLast.created_at:'';return !!z&&z.last===last&&Date.now()-z.at<3*864e5}catch(e){return false}}
+function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3&&!capSnoozed()}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-act=cap-nopay]');if(!t)return;try{localStorage.setItem('aek-capquiet',JSON.stringify({last:S.capLast?S.capLast.created_at:'',at:Date.now()}))}catch(x){}var n=document.getElementById('capquiet');if(n)n.remove();toast('Hidden until your next payment arrives')});
 function capQuietBanner(){if(!capQuiet())return '';var n=Math.floor(capAgoDays());
-  return '<div class="note" id="capquiet"><span><b>No Apple Pay payment has arrived for '+n+' days.</b> If you have paid since then, a Shortcut may have stopped. Open Upload Payments once to check.</span><button class="btn" data-act="cap-setup">Check setup</button></div>'}
+  return '<div class="note" id="capquiet"><span><b>No Apple Pay payment has arrived for '+n+' days.</b> If you have paid since then, a Shortcut may have stopped. Open Upload Payments once to check.</span><div class="actions"><button class="btn" data-act="cap-nopay">I haven\'t paid</button><button class="btn" data-act="cap-setup">Check setup</button></div></div>'}
 function capBanner(){var q=capQuietBanner();var n=(S.cap||[]).length;if(!S.capOk||!n)return q;
   return q+'<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
 function capDate(c){try{return new Date(c.paid_at).toLocaleDateString('en-CA')}catch(e){return today()}}
