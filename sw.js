@@ -1,8 +1,8 @@
 /* AEKSION service worker: reminder notifications and offline copies of the app files.
    App files are fetched from the network first, so new versions still arrive. The saved copy is only used when there is no internet (or it is very slow). */
-var CACHE = 'fcc-files-v1';
+var CACHE = 'fcc-files-v2';
 var CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-var FILES = ['./', 'index.html', 'icon-192.png', 'icon-180.png', 'aeksion-logo.png', 'vault-bg.jpg', 'manifest.webmanifest'];
+var FILES = ['./', 'index.html', 'icon-192.png', 'icon-180.png', 'aeksion-logo.png', 'vault-bg.jpg', 'manifest.webmanifest', 'fonts/inter.woff2', 'fonts/newsreader.woff2', 'fonts/manrope.woff2', 'fonts/montserrat.woff2', 'fonts/playfair-display.woff2'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
