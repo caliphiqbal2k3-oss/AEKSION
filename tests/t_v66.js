@@ -48,7 +48,7 @@ ok(/more than the payment|Choose a category/.test(await p.textContent('#cs-err')
 await E("closeSheet()");
 // import parsing and dedupe
 const pr=await E("(function(){var o=capParse('2026-12-03T09:00:00+04:00|12.50|Shop A|Visa\\nnonsense\\n2026-12-03T09:00:00+04:00|0|Zero|Visa');return {n:o.rows.length,bad:o.bad,amt:o.rows[0]&&o.rows[0].amount}})()");
-ok(pr.n===1&&pr.bad===2&&pr.amt===12.5,'file lines are read, bad lines skipped '+JSON.stringify(pr));
+ok(pr.n===3&&pr.bad===0&&pr.amt===12.5,'file lines are read, unreadable lines kept as Amount missing (v110) '+JSON.stringify(pr));
 await E("sb.from('captured_payments').upsert(capParse('2026-12-03T09:00:00+04:00|12.50|Shop A|Visa').rows,{onConflict:'user_id,ref',ignoreDuplicates:true}).select().then(function(){return capLoad()})");
 await E("sb.from('captured_payments').upsert(capParse('2026-12-03T09:00:00+04:00|12.50|Shop A|Visa').rows,{onConflict:'user_id,ref',ignoreDuplicates:true}).select()");
 ok(await p.evaluate(()=>window.__db.captured_payments.filter(x=>x.merchant==='Shop A').length)===1,'the same line imported twice is only added once');
