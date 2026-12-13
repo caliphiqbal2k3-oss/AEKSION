@@ -6,7 +6,7 @@ function savingsCard(){var now=today().slice(0,7),ms=[];for(var i=5;i>=0;i--)ms.
   if(!ms.some(function(x){return x.rate!=null}))return '';
   var cur=ms[5],last=ms[4],past=ms.slice(0,5).filter(function(x){return x.rate!=null}),avg=past.length?past.reduce(function(s,x){return s+x.rate},0)/past.length:null;
   var mx=Math.max(20,Math.max.apply(null,ms.map(function(x){return Math.abs(x.rate||0)})));mx=Math.min(mx,100);
-  var bars=ms.map(function(x,i){var v=x.rate,h=v==null?0:Math.min(100,Math.abs(v)/mx*100);return '<span class="sv-col'+(i===5?' cur':'')+'"><span class="sv-bar"><i class="'+(v!=null&&v<0?'neg':'')+'" style="height:'+(v==null?0:Math.max(3,h)).toFixed(0)+'%"></i></span><small>'+esc(monthName(x.m).slice(0,3))+'</small><b>'+svFmt(v)+'</b></span>'}).join('');
+  var bars=ms.map(function(x,i){var v=x.rate,h=v==null?0:Math.min(100,Math.abs(v)/mx*100);return '<span class="sv-col'+(i===5?' cur':'')+(v==null?' none':'')+'"><span class="sv-bar"><i class="'+(v!=null&&v<0?'neg':'')+'" style="height:'+(v==null?0:Math.max(3,h)).toFixed(0)+'%"></i></span><small>'+esc(monthName(x.m).slice(0,3))+'</small><b>'+svFmt(v)+'</b></span>'}).join('');
   var head=cur.rate==null?'<b class="sv-big">—</b><span class="sv-sub">No income recorded for '+esc(monthName(now))+' yet</span>':'<b class="sv-big'+(cur.rate<0?' neg':'')+'">'+svFmt(cur.rate)+'</b><span class="sv-sub">of your income kept in '+esc(monthName(now))+' so far</span>';
   return '<div class="card sv-card" id="svcard"><h2>Savings rate</h2><div class="sv-top">'+head+'</div>'+
    '<div class="sv-cmp"><span>Last month <b>'+svFmt(last.rate)+'</b></span><span>5-month average <b>'+svFmt(avg)+'</b></span></div>'+

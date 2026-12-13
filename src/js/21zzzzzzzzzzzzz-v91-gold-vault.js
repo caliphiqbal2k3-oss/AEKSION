@@ -157,7 +157,7 @@ function gvForm(sh){
 function gvSheet(){var sh=document.getElementById('sheet');if(!sh)return;
   var kind=sh.querySelector('[data-act=form-kind][aria-pressed=true]');
   if(kind){sh.classList.add('gv-entry');sh.setAttribute('data-gvm',kind.dataset.v)}else{sh.classList.remove('gv-entry');sh.removeAttribute('data-gvm')}
-  sh.querySelectorAll('.chip[data-act=pick-cat]').forEach(function(c){if(c.querySelector('.gv-ci'))return;var nm=(c.textContent||'').trim();var i=document.createElement('span');i.className='gv-ci';i.innerHTML=gvSvg(gvCatIcon(nm),20);c.insertBefore(i,c.firstChild);c.classList.add('gv-cat')});
+  sh.querySelectorAll('.chip[data-act=pick-cat]').forEach(function(c){if(c.querySelector('.gv-ci'))return;var nm=(c.textContent||'').trim();if(nm.length>11&&nm.indexOf(' ')<0)c.classList.add('long');var i=document.createElement('span');i.className='gv-ci';i.innerHTML=gvSvg(gvCatIcon(nm),20);c.insertBefore(i,c.firstChild);c.classList.add('gv-cat')});
   var cats=sh.querySelector('.chip[data-act=pick-cat]');if(cats&&cats.parentNode)cats.parentNode.classList.add('gv-cats');
   var amt=sh.querySelector('#f-amount');if(amt){var f=amt.closest('.field');if(f)f.classList.add('gv-amt')}
   try{gvForm(sh)}catch(e){}
