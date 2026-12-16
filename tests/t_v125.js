@@ -1,0 +1,21 @@
+// v125: purchase texts with a cash-rewards line; setup step 18 note in To review
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(/cdn\.jsdelivr\.net/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};window.__capOn=true;window.__cardsOn=true;'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
+await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+await E("capLoad().then(function(){S.capInOk=true;openCap()})");await p.waitForTimeout(300);
+ok(!(await p.$('[data-act=cap-v18-copy]')),'no note when the version cannot be checked');
+await E("sb.rpc=async function(){return {data:null,error:{message:'not found'}}};capLoad().then(function(){S.capInOk=true;openCap()})");await p.waitForTimeout(300);
+let t=await p.textContent('#sheet');
+ok(t.includes('One fix for bank texts is waiting')&&await p.$('[data-act=cap-v18-copy]'),'note and Copy setup script show when step 18 is missing');
+ok(await E("V18_SQL.indexOf('aek_capture_version')>0&&V18_SQL.indexOf('buy := ')>0"),'setup script holds the fix and the version check');
+await E("sb.rpc=async function(n){return n==='aek_capture_version'?{data:18,error:null}:{data:null,error:{message:'x'}}}");
+await p.click('[data-act=cap-v18-retry]');await p.waitForTimeout(400);
+ok(!(await p.$('[data-act=cap-v18-copy]')),'note goes away after I did it');
+ok((await p.textContent('#toast')).includes('log.txt'),'tells him to import log.txt');
+ok(fs.readFileSync(dir+'../database/18-purchase-rewards.sql','utf8').includes("delete from public.captured_payments where status = 'new' and source = 'sms' and hint = 'reward'"),'script clears the wrongly read items');
+ok(!errs.length,'no page errors '+errs.join('|'));
+await b.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0)})();

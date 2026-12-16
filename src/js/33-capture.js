@@ -11,7 +11,9 @@ async function capLoad(){if(S.offline||!sb||!S.session)return;
     try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount').eq('source','shortcut').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
     try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}
     /* is money in set up? (setup step 16 adds the direction column) */
-    try{var qi=sb.from('captured_payments').select('direction');qi=qi.limit?qi.limit(1):qi;var xi=await qi;S.capInOk=!xi.error}catch(e4){S.capInOk=false}}catch(e){}}
+    try{var qi=sb.from('captured_payments').select('direction');qi=qi.limit?qi.limit(1):qi;var xi=await qi;S.capInOk=!xi.error}catch(e4){S.capInOk=false}
+    /* is the purchase-text fix in? (setup step 18) */
+    try{S.capV18=null;if(sb.rpc){var xv=await sb.rpc('aek_capture_version');S.capV18=!xv.error&&+xv.data>=18}}catch(e5){S.capV18=null}}catch(e){}}
 /* v111: Wallet and bank-text copies of one payment are shown once.
    Same amount within 15 minutes = the same payment. A Wallet line with no amount
    is matched to a bank text within 10 minutes. The extra copy is quietly declined. */
