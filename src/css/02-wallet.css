@@ -59,3 +59,17 @@ html[data-theme] body .wl .hero.cash.wl-on .vl{background:rgba(90,58,10,.35)!imp
 .wl-h::after{content:'';position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1C2,#E3B95A 55%,#A8782A);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .wl-h.on::after{inset:8px}
 .wl-loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #E3B95A;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;z-index:4}
+/* v117: To review items */
+.cap-head{display:flex;align-items:center;gap:8px}
+.cap-tag{flex:none;font:700 10.5px Inter,var(--font-body);letter-spacing:.04em;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.cap-tag.in{background:rgba(22,150,90,.13);color:#13804d}.cap-tag.out{background:rgba(200,60,40,.1);color:#b3402c}.cap-tag.mv{background:rgba(201,167,92,.2);color:#9a6f1e}
+.cap-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cap-am{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}.cap-am .cap-in{color:#13804d}.cap-am .cap-out{color:#b3402c}
+html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5fd39a}html[data-theme=dark] .cap-tag.out,html[data-theme=dark] .cap-am .cap-out{color:#ff8a73}
+.cap-q{margin:2px 2px 6px!important;color:var(--muted)}
+.cap-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cap-chips .chip{font-size:12.5px;padding:7px 11px;min-height:0}
+.cap-chips .chip[aria-pressed=true]{background:linear-gradient(180deg,#F3D58A,#D9AE4F);border-color:#C99A3B;color:#2a1a02;font-weight:600}
+.cap-half{margin:0 2px 8px!important;padding:8px 10px;border-radius:10px;background:rgba(201,167,92,.12);border:1px solid rgba(201,167,92,.35)}
+.btn.cap-person{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+.btn.cap-person small{color:var(--muted);font-weight:500}

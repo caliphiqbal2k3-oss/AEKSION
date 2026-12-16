@@ -107,7 +107,7 @@ async function wlUseOn(did,target){var ch=S.accounts.filter(function(a){return (
 function wlAccFields(id){var err=$('#a-err');if(!err||!S.cardsOk)return;var a=id?acc(id):null;
   var d=document.createElement('div');d.className='wl-accf';
   d.innerHTML='<div class="two"><div class="field"><label for="a-card">Card design</label><select id="a-card"><option value="">No design</option>'+S.cards.map(function(c){return '<option value="'+esc(c.id)+'"'+(a&&a.card_design===c.id?' selected':'')+'>'+esc(c.name||'Untitled')+'</option>'}).join('')+'</select></div>'+
-    '<div class="field"><label for="a-l4">Card last 4 digits</label><input type="text" id="a-l4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Optional" value="'+esc(a&&a.card_last4||'')+'"></div></div><span class="wl-pv sm" id="a-cpv" hidden></span>'+
+    '<div class="field"><label for="a-l4">Card / account last digits</label><input type="text" id="a-l4" inputmode="text" maxlength="40" autocomplete="off" placeholder="e.g. 0381, 2001" value="'+esc(a&&a.card_last4||'')+'"></div></div><span class="wl-pv sm" id="a-cpv" hidden></span>'+
     '<p class="sm muted">'+(S.cards.length?'':'No designs yet. ')+'Add or change designs in your <button type="button" class="linkbtn" data-act="wl-lib">Card library</button>.</p>';
   err.parentNode.insertBefore(d,err);wlAccPrev();try{if(typeof gvSheet==='function')gvSheet()}catch(e){}}
 function wlAccPrev(){var s=$('#a-card'),p=$('#a-cpv');if(!s||!p)return;var c=s.value&&S.cards.find(function(x){return x.id===s.value});p.hidden=!c;if(c)p.style.backgroundImage="url('"+wlImg(c)+"')"}
@@ -115,7 +115,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='a-car
 (function(){var _oa=openAccount;openAccount=function(){var r=_oa.apply(this,arguments);try{wlAccFields(arguments[0])}catch(e){}return r}})();
 (function(){var _sa=saveAccount;saveAccount=async function(){var s=$('#a-card'),l=$('#a-l4'),id=S.form&&S.form.accId,before=S.accounts.length;
   if(!s||!S.cardsOk)return _sa.apply(this,arguments);
-  var cd=s.value||null,l4=(l&&l.value||'').replace(/\s/g,'');if(l4&&!/^\d{3,4}$/.test(l4)){$('#a-err').textContent='Card last 4 digits: type 3 or 4 numbers, or leave it empty.';return}
+  var cd=s.value||null,l4=(l&&l.value||'').replace(/\s/g,'').replace(/,/g,', ');if(l4&&!/^[0-9]{3,4}(, [0-9]{3,4})*$/.test(l4)){$('#a-err').textContent='Last digits: type 3 or 4 numbers. For a card and an account number, separate them with a comma, e.g. 0381, 2001.';return}
   await _sa.apply(this,arguments);if($('#a-name'))return;/* still open: the save did not go through */
   var a=id?acc(id):(S.accounts.length>before?S.accounts[S.accounts.length-1]:null);if(!a)return;
   if((a.card_design||null)===cd&&(a.card_last4||null)===(l4||null))return;
@@ -131,7 +131,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='a-car
 try{GV_IC.wallet='<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 9.5h18"/><rect x="14.5" y="11.5" width="6.5" height="4" rx="1.3"/>';
   GV_IC.cards='<rect x="3" y="8" width="15" height="10.5" rx="2"/><path d="M6.5 5h12a2.5 2.5 0 0 1 2.5 2.5V15"/><path d="M3 11.5h15"/>';
   GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';
-  (function(){var _gl=gvLabelIcon;gvLabelIcon=function(t){var x=String(t||'').toLowerCase();if(/card design/.test(x))return 'cards';if(/last 4/.test(x))return 'tag';return _gl.apply(this,arguments)}})()}catch(e){}
+  (function(){var _gl=gvLabelIcon;gvLabelIcon=function(t){var x=String(t||'').toLowerCase();if(/card design/.test(x))return 'cards';if(/last 4|last digits/.test(x))return 'tag';return _gl.apply(this,arguments)}})()}catch(e){}
 
 /* captured payments: the account comes from the card's last digits (then the card name). No match leaves it empty, so you choose. */
 function capMatch(c){var s=String(c&&c.card||''),m=s.match(/(\d{3,4})\s*$/),accs=activeAccounts();
