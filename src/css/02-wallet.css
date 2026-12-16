@@ -1,0 +1,51 @@
+/* v113: the gold wallet on Home */
+.wl{position:relative;z-index:0;isolation:isolate;display:block;width:100%;aspect-ratio:800/778;margin:8px 0 6px;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
+.wl:focus-visible{outline:2px solid #E3B95A;outline-offset:4px;border-radius:24px}
+.wl-tray,.wl-pock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.wl-pock{z-index:20;filter:drop-shadow(0 -4px 6px rgba(60,35,0,.25))}
+.wl-cards{position:absolute;inset:0;z-index:1}
+.wl-cd{position:absolute;left:12%;right:12%;aspect-ratio:1000/630;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
+.wl-cd b{font-weight:600;font-size:3.7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-cd small{font-weight:500;font-size:3cqw;letter-spacing:.12em;opacity:.85;white-space:nowrap}
+.wl-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px);-webkit-mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat;mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat}
+.wl-fxp{z-index:21}
+.wl-fxt{z-index:0;-webkit-mask-image:url(wallet-tray.webp);mask-image:url(wallet-tray.webp)}
+.wl-fx::after{content:'';position:absolute;top:-40%;bottom:-40%;width:40%;left:-60%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:wlSweep 7.5s cubic-bezier(.35,.1,.25,1) 1.2s infinite both}
+@keyframes wlSweep{0%{left:-60%}35%{left:140%}100%{left:140%}}
+@media (prefers-reduced-motion:reduce){.wl-fx::after{animation:none;display:none}}
+.wl-ic{position:absolute;z-index:23;right:9.5%;top:46.2%;width:11.6cqw;height:9cqw;border-radius:2.3cqw;background:linear-gradient(180deg,#EDCB7A,#DDB35E);border:1px solid rgba(120,80,15,.28);box-shadow:inset 0 0 0 1px rgba(255,240,200,.35),0 1px 3px rgba(80,50,5,.22);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.wl-ic svg{width:66%;height:auto;filter:drop-shadow(0 1px 0 rgba(255,240,200,.6))}
+.wl-engr{position:absolute;z-index:23;right:9%;bottom:7%;font-family:'Playfair Display',Georgia,serif;font-size:3.35cqw;font-weight:600;letter-spacing:.3em;background:linear-gradient(180deg,#5a3c0b 0%,#7a5619 45%,#c9a253 75%,#8a6421 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 -0.5px 0 rgba(70,45,5,.35)) drop-shadow(0 1px 0 rgba(255,245,215,.7));pointer-events:none}
+/* the Cash in hand text on the pocket */
+html[data-theme] body .wl .hero.cash.wl-on,.wl .hero.cash.wl-on{position:absolute!important;z-index:22;left:6%;right:6%;top:45%;bottom:9%;margin:0!important;padding:2.8cqw 3.9cqw 0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important;min-height:0!important;color:#241603!important}
+html[data-theme] body .wl .hero.cash.wl-on::before,html[data-theme] body .wl .hero.cash.wl-on::after,.wl .hero.cash.wl-on::before,.wl .hero.cash.wl-on::after{display:none!important;animation:none!important}
+.wl .gv-chip,.wl .gv-engr,.wl .hero-note,.wl .hero.cash .tile,.wl .hero.cash .sw{display:none!important}
+html[data-theme] body .wl .hero.cash.wl-on .eyebrow,html[data-theme] body .wl .hero.cash.wl-on .eyebrow *{color:rgba(36,22,3,.78)!important;-webkit-text-fill-color:rgba(36,22,3,.78)!important;font-family:'Manrope',var(--font-body)!important;font-size:3.75cqw!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-num,html[data-theme] body .wl .hero.cash.wl-on .hero-num *{color:#1E1202!important;-webkit-text-fill-color:#1E1202!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-num{font-family:Inter,var(--font-body)!important;font-weight:700!important;font-size:11.2cqw!important;line-height:1.1!important;letter-spacing:-.025em!important;margin:0!important;white-space:nowrap;overflow:visible;text-shadow:0 1px 0 rgba(255,255,255,.28)!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-num.neg,html[data-theme] body .wl .hero.cash.wl-on .hero-num.neg *{color:#8A1C12!important;-webkit-text-fill-color:#8A1C12!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-sub{margin-top:1.7cqw!important;padding-top:1.7cqw!important;border-color:rgba(90,58,10,.35)!important;font-size:3.6cqw!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-sub *{line-height:1.25!important;color:rgba(36,22,3,.85)!important;-webkit-text-fill-color:rgba(36,22,3,.85)!important;font-family:'Manrope',var(--font-body)!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-sub b,html[data-theme] body .wl .hero.cash.wl-on .hero-sub b *{color:#1E1202!important;-webkit-text-fill-color:#1E1202!important;font-weight:700!important;font-size:3.9cqw!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-sub small{font-size:3.6cqw!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-sub svg{display:none!important}
+html[data-theme] body .wl .hero.cash.wl-on .vl{background:rgba(90,58,10,.35)!important}
+.wl-notes{margin:-2px 4px 10px;font-size:13px;color:var(--muted)}
+.wl-notes .hero-sub.bills{display:flex;justify-content:space-between;gap:10px;margin:0!important;padding:3px 0!important;border:0!important;color:var(--muted)!important}
+/* opened wallet and library */
+.wl-list{display:grid;gap:14px;margin:4px 0 14px}
+.wl-big{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.wl-bc{display:flex;justify-content:space-between;align-items:flex-start;aspect-ratio:1000/630;border-radius:16px;padding:14px 16px;box-shadow:0 8px 20px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);background-size:cover!important;background-position:center!important;font-family:Inter,var(--font-body)}
+.wl-bc b{font-size:16px;font-weight:600}.wl-bc small{font-size:12px;letter-spacing:.14em;opacity:.85}
+.wl-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 4px 0;font-size:14px}
+.wl-row small{color:var(--muted);letter-spacing:.1em}.wl-row>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-sum{border-radius:14px;padding:10px 14px;background:rgba(201,167,92,.12);border:1px solid rgba(201,167,92,.35);font-size:14px;line-height:1.9;margin-bottom:12px}
+.wl-sum div{display:flex;justify-content:space-between;gap:10px}.wl-sum b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-sum .tot{border-top:1px solid rgba(201,167,92,.4);margin-top:4px;padding-top:4px;font-weight:700}
+.wl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:6px 0 12px}
+.wl-lc,.wl-add{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.wl-lim,.wl-pv{display:block;aspect-ratio:1000/630;border-radius:10px;background-size:cover;background-position:center;box-shadow:0 4px 12px rgba(0,0,0,.25);margin-bottom:6px}
+.wl-lc b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wl-lc small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-add{aspect-ratio:1000/630;border-radius:10px;border:1.6px dashed rgba(201,167,92,.75);align-items:center;justify-content:center;color:#c9a75c;font-weight:600;font-size:13px}
+.wl-add b{font-size:26px;font-weight:300;line-height:1}
+.wl-pv{border-radius:16px;margin:6px 0 10px}.wl-pv.sm{width:60%;border-radius:10px;margin:2px 0 8px}
