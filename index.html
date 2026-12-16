@@ -1249,7 +1249,7 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-bal .dhw.cur{display:inline-flex;align-items:baseline;margin-right:.18em}
 .wl-bal{font-weight:800!important}.wl-bal .wl-lab{font-weight:700!important}
 .wl-pv,.wl-stage,.wl-balopt{flex:none}
-.wl-bal svg.wl-dh{height:.735em;width:.846em;min-width:.846em;flex:none;display:block;align-self:baseline;margin-right:.2em;fill:currentColor;overflow:visible}
+.wl-bal svg.wl-dh{height:.684em;width:.788em;min-width:.788em;flex:none;display:block;align-self:baseline;margin-right:.24em;fill:currentColor;overflow:visible}
 .wl-bal.c-white .wl-lab{text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .wl-bal.c-white svg.wl-dh{fill:#fff}.wl-bal.c-dark svg.wl-dh{fill:#16181d}.wl-bal.c-gold svg.wl-dh{fill:#E3B95A}
 .wl-bal.c-gold .wl-lab{color:#F3D58A!important;-webkit-text-fill-color:#F3D58A!important}
@@ -1258,6 +1258,7 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-labf.c-white{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.wl-labf.c-dark{color:#16181d;text-shadow:0 1px 0 rgba(255,255,255,.35)}.wl-labf.c-gold{color:#F3D58A;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .wl-pv.ed .wl-labf{pointer-events:auto;cursor:grab;padding:2px 5px;margin:-2px -5px;border-radius:6px;outline:1.5px dashed rgba(255,255,255,.75);touch-action:none}.wl-pv.ed .wl-labf.c-dark{outline-color:rgba(20,20,20,.55)}
 .wl-pv.ed .wl-bal .wl-lab{pointer-events:auto;cursor:grab;touch-action:none}
+.wl-bal.c-white svg.wl-dh{filter:drop-shadow(0 .02em .05em rgba(0,0,0,.35))}.wl-bal.c-dark svg.wl-dh{filter:drop-shadow(0 1px 0 rgba(255,255,255,.35))}
 </style>
 </head>
 <body>
@@ -1283,7 +1284,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-16.120';
+var APP_VERSION='2026-12-16.121';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
