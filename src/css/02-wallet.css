@@ -4,7 +4,7 @@
 .wl-tray,.wl-pock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .wl-pock{z-index:20;filter:drop-shadow(0 -4px 6px rgba(60,35,0,.25))}
 .wl-cards{position:absolute;inset:0;z-index:1}
-.wl-cd{position:absolute;left:12%;right:12%;aspect-ratio:1000/630;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
+.wl-cd{position:absolute;left:8.5%;right:8.5%;aspect-ratio:1000/630;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
 .wl-cd b{font-weight:600;font-size:3.7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-cd small{font-weight:500;font-size:3cqw;letter-spacing:.12em;opacity:.85;white-space:nowrap}
 .wl-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px);-webkit-mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat;mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat}
@@ -25,7 +25,7 @@ html[data-theme] body .wl .hero.cash.wl-on .hero-num,html[data-theme] body .wl .
 html[data-theme] body .wl .hero.cash.wl-on .hero-num{font-family:Inter,var(--font-body)!important;font-weight:700!important;font-size:11.2cqw!important;line-height:1.1!important;letter-spacing:-.025em!important;margin:0!important;white-space:nowrap;overflow:visible;text-shadow:0 1px 0 rgba(255,255,255,.28)!important}
 html[data-theme] body .wl .hero.cash.wl-on .hero-num.neg,html[data-theme] body .wl .hero.cash.wl-on .hero-num.neg *{color:#8A1C12!important;-webkit-text-fill-color:#8A1C12!important}
 html[data-theme] body .wl .hero.cash.wl-on .hero-sub{margin-top:1.7cqw!important;padding-top:1.7cqw!important;border-color:rgba(90,58,10,.35)!important;font-size:3.6cqw!important}
-html[data-theme] body .wl .hero.cash.wl-on .hero-sub *{line-height:1.25!important;color:rgba(36,22,3,.85)!important;-webkit-text-fill-color:rgba(36,22,3,.85)!important;font-family:'Manrope',var(--font-body)!important}
+html[data-theme] body .wl .hero.cash.wl-on .hero-sub *{line-height:1.25!important;color:rgba(36,22,3,.85)!important;-webkit-text-fill-color:rgba(36,22,3,.85)!important}html[data-theme] body .wl .hero.cash.wl-on .hero-sub *:not(.dh){font-family:'Manrope',var(--font-body)!important}
 html[data-theme] body .wl .hero.cash.wl-on .hero-sub b,html[data-theme] body .wl .hero.cash.wl-on .hero-sub b *{color:#1E1202!important;-webkit-text-fill-color:#1E1202!important;font-weight:700!important;font-size:3.9cqw!important}
 html[data-theme] body .wl .hero.cash.wl-on .hero-sub small{font-size:3.6cqw!important}
 html[data-theme] body .wl .hero.cash.wl-on .hero-sub svg{display:none!important}
@@ -36,7 +36,7 @@ html[data-theme] body .wl .hero.cash.wl-on .vl{background:rgba(90,58,10,.35)!imp
 .wl-list{display:grid;gap:14px;margin:4px 0 14px}
 .wl-big{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .wl-bc{display:flex;justify-content:space-between;align-items:flex-start;aspect-ratio:1000/630;border-radius:16px;padding:14px 16px;box-shadow:0 8px 20px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);background-size:cover!important;background-position:center!important;font-family:Inter,var(--font-body)}
-.wl-bc b{font-size:16px;font-weight:600}.wl-bc small{font-size:12px;letter-spacing:.14em;opacity:.85}
+.wl-bc.none{align-items:center;justify-content:center;background:none!important;border:1.6px dashed rgba(201,167,92,.6);box-shadow:none;color:var(--muted)}.wl-bc.none small{letter-spacing:0;font-size:13px}.wl-bc b{font-size:16px;font-weight:600}.wl-bc small{font-size:12px;letter-spacing:.14em;opacity:.85}
 .wl-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 4px 0;font-size:14px}
 .wl-row small{color:var(--muted);letter-spacing:.1em}.wl-row>b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wl-sum{border-radius:14px;padding:10px 14px;background:rgba(201,167,92,.12);border:1px solid rgba(201,167,92,.35);font-size:14px;line-height:1.9;margin-bottom:12px}

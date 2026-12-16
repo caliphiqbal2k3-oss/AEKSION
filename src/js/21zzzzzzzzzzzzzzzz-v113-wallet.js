@@ -19,16 +19,15 @@ function wlImg(d){if(!d||!wlSafe(d.image))return '';var k=WL_URL[d.id];if(k&&k.s
   try{var p=d.image.split(','),b=atob(p[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     var url=URL.createObjectURL(new Blob([u],{type:p[0].slice(5,p[0].indexOf(';'))}));if(k)try{URL.revokeObjectURL(k.url)}catch(e){}WL_URL[d.id]={src:d.image,url:url};return url}catch(e){return d.image}}
 function wlDesign(a){return a&&a.card_design&&S.cards.find(function(c){return c.id===a.card_design})||null}
-var WL_COL=[['#0f3f73','#071d38','#eaf2ff'],['#126150','#07302a','#eafff8'],['#8c1426','#3a0a14','#fff4f4'],['#4a2f73','#241540','#f3e9ff'],['#38424f','#161b22','#eef2f7']],WL_CASH=['#efdca8','#c9a75c','#4a3208'];
 function wlCard(a,i,cls,style){var d=wlDesign(a),u=d&&wlImg(d);style=style||'';
   if(u)return '<span class="'+cls+' img" style="'+style+'background-image:url(\''+u+'\')" aria-hidden="true"></span>';
-  var c=a.kind==='cash'?WL_CASH:WL_COL[i%WL_COL.length];
-  return '<span class="'+cls+'" style="'+style+'background:linear-gradient(135deg,'+c[0]+','+c[1]+');color:'+c[2]+'" aria-hidden="true"><b>'+esc(a.name)+'</b><small>'+(a.card_last4?'•••• '+esc(a.card_last4):'')+'</small></span>'}
+  return '<span class="'+cls+' none" style="'+style+'" aria-hidden="true"><small>No design yet</small></span>'}
 var WL_IC='<svg viewBox="0 0 32 24" fill="none" stroke="rgba(90,58,10,.78)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="24" height="15" rx="3"/><path d="M4 9.5h24"/><rect x="19" y="11.5" width="9" height="5" rx="1.6"/><circle cx="22" cy="14" r="0.9" fill="rgba(90,58,10,.85)" stroke="none"/></svg>';
 
 /* Home: wrap the Cash in hand card in the wallet */
 function wlDecorate(){if(S.view!=='home')return;var c=document.querySelector('#app .hero.cash');if(!c||c.closest('.wl'))return;
-  var accs=activeAccounts(),n=accs.length,top=n>1?4:12,step=n>1?Math.min(9,27/(n-1)):0;
+  /* only accounts with a design go in the tray; with none it is the empty gold tray */
+  var accs=activeAccounts().filter(function(a){var d=wlDesign(a);return d&&wlSafe(d.image)}),n=accs.length,end=n>1?Math.min(24,4+15*(n-1)):10,top=n>1?4:10,step=n>1?(end-4)/(n-1):0;
   var w=document.createElement('div');w.className='wl';w.setAttribute('role','button');w.tabIndex=0;w.dataset.act='wl-open';w.setAttribute('aria-label','Open your wallet: every account and its balance');
   var h='<img class="wl-tray" src="wallet-tray.webp" alt="" draggable="false"><span class="wl-fx wl-fxt" aria-hidden="true"></span><span class="wl-cards">';
   accs.forEach(function(a,i){h+=wlCard(a,i,'wl-cd','top:'+(top+i*step).toFixed(2)+'%;z-index:'+(i+1)+';')});
@@ -91,7 +90,7 @@ async function wlSave(){var f=S.form||{},err=$('#wl-err'),nm=(($('#wl-name')||{}
     else if(f.wlId){var u=await updateRow('card_designs',f.wlId,{name:nm});S.cards=S.cards.map(function(c){return c.id===u.id?u:c});toast('Saved')}
     S.form=null;wlLib();render()}catch(e){if(err)err.textContent=friendly(e)}}
 function wlDelAsk(){var id=S.form&&S.form.wlId,on=wlUsedOn(id);if(!id)return;
-  showSheet('<h2>Remove this design?</h2><p class="muted">'+(on.length?'It is on <b>'+esc(on.join(', '))+'</b>. '+(on.length>1?'Those accounts':'That account')+' will show a plain card instead. ':'')+'The picture is deleted for good. Your accounts and money are not touched.</p><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-card" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="wl-del-go">Remove</button></div>')}
+  showSheet('<h2>Remove this design?</h2><p class="muted">'+(on.length?'It is on <b>'+esc(on.join(', '))+'</b>. '+(on.length>1?'Those accounts':'That account')+' will show no card in the wallet. ':'')+'The picture is deleted for good. Your accounts and money are not touched.</p><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-card" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="wl-del-go">Remove</button></div>')}
 async function wlDelGo(){var id=S.form&&S.form.wlId,err=$('#wl-err');if(!id)return;
   try{var used=S.accounts.filter(function(a){return a.card_design===id});for(var i=0;i<used.length;i++){var u=await updateRow('accounts',used[i].id,{card_design:null});S.accounts=S.accounts.map(function(a){return a.id===u.id?u:a})}
     await deleteRow('card_designs',id);S.cards=S.cards.filter(function(c){return c.id!==id});S.form=null;wlLib();render();toast('Design removed')}catch(e){if(err)err.textContent=friendly(e)}}
@@ -99,10 +98,10 @@ async function wlDelGo(){var id=S.form&&S.form.wlId,err=$('#wl-err');if(!id)retu
 /* account sheet: Card design and last 4 digits */
 function wlAccFields(id){var err=$('#a-err');if(!err||!S.cardsOk)return;var a=id?acc(id):null;
   var d=document.createElement('div');d.className='wl-accf';
-  d.innerHTML='<div class="two"><div class="field"><label for="a-card">Card design</label><select id="a-card"><option value="">Plain card</option>'+S.cards.map(function(c){return '<option value="'+esc(c.id)+'"'+(a&&a.card_design===c.id?' selected':'')+'>'+esc(c.name||'Untitled')+'</option>'}).join('')+'</select></div>'+
+  d.innerHTML='<div class="two"><div class="field"><label for="a-card">Card design</label><select id="a-card"><option value="">No design</option>'+S.cards.map(function(c){return '<option value="'+esc(c.id)+'"'+(a&&a.card_design===c.id?' selected':'')+'>'+esc(c.name||'Untitled')+'</option>'}).join('')+'</select></div>'+
     '<div class="field"><label for="a-l4">Card last 4 digits</label><input type="text" id="a-l4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Optional" value="'+esc(a&&a.card_last4||'')+'"></div></div><span class="wl-pv sm" id="a-cpv" hidden></span>'+
     '<p class="sm muted">'+(S.cards.length?'':'No designs yet. ')+'Add or change designs in your <button type="button" class="linkbtn" data-act="wl-lib">Card library</button>.</p>';
-  err.parentNode.insertBefore(d,err);wlAccPrev()}
+  err.parentNode.insertBefore(d,err);wlAccPrev();try{if(typeof gvSheet==='function')gvSheet()}catch(e){}}
 function wlAccPrev(){var s=$('#a-card'),p=$('#a-cpv');if(!s||!p)return;var c=s.value&&S.cards.find(function(x){return x.id===s.value});p.hidden=!c;if(c)p.style.backgroundImage="url('"+wlImg(c)+"')"}
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='a-card')wlAccPrev()});
 (function(){var _oa=openAccount;openAccount=function(){var r=_oa.apply(this,arguments);try{wlAccFields(arguments[0])}catch(e){}return r}})();
@@ -119,3 +118,9 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='a-car
 
 (function(){var _hi=ZACT['hero-info'];ZACT['hero-info']=function(t){if(t&&t.closest&&t.closest('.wl')){var n=$('#hero-note');showSheet('<h2>Cash in hand</h2><p class="muted">'+(n?n.innerHTML:'')+'</p><div class="actions"><button class="btn" data-act="close">Close</button></div>');return}return _hi.apply(this,arguments)};
   Object.assign(ZACT,{'wl-open':function(){wlOpen()},'wl-lib':function(){wlLib()},'wl-add':function(){var f=$('#wl-file');if(f){f.value='';f.click()}},'wl-card':function(t){wlCardSheet(t.dataset.id)},'card-save':function(){wlSave()},'wl-del':function(){wlDelAsk()},'wl-del-go':function(){wlDelGo()},'wl-copy':function(){wlCopy()},'wl-retry':function(){wlRetry()}})})();
+
+/* match the gold look used around it: icon tiles in Settings, icons on the form labels */
+try{GV_IC.wallet='<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 9.5h18"/><rect x="14.5" y="11.5" width="6.5" height="4" rx="1.3"/>';
+  GV_IC.cards='<rect x="3" y="8" width="15" height="10.5" rx="2"/><path d="M6.5 5h12a2.5 2.5 0 0 1 2.5 2.5V15"/><path d="M3 11.5h15"/>';
+  GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';
+  (function(){var _gl=gvLabelIcon;gvLabelIcon=function(t){var x=String(t||'').toLowerCase();if(/card design/.test(x))return 'cards';if(/last 4/.test(x))return 'tag';return _gl.apply(this,arguments)}})()}catch(e){}
