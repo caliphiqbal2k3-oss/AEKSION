@@ -4,7 +4,7 @@
 .wl-tray,.wl-pock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .wl-pock{z-index:20;filter:drop-shadow(0 -4px 6px rgba(60,35,0,.25))}
 .wl-cards{position:absolute;inset:0;z-index:1}
-.wl-cd{position:absolute;left:4.5%;right:4.5%;aspect-ratio:1000/630;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
+.wl-cd{position:absolute;left:4.5%;width:91%;height:auto;aspect-ratio:1000/630;box-sizing:border-box;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
 .wl-cd b{font-weight:600;font-size:3.7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-cd small{font-weight:500;font-size:3cqw;letter-spacing:.12em;opacity:.85;white-space:nowrap}
 .wl-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px);-webkit-mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat;mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat}
@@ -85,5 +85,16 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-pv.ed .wl-bal{pointer-events:auto;cursor:grab;padding:2px 6px;margin:-2px -6px;border-radius:8px;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:0;touch-action:none}
 .wl-pv.ed .wl-bal.c-dark{outline-color:rgba(20,20,20,.55)}.wl-pv.ed .wl-bal.on{cursor:grabbing;outline-style:solid}
 .wl-balopt{display:grid;gap:8px;margin:0 0 10px}
-.wl-bal small.cur,.wl-bal .dh{font-size:.66em;font-weight:700;margin-right:.18em;letter-spacing:0}
+.wl-bal small.cur{font-size:.66em;font-weight:700;margin-right:.18em;letter-spacing:0}
 .wl-bal *{font-family:inherit}.wl-bal .dh{font-family:"DirhamSign"!important}
+.wl-bal.l-above{display:flex;flex-direction:column;align-items:flex-start;gap:.08em}
+.wl-bal.l-beside{display:flex;flex-direction:row;align-items:baseline;gap:.4em}
+.wl-bal .wl-lab{font-family:'Manrope',var(--font-body);font-weight:700;font-size:.44em;letter-spacing:.01em;line-height:1.15}
+.wl-bal .wl-amt{display:inline-flex;flex-direction:row;align-items:baseline;white-space:nowrap;font-weight:800!important;text-align:left}
+.wl-bal .dhw.cur{display:inline-flex;align-items:baseline;margin-right:.18em}
+.wl-bal{font-weight:800!important}.wl-bal .wl-lab{font-weight:700!important}
+.wl-pv,.wl-stage,.wl-balopt{flex:none}
+.wl-bal svg.wl-dh{height:.735em;width:auto;flex:none;margin-right:.2em;fill:currentColor;overflow:visible}
+.wl-bal.c-white .wl-lab{text-shadow:0 1px 3px rgba(0,0,0,.5)}.wl-bal.c-white svg.wl-dh{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.wl-bal.c-white svg.wl-dh{fill:#fff}.wl-bal.c-dark svg.wl-dh{fill:#16181d}.wl-bal.c-gold svg.wl-dh{fill:#E3B95A}
+.wl-bal.c-gold .wl-lab{color:#F3D58A!important;-webkit-text-fill-color:#F3D58A!important}
