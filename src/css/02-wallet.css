@@ -94,13 +94,12 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-bal .dhw.cur{display:inline-flex;align-items:baseline;margin-right:.18em}
 .wl-bal{font-weight:800!important}.wl-bal .wl-lab{font-weight:700!important}
 .wl-pv,.wl-stage,.wl-balopt{flex:none}
-.wl-bal svg.wl-dh{height:.684em;width:.788em;min-width:.788em;flex:none;display:block;align-self:baseline;margin-right:.24em;fill:currentColor;overflow:visible}
+.wl-bal svg.wl-dh{height:.713em;width:.788em;min-width:.788em;margin-bottom:-.019em;filter:none!important;flex:none;display:block;align-self:baseline;margin-right:.24em;fill:currentColor;overflow:visible}
 .wl-bal.c-white .wl-lab{text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.wl-bal.c-white svg.wl-dh{fill:#fff}.wl-bal.c-dark svg.wl-dh{fill:#16181d}.wl-bal.c-gold svg.wl-dh{fill:#E3B95A}
+.wl-bal svg.wl-dh .sh{fill:rgba(0,0,0,.28)}.wl-bal.c-white svg.wl-dh .fg{fill:#fff}.wl-bal.c-dark svg.wl-dh .fg{fill:#16181d}.wl-bal.c-dark svg.wl-dh .sh{fill:rgba(255,255,255,.4)}.wl-bal.c-gold svg.wl-dh .fg{fill:#E3B95A}
 .wl-bal.c-gold .wl-lab{color:#F3D58A!important;-webkit-text-fill-color:#F3D58A!important}
 .wl-labf{position:absolute;white-space:nowrap;font-family:'Manrope',var(--font-body);font-weight:700;letter-spacing:.01em;line-height:1.15;pointer-events:none}
 .wl-labf.s-s{font-size:2.7cqw}.wl-labf.s-m{font-size:3.6cqw}.wl-labf.s-l{font-size:4.6cqw}
 .wl-labf.c-white{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.wl-labf.c-dark{color:#16181d;text-shadow:0 1px 0 rgba(255,255,255,.35)}.wl-labf.c-gold{color:#F3D58A;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .wl-pv.ed .wl-labf{pointer-events:auto;cursor:grab;padding:2px 5px;margin:-2px -5px;border-radius:6px;outline:1.5px dashed rgba(255,255,255,.75);touch-action:none}.wl-pv.ed .wl-labf.c-dark{outline-color:rgba(20,20,20,.55)}
 .wl-pv.ed .wl-bal .wl-lab{pointer-events:auto;cursor:grab;touch-action:none}
-.wl-bal.c-white svg.wl-dh{filter:drop-shadow(0 .02em .05em rgba(0,0,0,.35))}.wl-bal.c-dark svg.wl-dh{filter:drop-shadow(0 1px 0 rgba(255,255,255,.35))}
