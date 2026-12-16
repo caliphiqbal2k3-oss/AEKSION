@@ -14,9 +14,12 @@ function wlAutoBal(d){if(!d||!d.image)return Promise.resolve(null);var k=d.id+':
         var sc=g/n+si*0.002;if(!best||sc<best.sc)best={sc:sc,x:s[0],y:s[1],lum:sum/n}});
       var r={x:best.x,y:best.y,c:best.lum>0.62?'dark':'white',s:'m',auto:true};WL_AUTO[k]=r;res(r)}catch(e){res(null)}};im.onerror=function(){res(null)};im.src=wlImg(d)})}
 function wlBalOf(d){return d&&d.bal&&typeof d.bal==='object'&&isFinite(+d.bal.x)?d.bal:(d&&WL_AUTO[d.id+':'+d.image.length])||{x:7,y:40,c:'white',s:'m'}}
-function wlLab(b){return b&&(b.l==='beside'||b.l==='none')?b.l:'above'}
-function wlBalHtml(b,text,drag){b=b||{x:7,y:40,c:'white',s:'m'};var x=Math.max(0,Math.min(92,+b.x||0)),y=Math.max(0,Math.min(88,+b.y||0)),l=wlLab(b);
-  return '<span class="wl-bal c-'+(b.c==='dark'||b.c==='gold'?b.c:'white')+' s-'+(b.s==='s'||b.s==='l'?b.s:'m')+' l-'+l+(drag?' drag':'')+'" style="left:'+x+'%;top:'+y+'%"'+(drag?' role="slider" aria-label="Balance position: drag to move"':'')+'>'+(l==='none'?'':'<span class="wl-lab">Balance</span>')+'<span class="wl-amt">'+text+'</span></span>'}
+function wlLab(b){return b&&(b.l==='beside'||b.l==='none'||b.l==='free')?b.l:'above'}
+function wlBalHtml(b,text,drag){b=b||{x:7,y:40,c:'white',s:'m'};var x=Math.max(0,Math.min(92,+b.x||0)),y=Math.max(0,Math.min(92,+b.y||0)),l=wlLab(b),cc=(b.c==='dark'||b.c==='gold'?b.c:'white'),ss=(b.s==='s'||b.s==='l'?b.s:'m');
+  var h='<span class="wl-bal c-'+cc+' s-'+ss+' l-'+(l==='free'?'none':l)+(drag?' drag':'')+'" style="left:'+x+'%;top:'+y+'%"'+(drag?' role="slider" aria-label="Balance amount: drag to move"':'')+'>'+(l==='none'||l==='free'?'':'<span class="wl-lab">Balance</span>')+'<span class="wl-amt">'+text+'</span></span>';
+  /* the word Balance placed on its own */
+  if(l==='free'){var lx=Math.max(0,Math.min(95,+b.lx||0)),ly=Math.max(0,Math.min(95,+b.ly||0));h+='<span class="wl-labf c-'+cc+' s-'+ss+(drag?' drag':'')+'" style="left:'+lx+'%;top:'+ly+'%"'+(drag?' role="slider" aria-label="The word Balance: drag to move"':'')+'>Balance</span>'}
+  return h}
 /* the opened wallet: the balance sits on the card, nothing under it */
 wlOpen=async function(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=wlByUse(activeAccounts()).reverse();
   await Promise.all(accs.map(function(a){var d=wlDesign(a);return d&&!(d.bal&&isFinite(+d.bal.x))?wlAutoBal(d):null}));
@@ -30,7 +33,7 @@ wlOpen=async function(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=am
   showSheet(h);requestAnimationFrame(function(){wlBalFit(document.getElementById('sheet'))})};
 /* the design window: drag the balance, pick its colour and size */
 function wlBalEditor(src,c,id){var acct=id&&S.accounts.find(function(a){return a.card_design===id}),txt=wlBalText(acct?money(balances()[acct.id]||0,acct.currency):money(1234.56,base()));
-  var b=S.form&&S.form.bal||(c&&wlBalOf(c))||{x:7,y:40,c:'white',s:'m'};S.form.bal=Object.assign({},b);delete S.form.bal.auto;
+  var b=S.form&&S.form.bal||(c&&wlBalOf(c))||{x:7,y:40,c:'white',s:'m'};S.form.bal=Object.assign({},b);delete S.form.bal.auto;S.form.balTxt=txt;
   if(!c||!(c.bal&&isFinite(+c.bal.x)))setTimeout(function(){var d={id:id||'new',image:src.indexOf('data:')===0?src:(c?c.image:'')};if(!d.image)return;wlAutoBal(d).then(function(r){if(!r||!S.form||!S.form.bal||S.form.balMoved)return;S.form.bal={x:r.x,y:r.y,c:r.c,s:S.form.bal.s||'m',l:wlLab(S.form.bal)};wlBalShow()})},0);
   return '<div class="wl-pv ed" id="wl-ed" style="background-image:url(\''+src+'\')">'+wlBalHtml(S.form.bal,txt,true)+'</div>'+
     '<div class="wl-balopt"><div class="seg" role="group" aria-label="Balance colour">'+[['white','White'],['dark','Dark'],['gold','Gold']].map(function(x){return '<button type="button" data-act="wl-bc" data-v="'+x[0]+'" aria-pressed="'+(S.form.bal.c===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
@@ -38,18 +41,24 @@ function wlBalEditor(src,c,id){var acct=id&&S.accounts.find(function(a){return a
     '<div class="seg" role="group" aria-label="The word Balance">'+[['above','Label above'],['beside','Beside'],['none','No label']].map(function(x){return '<button type="button" data-act="wl-bl" data-v="'+x[0]+'" aria-pressed="'+(wlLab(S.form.bal)===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
     (S.cardBalOk===false?'<div class="note"><span><b>One small step to keep this spot.</b> Until then the app picks a spot for you. Tap Copy setup script, then in Supabase open SQL Editor, New query, paste and Run.</span></div><div class="actions" style="margin:0 0 8px"><button class="btn" data-act="wl-bal-copy">Copy setup script</button><button class="btn" data-act="wl-bal-retry">I did it</button></div>':'')}
 /* never let the balance run off the card: pull it back inside */
-function wlBalFit(root){if(!root)return;root.querySelectorAll('.wl-bal').forEach(function(el){var P=el.parentNode.getBoundingClientRect(),r=el.getBoundingClientRect();if(!P.width)return;
-  var maxL=(P.width*0.96-r.width)/P.width*100,maxT=(P.height*0.96-r.height)/P.height*100,l=parseFloat(el.style.left)||0,t=parseFloat(el.style.top)||0;
-  if(l>maxL)el.style.left=Math.max(2,maxL)+'%';if(t>maxT)el.style.top=Math.max(2,maxT)+'%';
-  if(r.width>P.width*0.92){var fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(10,fs*P.width*0.9/r.width)+'px';el.style.left='3%'}})}
-function wlBalShow(){var el=document.querySelector('#wl-ed .wl-bal'),b=S.form&&S.form.bal;if(!el||!b)return;el.style.left=b.x+'%';el.style.top=b.y+'%';el.className='wl-bal drag c-'+b.c+' s-'+(b.s||'m')+' l-'+wlLab(b);var lb=el.querySelector('.wl-lab');if(wlLab(b)==='none'){if(lb)lb.remove()}else if(!lb){lb=document.createElement('span');lb.className='wl-lab';lb.textContent='Balance';el.insertBefore(lb,el.firstChild)}document.querySelectorAll('#sheet [data-act=wl-bl]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===wlLab(b)))});
-  wlBalFit($('#wl-ed'));if(S.form.bal&&$('#wl-ed .wl-bal')){var _e=$('#wl-ed .wl-bal');S.form.bal.x=parseFloat(_e.style.left)||S.form.bal.x;S.form.bal.y=parseFloat(_e.style.top)||S.form.bal.y}document.querySelectorAll('#sheet [data-act=wl-bc]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===b.c))});document.querySelectorAll('#sheet [data-act=wl-bs]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===(b.s||'m')))})}
+function wlBalFit(root){if(!root)return;root.querySelectorAll('.wl-bal,.wl-labf').forEach(function(el){var P=el.parentNode.getBoundingClientRect(),r=el.getBoundingClientRect();if(!P.width)return;
+  var maxL=(P.width*0.97-r.width)/P.width*100,maxT=(P.height*0.97-r.height)/P.height*100,l=parseFloat(el.style.left)||0,t=parseFloat(el.style.top)||0;
+  if(l>maxL)el.style.left=Math.max(1,maxL)+'%';if(t>maxT)el.style.top=Math.max(1,maxT)+'%';
+  if(el.classList.contains('wl-bal')&&r.width>P.width*0.92){var fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(10,fs*P.width*0.9/r.width)+'px';el.style.left='3%'}})}
+function wlBalShow(){var ed=$('#wl-ed'),b=S.form&&S.form.bal;if(!ed||!b)return;ed.querySelectorAll('.wl-bal,.wl-labf').forEach(function(x){x.remove()});ed.insertAdjacentHTML('beforeend',wlBalHtml(b,S.form.balTxt||'',true));wlBalFit(ed);
+  var a=ed.querySelector('.wl-bal'),f=ed.querySelector('.wl-labf');if(a){b.x=parseFloat(a.style.left);b.y=parseFloat(a.style.top)}if(f){b.lx=parseFloat(f.style.left);b.ly=parseFloat(f.style.top)}
+  document.querySelectorAll('#sheet [data-act=wl-bl]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===wlLab(b)))});document.querySelectorAll('#sheet [data-act=wl-bc]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===b.c))});document.querySelectorAll('#sheet [data-act=wl-bs]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===(b.s||'m')))})}
 (function(){var dr=null;
-  document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('#wl-ed .wl-bal');if(!el||!S.form||!S.form.bal)return;e.preventDefault();var r=el.getBoundingClientRect();dr={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add('on')});
-  document.addEventListener('pointermove',function(e){if(!dr||e.pointerId!==dr.id)return;var ed=$('#wl-ed'),el=ed&&ed.querySelector('.wl-bal');if(!el)return;e.preventDefault();var R=ed.getBoundingClientRect(),w=el.offsetWidth/R.width*100,h=el.offsetHeight/R.height*100;
-    var x=(e.clientX-dr.dx-R.left)/R.width*100,y=(e.clientY-dr.dy-R.top)/R.height*100;S.form.bal.x=Math.round(Math.max(0,Math.min(100-w,x))*10)/10;S.form.bal.y=Math.round(Math.max(0,Math.min(100-h,y))*10)/10;S.form.balMoved=true;wlBalShow()},{passive:false});
-  var up=function(){if(!dr)return;dr=null;var el=document.querySelector('#wl-ed .wl-bal.on');if(el)el.classList.remove('on')};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
-Object.assign(ZACT,{'wl-bl':function(t){if(!S.form||!S.form.bal)return;S.form.bal.l=t.dataset.v;S.form.balMoved=true;wlBalShow()},'wl-bc':function(t){if(!S.form||!S.form.bal)return;S.form.bal.c=t.dataset.v;S.form.balMoved=true;wlBalShow()},'wl-bs':function(t){if(!S.form||!S.form.bal)return;S.form.bal.s=t.dataset.v;S.form.balMoved=true;wlBalShow()},
+  var pos=function(el){var R=$('#wl-ed').getBoundingClientRect(),r=el.getBoundingClientRect();return [(r.left-R.left)/R.width*100,(r.top-R.top)/R.height*100]};
+  document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('#wl-ed .wl-labf,#wl-ed .wl-bal .wl-lab,#wl-ed .wl-bal');if(!t||!S.form||!S.form.bal)return;e.preventDefault();var b=S.form.bal,kind='a';
+    if(t.classList.contains('wl-lab')){var p0=pos(t);b.l='free';b.lx=p0[0];b.ly=p0[1];if(wlLab(b)==='free'){var a0=$('#wl-ed .wl-amt');if(a0){var pa=pos(a0);b.x=pa[0];b.y=pa[1]}}wlBalShow();t=$('#wl-ed .wl-labf');kind='l'}
+    else if(t.classList.contains('wl-labf'))kind='l';
+    var r=t.getBoundingClientRect();dr={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,k:kind};try{t.setPointerCapture(e.pointerId)}catch(x){}t.classList.add('on')});
+  document.addEventListener('pointermove',function(e){if(!dr||e.pointerId!==dr.id)return;var ed=$('#wl-ed'),el=ed&&ed.querySelector(dr.k==='l'?'.wl-labf':'.wl-bal');if(!el)return;e.preventDefault();var R=ed.getBoundingClientRect(),w=el.offsetWidth/R.width*100,h=el.offsetHeight/R.height*100;
+    var x=Math.round(Math.max(0,Math.min(100-w,(e.clientX-dr.dx-R.left)/R.width*100))*10)/10,y=Math.round(Math.max(0,Math.min(100-h,(e.clientY-dr.dy-R.top)/R.height*100))*10)/10;
+    if(dr.k==='l'){S.form.bal.lx=x;S.form.bal.ly=y}else{S.form.bal.x=x;S.form.bal.y=y}S.form.balMoved=true;el.style.left=x+'%';el.style.top=y+'%'},{passive:false});
+  var up=function(){if(!dr)return;dr=null;document.querySelectorAll('#wl-ed .on').forEach(function(x){x.classList.remove('on')})};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
+Object.assign(ZACT,{'wl-bl':function(t){if(!S.form||!S.form.bal)return;S.form.bal.l=t.dataset.v;delete S.form.bal.lx;delete S.form.bal.ly;S.form.balMoved=true;wlBalShow()},'wl-bc':function(t){if(!S.form||!S.form.bal)return;S.form.bal.c=t.dataset.v;S.form.balMoved=true;wlBalShow()},'wl-bs':function(t){if(!S.form||!S.form.bal)return;S.form.bal.s=t.dataset.v;S.form.balMoved=true;wlBalShow()},
   'wl-bal-copy':function(){capCopy(BAL_SQL,'Copied. Now paste it in Supabase.')},'wl-bal-retry':async function(){await wlLoad();if(S.cardBalOk){toast('Ready. Place the balance and tap Save.');var f=S.form;if(f&&f.wlId)wlCardSheet(f.wlId)}else toast('Not ready yet. Check that the script ran without a red error.')}});
 
 /* the account used most recently comes to the front of the wallet (and to the top when opened) */

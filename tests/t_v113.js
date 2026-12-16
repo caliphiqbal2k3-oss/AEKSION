@@ -64,6 +64,16 @@ async function start(b,cardsOn){const p=await (await b.newContext({viewport:{wid
   await p.click('[data-act=wl-bc][data-v=gold]');await p.click('[data-act=wl-bs][data-v=l]');await p.click('[data-act=card-save]');await p.waitForTimeout(500);
   ok(await E("var b=S.cards[0].bal;!!b&&b.c==='gold'&&b.s==='l'&&b.x<8&&b.y>45"),'dragged spot, gold and large are saved with the design '+await E("JSON.stringify(S.cards[0].bal)"));
   await E("closeSheet();wlOpen()");await p.waitForTimeout(600);ok(await p.$('#sheet .wl-bal.c-gold.s-l'),'opened wallet uses the saved spot and style');
+  /* the word Balance can be dragged on its own */
+  await E("wlCardSheet(S.cards[0].id)");await p.waitForSelector('#wl-ed .wl-bal .wl-lab');await p.waitForTimeout(300);
+  const ed2=await (await p.$('#wl-ed')).boundingBox(),lab=await (await p.$('#wl-ed .wl-bal .wl-lab')).boundingBox(),amt0=await (await p.$('#wl-ed .wl-amt')).boundingBox();
+  await p.mouse.move(lab.x+4,lab.y+4);await p.mouse.down();await p.mouse.move(ed2.x+ed2.width*0.7,ed2.y+ed2.height*0.08,{steps:6});await p.mouse.up();await p.waitForTimeout(150);
+  const amt1=await (await p.$('#wl-ed .wl-amt')).boundingBox();
+  ok(await E("S.form.bal.l==='free'&&S.form.bal.lx>55&&S.form.bal.ly<20"),'dragging the word Balance moves it on its own '+await E("JSON.stringify(S.form.bal)"));
+  ok(Math.abs(amt1.x-amt0.x)<3&&Math.abs(amt1.y-amt0.y)<3,'the amount stays where it was');
+  await p.click('[data-act=card-save]');await p.waitForTimeout(500);await E("closeSheet();wlOpen()");await p.waitForTimeout(700);
+  ok(await p.$('#sheet .wl-labf')&&!(await p.$('#sheet .wl-bal .wl-lab')),'opened wallet shows the word Balance in its own spot');
+  ok(await p.evaluate(()=>{var s=document.querySelector('#sheet .wl-dh');return !s||Math.abs(s.getBoundingClientRect().width/s.getBoundingClientRect().height-829/720)<0.05}),'Dirham sign keeps its shape');
   await E("wlLib()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('On '),'library shows which account has the design');
   /* Use on account from the design window */
   await E("(async function(){var n=await insertRows('accounts',[{name:'SIB',kind:'bank',currency:'AED',opening_balance:50,sort:1}]);S.accounts=S.accounts.concat(n);render()})()");await p.waitForTimeout(300);
