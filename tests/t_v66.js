@@ -43,7 +43,7 @@ ok(Math.abs((await bal())-(b0-51-45.5))<0.01,'balance fell by 45.5 more (20 spen
 ok(await E("personGroups('lent').length")===1,'Sami appears under money lent');
 // too much
 await p.evaluate(()=>{const d=window.__db;d.captured_payments.push({id:'c4',user_id:d.accounts[0].user_id,amount:10,merchant:'X',card:'',paid_at:'2026-12-03T09:30:00Z',source:'shortcut',ref:'r4',status:'new',created_at:'2026-12-03T09:32:00Z'})});
-await E("capLoad()");await E("capSplit('c4')");await p.waitForSelector('#cs-spend');await p.fill('#cs-spend','11');await p.click('#cs-save');await p.waitForTimeout(200);
+await E("capLoad()");await E("capSplit('c4')");await p.waitForSelector('#cs-spend');ok(await p.inputValue('#cs-acct')==='','payment with no card info asks for the account');await p.selectOption('#cs-acct',{index:1});await p.fill('#cs-spend','11');await p.click('#cs-save');await p.waitForTimeout(200);
 ok(/more than the payment|Choose a category/.test(await p.textContent('#cs-err')),'amounts above the payment are refused');
 await E("closeSheet()");
 // import parsing and dedupe

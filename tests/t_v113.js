@@ -39,10 +39,26 @@ async function start(b,cardsOn){const p=await (await b.newContext({viewport:{wid
   ok((await p.$$('.wl .wl-cd')).length===1&&await p.$('.wl .wl-cd.img'),'wallet shows the designed card');
   await E("wlOpen()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('3451'),'opened wallet shows the last 4 digits');
   await E("wlLib()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('On '),'library shows which account has the design');
-  await p.click('#sheet [data-act=wl-card]');await p.waitForTimeout(200);await p.click('[data-act=wl-del]');await p.waitForTimeout(200);
+  /* Use on account from the design window */
+  await E("(async function(){var n=await insertRows('accounts',[{name:'SIB',kind:'bank',currency:'AED',opening_balance:50,sort:1}]);S.accounts=S.accounts.concat(n);render()})()");await p.waitForTimeout(300);
+  await E("wlCardSheet(S.cards[0].id)");await p.waitForTimeout(200);ok(await p.$('#wl-use'),'design window has Use on account');
+  await p.selectOption('#wl-use',await E("S.accounts[1].id"));await p.click('[data-act=card-save]');await p.waitForTimeout(500);
+  ok(await E("S.accounts[1].card_design===S.cards[0].id&&!S.accounts[0].card_design"),'Use on account moves the design to the chosen account only');
+  ok((await p.$$('.wl .wl-cd.img')).length===1,'wallet shows the design on its new account');
+  /* captured payments: matched by last digits, else left empty */
+  await E("S.accounts=S.accounts.map(function(a,i){return Object.assign({},a,{card_last4:i===0?'3451':'602'})})");
+  ok(await E("capMatch({card:'e& money 3451'})===S.accounts[0].id"),'card ending 3451 picks the e& money account');
+  ok(await E("capMatch({card:'ADIB 602'})===S.accounts[1].id"),'3-digit ADIB ending matches');
+  ok(await E("capMatch({card:'Visa 9999'})===''"),'no match leaves the account empty');
+  await E("S.capOk=true;S.cap=[{id:'k1',amount:12,merchant:'Shop A',card:'Visa 9999',ref:'x1',paid_at:new Date().toISOString(),status:'new'},{id:'k2',amount:5,merchant:'Shop B',card:'e& money 3451',ref:'x2',paid_at:new Date().toISOString(),status:'new'}];openCap()");await p.waitForTimeout(300);
+  const rv=await p.textContent('#sheet');ok(rv.includes('Choose the account when you accept')&&rv.includes('Account: '),'review list shows the matched account or asks to choose');
+  await p.click('[data-act=cap-accept][data-id=k1]');await p.waitForSelector('#f-acct');ok(await p.inputValue('#f-acct')==='','unmatched payment opens with the account empty');
+  await p.click('#f-save');await p.waitForTimeout(200);ok((await p.textContent('#f-err')).includes('account'),'saving without an account asks to choose one');
+  await E("closeSheet();capAccept('k2')");await p.waitForSelector('#f-acct');ok(await p.inputValue('#f-acct')===await E("S.accounts[0].id"),'matched payment opens with e& money chosen');
+  await E("closeSheet();wlLib()");await p.waitForTimeout(200);await p.click('#sheet [data-act=wl-card]');await p.waitForTimeout(200);await p.click('[data-act=wl-del]');await p.waitForTimeout(200);
   ok((await p.textContent('#sheet')).includes('no card'),'removing warns the account will show no card');
   await p.click('[data-act=wl-del-go]');await p.waitForTimeout(400);
-  ok(await E("S.cards.length===0&&S.accounts[0].card_design===null"),'design removed and account cleared');
+  ok(await E("S.cards.length===0&&S.accounts.every(function(a){return !a.card_design})"),'design removed and account cleared');
   ok((await p.$$('.wl .wl-cd')).length===0,'tray is empty again');
   ok(await p.evaluate(()=>{var d=document.querySelector('.wl .hero-sub .dh');return !d||/Dirham/i.test(getComputedStyle(d).fontFamily)}),'Dirham sign keeps its own font in the wallet');ok(errs.length===0,'no page errors (after setup) '+errs.join('|'));
   await b.close();if(fails){console.log('FAIL t_v113.js');process.exit(1)}console.log('ALL OK')})();

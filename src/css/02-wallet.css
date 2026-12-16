@@ -49,3 +49,6 @@ html[data-theme] body .wl .hero.cash.wl-on .vl{background:rgba(90,58,10,.35)!imp
 .wl-add{aspect-ratio:1000/630;border-radius:10px;border:1.6px dashed rgba(201,167,92,.75);align-items:center;justify-content:center;color:#c9a75c;font-weight:600;font-size:13px}
 .wl-add b{font-size:26px;font-weight:300;line-height:1}
 .wl-pv{border-radius:16px;margin:6px 0 10px}.wl-pv.sm{width:60%;border-radius:10px;margin:2px 0 8px}
+.cap-acc{display:flex;align-items:center;gap:8px;margin:8px 2px 12px!important;font-size:13px}
+.cap-acc .cap-cd{flex:none;width:34px;aspect-ratio:1000/630;border-radius:4px;background-size:cover;background-position:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cap-acc .cap-none{color:#B8862B;font-weight:600}

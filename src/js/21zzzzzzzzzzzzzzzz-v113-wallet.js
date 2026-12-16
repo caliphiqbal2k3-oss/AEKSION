@@ -81,13 +81,16 @@ document.addEventListener('change',async function(e){var t=e.target;if(!t||t.id!
   if(!/^image\/(png|jpeg|webp)$/.test(f.type)){if(err)err.textContent='Choose a PNG, JPG or WebP picture.';return}
   if(f.size>25e6){if(err)err.textContent='That picture is too big. Choose one under 25 MB.';return}
   try{var d=await wlPrep(f);S.form={wlNew:d};var nm=f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').slice(0,60);
-    showSheet('<h2>New card design</h2><span class="wl-pv" style="background-image:url(\''+d+'\')"></span><p class="sm muted">This is how it will look. The top quarter is the part that shows in the wallet.</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(nm)+'"></div><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Cancel</button><button class="btn primary" data-act="card-save">Save</button></div>')}
+    showSheet('<h2>New card design</h2><span class="wl-pv" style="background-image:url(\''+d+'\')"></span><p class="sm muted">This is how it will look. The top quarter is the part that shows in the wallet.</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(nm)+'"></div>'+wlUseField(null)+'<div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Cancel</button><button class="btn primary" data-act="card-save">Save</button></div>')}
   catch(x){if(err)err.textContent=(x&&x.message)||'That picture could not be opened.'}});
 function wlCardSheet(id){var c=S.cards.find(function(x){return x.id===id});if(!c){wlLib();return}var on=wlUsedOn(id);S.form={wlId:id};
-  showSheet('<h2>Card design</h2><span class="wl-pv" style="background-image:url(\''+wlImg(c)+'\')"></span><p class="sm muted">'+(on.length?'On '+esc(on.join(', '))+'.':'Not on an account yet. Tap a card in your wallet to put this design on it.')+'</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(c.name||'')+'"></div><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Back</button><button class="btn primary" data-act="card-save">Save</button></div><div class="actions"><button class="btn danger" data-act="wl-del">Remove design</button></div>')}
+  showSheet('<h2>Card design</h2><span class="wl-pv" style="background-image:url(\''+wlImg(c)+'\')"></span><p class="sm muted">'+(on.length?'On '+esc(on.join(', '))+'.':'Not on an account yet. Choose one below and tap Save.')+'</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(c.name||'')+'"></div>'+wlUseField(id)+'<div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Back</button><button class="btn primary" data-act="card-save">Save</button></div><div class="actions"><button class="btn danger" data-act="wl-del">Remove design</button></div>')}
 async function wlSave(){var f=S.form||{},err=$('#wl-err'),nm=(($('#wl-name')||{}).value||'').trim().slice(0,60);
-  try{if(f.wlNew){var r=await insertRows('card_designs',[{name:nm,image:f.wlNew}]);S.cards=S.cards.concat(r);toast('Design added')}
-    else if(f.wlId){var u=await updateRow('card_designs',f.wlId,{name:nm});S.cards=S.cards.map(function(c){return c.id===u.id?u:c});toast('Saved')}
+  var use=$('#wl-use'),target=use?use.value:null;
+  try{var did=f.wlId;if(f.wlNew){var r=await insertRows('card_designs',[{name:nm,image:f.wlNew}]);S.cards=S.cards.concat(r);did=r[0].id;S.form={wlId:did}}
+    else if(f.wlId){var u=await updateRow('card_designs',f.wlId,{name:nm});S.cards=S.cards.map(function(c){return c.id===u.id?u:c})}
+    if(did&&target!==null)await wlUseOn(did,target);
+    var on=did?wlUsedOn(did):[];toast(on.length?'Saved. It is on '+on.join(', ')+' now.':(f.wlNew?'Design added':'Saved'));
     S.form=null;wlLib();render()}catch(e){if(err)err.textContent=friendly(e)}}
 function wlDelAsk(){var id=S.form&&S.form.wlId,on=wlUsedOn(id);if(!id)return;
   showSheet('<h2>Remove this design?</h2><p class="muted">'+(on.length?'It is on <b>'+esc(on.join(', '))+'</b>. '+(on.length>1?'Those accounts':'That account')+' will show no card in the wallet. ':'')+'The picture is deleted for good. Your accounts and money are not touched.</p><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-card" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="wl-del-go">Remove</button></div>')}
@@ -95,6 +98,11 @@ async function wlDelGo(){var id=S.form&&S.form.wlId,err=$('#wl-err');if(!id)retu
   try{var used=S.accounts.filter(function(a){return a.card_design===id});for(var i=0;i<used.length;i++){var u=await updateRow('accounts',used[i].id,{card_design:null});S.accounts=S.accounts.map(function(a){return a.id===u.id?u:a})}
     await deleteRow('card_designs',id);S.cards=S.cards.filter(function(c){return c.id!==id});S.form=null;wlLib();render();toast('Design removed')}catch(e){if(err)err.textContent=friendly(e)}}
 
+/* the design goes on exactly the account chosen in "Use on account" */
+function wlUseField(id){var cur=id?S.accounts.find(function(a){return a.card_design===id&&!a.archived}):null;
+  return '<div class="field"><label for="wl-use">Use on account</label><select id="wl-use"><option value="">Not on an account</option>'+activeAccounts().map(function(a){var o=wlDesign(a);return '<option value="'+esc(a.id)+'"'+(cur&&cur.id===a.id?' selected':'')+'>'+esc(a.name)+(o&&o.id!==id?' (has '+esc(o.name||'a design')+')':'')+'</option>'}).join('')+'</select></div>'}
+async function wlUseOn(did,target){var ch=S.accounts.filter(function(a){return (a.card_design===did&&a.id!==target)||(target&&a.id===target&&a.card_design!==did)});
+  for(var i=0;i<ch.length;i++){var u=await updateRow('accounts',ch[i].id,{card_design:ch[i].id===target?did:null});S.accounts=S.accounts.map(function(a){return a.id===u.id?u:a})}}
 /* account sheet: Card design and last 4 digits */
 function wlAccFields(id){var err=$('#a-err');if(!err||!S.cardsOk)return;var a=id?acc(id):null;
   var d=document.createElement('div');d.className='wl-accf';
@@ -124,3 +132,15 @@ try{GV_IC.wallet='<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="
   GV_IC.cards='<rect x="3" y="8" width="15" height="10.5" rx="2"/><path d="M6.5 5h12a2.5 2.5 0 0 1 2.5 2.5V15"/><path d="M3 11.5h15"/>';
   GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';
   (function(){var _gl=gvLabelIcon;gvLabelIcon=function(t){var x=String(t||'').toLowerCase();if(/card design/.test(x))return 'cards';if(/last 4/.test(x))return 'tag';return _gl.apply(this,arguments)}})()}catch(e){}
+
+/* captured payments: the account comes from the card's last digits (then the card name). No match leaves it empty, so you choose. */
+function capMatch(c){var s=String(c&&c.card||''),m=s.match(/(\d{3,4})\s*$/),accs=activeAccounts();
+  if(m){var d=m[1],hit=accs.find(function(a){var l=String(a.card_last4||'');return l&&(l===d||(l.length>=3&&d.length>=3&&l.slice(-3)===d.slice(-3)))});if(hit)return hit.id}
+  var w=s.toLowerCase().split(/[^a-z0-9&]+/).filter(function(x){return x.length>=3&&!/^\d+$/.test(x)&&!/^(visa|master|mastercard|card|debit|credit|apple|pay|bank)$/.test(x)}),h2=null;
+  accs.forEach(function(a){if(!h2&&w.some(function(x){return a.name.toLowerCase().indexOf(x)>=0}))h2=a.id});return h2||''}
+capGuess=function(c){return capMatch(c)};
+(function(){var _tx=txHtml;txHtml=function(){var h=_tx.apply(this,arguments),f=S.form;if(f&&f.capId&&!acc(f.account_id))h=h.replace('<select id="f-acct" data-chg="form-acct">','<select id="f-acct" data-chg="form-acct"><option value="" selected>Choose account</option>');return h};
+  var _sh=capSplitHtml;capSplitHtml=function(){var h=_sh.apply(this,arguments),sp=S.form&&S.form.capSplit;if(sp&&!acc(sp.acct))h=h.replace('id="cs-acct">','id="cs-acct"><option value="" selected>Choose account</option>');return h};
+  var _oc=openCap;openCap=function(){var r=_oc.apply(this,arguments);try{document.querySelectorAll('#sheet [data-act=cap-accept][data-id]').forEach(function(b){var c=capGet(b.dataset.id),cd=b.closest('.card');if(!c||!cd||cd.querySelector('.cap-acc'))return;var a=acc(capMatch(c)),d=a&&wlDesign(a),u=d&&wlImg(d);
+    var p=document.createElement('p');p.className='sm cap-acc';p.innerHTML=a?(u?'<span class="cap-cd" style="background-image:url(\''+u+'\')"></span>':'')+'<span>Account: <b>'+esc(a.name)+'</b> <span class="muted">(you can change it)</span></span>':'<span class="cap-none">Choose the account when you accept</span>';
+    var btns=b.closest('.actions');cd.insertBefore(p,btns&&btns.parentNode===cd?btns:null)})}catch(e){}return r}})();
