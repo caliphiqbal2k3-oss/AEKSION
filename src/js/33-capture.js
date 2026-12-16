@@ -147,9 +147,19 @@ function capParse(text){var rows=[],bad=0;String(text||'').split(/\r?\n/).forEac
     var d=new Date(p[0].trim()),am=num(String(p[1]).replace(/[^0-9.,\-]/g,''));if(isNaN(d.getTime()))d=new Date();if(!(am>0)||am>=10000000)am=null;
     rows.push({user_id:S.session.user.id,amount:am==null?null:r2(am),merchant:(p[2]||'').trim().slice(0,120),card:(p[3]||'').trim().slice(0,60),paid_at:d.toISOString(),source:'file',ref:line.slice(0,300)})});return {rows:rows,bad:bad}}
 async function capImport(file){if(!file)return;var txt;try{txt=await file.text()}catch(e){toast('Could not read that file');return}
+  var lines=String(txt||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);if(!lines.length){toast('The file is empty');return}
+  /* v126: every line goes through the same reader the Shortcuts use (capture_line), so bank texts are read correctly and nothing already there is added twice */
+  var code=null;try{if(sb.rpc){var q=await sb.from('capture_codes').select('code');code=q&&q.data&&q.data[0]&&q.data[0].code||null}}catch(e){code=null}
+  if(code){var seen={};(S.cap||[]).forEach(function(c){seen[c.id]=1});var skipped=0,failed=0,done=0;
+    for(var i=0;i<lines.length;i+=5){var part=lines.slice(i,i+5);toast('Importing '+Math.min(i+5,lines.length)+' of '+lines.length+'…');
+      var res=await Promise.all(part.map(function(l){return sb.rpc('capture_line',{p_code:code,p_line:l}).then(function(r){return r},function(e){return {error:e}})}));
+      res.forEach(function(r){if(r.error)failed++;else if(r.data==='ok')done++;else skipped++})}
+    await capLoad();var added=(S.cap||[]).filter(function(c){return !seen[c.id]}).length;render();openCap();
+    toast(added+' new, '+(done-added)+' already there'+(skipped?', '+skipped+' not payments':'')+(failed?', '+failed+' failed':''));return}
+  /* no code yet (capture not set up): the older way, for Apple Pay lines only */
   var o=capParse(txt);if(!o.rows.length){toast(o.bad?'No payments found in that file':'The file is empty');return}
-  try{var before=(S.cap||[]).length;var r=await sb.from('captured_payments').upsert(o.rows,{onConflict:'user_id,ref',ignoreDuplicates:true}).select();if(r.error)throw r.error;
-    await capLoad();var added=r.data?r.data.length:0;render();openCap();toast(added+' new, '+(o.rows.length-added)+' already there'+(o.bad?', '+o.bad+' lines skipped':''))}catch(e){toast(friendly(e))}}
+  try{var r=await sb.from('captured_payments').upsert(o.rows,{onConflict:'user_id,ref',ignoreDuplicates:true}).select();if(r.error)throw r.error;
+    await capLoad();var added2=r.data?r.data.length:0;render();openCap();toast(added2+' new, '+(o.rows.length-added2)+' already there'+(o.bad?', '+o.bad+' lines skipped':''))}catch(e){toast(friendly(e))}}
 /* v99: is the server's capture script the latest one? A wrong code must come back as an error (so the Shortcut keeps payments.txt). */
 async function capSqlCheck(){try{if(!sb||!sb.rpc||S.offline)return;var r=await sb.rpc('capture_line',{p_code:'__aeksion_check__',p_line:''});
     if(r&&r.error){S.capSqlState=/bad code/i.test(r.error.message||'')?'new':'unknown'}else if(r&&r.data==='bad code')S.capSqlState='old'}catch(e){}}
