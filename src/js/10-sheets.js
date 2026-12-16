@@ -1,6 +1,6 @@
 /* ---------- sheets ---------- */
 function showSheet(html){$('#sheet').innerHTML=html;try{if(typeof gvSheet==='function')gvSheet()}catch(e){}$('#scrim').hidden=false;$('#sheet').scrollTop=0;try{[].forEach.call(document.querySelectorAll('#sheet input:not([type=password])'),function(i){i.setAttribute('autocomplete','off')})}catch(e){}try{if(window.matchMedia('(pointer:fine)').matches){var fa=(function(){var st=typeof shStops==='function'?shStops(document.getElementById('sheet')):[];return st[0]&&st[0].g&&st[0].g.classList.contains('seg')?st[0].rep:null})()||document.getElementById('f-amount')||document.getElementById('fm-amt')||document.querySelector('#sheet input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]),#sheet textarea');if(fa)fa.focus({preventScroll:true})}}catch(e){}}
-function closeSheet(){$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
+function closeSheet(){S.capPend=null;$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
 function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(action?'<button id="tact">'+esc(action)+'</button>':'');t.hidden=false;
   if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:(msg.length>40?6000:2800))}
 
@@ -28,7 +28,7 @@ function txHtml(){
   if(!ed&&!tr){var q=quickChips();if(q.length)h+='<div><div class="lbl" style="margin-bottom:6px">Repeat</div><div class="chips">'+q.map(function(t,i){return '<button class="chip quick" data-act="quick" data-id="'+esc(t.id)+'">'+esc(t.description)+' · '+num(t.amount)+'</button>'}).join('')+'</div></div>'}
   h+='<div class="field"><label for="f-amount">Amount ('+esc(cur)+')</label><input type="text" id="f-amount" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(f.amount)+'" autocomplete="off"></div>';
   if(cur!==b){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
-  h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+accOpts(f.account_id)+'</select></div>';
+  h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(f.capId&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(f.account_id)+'</select></div>';
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
     if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
@@ -120,13 +120,16 @@ function openAccount(id){
    '<div class="field"><label for="a-open">'+(a?'Opening balance (before your first entry)':'Balance today')+'</label><input type="text" id="a-open" inputmode="decimal" value="'+(a?esc(a.opening_balance):'')+'" placeholder="0"></div>'+
    (used?'<p class="sm muted">Currency is locked because this account has entries.</p>':'')+
    '<div class="err" id="a-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-acc">Save</button></div>'+
-   (a?'<div class="actions"><button class="btn" data-act="reconcile" data-id="'+esc(a.id)+'">Check balance</button><button class="btn" data-act="archive" data-id="'+esc(a.id)+'">'+(a.archived?'Restore':'Archive')+'</button></div>':''))}
+   (a?'<div class="actions"><button class="btn" data-act="reconcile" data-id="'+esc(a.id)+'">Check balance</button><button class="btn" data-act="archive" data-id="'+esc(a.id)+'">'+(a.archived?'Restore':'Archive')+'</button></div>':''));
+  try{wlAccFields(id)}catch(e){}}
 async function saveAccount(){
   var id=S.form&&S.form.accId,name=$('#a-name').value.trim(),cur=$('#a-cur').value,kind=$('#a-kind').value,ov=$('#a-open').value.trim(),open=ov===''?0:num(ov),err=$('#a-err');
   if(!name){err.textContent='Give the account a name.';return}if(!isFinite(open)){err.textContent='Enter the balance as a number.';return}
+  /* card design and last digits (only when the Card library is set up) */
+  var cs=$('#a-card'),cl=$('#a-l4'),card={};if(cs&&S.cardsOk){var l4=(cl&&cl.value||'').replace(/\s/g,'').replace(/,/g,', ');if(l4&&!/^[0-9]{3,4}(, [0-9]{3,4})*$/.test(l4)){err.textContent='Last digits: type 3 or 4 numbers. For a card and an account number, separate them with a comma, e.g. 0381, 2001.';return}card={card_design:cs.value||null,card_last4:l4||null}}
   try{
-    if(id){var u=await updateRow('accounts',id,{name:name,kind:kind,currency:cur,opening_balance:r2(open)});S.accounts=S.accounts.map(function(a){return a.id===id?u:a})}
-    else{var n=await insertRows('accounts',[{name:name,kind:kind,currency:cur,opening_balance:r2(open),sort:S.accounts.length}]);S.accounts=S.accounts.concat(n)}
+    if(id){var u=await updateRow('accounts',id,Object.assign({name:name,kind:kind,currency:cur,opening_balance:r2(open)},card));S.accounts=S.accounts.map(function(a){return a.id===id?u:a})}
+    else{var n=await insertRows('accounts',[Object.assign({name:name,kind:kind,currency:cur,opening_balance:r2(open),sort:S.accounts.length},card)]);S.accounts=S.accounts.concat(n)}
     closeSheet();render();toast('Saved');
     if(cur!==base()&&!rateFor(cur)){S.view='settings';render();toast('Set the '+cur+' exchange rate here')}}
   catch(e){err.textContent=friendly(e)}}

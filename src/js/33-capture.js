@@ -9,7 +9,9 @@ async function capLoad(){if(S.offline||!sb||!S.session)return;
   try{var r=await sb.from('captured_payments').select('*').eq('status','new').order('paid_at',{ascending:false}).limit(200);
     if(r.error){S.capOk=false;S.cap=[];return}S.capOk=true;S.cap=r.data||[];try{await capPair()}catch(eP){}
     try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount').eq('source','shortcut').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
-    try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}}catch(e){}}
+    try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}
+    /* is money in set up? (setup step 16 adds the direction column) */
+    try{var qi=sb.from('captured_payments').select('direction');qi=qi.limit?qi.limit(1):qi;var xi=await qi;S.capInOk=!xi.error}catch(e4){S.capInOk=false}}catch(e){}}
 /* v111: Wallet and bank-text copies of one payment are shown once.
    Same amount within 15 minutes = the same payment. A Wallet line with no amount
    is matched to a bank text within 10 minutes. The extra copy is quietly declined. */
@@ -22,11 +24,6 @@ function capPairs(all){var T=function(c){return new Date(c.paid_at).getTime()},u
     if(w.amount==null){if(w.status==='new')drop.push(w.id);conf[s.id]=1}
     else{if(s.status==='new')drop.push(s.id);conf[w.id]=1}});
   return {drop:drop,conf:conf}}
-async function capPair(){var since=new Date(Date.now()-5*864e5).toISOString();
-  var r=await sb.from('captured_payments').select('id,amount,paid_at,source,status').gte('paid_at',since).limit(500);if(r.error)return;
-  var o=capPairs(r.data||[]);S.capConf=o.conf;if(!o.drop.length)return;
-  var u=await sb.from('captured_payments').update({status:'declined'}).in('id',o.drop).select('id');if(u.error)return;
-  S.cap=(S.cap||[]).filter(function(c){return o.drop.indexOf(c.id)<0})}
 /* v99: health line. When did the Shortcut last deliver a payment? */
 function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created_at).getTime();if(!isFinite(t))return null;return (Date.now()-t)/864e5}
 function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
@@ -41,14 +38,10 @@ function capBanner(){var q=capQuietBanner();var n=(S.cap||[]).length;if(!S.capOk
   return q+'<div class="note info"><span><b>'+n+' payment'+(n>1?'s':'')+' to review.</b> Caught from Apple Pay. Accept, split or decline each one.</span><button class="btn" data-act="cap-open">Review</button></div>'}
 function capDate(c){try{return new Date(c.paid_at).toLocaleDateString('en-CA')}catch(e){return today()}}
 function capTime(c){try{return new Date(c.paid_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
-function capGuess(c){var w=String(c.card||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(x){return x.length>=3&&!/^(visa|master|mastercard|card|debit|credit|apple|pay)$/.test(x)}),hit=null;
-  baseAccs().forEach(function(a){if(!hit&&w.some(function(x){return a.name.toLowerCase().indexOf(x)>=0}))hit=a.id});return hit||lastAccount()}
-function openCap(){
-  if(!S.capOk){openCapSetup();return}
-  var l=S.cap||[];S.form=null;
-  showSheet('<h2>Payments to review</h2>'+(l.length?'<p class="sm muted">Each one is only a note until you accept it. Nothing changes your balances before that.</p><div class="list">'+l.map(function(c){return '<div class="card" style="box-shadow:none;padding:12px"><div style="display:flex;justify-content:space-between;gap:10px"><b>'+esc(c.merchant||'Unknown shop')+'</b><b>'+(c.amount==null?'<span style="color:var(--gold,#B8862B)">Amount missing</span>':money(+c.amount,base()))+'</b></div>'+(c.amount==null?'<p class="sm muted" style="margin:2px 0">The Shortcut sent this line but the amount could not be read: '+esc(String(c.ref||'').slice(0,140))+'</p>':'')+'<p class="sm muted" style="margin:2px 0 8px">'+esc(fmtDay(capDate(c)))+' '+esc(capTime(c))+(c.card?' · '+esc(c.card):'')+(c.source==='sms'?' · from bank text':'')+((S.capConf||{})[c.id]?' · <b>also confirmed by bank text</b>':'')+'</p><div class="actions" style="margin:0"><button class="btn primary" data-act="cap-accept" data-id="'+esc(c.id)+'">Accept</button>'+(c.amount==null?'':'<button class="btn" data-act="cap-split" data-id="'+esc(c.id)+'">Split</button>')+'<button class="btn" data-act="cap-decline" data-id="'+esc(c.id)+'">Decline</button></div></div>'}).join('')+'</div>':'<p class="muted">Nothing to review. New payments show up here after they are caught.</p>')+
-   '<div class="actions"><button class="btn" data-act="cap-setup">Shortcut and import</button><button class="btn" data-act="close">Close</button></div>')}
-async function capMark(id,st){try{var r=await sb.from('captured_payments').update({status:st}).eq('id',id).select();if(r.error)throw r.error}catch(e){return false}S.cap=(S.cap||[]).filter(function(c){return c.id!==id});return true}
+async function capMark(id,st){try{var r=await sb.from('captured_payments').update({status:st}).eq('id',id).select();if(r.error)throw r.error}catch(e){return false}S.cap=(S.cap||[]).filter(function(c){return c.id!==id});
+  /* a move has two texts: accepting one marks the other done too */
+  var ln=S.capLink&&S.capLink[id];if(ln&&st==='accepted'){delete S.capLink[id];delete S.capLink[ln];await capMark(ln,'accepted')}
+  return true}
 function capGet(id){return (S.cap||[]).find(function(c){return c.id===id})}
 function capAccept(id){var c=capGet(id);if(!c)return;openTx();var f=S.form;f.kind='expense';f.amount=c.amount==null?'':String(c.amount);f.account_id=capGuess(c);f.date=capDate(c);f.desc=String(c.merchant||'').slice(0,120);f.capId=c.id;f.rate='1';showSheet(txHtml())}
 async function capDecline(id,t){if(t)t.disabled=true;var ok=await capMark(id,'declined');if(!ok){toast('Could not decline. Check your internet.');if(t)t.disabled=false;return}openCap();render();toast('Declined')}
@@ -56,7 +49,7 @@ async function capDecline(id,t){if(t)t.disabled=true;var ok=await capMark(id,'de
 function capSplitHtml(){var sp=S.form.capSplit,c=capGet(sp.id);if(!c)return '';
   var tops=S.cats.filter(function(x){return !x.parent_id&&x.kind==='expense'&&!x.archived}).sort(function(a,b){return a.sort-b.sort}),names=capNames();
   return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,base())+'. Type how much goes where: several categories, a friend\'s share, or both. Empty parts are skipped.</p>'+
-   '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+accOptions(sp.acct)+'</select></div>'+
+   '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+(!acc(sp.acct)?'<option value="" selected>Choose account</option>':'')+accOptions(sp.acct)+'</select></div>'+
    sp.spends.map(function(r,i){var sx=i?String(i):'';return '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">My spending'+(sp.spends.length>1?' '+(i+1):'')+'</h2><div class="two"><div class="field"><label for="cs-spend'+sx+'">Amount</label><input type="text" id="cs-spend'+sx+'" inputmode="decimal" value="'+esc(r.amount)+'" placeholder="0"></div>'+
    '<div class="field"><label for="cs-cat'+sx+'">Category</label><select id="cs-cat'+sx+'"><option value="">Choose</option>'+tops.map(function(x){return '<option value="'+esc(x.id)+'"'+(r.cat===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div></div>'+
    '<div class="field"><label for="cs-note'+sx+'">What was it</label><input type="text" id="cs-note'+sx+'" maxlength="120" value="'+esc(r.note)+'"></div>'+(i?'<div class="actions" style="margin-top:10px"><button class="btn" data-act="cs-delspend" data-i="'+i+'">Remove this part</button></div>':'')+'</div>'}).join('')+

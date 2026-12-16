@@ -4,13 +4,9 @@
    shows, with plain cards. */
 var WL_SQL="-- AEKSION: wallet card designs (run once in Supabase SQL Editor)\ncreate table if not exists public.card_designs (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  name text not null default '' check (char_length(name) <= 60),\n  image text not null check (image like 'data:image/%' and char_length(image) < 400000),\n  created_at timestamptz not null default now()\n);\nalter table public.card_designs enable row level security;\ndrop policy if exists \"owner only\" on public.card_designs;\ncreate policy \"owner only\" on public.card_designs for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\nrevoke all on public.card_designs from anon;\ngrant select, insert, update, delete on public.card_designs to authenticated;\nalter table public.accounts add column if not exists card_design uuid;\nalter table public.accounts add column if not exists card_last4 text;\nalter table public.accounts drop constraint if exists accounts_card_last4_check;\nalter table public.accounts add constraint accounts_card_last4_check check (card_last4 is null or card_last4 ~ '^[0-9]{3,4}$');\nnotify pgrst, 'reload schema';\n";
 S.cards=S.cards||[];S.cardsOk=false;
-async function wlLoad(){try{var r=await fetchAll('card_designs');S.cards=(r||[]).slice().sort(function(a,b){return a.created_at<b.created_at?-1:1});S.cardsOk=true}catch(e){S.cards=[];S.cardsOk=false}}
-(function(){var _la=loadAll;loadAll=async function(){var r=await _la.apply(this,arguments);await wlLoad();return r}})();
-(function(){var _sd=snapData;snapData=function(){var o=_sd.apply(this,arguments);try{o.d.cards=S.cards;o.d.cardsOk=S.cardsOk}catch(e){}return o};
-  var _ap=applySnap;applySnap=function(sn){var r=_ap.apply(this,arguments);try{S.cards=sn.d.cards||[];S.cardsOk=!!sn.d.cardsOk}catch(e){}return r};
-  var _so=signOut;signOut=async function(){S.cards=[];S.cardsOk=false;return _so.apply(this,arguments)}})();
-/* a restore into a database without the setup script must not send the card columns */
-(function(){var _ic=insertChunks;insertChunks=function(t,rows){if(t==='accounts'&&!S.cardsOk)rows=rows.map(function(r){var o=Object.assign({},r);delete o.card_design;delete o.card_last4;return o});return _ic.call(this,t,rows)}})();
+async function wlLoad(){try{var r=await fetchAll('card_designs');S.cards=(r||[]).slice().sort(function(a,b){return a.created_at<b.created_at?-1:1});S.cardsOk=true}catch(e){S.cards=[];S.cardsOk=false}
+  /* can a card remember where its balance sits? (setup step 17) */
+  try{S.cardBalOk=false;if(S.cardsOk&&sb){var q=sb.from('card_designs').select('bal');q=q.limit?q.limit(1):q;var x=await q;S.cardBalOk=!x.error}}catch(e){S.cardBalOk=false}}
 
 /* pictures: data URLs become blob URLs once, so a re-render does not copy big strings around */
 var WL_URL={};
@@ -39,20 +35,11 @@ function wlFit(){var c=document.querySelector('#app .wl .hero.cash.wl-on'),n=c&&
   var cr=c.getBoundingClientRect(),ir=ic?ic.getBoundingClientRect():null,fs=parseFloat(getComputedStyle(n).fontSize)||40,i=0;
   var room=function(){var r=n.getBoundingClientRect(),max=cr.right-cr.left-(parseFloat(getComputedStyle(c).paddingLeft)||0)*2;if(ir&&r.top<ir.bottom-2)max=ir.left-r.left-8;var w=0,rg=document.createRange();rg.selectNodeContents(n);w=rg.getBoundingClientRect().width;return w<=max};
   while(!room()&&fs>16&&i++<40){fs-=1;n.style.setProperty('font-size',fs+'px','important')}}
-(function(){var _r=render;render=function(){var r=_r.apply(this,arguments);try{wlDecorate();wlFit()}catch(e){}return r}})();
 window.addEventListener('resize',function(){try{wlFit()}catch(e){}});
 try{document.fonts&&document.fonts.ready.then(function(){try{wlFit()}catch(e){}})}catch(e){}
 document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('wl')){e.preventDefault();wlOpen()}});
 
 /* the opened wallet */
-function wlOpen(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=activeAccounts();
-  var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p><div class="wl-list">';
-  accs.forEach(function(a,i){h+='<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'">'+wlCard(a,i,'wl-bc')+'<span class="wl-row"><span><b>'+esc(a.name)+'</b>'+(a.card_last4?' <small>•••• '+esc(a.card_last4)+'</small>':'')+'</span><b>'+money(b[a.id]||0,a.currency)+'</b></span></button>'});
-  h+='</div><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
-    (ft>0?'<div><span>− Funds</span><b>'+money(ft,base())+'</b></div>':'')+(held>0?'<div><span>− Amana (held for others)</span><b>'+money(held,base())+'</b></div>':'')+
-    '<div class="tot"><span>= Cash in hand</span><b>'+money(safe,base())+'</b></div></div>'+
-    '<div class="actions"><button class="btn" data-act="wl-lib">Card library</button><button class="btn" data-act="close">Close</button></div>';
-  showSheet(h)}
 
 /* Card library */
 function wlUsedOn(id){return S.accounts.filter(function(a){return a.card_design===id}).map(function(a){return a.name})}
@@ -112,38 +99,17 @@ function wlAccFields(id){var err=$('#a-err');if(!err||!S.cardsOk)return;var a=id
   err.parentNode.insertBefore(d,err);wlAccPrev();try{if(typeof gvSheet==='function')gvSheet()}catch(e){}}
 function wlAccPrev(){var s=$('#a-card'),p=$('#a-cpv');if(!s||!p)return;var c=s.value&&S.cards.find(function(x){return x.id===s.value});p.hidden=!c;if(c)p.style.backgroundImage="url('"+wlImg(c)+"')"}
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='a-card')wlAccPrev()});
-(function(){var _oa=openAccount;openAccount=function(){var r=_oa.apply(this,arguments);try{wlAccFields(arguments[0])}catch(e){}return r}})();
-(function(){var _sa=saveAccount;saveAccount=async function(){var s=$('#a-card'),l=$('#a-l4'),id=S.form&&S.form.accId,before=S.accounts.length;
-  if(!s||!S.cardsOk)return _sa.apply(this,arguments);
-  var cd=s.value||null,l4=(l&&l.value||'').replace(/\s/g,'').replace(/,/g,', ');if(l4&&!/^[0-9]{3,4}(, [0-9]{3,4})*$/.test(l4)){$('#a-err').textContent='Last digits: type 3 or 4 numbers. For a card and an account number, separate them with a comma, e.g. 0381, 2001.';return}
-  await _sa.apply(this,arguments);if($('#a-name'))return;/* still open: the save did not go through */
-  var a=id?acc(id):(S.accounts.length>before?S.accounts[S.accounts.length-1]:null);if(!a)return;
-  if((a.card_design||null)===cd&&(a.card_last4||null)===(l4||null))return;
-  try{var u=await updateRow('accounts',a.id,{card_design:cd,card_last4:l4||null});S.accounts=S.accounts.map(function(x){return x.id===u.id?u:x});render()}catch(e){toast(friendly(e))}}})();
 
 /* Settings: a way in to the Card library */
-(function(){var _vs=vSettings;vSettings=function(){var h=_vs.apply(this,arguments),card='<div class="card stackf"><h2>Wallet</h2><p class="sm muted">Your card designs for the wallet on Home.</p><div class="actions"><button class="btn" data-act="wl-lib">Card library</button></div></div>',k='<div class="card stackf"><h2>Your data</h2>',i=h.indexOf(k);return i>=0?h.slice(0,i)+card+h.slice(i):h+card}})();
 
-(function(){var _hi=ZACT['hero-info'];ZACT['hero-info']=function(t){if(t&&t.closest&&t.closest('.wl')){var n=$('#hero-note');showSheet('<h2>Cash in hand</h2><p class="muted">'+(n?n.innerHTML:'')+'</p><div class="actions"><button class="btn" data-act="close">Close</button></div>');return}return _hi.apply(this,arguments)};
-  Object.assign(ZACT,{'wl-open':function(){wlOpen()},'wl-lib':function(){wlLib()},'wl-add':function(){var f=$('#wl-file');if(f){f.value='';f.click()}},'wl-card':function(t){wlCardSheet(t.dataset.id)},'card-save':function(){wlSave()},'wl-del':function(){wlDelAsk()},'wl-del-go':function(){wlDelGo()},'wl-copy':function(){wlCopy()},'wl-retry':function(){wlRetry()}})})();
+Object.assign(ZACT,{'wl-open':function(){wlOpen()},'wl-lib':function(){wlLib()},'wl-add':function(){var f=$('#wl-file');if(f){f.value='';f.click()}},'wl-card':function(t){wlCardSheet(t.dataset.id)},'card-save':function(){wlSave()},'wl-del':function(){wlDelAsk()},'wl-del-go':function(){wlDelGo()},'wl-copy':function(){wlCopy()},'wl-retry':function(){wlRetry()}});
 
 /* match the gold look used around it: icon tiles in Settings, icons on the form labels */
 try{GV_IC.wallet='<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 9.5h18"/><rect x="14.5" y="11.5" width="6.5" height="4" rx="1.3"/>';
   GV_IC.cards='<rect x="3" y="8" width="15" height="10.5" rx="2"/><path d="M6.5 5h12a2.5 2.5 0 0 1 2.5 2.5V15"/><path d="M3 11.5h15"/>';
-  GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';
-  (function(){var _gl=gvLabelIcon;gvLabelIcon=function(t){var x=String(t||'').toLowerCase();if(/card design/.test(x))return 'cards';if(/last 4|last digits/.test(x))return 'tag';return _gl.apply(this,arguments)}})()}catch(e){}
+  GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';}catch(e){}
 
 /* captured payments: the account comes from the card's last digits (then the card name). No match leaves it empty, so you choose. */
-function capMatch(c){var s=String(c&&c.card||''),m=s.match(/(\d{3,4})\s*$/),accs=activeAccounts();
-  if(m){var d=m[1],hit=accs.find(function(a){var l=String(a.card_last4||'');return l&&(l===d||(l.length>=3&&d.length>=3&&l.slice(-3)===d.slice(-3)))});if(hit)return hit.id}
-  var w=s.toLowerCase().split(/[^a-z0-9&]+/).filter(function(x){return x.length>=3&&!/^\d+$/.test(x)&&!/^(visa|master|mastercard|card|debit|credit|apple|pay|bank)$/.test(x)}),h2=null;
-  accs.forEach(function(a){if(!h2&&w.some(function(x){return a.name.toLowerCase().indexOf(x)>=0}))h2=a.id});return h2||''}
-capGuess=function(c){return capMatch(c)};
-(function(){var _tx=txHtml;txHtml=function(){var h=_tx.apply(this,arguments),f=S.form;if(f&&f.capId&&!acc(f.account_id))h=h.replace('<select id="f-acct" data-chg="form-acct">','<select id="f-acct" data-chg="form-acct"><option value="" selected>Choose account</option>');return h};
-  var _sh=capSplitHtml;capSplitHtml=function(){var h=_sh.apply(this,arguments),sp=S.form&&S.form.capSplit;if(sp&&!acc(sp.acct))h=h.replace('id="cs-acct">','id="cs-acct"><option value="" selected>Choose account</option>');return h};
-  var _oc=openCap;openCap=function(){var r=_oc.apply(this,arguments);try{document.querySelectorAll('#sheet [data-act=cap-accept][data-id]').forEach(function(b){var c=capGet(b.dataset.id),cd=b.closest('.card');if(!c||!cd||cd.querySelector('.cap-acc'))return;var a=acc(capMatch(c)),d=a&&wlDesign(a),u=d&&wlImg(d);
-    var p=document.createElement('p');p.className='sm cap-acc';p.innerHTML=a?(u?'<span class="cap-cd" style="background-image:url(\''+u+'\')"></span>':'')+'<span>Account: <b>'+esc(a.name)+'</b> <span class="muted">(you can change it)</span></span>':'<span class="cap-none">Choose the account when you accept</span>';
-    var btns=b.closest('.actions');cd.insertBefore(p,btns&&btns.parentNode===cd?btns:null)})}catch(e){}return r}})();
 
 /* crop: drag four corners onto the card, then it is straightened to card shape (like SENTRA's card photos) */
 function wlFileName(f){return String(f&&f.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').slice(0,60)}

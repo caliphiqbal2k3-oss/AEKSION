@@ -56,7 +56,8 @@ var GV_IC={
   spark:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/>'
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
-function gvCatIcon(name){var n=String(name||'').toLowerCase();
+function gvCatIcon(name){var n=String(name||'').toLowerCase(),last=n.split('›').pop().trim();
+  if(GV_NAME&&GV_NAME[last])return GV_NAME[last];/* exact subcategory icons (45-icons) */
   if(/netflix|spotify|youtube|prime|osn|shahid|subscr/.test(n))return 'repeat';
   if(/gym|fitness|insur|clinic|dent/.test(n))return 'heart';
   if(/tuition|exam|supplies|stationer/.test(n))return 'cap';
@@ -127,7 +128,8 @@ function gvLoanCard(cd,icon){var ct=cd.querySelector('.ctitle');if(!ct||ct.query
 
 
 var GV_SUB={'New entry':'Record money you spent, received or moved.','Edit entry':'Change this entry and save.','Add a loan':'Record money you lent to someone or borrowed.','Add investment':'Record a stock, fund, gold, or other investment.','Payments to review':'','Split this payment':''};
-function gvLabelIcon(t){t=t.toLowerCase();
+function gvLabelIcon(t){t=String(t||'').toLowerCase();
+  if(/card design/.test(t))return 'cards';if(/last 4|last digits/.test(t))return 'tag';
   if(/person|who|name of|^name|friend/.test(t))return /^name/.test(t)?'tag':'user';
   if(/date|pay back by|when/.test(t))return 'cal';
   if(/quantity|units/.test(t))return 'grid';

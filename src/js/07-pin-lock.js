@@ -1,6 +1,4 @@
 /* ---------- PIN lock ---------- */
-var b64e=function(u8){var s='';u8.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)};
-var b64d=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
 async function hashPin(pin,saltB64){var enc=new TextEncoder();var key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
   var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB64),iterations:150000,hash:'SHA-256'},key,256);return b64e(new Uint8Array(bits))}
 var HASH_IT=300000;

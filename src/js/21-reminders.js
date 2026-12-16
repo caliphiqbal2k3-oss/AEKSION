@@ -86,6 +86,8 @@ async function rmTest(){
 function rmCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')};
   var fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="10" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(PUSH_SQL)+'</textarea><button class="btn" data-act="rm-open">Back</button>');var t=$('#sqlbox');if(t){t.focus();t.select()}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PUSH_SQL).then(done,fb);else fb()}
-var ZACT={'hero-info':function(t){var n=$('#hero-note');if(!n)return;n.hidden=!n.hidden;t.setAttribute('aria-expanded',String(!n.hidden))},reminders:function(){openReminders()},'rm-open':function(){openReminders()},'rm-on':function(){rmOn()},'rm-off':function(){rmOff()},'rm-test':function(){rmTest()},'rm-tog':function(t){rmTog(t.dataset.k)},'rm-copy':function(){rmCopy()},'rm-retry':function(){openReminders()}};
+var ZACT={'hero-info':function(t){var n=$('#hero-note');
+  if(t&&t.closest&&t.closest('.wl')){showSheet('<h2>Cash in hand</h2><p class="muted">'+(n?n.innerHTML:'')+'</p><div class="actions"><button class="btn" data-act="close">Close</button></div>');return}/* (i) on the wallet */
+  if(!n)return;n.hidden=!n.hidden;t.setAttribute('aria-expanded',String(!n.hidden))},reminders:function(){openReminders()},'rm-open':function(){openReminders()},'rm-on':function(){rmOn()},'rm-off':function(){rmOff()},'rm-test':function(){rmTest()},'rm-tog':function(t){rmTog(t.dataset.k)},'rm-copy':function(){rmCopy()},'rm-retry':function(){openReminders()}};
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.rm==='time')rmTime(t.value);if(t&&t.dataset&&t.dataset.rm==='btime')rmBTime(t.value)});
 

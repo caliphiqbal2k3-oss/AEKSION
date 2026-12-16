@@ -37,4 +37,3 @@ var GV_NAME={'other':'more','miscellaneous':'more','essentials':'checklist','clo
  'books & supplies':'book','courses':'course','exam fees':'exam','tuition':'cap','electronics':'phone','gifts':'gift',
  'sadaqah':'sadaqah','zakat':'zakat','donations':'donate','events':'party','family support':'people',
  'doctor':'stetho','pharmacy':'pill','insurance':'medshield','gym':'dumbbell','other income':'walletplus','profit on sale':'coinsup'};
-(function(){var old=gvCatIcon;gvCatIcon=function(name){var s=String(name||''),last=s.split('›').pop().trim().toLowerCase();if(GV_NAME[last])return GV_NAME[last];return old(name)}})();

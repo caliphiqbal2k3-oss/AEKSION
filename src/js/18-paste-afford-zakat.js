@@ -4,11 +4,13 @@ function xCatOpts(kind,sel,extra){var l=S.cats.filter(function(c){return c.kind=
   return (extra||'')+'<option value=""'+(!sel?' selected':'')+'>No category</option>'+l.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}
 function existingKeys(){var m={};liveTx().forEach(function(t){var k=t.date+'|'+r2(t.amount)+'|'+String(t.description||'').toLowerCase()+'|'+t.account_id;m[k]=(m[k]||0)+1});return m}
 function oneAccOpts(sel,baseOnly){return activeAccounts().filter(function(a){return !baseOnly||a.currency===base()}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+' ('+esc(a.currency)+')</option>'}).join('')}
-async function insertChunks(t,rows){var out=[];for(var i=0;i<rows.length;i+=200)out=out.concat(await insertRows(t,rows.slice(i,i+200)));return out}
+async function insertChunks(t,rows){
+  /* a restore into a database without the card setup step must not send the card columns */
+  if(t==='accounts'&&!S.cardsOk)rows=rows.map(function(r){var o=Object.assign({},r);delete o.card_design;delete o.card_last4;return o});
+  var out=[];for(var i=0;i<rows.length;i+=200)out=out.concat(await insertRows(t,rows.slice(i,i+200)));return out}
 
 /* --- paste bank statement lines --- */
 var MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
-function pad2(n){return ('0'+n).slice(-2)}
 function fixYear(y,m,d){var t=today(),yy=y,s=yy+'-'+pad2(m)+'-'+pad2(d);if(s>t){var prev=(yy-1)+'-'+pad2(m)+'-'+pad2(d);var lim=new Date();lim.setDate(lim.getDate()+1);if(s>lim.toLocaleDateString('en-CA'))s=prev}return s}
 function stmLine(line){
   var s=line.replace(/\b(AED|PKR|USD|EUR|GBP)\b/gi,' '),date='',m;

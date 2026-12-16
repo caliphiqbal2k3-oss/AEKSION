@@ -2,7 +2,6 @@
    Each design keeps its own spot, colour and size (card_designs.bal, database/17-card-balance.sql).
    Until you place it, the app picks the calmest part of the card and a readable colour. */
 var BAL_SQL="-- AEKSION v118: where the balance sits on each card design (position, colour, size)\nalter table public.card_designs add column if not exists bal jsonb;\nnotify pgrst, 'reload schema';\n";
-(function(){var _l=wlLoad;wlLoad=async function(){var r=await _l.apply(this,arguments);try{S.cardBalOk=false;if(S.cardsOk&&sb){var q=sb.from('card_designs').select('bal');q=q.limit?q.limit(1):q;var x=await q;S.cardBalOk=!x.error}}catch(e){S.cardBalOk=false}return r}})();
 var WL_AUTO={};
 /* look at the picture: choose the quietest spot (least detail) and white or dark text for it */
 function wlAutoBal(d){if(!d||!d.image)return Promise.resolve(null);var k=d.id+':'+d.image.length;if(WL_AUTO[k])return Promise.resolve(WL_AUTO[k]);
@@ -21,7 +20,7 @@ function wlBalHtml(b,text,drag){b=b||{x:7,y:40,c:'white',s:'m'};var x=Math.max(0
   if(l==='free'){var lx=Math.max(0,Math.min(95,+b.lx||0)),ly=Math.max(0,Math.min(95,+b.ly||0));h+='<span class="wl-labf c-'+cc+' s-'+ss+(drag?' drag':'')+'" style="left:'+lx+'%;top:'+ly+'%"'+(drag?' role="slider" aria-label="The word Balance: drag to move"':'')+'>Balance</span>'}
   return h}
 /* the opened wallet: the balance sits on the card, nothing under it */
-wlOpen=async function(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=wlByUse(activeAccounts()).reverse();
+async function wlOpen(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=wlByUse(activeAccounts()).reverse();
   await Promise.all(accs.map(function(a){var d=wlDesign(a);return d&&!(d.bal&&isFinite(+d.bal.x))?wlAutoBal(d):null}));
   var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p><div class="wl-list">';
   accs.forEach(function(a){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
