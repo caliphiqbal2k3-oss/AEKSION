@@ -52,3 +52,10 @@ html[data-theme] body .wl .hero.cash.wl-on .vl{background:rgba(90,58,10,.35)!imp
 .cap-acc{display:flex;align-items:center;gap:8px;margin:8px 2px 12px!important;font-size:13px}
 .cap-acc .cap-cd{flex:none;width:34px;aspect-ratio:1000/630;border-radius:4px;background-size:cover;background-position:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .cap-acc .cap-none{color:#B8862B;font-weight:600}
+.wl-stage{position:relative;width:100%;margin:6px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wl-stage canvas#wl-cimg{position:absolute;top:0;border-radius:6px}
+.wl-stage svg{position:absolute;left:0;top:0;pointer-events:none}
+.wl-h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;touch-action:none;cursor:grab;z-index:3}
+.wl-h::after{content:'';position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1C2,#E3B95A 55%,#A8782A);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.wl-h.on::after{inset:8px}
+.wl-loupe{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #E3B95A;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;z-index:4}
