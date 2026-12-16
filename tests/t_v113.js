@@ -55,7 +55,15 @@ async function start(b,cardsOn){const p=await (await b.newContext({viewport:{wid
   await p.fill('#a-l4','3451');await p.click('[data-act=save-acc]');await p.waitForTimeout(500);
   ok(await E("S.accounts[0].card_design===S.cards[0].id&&S.accounts[0].card_last4==='3451'"),'design and last 4 saved on the account');
   ok((await p.$$('.wl .wl-cd')).length===1&&await p.$('.wl .wl-cd.img'),'wallet shows the designed card');
-  await E("wlOpen()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('3451'),'opened wallet shows the last 4 digits');
+  await E("wlOpen()");await p.waitForTimeout(800);ok(await p.$('#sheet .wl-bc.img .wl-bal')&&!(await p.$('#sheet .wl-row')),'opened wallet shows the balance on the card, nothing under it');
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#sheet .wl-bal')).fontWeight)==='800','balance uses Manrope ExtraBold');
+  /* drag the balance in the design window and save it with the design */
+  await E("wlCardSheet(S.cards[0].id)");await p.waitForSelector('#wl-ed .wl-bal');await p.waitForTimeout(300);
+  const eb=await (await p.$('#wl-ed')).boundingBox(),lb=await (await p.$('#wl-ed .wl-bal')).boundingBox();
+  await p.mouse.move(lb.x+5,lb.y+5);await p.mouse.down();await p.mouse.move(eb.x+12,eb.y+eb.height-lb.height-8,{steps:6});await p.mouse.up();
+  await p.click('[data-act=wl-bc][data-v=gold]');await p.click('[data-act=wl-bs][data-v=l]');await p.click('[data-act=card-save]');await p.waitForTimeout(500);
+  ok(await E("var b=S.cards[0].bal;!!b&&b.c==='gold'&&b.s==='l'&&b.x<8&&b.y>45"),'dragged spot, gold and large are saved with the design '+await E("JSON.stringify(S.cards[0].bal)"));
+  await E("closeSheet();wlOpen()");await p.waitForTimeout(600);ok(await p.$('#sheet .wl-bal.c-gold.s-l'),'opened wallet uses the saved spot and style');
   await E("wlLib()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('On '),'library shows which account has the design');
   /* Use on account from the design window */
   await E("(async function(){var n=await insertRows('accounts',[{name:'SIB',kind:'bank',currency:'AED',opening_balance:50,sort:1}]);S.accounts=S.accounts.concat(n);render()})()");await p.waitForTimeout(300);
@@ -63,6 +71,12 @@ async function start(b,cardsOn){const p=await (await b.newContext({viewport:{wid
   await p.selectOption('#wl-use',await E("S.accounts[1].id"));await p.click('[data-act=card-save]');await p.waitForTimeout(500);
   ok(await E("S.accounts[1].card_design===S.cards[0].id&&!S.accounts[0].card_design"),'Use on account moves the design to the chosen account only');
   ok((await p.$$('.wl .wl-cd.img')).length===1,'wallet shows the design on its new account');
+  /* the account used most recently comes to the front */
+  await E("(async function(){var r=await insertRows('card_designs',[{name:'two',image:S.cards[0].image}]);S.cards=S.cards.concat(r);var u=await updateRow('accounts',S.accounts[0].id,{card_design:r[0].id});S.accounts[0]=u;await insertRows('transactions',[{kind:'expense',account_id:S.accounts[0].id,amount:1,rate:1,date:today(),description:'x'}]).then(function(t){S.tx=S.tx.concat(t)});render()})()");await p.waitForTimeout(400);
+  ok(await E("var c=document.querySelectorAll('.wl .wl-cd');c.length===2&&+c[1].style.zIndex>+c[0].style.zIndex&&wlByUse(activeAccounts()).slice(-1)[0].id===S.accounts[0].id"),'most recently used account is the front card');
+  await E("(async function(){var t=await insertRows('transactions',[{kind:'expense',account_id:S.accounts[1].id,amount:1,rate:1,date:today(),description:'y'}]);S.tx=S.tx.concat(t);render()})()");await p.waitForTimeout(300);
+  ok(await E("wlByUse(activeAccounts()).slice(-1)[0].id===S.accounts[1].id"),'using another account brings it to the front');
+  await E("(async function(){var d=S.cards.find(function(c){return c.name==='two'});await updateRow('accounts',S.accounts[0].id,{card_design:null});S.accounts[0].card_design=null;await deleteRow('card_designs',d.id);S.cards=S.cards.filter(function(c){return c.id!==d.id});render()})()");await p.waitForTimeout(300);
   /* captured payments: matched by last digits, else left empty */
   await E("S.accounts=S.accounts.map(function(a,i){return Object.assign({},a,{card_last4:i===0?'3451':'602'})})");
   ok(await E("capMatch({card:'e& money 3451'})===S.accounts[0].id"),'card ending 3451 picks the e& money account');

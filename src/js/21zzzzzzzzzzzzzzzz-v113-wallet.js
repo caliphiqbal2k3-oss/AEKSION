@@ -27,7 +27,7 @@ var WL_IC='<svg viewBox="0 0 32 24" fill="none" stroke="rgba(90,58,10,.78)" stro
 /* Home: wrap the Cash in hand card in the wallet */
 function wlDecorate(){if(S.view!=='home')return;var c=document.querySelector('#app .hero.cash');if(!c||c.closest('.wl'))return;
   /* only accounts with a design go in the tray; with none it is the empty gold tray */
-  var accs=activeAccounts().filter(function(a){var d=wlDesign(a);return d&&wlSafe(d.image)}),n=accs.length,end=n>1?Math.min(24,4+15*(n-1)):10,top=n>1?4:10,step=n>1?(end-4)/(n-1):0;
+  var accs=wlByUse(activeAccounts()).filter(function(a){var d=wlDesign(a);return d&&wlSafe(d.image)}),n=accs.length,end=n>1?Math.min(24,9+7.5*(n-1)):11,top=n>1?9:11,step=n>1?(end-4)/(n-1):0;
   var w=document.createElement('div');w.className='wl';w.setAttribute('role','button');w.tabIndex=0;w.dataset.act='wl-open';w.setAttribute('aria-label','Open your wallet: every account and its balance');
   var h='<img class="wl-tray" src="wallet-tray.webp" alt="" draggable="false"><span class="wl-fx wl-fxt" aria-hidden="true"></span><span class="wl-cards">';
   accs.forEach(function(a,i){h+=wlCard(a,i,'wl-cd','top:'+(top+i*step).toFixed(2)+'%;z-index:'+(i+1)+';')});
@@ -82,13 +82,13 @@ document.addEventListener('change',async function(e){var t=e.target;if(!t||t.id!
   if(f.size>25e6){if(err)err.textContent='That picture is too big. Choose one under 25 MB.';return}
   try{await wlCropOpen(f)}catch(x){if(err)err.textContent=(x&&x.message)||'That picture could not be opened.'}});
 function wlNewSheet(d,nm){S.form={wlNew:d};
-    showSheet('<h2>New card design</h2><span class="wl-pv" style="background-image:url(\''+d+'\')"></span><p class="sm muted">This is how it will look. The top quarter is the part that shows in the wallet.</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(nm)+'"></div>'+wlUseField(null)+'<div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Cancel</button><button class="btn primary" data-act="card-save">Save</button></div>')}
+    S.form.bal=null;showSheet('<h2>New card design</h2>'+wlBalEditor(d,null,null)+'<p class="sm muted">This is how it will look. Drag the balance to where it reads best on your card.</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(nm)+'"></div>'+wlUseField(null)+'<div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Cancel</button><button class="btn primary" data-act="card-save">Save</button></div>')}
 function wlCardSheet(id){var c=S.cards.find(function(x){return x.id===id});if(!c){wlLib();return}var on=wlUsedOn(id);S.form={wlId:id};
-  showSheet('<h2>Card design</h2><span class="wl-pv" style="background-image:url(\''+wlImg(c)+'\')"></span><p class="sm muted">'+(on.length?'On '+esc(on.join(', '))+'.':'Not on an account yet. Choose one below and tap Save.')+'</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(c.name||'')+'"></div>'+wlUseField(id)+'<div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Back</button><button class="btn primary" data-act="card-save">Save</button></div><div class="actions"><button class="btn danger" data-act="wl-del">Remove design</button></div>')}
+  S.form.bal=c.bal||null;showSheet('<h2>Card design</h2>'+wlBalEditor(wlImg(c),c,id)+'<p class="sm muted">'+(on.length?'On '+esc(on.join(', '))+'. Drag the balance to where it reads best.':'Not on an account yet. Choose one below and tap Save. Drag the balance to where it reads best.')+'</p><div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" maxlength="60" value="'+esc(c.name||'')+'"></div>'+wlUseField(id)+'<div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-lib">Back</button><button class="btn primary" data-act="card-save">Save</button></div><div class="actions"><button class="btn danger" data-act="wl-del">Remove design</button></div>')}
 async function wlSave(){var f=S.form||{},err=$('#wl-err'),nm=(($('#wl-name')||{}).value||'').trim().slice(0,60);
   var use=$('#wl-use'),target=use?use.value:null;
-  try{var did=f.wlId;if(f.wlNew){var r=await insertRows('card_designs',[{name:nm,image:f.wlNew}]);S.cards=S.cards.concat(r);did=r[0].id;S.form={wlId:did}}
-    else if(f.wlId){var u=await updateRow('card_designs',f.wlId,{name:nm});S.cards=S.cards.map(function(c){return c.id===u.id?u:c})}
+  try{var did=f.wlId;if(f.wlNew){var row={name:nm,image:f.wlNew};if(S.cardBalOk&&f.bal)row.bal=f.bal;var r=await insertRows('card_designs',[row]);S.cards=S.cards.concat(r);did=r[0].id;S.form={wlId:did}}
+    else if(f.wlId){var pt={name:nm};if(S.cardBalOk&&f.bal)pt.bal=f.bal;var u=await updateRow('card_designs',f.wlId,pt);S.cards=S.cards.map(function(c){return c.id===u.id?u:c})}
     if(did&&target!==null)await wlUseOn(did,target);
     var on=did?wlUsedOn(did):[];toast(on.length?'Saved. It is on '+on.join(', ')+' now.':(f.wlNew?'Design added':'Saved'));
     S.form=null;wlLib();render()}catch(e){if(err)err.textContent=friendly(e)}}

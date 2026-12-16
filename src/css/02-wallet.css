@@ -4,7 +4,7 @@
 .wl-tray,.wl-pock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 .wl-pock{z-index:20;filter:drop-shadow(0 -4px 6px rgba(60,35,0,.25))}
 .wl-cards{position:absolute;inset:0;z-index:1}
-.wl-cd{position:absolute;left:8.5%;right:8.5%;aspect-ratio:1000/630;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
+.wl-cd{position:absolute;left:4.5%;right:4.5%;aspect-ratio:1000/630;border-radius:5.5cqw;padding:2.2cqw 3.4cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);overflow:hidden;font-family:Inter,var(--font-body);background-size:cover!important;background-position:center!important}
 .wl-cd b{font-weight:600;font-size:3.7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl-cd small{font-weight:500;font-size:3cqw;letter-spacing:.12em;opacity:.85;white-space:nowrap}
 .wl-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 4px);-webkit-mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat;mask:url(wallet-pocket.webp) 0 0/100% 100% no-repeat}
@@ -73,3 +73,17 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .cap-half{margin:0 2px 8px!important;padding:8px 10px;border-radius:10px;background:rgba(201,167,92,.12);border:1px solid rgba(201,167,92,.35)}
 .btn.cap-person{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
 .btn.cap-person small{color:var(--muted);font-weight:500}
+/* v118: balance on the card */
+.wl-bc{position:relative;container-type:inline-size;overflow:hidden}
+.wl-bc.none{flex-direction:column;gap:4px}.wl-bc.none .wl-nb{font-size:22px;font-weight:700;color:var(--ink)}.wl-bc.none small{letter-spacing:0;font-size:12.5px}
+.wl-bal{position:absolute;white-space:nowrap;font-family:'Manrope',var(--font-body);font-weight:800;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none}
+.wl-bal.s-s{font-size:6cqw}.wl-bal.s-m{font-size:8.2cqw}.wl-bal.s-l{font-size:10.5cqw}
+.wl-bal.c-white,.wl-bal.c-white *{color:#fff!important;-webkit-text-fill-color:#fff!important}.wl-bal.c-white{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.wl-bal.c-dark,.wl-bal.c-dark *{color:#16181d!important;-webkit-text-fill-color:#16181d!important}.wl-bal.c-dark{text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.wl-bal.c-gold{background:linear-gradient(180deg,#FFE9A8,#E3B95A 55%,#B8862B);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.wl-bal.c-gold,.wl-bal.c-gold *{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.wl-pv.ed{position:relative;container-type:inline-size;overflow:hidden;touch-action:none}
+.wl-pv.ed .wl-bal{pointer-events:auto;cursor:grab;padding:2px 6px;margin:-2px -6px;border-radius:8px;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:0;touch-action:none}
+.wl-pv.ed .wl-bal.c-dark{outline-color:rgba(20,20,20,.55)}.wl-pv.ed .wl-bal.on{cursor:grabbing;outline-style:solid}
+.wl-balopt{display:grid;gap:8px;margin:0 0 10px}
+.wl-bal small.cur,.wl-bal .dh{font-size:.66em;font-weight:700;margin-right:.18em;letter-spacing:0}
+.wl-bal *{font-family:inherit}.wl-bal .dh{font-family:"DirhamSign"!important}
