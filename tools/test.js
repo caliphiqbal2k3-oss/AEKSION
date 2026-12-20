@@ -6,7 +6,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');process.chdir(root);
 const CORE=['test.js','test6.js','t_v91.js'];           // quick look at Home, forms, Gold Vault
-const SLOW_OK=['test2.js','test11.js'];                  // these rely on their full pauses
+const SLOW_OK=['test2.js','test8.js','test11.js'];                  // these rely on their full pauses
 const timesFile='tests/.times.json';let times={};try{times=JSON.parse(fs.readFileSync(timesFile,'utf8'))}catch(e){}
 let files=fs.readdirSync('tests').filter(f=>/^(test\d*|t\d+|t_[a-z0-9_]+)\.js$/.test(f));
 const words=process.argv.slice(2);

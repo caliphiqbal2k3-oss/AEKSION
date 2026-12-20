@@ -12,8 +12,8 @@ async function capLoad(){if(S.offline||!sb||!S.session)return;
     try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}
     /* is money in set up? (setup step 16 adds the direction column) */
     try{var qi=sb.from('captured_payments').select('direction');qi=qi.limit?qi.limit(1):qi;var xi=await qi;S.capInOk=!xi.error}catch(e4){S.capInOk=false}
-    /* is the purchase-text fix in? (setup step 18) */
-    try{S.capV18=null;if(sb.rpc){var xv=await sb.rpc('aek_capture_version');S.capV18=!xv.error&&+xv.data>=18}}catch(e5){S.capV18=null}}catch(e){}}
+    /* which bank-text reader is in Supabase? (setup steps 18, 19) */
+    try{S.capV=null;if(sb.rpc){var xv=await sb.rpc('aek_capture_version');S.capV=xv.error?0:(+xv.data||0)}}catch(e5){S.capV=null}}catch(e){}}
 /* v111: Wallet and bank-text copies of one payment are shown once.
    Same amount within 15 minutes = the same payment. A Wallet line with no amount
    is matched to a bank text within 10 minutes. The extra copy is quietly declined. */
@@ -43,6 +43,8 @@ function capTime(c){try{return new Date(c.paid_at).toLocaleTimeString('en-GB',{h
 async function capMark(id,st){try{var r=await sb.from('captured_payments').update({status:st}).eq('id',id).select();if(r.error)throw r.error}catch(e){return false}S.cap=(S.cap||[]).filter(function(c){return c.id!==id});
   /* a move has two texts: accepting one marks the other done too */
   var ln=S.capLink&&S.capLink[id];if(ln&&st==='accepted'){delete S.capLink[id];delete S.capLink[ln];await capMark(ln,'accepted')}
+  /* a second text for the same payment (see capDups) is closed with it */
+  var dp=S.capDup&&S.capDup[id];if(dp){delete S.capDup[id];await capMark(dp,'declined')}
   return true}
 function capGet(id){return (S.cap||[]).find(function(c){return c.id===id})}
 function capAccept(id){var c=capGet(id);if(!c)return;openTx();var f=S.form;f.kind='expense';f.amount=c.amount==null?'':String(c.amount);f.account_id=capGuess(c);f.date=capDate(c);f.desc=String(c.merchant||'').slice(0,120);f.capId=c.id;f.rate='1';showSheet(txHtml())}

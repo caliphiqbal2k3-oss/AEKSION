@@ -10,12 +10,12 @@ await E("capLoad().then(function(){S.capInOk=true;openCap()})");await p.waitForT
 ok(!(await p.$('[data-act=cap-v18-copy]')),'no note when the version cannot be checked');
 await E("sb.rpc=async function(){return {data:null,error:{message:'not found'}}};capLoad().then(function(){S.capInOk=true;openCap()})");await p.waitForTimeout(300);
 let t=await p.textContent('#sheet');
-ok(t.includes('One fix for bank texts is waiting')&&await p.$('[data-act=cap-v18-copy]'),'note and Copy setup script show when step 18 is missing');
-ok(await E("V18_SQL.indexOf('aek_capture_version')>0&&V18_SQL.indexOf('buy := ')>0"),'setup script holds the fix and the version check');
-await E("sb.rpc=async function(n){return n==='aek_capture_version'?{data:18,error:null}:{data:null,error:{message:'x'}}}");
+ok(t.includes('One update for bank texts is waiting')&&await p.$('[data-act=cap-v18-copy]'),'note and Copy setup script show when the newest reader is missing');
+ok(await E("V19_SQL.indexOf('aek_capture_version')>0&&V19_SQL.indexOf('buy := ')>0"),'setup script holds the fix and the version check');
+await E("sb.rpc=async function(n){return n==='aek_capture_version'?{data:19,error:null}:{data:null,error:{message:'x'}}}");
 await p.click('[data-act=cap-v18-retry]');await p.waitForTimeout(400);
 ok(!(await p.$('[data-act=cap-v18-copy]')),'note goes away after I did it');
-ok((await p.textContent('#toast')).includes('log.txt'),'tells him to import log.txt');
-ok(fs.readFileSync(dir+'../database/18-purchase-rewards.sql','utf8').includes("delete from public.captured_payments where status = 'new' and source = 'sms' and hint = 'reward'"),'script clears the wrongly read items');
+ok((await p.textContent('#toast')).includes('new way'),'confirms the update');
+ok(fs.readFileSync(dir+'../database/19-skip-shop-receipts.sql','utf8').includes('is successful'),'step 19 skips shop receipts');
 ok(!errs.length,'no page errors '+errs.join('|'));
 await b.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0)})();
