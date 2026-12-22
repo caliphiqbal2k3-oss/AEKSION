@@ -19,7 +19,7 @@ function render(){
   try{wlDecorate();wlFit()}catch(e){}}
 var A11Y={home:'Home',activity:'Activity',plan:'Plan',wealth:'Wealth',settings:'Settings',reports:'Reports',add:'Add an entry',close:'Close'};
 function a11y(){document.querySelectorAll('button,[role=button],a').forEach(function(e){if(e.getAttribute('aria-label')||(e.textContent||'').trim())return;var k=e.dataset.go||e.dataset.act;e.setAttribute('aria-label',A11Y[k]||(k?String(k).replace(/-/g,' '):'Button'))});document.querySelectorAll('svg:not([aria-hidden]):not([role])').forEach(function(s){s.setAttribute('aria-hidden','true')});document.querySelectorAll('.progress,.bar').forEach(function(p){if(!p.getAttribute('role')&&p.querySelector('i,span')){p.setAttribute('role','img');if(!p.getAttribute('aria-label'))p.setAttribute('aria-label','Progress bar')}})}
-var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-act="mprev" aria-label="Previous month">‹</button><span>'+fmtMonth(S.month)+'</span><button class="icon-btn" data-act="mnext" aria-label="Next month"'+(S.month>=today().slice(0,7)?' disabled':'')+'>›</button></div>'};
+var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-act="mprev" aria-label="Previous month">‹</button><span>'+fmtMonth(S.month)+'</span><button class="icon-btn" data-act="mnext" aria-label="Next month"'+(S.month>=fmLastMonth()?' disabled':'')+'>›</button></div>'};
 function txRow(t){
   var a=acc(t.account_id),cur=a?a.currency:base(),to=t.to_account_id?acc(t.to_account_id):null,tr=t.kind==='transfer',inc=t.kind==='income';
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));

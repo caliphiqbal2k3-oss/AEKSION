@@ -9,7 +9,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-22.128','version');
+ok(await E('APP_VERSION')==='2026-12-22.129','version');
 await p.evaluate(()=>{const d=window.__db,a=d.accounts[0].id,food=d.categories.find(c=>c.kind==='expense'&&!c.parent_id).id;
  d.transactions.forEach(t=>{t.for_month=null;t.budget_only=false});
  d.transactions.push({id:'e1',user_id:'user-1',kind:'expense',account_id:a,amount:300,amount_base:300,rate:1,date:'2026-12-05',description:'Groceries',category_id:food,is_refund:false,is_adjustment:false,for_month:null,budget_only:false,deleted_at:null,created_at:'2026-12-05T08:00:00Z'});
@@ -41,7 +41,9 @@ ok((await E("spentIn('"+food+"','2027-01')"))===200&&(await E("spentIn('"+food+"
 ok((await E("txRow(S.tx.find(t=>t.id==='"+last.id+"'))")).includes('For January'),'row says For January');
 await E("S.view='activity';S.month='2026-12';render()");await p.waitForTimeout(200);
 ok(!(await E("filteredTx().some(t=>t.id==='"+last.id+"')")),'not listed under December');
-await E("S.month='2027-01';render()");await p.waitForTimeout(200);
+ok(await p.$eval('[data-act=mnext]',e=>!e.disabled),'v129: next-month arrow works in December');
+await p.click('[data-act=mnext]');await p.waitForTimeout(200);ok((await E('S.month'))==='2027-01','v129: arrow opens January');
+ok(await p.$eval('[data-act=mnext]',e=>e.disabled),'v129: no arrow past January');
 ok(await E("filteredTx().some(t=>t.id==='"+last.id+"')"),'listed under January');
 if(SHOT){await p.screenshot({path:'/home/claude/shots/v128_activity_'+LOOK+'.png'})}
 // month pace: December pace leaves it out
@@ -57,6 +59,9 @@ ok((await E("monthStats('2026-12').spent"))===500,'now counts in December');
 await E("openTx('"+last.id+"')");await p.waitForTimeout(200);await p.click('[data-act=fm-pick][data-v=true]');await p.click('[data-act=save-tx]');await p.waitForTimeout(700);
 const d=await E('gsData()');const y7=d.files.find(f=>f.key==='exp-2027');
 ok(!!y7&&y7.tabs.find(t=>t.name==='Jan').rows.some(r=>/Shoes \(arrived 22 Dec, for January\)/.test(r[3])),'Google Sheet: January tab with a note');
+// v129: with nothing moved, Activity stops at this month again
+await E("openTx('"+last.id+"')");await p.waitForTimeout(200);await p.click('[data-act=fm-pick][data-v=false]');await p.click('[data-act=save-tx]');await p.waitForTimeout(700);
+await E("S.view='activity';S.month='2026-12';render()");await p.waitForTimeout(200);ok(await p.$eval('[data-act=mnext]',e=>e.disabled),'v129: arrow off when nothing is for next month');
 // income still suggests next month late in the month
 await E("openTx()");await p.waitForTimeout(200);await p.click('[data-act=form-kind][data-v=income]');await p.waitForTimeout(150);await p.fill('#f-date','2026-12-29');await p.dispatchEvent('#f-date','change');await p.waitForTimeout(200);
 ok(await p.$eval('[data-act=fm-pick][data-v=true]',e=>e.getAttribute('aria-pressed'))==='true','income on the 29th still suggests Next month');

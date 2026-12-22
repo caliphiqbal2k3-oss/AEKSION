@@ -42,3 +42,5 @@ Object.assign(BACT,{
   'fm-retry':function(){fmRetry()},
   'fm-back':function(){fmBack()}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-date'&&S.form&&fmShows(S.form)&&!S.form.forTouched&&fmReady())redrawForm()});
+/* v129: the latest month Activity can open: this month, or a later month an entry was moved to (e.g. spent now, for January). */
+function fmLastMonth(){var m=today().slice(0,7);(S.tx||[]).forEach(function(t){if(!t.deleted_at&&fmMoved(t)){var x=txMonth(t);if(x>m)m=x}});return m}

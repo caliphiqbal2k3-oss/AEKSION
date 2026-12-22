@@ -1283,7 +1283,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-22.128';
+var APP_VERSION='2026-12-22.129';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1535,7 +1535,7 @@ function render(){
   try{wlDecorate();wlFit()}catch(e){}}
 var A11Y={home:'Home',activity:'Activity',plan:'Plan',wealth:'Wealth',settings:'Settings',reports:'Reports',add:'Add an entry',close:'Close'};
 function a11y(){document.querySelectorAll('button,[role=button],a').forEach(function(e){if(e.getAttribute('aria-label')||(e.textContent||'').trim())return;var k=e.dataset.go||e.dataset.act;e.setAttribute('aria-label',A11Y[k]||(k?String(k).replace(/-/g,' '):'Button'))});document.querySelectorAll('svg:not([aria-hidden]):not([role])').forEach(function(s){s.setAttribute('aria-hidden','true')});document.querySelectorAll('.progress,.bar').forEach(function(p){if(!p.getAttribute('role')&&p.querySelector('i,span')){p.setAttribute('role','img');if(!p.getAttribute('aria-label'))p.setAttribute('aria-label','Progress bar')}})}
-var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-act="mprev" aria-label="Previous month">‹</button><span>'+fmtMonth(S.month)+'</span><button class="icon-btn" data-act="mnext" aria-label="Next month"'+(S.month>=today().slice(0,7)?' disabled':'')+'>›</button></div>'};
+var monthNav=function(){return '<div class="mnav"><button class="icon-btn" data-act="mprev" aria-label="Previous month">‹</button><span>'+fmtMonth(S.month)+'</span><button class="icon-btn" data-act="mnext" aria-label="Next month"'+(S.month>=fmLastMonth()?' disabled':'')+'>›</button></div>'};
 function txRow(t){
   var a=acc(t.account_id),cur=a?a.currency:base(),to=t.to_account_id?acc(t.to_account_id):null,tr=t.kind==='transfer',inc=t.kind==='income';
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));
@@ -2784,7 +2784,7 @@ var ACT={
   retry:function(){startApp()},onboard:function(){doOnboard()},
   add:function(){if(!activeAccounts().length){toast('Add an account first');return}openTx(null)},
   edit:function(t){openTx(t.dataset.id)},dup:function(){openTx(S.form.id,true)},close:function(){closeSheet()},
-  mprev:function(){S.month=shiftMonth(S.month,-1);render()},mnext:function(){if(S.month<today().slice(0,7)){S.month=shiftMonth(S.month,1);render()}},
+  mprev:function(){S.month=shiftMonth(S.month,-1);render()},mnext:function(){if(S.month<fmLastMonth()){S.month=shiftMonth(S.month,1);render()}},
   kind:function(t){S.kind=t.dataset.v;render()},
   'form-kind':function(t){readForm();S.form.kind=t.dataset.v;S.form.category_id='';S.form.refund=false;redrawForm()},
   'form-refund':function(t){readForm();S.form.refund=t.dataset.v==='true';S.form.category_id='';redrawForm()},
@@ -3967,6 +3967,8 @@ Object.assign(BACT,{
   'fm-retry':function(){fmRetry()},
   'fm-back':function(){fmBack()}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-date'&&S.form&&fmShows(S.form)&&!S.form.forTouched&&fmReady())redrawForm()});
+/* v129: the latest month Activity can open: this month, or a later month an entry was moved to (e.g. spent now, for January). */
+function fmLastMonth(){var m=today().slice(0,7);(S.tx||[]).forEach(function(t){if(!t.deleted_at&&fmMoved(t)){var x=txMonth(t);if(x>m)m=x}});return m}
 /* v90: keep the sign-in fresh. iOS pauses the app in the background, so the hourly renewal can be missed.
    On return the app renews first; if a save or read is still refused, it renews and retries once by itself. */
 function sessErr(e){var m=((e&&e.message)||'')+' '+((e&&e.code)||'');return /42501|permission denied|jwt|JWT|PGRST30[0-9]/.test(m)}

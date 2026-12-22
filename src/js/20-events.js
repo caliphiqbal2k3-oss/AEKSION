@@ -4,7 +4,7 @@ var ACT={
   retry:function(){startApp()},onboard:function(){doOnboard()},
   add:function(){if(!activeAccounts().length){toast('Add an account first');return}openTx(null)},
   edit:function(t){openTx(t.dataset.id)},dup:function(){openTx(S.form.id,true)},close:function(){closeSheet()},
-  mprev:function(){S.month=shiftMonth(S.month,-1);render()},mnext:function(){if(S.month<today().slice(0,7)){S.month=shiftMonth(S.month,1);render()}},
+  mprev:function(){S.month=shiftMonth(S.month,-1);render()},mnext:function(){if(S.month<fmLastMonth()){S.month=shiftMonth(S.month,1);render()}},
   kind:function(t){S.kind=t.dataset.v;render()},
   'form-kind':function(t){readForm();S.form.kind=t.dataset.v;S.form.category_id='';S.form.refund=false;redrawForm()},
   'form-refund':function(t){readForm();S.form.refund=t.dataset.v==='true';S.form.category_id='';redrawForm()},
