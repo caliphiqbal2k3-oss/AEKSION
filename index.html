@@ -1283,7 +1283,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-20.127';
+var APP_VERSION='2026-12-22.128';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1759,7 +1759,7 @@ async function saveTx(){
   if(mxOn(f)&&(f.extra||[]).length){var xr=mxRows(f,row,err);if(!xr)return;if(xr.length>1){await mxSave(f,xr,btn,err);return}}
   btn.disabled=true;btn.textContent='Saving…';
   try{
-    var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}
+    var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,txMonth(row)):0}
     var saved;
     if(f.id){saved=await updateRow('transactions',f.id,row);S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t})}
     else{
@@ -2195,10 +2195,10 @@ async function saveBudget(){var id=S.form.bud,err=$('#b-err'),lim=num($('#b-lim'
 async function delBudget(){var id=S.form.bud;try{await deleteRow('budgets',id);S.budgets=S.budgets.filter(function(x){return x.id!==id});closeSheet();render();toast('Budget removed')}catch(e){toast(friendly(e))}}
 function spentIn(topId,month){var c=monthStats(month).cats.find(function(x){return x.id===topId});return c?c.amount:0}
 function budgetNote(row,before){var t=top(row.category_id);if(!t)return '';var b=S.budgets.find(function(x){return x.category_id===t.id});if(!b)return '';
-  var lim=+b.monthly_limit,after=spentIn(t.id,row.date.slice(0,7));
+  var lim=+b.monthly_limit,after=spentIn(t.id,txMonth(row));
   if(before<=lim&&after>lim)return t.name+' is over budget by '+money(after-lim,base(),0);
   if(before<lim*0.8&&after>=lim*0.8&&after<=lim)return t.name+' is at '+Math.round(after/lim*100)+'% of its budget';
-  var el=elapsedPct();if(row.date.slice(0,7)===today().slice(0,7)&&after<lim*0.8&&after/lim*100>el+10&&before/lim*100<=el+10&&after/lim>=0.3)return t.name+' is going faster than the month: '+Math.round(after/lim*100)+'% used, '+Math.round(el)+'% of the month gone';return ''}
+  var el=elapsedPct();if(txMonth(row)===today().slice(0,7)&&after<lim*0.8&&after/lim*100>el+10&&before/lim*100<=el+10&&after/lim>=0.3)return t.name+' is going faster than the month: '+Math.round(after/lim*100)+'% used, '+Math.round(el)+'% of the month gone';return ''}
 function homePlanBits(){var h='',em=emergency();
   var el=elapsedPct(),al=budgetRows(today().slice(0,7)).filter(function(x){return x.pct>=80||(x.pct>=30&&x.pct>el+10)});
   if(al.length)h+='<div class="note'+(al.some(function(x){return x.pct>100})?' bad':'')+'" id="budalert"><span class="tic t-'+(al.some(function(x){return x.pct>100})?'r':'a')+'">'+ico('alert',20)+'</span><span class="alt">'+al.slice(0,3).map(function(x){return x.pct>100?'<b>'+esc(x.c.name)+'</b> is over budget by '+money(x.sp-x.lim,base(),0):'<b>'+esc(x.c.name)+'</b> '+(x.pct>=80?'is at '+Math.round(x.pct)+'% of its budget':'is going faster than the month: '+Math.round(x.pct)+'% used, '+Math.round(el)+'% of the month gone')}).join('<br>')+'</span><button class="btn" data-act="goplan" data-v="budgets">View</button></div>';
@@ -2990,7 +2990,7 @@ function openForecast(){var m=fcModel(),rows=m.ev.map(function(e){return '<div c
 Object.assign(ACT,{'fc-open':function(){openForecast()}});
 /* v40: "How this month is going" card on Home - pace, projection, biggest category change. Reads only; changes no data. */
 function goingNums(m,upto){var s=0,rf=0,cat={};
-  liveTx().forEach(function(t){if(t.date.slice(0,7)!==m||+t.date.slice(8,10)>upto||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
+  liveTx().forEach(function(t){if(txMonth(t)!==m||(fmMoved(t)?1:+t.date.slice(8,10))>upto||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){rf+=v;cat[k]=(cat[k]||0)-v}}else{s+=v;cat[k]=(cat[k]||0)+v}});
   return {spent:r2(Math.max(0,s-rf)),cat:cat}}
 function goingDim(m){return new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()}
@@ -3923,28 +3923,29 @@ Object.assign(BACT,{gsheet:function(){openGSheet()},'gs-copy':function(){gsCopy(
   'gs-now':async function(t){if(t){t.disabled=true;t.textContent='Sending\u2026'}var st=$('#gs-status');if(st)st.innerHTML='Sending to your sheets\u2026';await gsSend(true);if(t){t.disabled=false;t.textContent='Send to sheet now'}},
   'gs-all':async function(t){if(t){t.disabled=true;t.textContent='Sending all\u2026'}var st=$('#gs-status');if(st)st.innerHTML='Sending all your sheets\u2026 this can take a minute.';await gsSend(true,true);if(t){t.disabled=false;t.textContent='Resend all sheets'}},
   'gs-off':async function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again to remove';return}try{await gsSaveUrl('')}catch(e){toast(friendly(e));return}gsSave({url:'',hash:'',fh:{},sent:'',err:''});openGSheet();toast('Link removed from all your devices. The sheets stay in your Google Drive.')}});
-/* v87: "Which month is it for?" on income. Salary that arrives at the end of a month can count for next month's plan.
+/* v87: "Which month is it for?" on income. v128: also on expenses (spent now, counts in next month's allowance and budgets). Salary that arrives at the end of a month can count for next month's plan.
    Balance always uses the real date. "Budget only" income counts for the month's plan but never changes a balance. */
 var FM_SQL="alter table public.transactions add column if not exists for_month text;\nalter table public.transactions add column if not exists budget_only boolean not null default false;\nnotify pgrst, 'reload schema';";
 function fmReady(){return S.fmCol===true||S.tx.some(function(t){return 'for_month' in t})}
-function fmIsPlanIncome(t){return t.kind==='income'&&!t.is_refund&&!t.is_adjustment}
-function txMonth(t){return fmIsPlanIncome(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
-function fmMoved(t){return fmIsPlanIncome(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
+function fmIsPlan(t){return (t.kind==='income'&&!t.is_refund||t.kind==='expense')&&!t.is_adjustment}
+function txMonth(t){return fmIsPlan(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
+function fmMoved(t){return fmIsPlan(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
 function fmKept(t){return t.kind==='income'&&!!t.investment_id&&!!t.budget_only&&!t.is_adjustment}
 function fmKeptTotal(){var ids={};openInvs().forEach(function(v){ids[v.id]=1});return r2(liveTx().filter(function(t){return fmKept(t)&&ids[t.investment_id]}).reduce(function(s,t){return s+(+t.amount_base||0)},0))}
 function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(fmKept(t))b.push('Kept at broker');else if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
 function fmAuto(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')&&+d.slice(8,10)>=25}
-function fmShows(f){return f&&f.kind==='income'&&!f.refund&&!f.adjustment}
+function fmShows(f){return !!f&&(f.kind==='income'&&!f.refund||f.kind==='expense')&&!f.adjustment}
 function fmRoShows(f){return f&&(f.kind==='income'||f.kind==='expense')&&!f.adjustment}
 function fmRoHtml(f){return '<button type="button" class="chip" style="margin-top:10px" data-act="fm-budget" aria-pressed="'+!!f.budgetOnly+'">'+(f.budgetOnly?'✓ ':'')+'Record only</button>'+
    '<p class="sm muted" style="margin:6px 2px 0">'+(f.budgetOnly?'Counts in that month’s '+(f.kind==='expense'?'spending':'plan')+', statement and sheet, but does not change any balance.':'Turn on only for old money that is already reflected in your balance.')+'</p>'}
 function fmField(f){if(!fmRoShows(f))return '';
-  if(!fmReady())return fmShows(f)&&S.tx.length?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this income is for (one-time setup)</button>':'';
+  if(!fmReady())return fmShows(f)&&S.tx.length?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this is for (one-time setup)</button>':'';
   var h='<div>';
   if(fmShows(f)){var d=/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:today(),m=d.slice(0,7),n=shiftMonth(m,1);
-    if(!f.forTouched)f.forNext=fmAuto(d);
+    if(!f.forTouched)f.forNext=f.kind==='income'&&fmAuto(d);
     h+='<div class="lbl" style="margin-bottom:6px">Which month is it for?</div><div class="seg" role="group" aria-label="Which month is it for">'+[[false,'This month · '+monthName(m)],[true,'Next month · '+monthName(n)]].map(function(k){return '<button type="button" data-act="fm-pick" data-v="'+k[0]+'" aria-pressed="'+(!!f.forNext===k[0])+'">'+esc(k[1])+'</button>'}).join('')+'</div>'+
-     (!f.forTouched&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Suggested because it is late in the month. Tap to change.</p>':'')}
+     (!f.forTouched&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Suggested because it is late in the month. Tap to change.</p>':
+      f.kind==='expense'&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Comes off your account on its real date. Counts in '+esc(monthName(n))+'’s allowance and budgets.</p>':'')}
   return h+fmRoHtml(f)+'</div>'}
 function fmApply(f,row){if(!fmReady())return;
   row.for_month=fmShows(f)&&f.forNext?shiftMonth(row.date.slice(0,7),1):null;row.budget_only=fmRoShows(f)&&!!f.budgetOnly}
@@ -4828,7 +4829,7 @@ function weekdayCard(st){
   return '<div class="card"><h2>Spending by weekday</h2>'+o+'</svg><p class="sm muted">Average per day. You spend the most on <b>'+['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][hi]+'</b> ('+money(mx,base(),0)+' on average).</p></div>'}
 function trendCard(){
   var end=today().slice(0,7),ms=[],i;for(i=11;i>=0;i--)ms.push(shiftMonth(end,-i));
-  var sp=spendBy(ms[0]+'-01',end+'-31',function(t){return t.date.slice(0,7)}),vals=ms.map(function(m){return r2(Math.max(0,sp[m]||0))}),f=0;
+  var sp=spendBy(shiftMonth(ms[0],-1)+'-01',end+'-31',function(t){return txMonth(t)}),vals=ms.map(function(m){return r2(Math.max(0,sp[m]||0))}),f=0;
   while(f<vals.length&&vals[f]<=0)f++;
   if(vals.length-f<2)return '';
   ms=ms.slice(f);vals=vals.slice(f);

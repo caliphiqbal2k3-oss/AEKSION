@@ -1,25 +1,26 @@
-/* v87: "Which month is it for?" on income. Salary that arrives at the end of a month can count for next month's plan.
+/* v87: "Which month is it for?" on income. v128: also on expenses (spent now, counts in next month's allowance and budgets). Salary that arrives at the end of a month can count for next month's plan.
    Balance always uses the real date. "Budget only" income counts for the month's plan but never changes a balance. */
 var FM_SQL="alter table public.transactions add column if not exists for_month text;\nalter table public.transactions add column if not exists budget_only boolean not null default false;\nnotify pgrst, 'reload schema';";
 function fmReady(){return S.fmCol===true||S.tx.some(function(t){return 'for_month' in t})}
-function fmIsPlanIncome(t){return t.kind==='income'&&!t.is_refund&&!t.is_adjustment}
-function txMonth(t){return fmIsPlanIncome(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
-function fmMoved(t){return fmIsPlanIncome(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
+function fmIsPlan(t){return (t.kind==='income'&&!t.is_refund||t.kind==='expense')&&!t.is_adjustment}
+function txMonth(t){return fmIsPlan(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
+function fmMoved(t){return fmIsPlan(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
 function fmKept(t){return t.kind==='income'&&!!t.investment_id&&!!t.budget_only&&!t.is_adjustment}
 function fmKeptTotal(){var ids={};openInvs().forEach(function(v){ids[v.id]=1});return r2(liveTx().filter(function(t){return fmKept(t)&&ids[t.investment_id]}).reduce(function(s,t){return s+(+t.amount_base||0)},0))}
 function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(fmKept(t))b.push('Kept at broker');else if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
 function fmAuto(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')&&+d.slice(8,10)>=25}
-function fmShows(f){return f&&f.kind==='income'&&!f.refund&&!f.adjustment}
+function fmShows(f){return !!f&&(f.kind==='income'&&!f.refund||f.kind==='expense')&&!f.adjustment}
 function fmRoShows(f){return f&&(f.kind==='income'||f.kind==='expense')&&!f.adjustment}
 function fmRoHtml(f){return '<button type="button" class="chip" style="margin-top:10px" data-act="fm-budget" aria-pressed="'+!!f.budgetOnly+'">'+(f.budgetOnly?'✓ ':'')+'Record only</button>'+
    '<p class="sm muted" style="margin:6px 2px 0">'+(f.budgetOnly?'Counts in that month’s '+(f.kind==='expense'?'spending':'plan')+', statement and sheet, but does not change any balance.':'Turn on only for old money that is already reflected in your balance.')+'</p>'}
 function fmField(f){if(!fmRoShows(f))return '';
-  if(!fmReady())return fmShows(f)&&S.tx.length?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this income is for (one-time setup)</button>':'';
+  if(!fmReady())return fmShows(f)&&S.tx.length?'<button type="button" class="btn linkbtn" data-act="fm-setup">+ Choose which month this is for (one-time setup)</button>':'';
   var h='<div>';
   if(fmShows(f)){var d=/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?f.date:today(),m=d.slice(0,7),n=shiftMonth(m,1);
-    if(!f.forTouched)f.forNext=fmAuto(d);
+    if(!f.forTouched)f.forNext=f.kind==='income'&&fmAuto(d);
     h+='<div class="lbl" style="margin-bottom:6px">Which month is it for?</div><div class="seg" role="group" aria-label="Which month is it for">'+[[false,'This month · '+monthName(m)],[true,'Next month · '+monthName(n)]].map(function(k){return '<button type="button" data-act="fm-pick" data-v="'+k[0]+'" aria-pressed="'+(!!f.forNext===k[0])+'">'+esc(k[1])+'</button>'}).join('')+'</div>'+
-     (!f.forTouched&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Suggested because it is late in the month. Tap to change.</p>':'')}
+     (!f.forTouched&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Suggested because it is late in the month. Tap to change.</p>':
+      f.kind==='expense'&&f.forNext?'<p class="sm muted" style="margin:6px 2px 0">Comes off your account on its real date. Counts in '+esc(monthName(n))+'’s allowance and budgets.</p>':'')}
   return h+fmRoHtml(f)+'</div>'}
 function fmApply(f,row){if(!fmReady())return;
   row.for_month=fmShows(f)&&f.forNext?shiftMonth(row.date.slice(0,7),1):null;row.budget_only=fmRoShows(f)&&!!f.budgetOnly}

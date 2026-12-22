@@ -88,7 +88,7 @@ async function saveTx(){
   if(mxOn(f)&&(f.extra||[]).length){var xr=mxRows(f,row,err);if(!xr)return;if(xr.length>1){await mxSave(f,xr,btn,err);return}}
   btn.disabled=true;btn.textContent='Saving…';
   try{
-    var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,row.date.slice(0,7)):0}
+    var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,txMonth(row)):0}
     var saved;
     if(f.id){saved=await updateRow('transactions',f.id,row);S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t})}
     else{

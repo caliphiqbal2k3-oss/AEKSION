@@ -159,7 +159,7 @@ function weekdayCard(st){
   return '<div class="card"><h2>Spending by weekday</h2>'+o+'</svg><p class="sm muted">Average per day. You spend the most on <b>'+['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][hi]+'</b> ('+money(mx,base(),0)+' on average).</p></div>'}
 function trendCard(){
   var end=today().slice(0,7),ms=[],i;for(i=11;i>=0;i--)ms.push(shiftMonth(end,-i));
-  var sp=spendBy(ms[0]+'-01',end+'-31',function(t){return t.date.slice(0,7)}),vals=ms.map(function(m){return r2(Math.max(0,sp[m]||0))}),f=0;
+  var sp=spendBy(shiftMonth(ms[0],-1)+'-01',end+'-31',function(t){return txMonth(t)}),vals=ms.map(function(m){return r2(Math.max(0,sp[m]||0))}),f=0;
   while(f<vals.length&&vals[f]<=0)f++;
   if(vals.length-f<2)return '';
   ms=ms.slice(f);vals=vals.slice(f);

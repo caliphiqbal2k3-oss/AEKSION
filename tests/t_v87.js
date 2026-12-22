@@ -7,7 +7,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-20.127','version');
+ok(await E('APP_VERSION')==='2026-12-22.128','version');
 // before setup: form shows setup link
 await E("openTx()");await p.waitForTimeout(200);await p.click('[data-act=form-kind][data-v=income]');await p.waitForTimeout(150);
 ok(!(await p.$('[data-act=fm-setup]')),'no setup link on an empty account (v103)');
@@ -50,8 +50,8 @@ await E("closeSheet()");
 // editing keeps the choice
 await E("openTx('s3')");await p.waitForTimeout(200);ok(await p.$eval('[data-act=fm-pick][data-v=true]',e=>e.getAttribute('aria-pressed'))==='true','editing the 30 Nov salary shows Next month');
 await E("closeSheet()");
-// expense form has no month choice
-await E("openTx()");await p.waitForTimeout(200);ok(!(await p.$('[data-act=fm-pick]')),'no month choice on expenses');await E("closeSheet()");
+// v128: expense form has the month choice too, starting on This month
+await E("openTx()");await p.waitForTimeout(200);ok(await p.$eval('[data-act=fm-pick][data-v=false]',e=>e.getAttribute('aria-pressed'))==='true','expenses start on This month (v128)');await E("closeSheet()");
 // sheet data
 const d=await E('gsData()');const y=d.files.find(f=>f.key==='exp-2026');
 const nov=y.tabs.find(t=>t.name==='Nov'),dec=y.tabs.find(t=>t.name==='Dec'),oct=y.tabs.find(t=>t.name==='Oct');
@@ -63,7 +63,7 @@ if(process.env.SHOT){await E("S.view='activity';S.month='2026-11';render()");awa
 
 // expense record only
 await E("openTx()");await p.waitForTimeout(200);
-ok(!!(await p.$('[data-act=fm-budget]')),'expense form has Record only');ok(!(await p.$('[data-act=fm-pick]')),'expense form has no month choice');
+ok(!!(await p.$('[data-act=fm-budget]')),'expense form has Record only');ok(!!(await p.$('[data-act=fm-pick]')),'expense form has the month choice (v128)');
 const b0=await E("totalBase(balances()).sum");
 await p.fill('#f-amount','883');await p.click('[data-act=pick-cat]');await p.fill('#f-desc','File opening SDI');await p.fill('#f-date','2026-06-15');await p.click('[data-act=fm-budget]');await p.waitForTimeout(150);
 await p.click('[data-act=save-tx]');await p.waitForTimeout(700);

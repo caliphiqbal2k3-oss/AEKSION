@@ -1,6 +1,6 @@
 /* v40: "How this month is going" card on Home - pace, projection, biggest category change. Reads only; changes no data. */
 function goingNums(m,upto){var s=0,rf=0,cat={};
-  liveTx().forEach(function(t){if(t.date.slice(0,7)!==m||+t.date.slice(8,10)>upto||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
+  liveTx().forEach(function(t){if(txMonth(t)!==m||(fmMoved(t)?1:+t.date.slice(8,10))>upto||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'){if(t.is_refund){rf+=v;cat[k]=(cat[k]||0)-v}}else{s+=v;cat[k]=(cat[k]||0)+v}});
   return {spent:r2(Math.max(0,s-rf)),cat:cat}}
 function goingDim(m){return new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()}

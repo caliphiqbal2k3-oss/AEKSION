@@ -139,10 +139,10 @@ async function saveBudget(){var id=S.form.bud,err=$('#b-err'),lim=num($('#b-lim'
 async function delBudget(){var id=S.form.bud;try{await deleteRow('budgets',id);S.budgets=S.budgets.filter(function(x){return x.id!==id});closeSheet();render();toast('Budget removed')}catch(e){toast(friendly(e))}}
 function spentIn(topId,month){var c=monthStats(month).cats.find(function(x){return x.id===topId});return c?c.amount:0}
 function budgetNote(row,before){var t=top(row.category_id);if(!t)return '';var b=S.budgets.find(function(x){return x.category_id===t.id});if(!b)return '';
-  var lim=+b.monthly_limit,after=spentIn(t.id,row.date.slice(0,7));
+  var lim=+b.monthly_limit,after=spentIn(t.id,txMonth(row));
   if(before<=lim&&after>lim)return t.name+' is over budget by '+money(after-lim,base(),0);
   if(before<lim*0.8&&after>=lim*0.8&&after<=lim)return t.name+' is at '+Math.round(after/lim*100)+'% of its budget';
-  var el=elapsedPct();if(row.date.slice(0,7)===today().slice(0,7)&&after<lim*0.8&&after/lim*100>el+10&&before/lim*100<=el+10&&after/lim>=0.3)return t.name+' is going faster than the month: '+Math.round(after/lim*100)+'% used, '+Math.round(el)+'% of the month gone';return ''}
+  var el=elapsedPct();if(txMonth(row)===today().slice(0,7)&&after<lim*0.8&&after/lim*100>el+10&&before/lim*100<=el+10&&after/lim>=0.3)return t.name+' is going faster than the month: '+Math.round(after/lim*100)+'% used, '+Math.round(el)+'% of the month gone';return ''}
 function homePlanBits(){var h='',em=emergency();
   var el=elapsedPct(),al=budgetRows(today().slice(0,7)).filter(function(x){return x.pct>=80||(x.pct>=30&&x.pct>el+10)});
   if(al.length)h+='<div class="note'+(al.some(function(x){return x.pct>100})?' bad':'')+'" id="budalert"><span class="tic t-'+(al.some(function(x){return x.pct>100})?'r':'a')+'">'+ico('alert',20)+'</span><span class="alt">'+al.slice(0,3).map(function(x){return x.pct>100?'<b>'+esc(x.c.name)+'</b> is over budget by '+money(x.sp-x.lim,base(),0):'<b>'+esc(x.c.name)+'</b> '+(x.pct>=80?'is at '+Math.round(x.pct)+'% of its budget':'is going faster than the month: '+Math.round(x.pct)+'% used, '+Math.round(el)+'% of the month gone')}).join('<br>')+'</span><button class="btn" data-act="goplan" data-v="budgets">View</button></div>';
