@@ -6,6 +6,7 @@ const LOOK=process.env.LOOK||'navy',SHOT=process.env.SHOT;
 let calls=0,lastBody='',mode='good';
 await p.route(/generativelanguage\.googleapis\.com/,async r=>{calls++;lastBody=r.request().postData()||'';
   if(mode==='bad')return r.fulfill({status:400,contentType:'application/json',body:'{"error":{"message":"API key not valid. Please pass a valid API key."}}'});
+  if(mode==='quota')return r.fulfill({status:429,contentType:'application/json',body:'{"error":{"message":"Quota exceeded for this project"}}'});
   if(mode==='nomodel'&&r.request().url().includes('gemini-flash-latest'))return r.fulfill({status:404,contentType:'application/json',body:'{"error":{"message":"models/gemini-flash-latest is not found"}}'});
   const prompt=JSON.parse(lastBody).contents[0].parts[0].text;let ans;
   if(prompt.includes('TEST PERSON'))ans=[{i:0,dir:'in',amount:10,currency:'AED',kind:'repaid',person:'Test Person'}];
@@ -15,7 +16,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-24.132','version');
+ok(await E('APP_VERSION')==='2026-12-24.133','version');
 await E(`(async function(){var a=S.accounts[0];await updateRow('accounts',a.id,{card_last4:'3451'});await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:10000,sort:2,card_last4:'0768'}]);
   await insertRows('loans',[{person:'Salman Khan',direction:'lent',amount:100,date:'2026-12-01',account_id:a.id,note:''}]);await loadAll();render()})()`);await p.waitForTimeout(300);
 const now=Date.now(),iso=m=>new Date(now-m*6e4).toISOString();
@@ -34,6 +35,8 @@ if(SHOT){await p.screenshot({path:'/home/claude/shots/v131_settings_'+LOOK+'.png
 mode='bad';await p.fill('#ai-key','WRONG');await p.click('[data-act=ai-save]');await p.waitForTimeout(400);
 ok((await p.textContent('#ai-msg')).includes('refused the key')&&!(await E("aiKey()")),'a wrong key is refused and not saved');
 ok(!(await p.$eval('[data-act=ai-save]',e=>e.disabled)),'Save button usable again after a failed test');
+mode='quota';await p.fill('#ai-key','KEY9');await p.click('[data-act=ai-save]');await p.waitForTimeout(600);
+ok((await p.textContent('#ai-msg')).includes('Google said')&&(await p.textContent('#ai-msg')).includes('Quota exceeded'),'shows what Google said');
 mode='nomodel';await p.fill('#ai-key','KEY123');await p.click('[data-act=ai-save]');await p.waitForTimeout(400);
 ok((await E("aiKey()"))==='KEY123'&&(await p.textContent('#sheet')).includes('On.'),'a working key is tested and saved');
 ok((await E("localStorage.getItem('aek-gemini-model')"))==='gemini-3.8-flash','when the first model is missing it tries the next and remembers it');mode='good';

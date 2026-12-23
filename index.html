@@ -1283,7 +1283,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.132';
+var APP_VERSION='2026-12-24.133';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -4715,21 +4715,24 @@ function aiPrompt(items){return 'You read bank and wallet text messages (SMS) fo
   items.map(function(x,i){return i+': '+String(x.body).replace(/\s+/g,' ').slice(0,1200)}).join('\n')}
 function aiJson(t){t=String(t||'').trim();try{return JSON.parse(t)}catch(e){}var f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch(e){}}
   var a=t.indexOf('['),b=t.lastIndexOf(']');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}var e2=new Error('odd answer');e2.code='odd';throw e2}
-async function aiAsk(items,key){var saved='';try{saved=localStorage.getItem('aek-gemini-model')||''}catch(e){}
+async function aiAsk(items,key,onTry,wait){var saved='';try{saved=localStorage.getItem('aek-gemini-model')||''}catch(e){}
   var list=[saved].concat(AI_MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last=null,
       body=JSON.stringify({contents:[{role:'user',parts:[{text:aiPrompt(items)}]}],generationConfig:{responseMimeType:'application/json'}});
   for(var n=0;n<list.length;n++){var m=list[n],r,j=null;
-    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body})}
-    catch(e){var off=new Error('offline');off.status=0;throw off}
+    if(onTry)onTry(m,n+1,list.length);
+    var ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},wait||45000):0;
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body,signal:ac?ac.signal:undefined})}
+    catch(e){clearTimeout(tm);if(ac&&ac.signal.aborted){last=new Error('timeout');last.status=408;last.gmsg='No answer in time from '+m;continue}var off=new Error('offline');off.status=0;throw off}
+    clearTimeout(tm);
     try{j=await r.json()}catch(e){}
     var msg=(j&&j.error&&j.error.message)||'';
     if(r.ok){var c=j&&j.candidates&&j.candidates[0];if(!c||!c.content||!c.content.parts){last=new Error('empty');last.status=500;continue}
       try{localStorage.setItem('aek-gemini-model',m)}catch(e){}
       var a=aiJson(c.content.parts.map(function(x){return x.text||''}).join(''));return Array.isArray(a)?a:(a&&Array.isArray(a.items)?a.items:[a])}
-    if(r.status===400&&/api key|API_KEY/i.test(msg)||r.status===401||r.status===403){var bk=new Error('bad key');bk.status=403;throw bk}
-    last=new Error('gemini '+r.status);last.status=r.status===400&&/model/i.test(msg)?404:r.status}
+    if(r.status===400&&/api key|API_KEY/i.test(msg)||r.status===401||r.status===403){var bk=new Error('bad key');bk.status=403;bk.gmsg=msg;throw bk}
+    last=new Error('gemini '+r.status);last.status=r.status===400&&/model/i.test(msg)?404:r.status;last.gmsg=msg}
   throw last||new Error('no model')}
-function aiErrText(e){var s=e&&e.status;return s===401||s===403?'Gemini refused the key. Check that you copied all of it.':s===429?'Gemini\'s free limit is reached for now. Try again later.':s===0?'No internet, or Gemini could not be reached. Try again when you are online.':s===404?'None of the Gemini models answered for this key. Try again later.':e&&e.code==='odd'?'Gemini answered in an unexpected way. Try again.':'Gemini had a problem (error '+(s||'?')+'). Try again in a minute.'}
+function aiErrText(e){var s=e&&e.status;return (s===401||s===403?'Gemini refused the key. Check that you copied all of it.':s===429?'Gemini\'s free limit is reached for now. Try again later.':s===0?'No internet, or Gemini could not be reached. Try again when you are online.':s===404?'None of the Gemini models answered for this key. Try again later.':e&&e.code==='odd'?'Gemini answered in an unexpected way. Try again.':s===408?'Gemini did not answer in time. Try again in a minute.':'Gemini had a problem (error '+(s||'?')+'). Try again in a minute.')+(e&&e.gmsg?' Google said: “'+String(e.gmsg).slice(0,160)+'”':'')}
 /* ask Gemini about new items that need it (at most 10 at a time), then show To review again */
 async function aiKick(){var key=aiKey();if(!key||S.aiBusy||S.offline||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
   var m=aiCache(),need=(S.cap||[]).filter(function(c){return aiNeeds(c)&&!m[c.id]&&!(S.aiTried||{})[c.id]}).slice(0,10);if(!need.length)return;
@@ -4747,7 +4750,7 @@ function openAiSet(){var k=aiKey();
     '<div class="actions"><button class="btn primary" data-act="ai-save">Save and test</button>'+(k?'<button class="btn" data-act="ai-off">Remove key</button>':'')+'<button class="btn" data-act="close">Close</button></div>')}
 async function aiSaveKey(){var el=$('#ai-key'),msg=$('#ai-msg'),v=String(el&&el.value||'').trim()||aiKey();if(!v){if(msg)msg.textContent='Paste your key first.';return}
   if(msg)msg.textContent='Testing with a made-up text…';
-  try{var a=await aiAsk([{body:'Good news! AED 10.00 from TEST PERSON landed in your account. Check your new balance: 110.00'}],v);
+  try{var a=await aiAsk([{body:'Good news! AED 10.00 from TEST PERSON landed in your account. Check your new balance: 110.00'}],v,function(m,i,n){var x=$('#ai-msg');if(x)x.textContent='Testing… trying '+m+' ('+i+' of '+n+')'},25000);
     if(!a.length||a[0].dir!=='in')throw new Error('odd answer');
     try{localStorage.setItem('aek-gemini-key',v)}catch(e){}S.aiTried={};openAiSet();toast('Gemini is on. It read the test text correctly.')}
   catch(e){var t=e&&(e.status!=null||e.code)?aiErrText(e):'The test did not work. Check the key and your internet, then try again.';openAiSet();var m2=$('#ai-msg'),k2=$('#ai-key');if(m2)m2.textContent=t;if(k2&&!aiKey())k2.value=v}}
