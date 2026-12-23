@@ -8,7 +8,7 @@ async function capLoad(){if(S.offline||!sb||!S.session)return;
   try{await v99Load()}catch(e0){}
   try{var r=await sb.from('captured_payments').select('*').eq('status','new').order('paid_at',{ascending:false}).limit(200);
     if(r.error){S.capOk=false;S.cap=[];return}S.capOk=true;S.cap=r.data||[];try{await capPair()}catch(eP){}
-    try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount').eq('source','shortcut').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
+    try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount,source').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
     try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}
     /* is money in set up? (setup step 16 adds the direction column) */
     try{var qi=sb.from('captured_payments').select('direction');qi=qi.limit?qi.limit(1):qi;var xi=await qi;S.capInOk=!xi.error}catch(e4){S.capInOk=false}
@@ -28,9 +28,9 @@ function capPairs(all){var T=function(c){return new Date(c.paid_at).getTime()},u
   return {drop:drop,conf:conf}}
 /* v99: health line. When did the Shortcut last deliver a payment? */
 function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created_at).getTime();if(!isFinite(t))return null;return (Date.now()-t)/864e5}
-function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
+function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcuts yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
   var when=(day===today()?'today':day===y?'yesterday':fmtDay(day))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+')':'')}
+  return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+(S.capLast.source==='sms'?', from bank text':', from Wallet')+')':'')}
 function capSnoozed(){try{var z=JSON.parse(localStorage.getItem('aek-capquiet')||'null');var last=S.capLast?S.capLast.created_at:'';return !!z&&z.last===last&&Date.now()-z.at<3*864e5}catch(e){return false}}
 function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3&&!capSnoozed()}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-act=cap-nopay]');if(!t)return;try{localStorage.setItem('aek-capquiet',JSON.stringify({last:S.capLast?S.capLast.created_at:'',at:Date.now()}))}catch(x){}var n=document.getElementById('capquiet');if(n)n.remove();toast('Hidden until your next payment arrives')});

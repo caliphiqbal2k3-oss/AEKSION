@@ -1153,6 +1153,14 @@ html[data-theme=light][data-theme] body.gv .sv-card .sv-col.cur small,html[data-
 /* v101 folded setup steps */
 html[data-theme=light][data-theme] body.gv .sheet details.gv-fold{background:#FBF8F2;border-color:#E6D6B0}
 html[data-theme=light][data-theme] body.gv .sheet details.gv-fold>summary span{color:#9C6F22}
+
+/* v134: version line at the top of Settings (Check / Update in one place) */
+html[data-theme] body.gv .gv-upd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+html[data-theme] body.gv .gv-upd>span{display:flex;flex-direction:column;min-width:0}
+html[data-theme] body.gv .gv-upd>span b{font-size:15px}
+html[data-theme] body.gv .gv-upd>span small{font-size:12.5px;color:var(--muted);font-variant-numeric:lining-nums}
+html[data-theme] body.gv .gv-upd .btn{flex:0 0 auto;min-height:38px;padding:8px 18px;width:auto}
+html[data-theme] body.gv .gv-upd.ready{border-color:rgba(79,209,161,.35)}
 /* v113: the gold wallet on Home */
 .wl{position:relative;z-index:0;isolation:isolate;display:block;width:100%;aspect-ratio:800/778;margin:8px 0 6px;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 .wl:focus-visible{outline:2px solid #E3B95A;outline-offset:4px;border-radius:24px}
@@ -1283,7 +1291,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.133';
+var APP_VERSION='2026-12-24.134';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1528,7 +1536,7 @@ function render(){
   renderTabs();
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   $('#app').setAttribute('data-view',S.view);
-  $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
+  $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady&&S.view!=='settings'?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
   a11y();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500);
@@ -1651,6 +1659,9 @@ function accountsBody(){
 function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
+  /* v134: version, Check and Update in one place at the top */
+  h+=S.updateReady?'<div class="card gv-upd ready"><span><b>A new version is ready</b><small>'+esc(S.updateReady)+'</small></span><button class="btn primary" data-act="apply-update">Update</button></div>'
+    :'<div class="card gv-upd"><span><b>Version</b><small>'+esc(APP_VERSION)+'</small></span><button class="btn" data-act="check-update">Check</button></div>';
   h+=ffHtml();
   h+='<input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
@@ -1665,7 +1676,7 @@ function vSettings(){
   h+=bmCard();
   h+=capCard();
   h+='<div class="card stackf"><h2>Reminders</h2><p class="sm muted">Get a nudge for bills, money owed, budgets and month end.</p><button class="btn" data-act="reminders">Set up reminders</button></div>';
-  h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><div class="actions"><button class="btn" data-act="check-update">Check for updates</button><button class="btn" data-act="health">Health check</button></div></div>';
+  h+='<div class="card stackf"><h2>App</h2><div class="actions"><button class="btn" data-act="health">Health check</button></div></div>';
   h+='<div class="card stackf"><h2>Account</h2><p class="sm muted">'+esc(S.session&&S.session.user&&S.session.user.email||'')+'</p><button class="btn" data-act="signout">Sign out</button></div>';
   return h}
 
@@ -3488,7 +3499,7 @@ async function capLoad(){if(S.offline||!sb||!S.session)return;
   try{await v99Load()}catch(e0){}
   try{var r=await sb.from('captured_payments').select('*').eq('status','new').order('paid_at',{ascending:false}).limit(200);
     if(r.error){S.capOk=false;S.cap=[];return}S.capOk=true;S.cap=r.data||[];try{await capPair()}catch(eP){}
-    try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount').eq('source','shortcut').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
+    try{var lr=await sb.from('captured_payments').select('created_at,merchant,amount,source').order('created_at',{ascending:false}).limit(1);S.capLast=(!lr.error&&lr.data&&lr.data[0])||null}catch(e3){S.capLast=null}
     try{var q=await sb.from('capture_codes').select('paused').limit(1);if(q.error){S.capPauseOk=false}else{S.capPauseOk=!!(q.data&&q.data[0]);S.capPaused=!!(q.data&&q.data[0]&&q.data[0].paused)}}catch(e2){S.capPauseOk=false}
     /* is money in set up? (setup step 16 adds the direction column) */
     try{var qi=sb.from('captured_payments').select('direction');qi=qi.limit?qi.limit(1):qi;var xi=await qi;S.capInOk=!xi.error}catch(e4){S.capInOk=false}
@@ -3508,9 +3519,9 @@ function capPairs(all){var T=function(c){return new Date(c.paid_at).getTime()},u
   return {drop:drop,conf:conf}}
 /* v99: health line. When did the Shortcut last deliver a payment? */
 function capAgoDays(){if(!S.capLast)return null;var t=new Date(S.capLast.created_at).getTime();if(!isFinite(t))return null;return (Date.now()-t)/864e5}
-function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcut yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
+function capLastText(){if(!S.capLast)return 'No payment has arrived from your Shortcuts yet.';var d=new Date(S.capLast.created_at),day=d.toLocaleDateString('en-CA'),y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');
   var when=(day===today()?'today':day===y?'yesterday':fmtDay(day))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+')':'')}
+  return 'Last payment received: <b>'+esc(when)+'</b>'+(S.capLast.merchant?' ('+esc(String(S.capLast.merchant).slice(0,40))+(S.capLast.source==='sms'?', from bank text':', from Wallet')+')':'')}
 function capSnoozed(){try{var z=JSON.parse(localStorage.getItem('aek-capquiet')||'null');var last=S.capLast?S.capLast.created_at:'';return !!z&&z.last===last&&Date.now()-z.at<3*864e5}catch(e){return false}}
 function capQuiet(){var a=capAgoDays();return S.capOk&&!S.capPaused&&a!=null&&a>=3&&!capSnoozed()}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-act=cap-nopay]');if(!t)return;try{localStorage.setItem('aek-capquiet',JSON.stringify({last:S.capLast?S.capLast.created_at:'',at:Date.now()}))}catch(x){}var n=document.getElementById('capquiet');if(n)n.remove();toast('Hidden until your next payment arrives')});
@@ -4101,13 +4112,13 @@ function gvDecorate(){var app=document.getElementById('app');if(!app)return;var 
 }
 
 var GV_SET_T={'Lock':'lock','Secret word':'key','Display':'palette','Backup':'cloud','Your data':'db','Bring in entries':'down','Captured payments':'phone','Reminders':'bell','App':'refresh','Account':'user'};
-var GV_SET_A={'pin-set':'lock','pin-change':'lock','pin-off':'lock','sw-open':'key','export-json':'cloud','cats':'layers','deleted':'trash','hist-all':'undo','gsheet':'grid','export-csv':'down','restore-backup':'undo','zakat':'give','import':'down','statement':'pen','cap-setup':'phone','cap-import2':'down','reminders':'bell','check-update':'refresh','health':'pulse','signout':'logout'};
+var GV_SET_A={'pin-set':'lock','pin-change':'lock','pin-off':'lock','sw-open':'key','export-json':'cloud','cats':'layers','deleted':'trash','hist-all':'undo','gsheet':'grid','export-csv':'down','restore-backup':'undo','zakat':'give','import':'down','statement':'pen','cap-setup':'phone','ai-set':'spark','cap-import2':'down','reminders':'bell','check-update':'refresh','health':'pulse','signout':'logout'};
 function gvSettings(app){
   if(!app.querySelector('.gv-prof')&&S.view!=='activity'){var ph=app.querySelector('.pagehead');if(ph){var nm='',em='',url='';try{nm=profName()||''}catch(e){}try{em=profEmail()||''}catch(e){}try{url=avaUrl()||''}catch(e){}
     var c=document.createElement('button');c.className='card gv-prof';c.setAttribute('data-act','profile');
     c.innerHTML='<span class="gv-pav">'+(url?'<img src="'+esc(url)+'" alt="">':esc((nm||em||'?').trim().charAt(0).toUpperCase()))+'</span><span class="gv-pm"><b>'+esc(nm||'Your profile')+'</b><small>'+esc(em)+'</small></span><span class="gv-pv">v'+esc(String(APP_VERSION).split('.').pop())+'</span>';ph.after(c)}}
   app.querySelectorAll('.card>h2').forEach(function(h){if(h.querySelector('.gv-tile'))return;var k=GV_SET_T[(h.textContent||'').trim()];if(!k)return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(k,18);h.insertBefore(t,h.firstChild);h.classList.add('gv-sh');var cd=h.closest('.card');if(cd)cd.classList.add('gv-scard');if(k==='user'&&cd)cd.classList.add('gv-acct')});
-  app.querySelectorAll('.btn[data-act]').forEach(function(b){if(b.classList.contains('primary')||b.querySelector('.gv-ri')||b.closest('.seg'))return;var k=GV_SET_A[b.dataset.act];if(!k)return;b.classList.add('gv-srow');var i=document.createElement('span');i.className='gv-ri';i.innerHTML=gvSvg(k,18);b.insertBefore(i,b.firstChild);var c=document.createElement('span');c.className='gv-rc';c.textContent='›';b.appendChild(c)});
+  app.querySelectorAll('.btn[data-act]').forEach(function(b){if(b.classList.contains('primary')||b.querySelector('.gv-ri')||b.closest('.seg')||b.closest('.gv-upd'))return;var k=GV_SET_A[b.dataset.act];if(!k)return;b.classList.add('gv-srow');var i=document.createElement('span');i.className='gv-ri';i.innerHTML=gvSvg(k,18);b.insertBefore(i,b.firstChild);var c=document.createElement('span');c.className='gv-rc';c.textContent='›';b.appendChild(c)});
 }
 
 function gvLoanCard(cd,icon){var ct=cd.querySelector('.ctitle');if(!ct||ct.querySelector('.gv-tile'))return;var t=document.createElement('span');t.className='gv-tile';t.innerHTML=gvSvg(icon,18);ct.insertBefore(t,ct.firstChild)}
@@ -4272,7 +4283,7 @@ var FF=[
  ['Secret word','secret word forgot password reset','Settings → Secret word',['sw-open']],
  ['Look, text size and fils','look navy white dark light text size fils dirham display','Settings → Display',['go','settings']],
  ['Health check','health check problems tables','Settings → App',['health']],
- ['Check for updates','update version new','Settings → App',['check-update']],
+ ['Check for updates','update version new','Settings → top (Version · Check)',['check-update']],
  ['Funds','funds savings goals set aside move between funds','Plan → Funds',['goplan','funds']],
  ['Emergency fund months','emergency fund months essential','Plan → Funds (a fund of type Emergency fund)',['goplan','funds']],
  ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],

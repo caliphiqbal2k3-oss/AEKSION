@@ -110,7 +110,7 @@ var FF=[
  ['Secret word','secret word forgot password reset','Settings → Secret word',['sw-open']],
  ['Look, text size and fils','look navy white dark light text size fils dirham display','Settings → Display',['go','settings']],
  ['Health check','health check problems tables','Settings → App',['health']],
- ['Check for updates','update version new','Settings → App',['check-update']],
+ ['Check for updates','update version new','Settings → top (Version · Check)',['check-update']],
  ['Funds','funds savings goals set aside move between funds','Plan → Funds',['goplan','funds']],
  ['Emergency fund months','emergency fund months essential','Plan → Funds (a fund of type Emergency fund)',['goplan','funds']],
  ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],

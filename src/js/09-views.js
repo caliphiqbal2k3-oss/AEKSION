@@ -12,7 +12,7 @@ function render(){
   renderTabs();
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   $('#app').setAttribute('data-view',S.view);
-  $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
+  $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady&&S.view!=='settings'?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
   a11y();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500);
@@ -135,6 +135,9 @@ function accountsBody(){
 function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
+  /* v134: version, Check and Update in one place at the top */
+  h+=S.updateReady?'<div class="card gv-upd ready"><span><b>A new version is ready</b><small>'+esc(S.updateReady)+'</small></span><button class="btn primary" data-act="apply-update">Update</button></div>'
+    :'<div class="card gv-upd"><span><b>Version</b><small>'+esc(APP_VERSION)+'</small></span><button class="btn" data-act="check-update">Check</button></div>';
   h+=ffHtml();
   h+='<input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';
   if(cur.length)h+='<div class="card stackf"><h2>Exchange rates</h2><p class="sm muted">Set by you, so every number has a known source. It affects totals and new entries. Past entries keep the rate they were saved with.</p>'+
@@ -149,7 +152,7 @@ function vSettings(){
   h+=bmCard();
   h+=capCard();
   h+='<div class="card stackf"><h2>Reminders</h2><p class="sm muted">Get a nudge for bills, money owed, budgets and month end.</p><button class="btn" data-act="reminders">Set up reminders</button></div>';
-  h+='<div class="card stackf"><h2>App</h2><p class="sm muted">Version '+esc(APP_VERSION)+'</p><div class="actions"><button class="btn" data-act="check-update">Check for updates</button><button class="btn" data-act="health">Health check</button></div></div>';
+  h+='<div class="card stackf"><h2>App</h2><div class="actions"><button class="btn" data-act="health">Health check</button></div></div>';
   h+='<div class="card stackf"><h2>Account</h2><p class="sm muted">'+esc(S.session&&S.session.user&&S.session.user.email||'')+'</p><button class="btn" data-act="signout">Sign out</button></div>';
   return h}
 
