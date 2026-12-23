@@ -1291,7 +1291,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.134';
+var APP_VERSION='2026-12-24.135';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -4223,15 +4223,21 @@ async function openHistAll(){if(!S.histOk){v99Setup();return}showSheet('<h2>Chan
 function bmLastDay(m){var d=new Date(+m.slice(0,4),+m.slice(5,7),0);return d.toLocaleDateString('en-CA')}
 function bmDefault(){var now=today().slice(0,7);return shiftMonth(now,-1)}
 function bmAccs(m){var end=bmLastDay(m);return S.accounts.filter(function(a){return (!a.archived||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))&&String(a.created_at||'').slice(0,10)<=end})}
+/* v135: months you chose to skip (e.g. before your accounts were fully set up). Kept with your settings, inside the allowance map
+   under the key "_bm_skip" (a list of months), so it syncs between devices without a database step. */
+function bmSkips(){var a=allowMap()._bm_skip;return Array.isArray(a)?a:[]}
+async function bmSkip(m,on){var mp=Object.assign({},allowMap()),l=bmSkips().filter(function(x){return x!==m});if(on)l.push(m);mp._bm_skip=l.sort();
+  try{await saveSettings({allowance:mp});render();toast(on?monthName(m)+' skipped.':monthName(m)+' is back to match.')}catch(e){toast(friendly(e))}}
 function bmRow(aid,m){return (S.matches||[]).find(function(x){return x.account_id===aid&&x.month.slice(0,7)===m})}
 function bmStatus(m){var b=balancesAt(bmLastDay(m)),as=bmAccs(m);if(!as.length)return {state:'none',n:0};var done=0,changed=0;
   var diff=0;as.forEach(function(a){var r=bmRow(a.id,m);if(!r)return;var k=bmRowState(r,b[a.id]||0);if(k==='ok')done++;else if(k==='changed')changed++;else diff++});
-  return {state:done===as.length?'matched':changed?'changed':diff?'diff':done?'part':'open',n:as.length,done:done,changed:changed,diff:diff}}
+  return {state:done===as.length?'matched':bmSkips().indexOf(m)>=0?'skipped':changed?'changed':diff?'diff':done?'part':'open',n:as.length,done:done,changed:changed,diff:diff}}
 function bmRowState(r,app){if(r2(+r.bank_balance)===r2(app))return 'ok';if(r2(+r.bank_balance)===r2(+r.app_balance))return 'changed';return 'diff'}
-function bmLabel(st){return st.state==='matched'?'Matched ✓':st.state==='changed'?'Changed after matching':st.state==='diff'?'Difference to check':st.state==='part'?st.done+' of '+st.n+' accounts matched':st.n===0?'Nothing to match':'Not matched yet'}
+function bmLabel(st){return st.state==='matched'?'Matched ✓':st.state==='skipped'?'Skipped':st.state==='changed'?'Changed after matching':st.state==='diff'?'Difference to check':st.state==='part'?st.done+' of '+st.n+' accounts matched':st.n===0?'Nothing to match':'Not matched yet'}
 function bmCard(){if(S.offline)return '';var m=bmDefault();
   if(!S.matchOk)return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm muted">Once a month, type what each bank showed on the last day. AEKSION checks it against your entries and marks the month as matched.</p><button class="btn" data-act="v99-setup">Set up</button></div>';
-  var st=bmStatus(m);return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm"><b>'+esc(monthName(m))+'</b>: <span class="'+(st.state==='matched'?'pos':st.state==='changed'||st.state==='diff'?'neg':'')+'">'+esc(bmLabel(st))+'</span></p><p class="sm muted">Type what each bank showed on the last day of the month. If an old entry changes later, the month shows "Changed after matching".</p><button class="btn" data-act="mt-open" data-m="'+m+'">'+(st.state==='matched'?'View':'Match '+esc(monthName(m)))+'</button></div>'}
+  var st=bmStatus(m);return '<div class="card stackf" id="bmcard"><h2>Monthly bank match</h2><p class="sm"><b>'+esc(monthName(m))+'</b>: <span class="'+(st.state==='matched'?'pos':st.state==='changed'||st.state==='diff'?'neg':'')+'">'+esc(bmLabel(st))+'</span></p><p class="sm muted">Type what each bank showed on the last day of the month. If an old entry changes later, the month shows "Changed after matching".</p><div class="actions"><button class="btn" data-act="mt-open" data-m="'+m+'">'+(st.state==='matched'?'View':'Match '+esc(monthName(m)))+'</button>'+
+    (st.state==='matched'||!allowReady()?'':st.state==='skipped'?'<button class="btn" data-act="mt-unskip" data-m="'+m+'">Undo skip</button>':'<button class="btn" data-act="mt-skip" data-m="'+m+'">Skip this month</button>')+'</div></div>'}
 function openBm(m){if(!S.matchOk){v99Setup();return}S.bmMonth=m=m||S.bmMonth||bmDefault();var end=bmLastDay(m),b=balancesAt(end),as=bmAccs(m),st=bmStatus(m),nxt=shiftMonth(m,1);
   var h='<h2>Bank match</h2><div class="mnav mt-nav"><button class="icon-btn" data-act="mt-open" data-m="'+shiftMonth(m,-1)+'" aria-label="Previous month">‹</button><b>'+esc(fmtMonth(m))+'</b><button class="icon-btn" data-act="mt-open" data-m="'+nxt+'" aria-label="Next month"'+(nxt>=today().slice(0,7)?' disabled':'')+'>›</button></div>'+
    '<p class="sm muted">For each account, type the balance your bank app showed at the end of <b>'+esc(fmtDay(end))+'</b>.</p><p class="sm" id="mt-st"><b>'+esc(bmLabel(st))+'</b></p>';
@@ -4309,7 +4315,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!t)return;if(t.i
   if(t.dataset&&t.dataset.mt){var aid=t.dataset.mt,d=document.getElementById('mt-d-'+aid),fx=document.getElementById('mt-f-'+aid);if(d)d.innerHTML=bmDiffText(aid,S.bmMonth,t.value);if(fx)fx.hidden=!bmDiff(aid,S.bmMonth,t.value)}});
 Object.assign(BACT,{'v99-setup':function(){v99Setup()},'v99-copy':function(){capCopy(V99_SQL,'Copied. Now paste it in Supabase.')},'v99-retry':function(){v99Retry()},
  'tx-hist':function(){if(S.form&&S.form.id)openTxHist(S.form.id)},'hx-back':function(t){openTx(t.dataset.id)},'hx-open':function(t){openTx(t.dataset.id)},'hist-all':function(){openHistAll()},
- 'mt-open':function(t){openBm(t&&t.dataset&&t.dataset.m)},'mt-save':function(t){bmSave(t.dataset.id)},'mt-fix':function(t){bmFix(t.dataset.id)},'ff-go':function(t){ffGo(t.dataset.i)}});
+ 'mt-open':function(t){openBm(t&&t.dataset&&t.dataset.m)},'mt-skip':function(t){bmSkip(t.dataset.m,true)},'mt-unskip':function(t){bmSkip(t.dataset.m,false)},'mt-save':function(t){bmSave(t.dataset.id)},'mt-fix':function(t){bmFix(t.dataset.id)},'ff-go':function(t){ffGo(t.dataset.i)}});
 /* v102: older amana entries were saved as "Borrowed from"; show them as amana */
 /* v105: a full set of category icons, drawn in the same thin gold line style */
 Object.assign(GV_IC,{
