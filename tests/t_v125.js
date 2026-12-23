@@ -11,8 +11,8 @@ ok(!(await p.$('[data-act=cap-v18-copy]')),'no note when the version cannot be c
 await E("sb.rpc=async function(){return {data:null,error:{message:'not found'}}};capLoad().then(function(){S.capInOk=true;openCap()})");await p.waitForTimeout(300);
 let t=await p.textContent('#sheet');
 ok(t.includes('One update for bank texts is waiting')&&await p.$('[data-act=cap-v18-copy]'),'note and Copy setup script show when the newest reader is missing');
-ok(await E("V20_SQL.indexOf('aek_capture_version')>0&&V20_SQL.indexOf('buy := ')>0"),'setup script holds the fix and the version check');
-await E("sb.rpc=async function(n){return n==='aek_capture_version'?{data:20,error:null}:{data:null,error:{message:'x'}}}");
+ok(await E("V21_SQL.indexOf('aek_capture_version')>0&&V21_SQL.indexOf('buy := ')>0"),'setup script holds the fix and the version check');
+await E("sb.rpc=async function(n){return n==='aek_capture_version'?{data:21,error:null}:{data:null,error:{message:'x'}}}");
 await p.click('[data-act=cap-v18-retry]');await p.waitForTimeout(400);
 ok(!(await p.$('[data-act=cap-v18-copy]')),'note goes away after I did it');
 ok((await p.textContent('#toast')).includes('new way'),'confirms the update');

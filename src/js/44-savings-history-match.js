@@ -103,6 +103,7 @@ var FF=[
  ['Paste from bank statement','paste statement bank lines import','Settings → Bring in entries',['statement']],
  ['Payments to review','apple pay captured review shortcut','Settings → Captured payments',['cap-open']],
  ['Shortcut and import','shortcut iphone setup code capture wallet','Settings → Captured payments',['cap-setup']],
+ ['Read bank texts with AI','gemini ai key bank texts unclear pkr','Settings → Captured payments → Read with AI',['ai-set']],
  ['Import payments file','payments.txt import file shortcut','Settings → Captured payments → Shortcut and import',['cap-setup']],
  ['Reminders','reminders notifications push alerts bills','Settings → Reminders',['reminders']],
  ['PIN lock','pin lock code','Settings → Lock',['pin-set']],

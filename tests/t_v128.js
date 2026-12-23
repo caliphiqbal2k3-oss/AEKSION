@@ -9,7 +9,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=(c)=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-24.130','version');
+ok(await E('APP_VERSION')==='2026-12-24.131','version');
 await p.evaluate(()=>{const d=window.__db,a=d.accounts[0].id,food=d.categories.find(c=>c.kind==='expense'&&!c.parent_id).id;
  d.transactions.forEach(t=>{t.for_month=null;t.budget_only=false});
  d.transactions.push({id:'e1',user_id:'user-1',kind:'expense',account_id:a,amount:300,amount_base:300,rate:1,date:'2026-12-05',description:'Groceries',category_id:food,is_refund:false,is_adjustment:false,for_month:null,budget_only:false,deleted_at:null,created_at:'2026-12-05T08:00:00Z'});
