@@ -16,7 +16,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-24.135','version');
+ok(await E('APP_VERSION')==='2026-12-24.136','version');
 await E(`(async function(){var a=S.accounts[0];await updateRow('accounts',a.id,{card_last4:'3451'});await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:10000,sort:2,card_last4:'0768'}]);
   await insertRows('loans',[{person:'Salman Khan',direction:'lent',amount:100,date:'2026-12-01',account_id:a.id,note:''}]);await loadAll();render()})()`);await p.waitForTimeout(300);
 const now=Date.now(),iso=m=>new Date(now-m*6e4).toISOString();
@@ -27,7 +27,7 @@ await p.evaluate(([a,b2,c])=>{const D=window.__db,u=D.accounts[0].user_id,mk=(id
 // settings: Read with AI
 await E("capLoad().then(function(){S.view='settings';render()})");
 ok(!!(await p.waitForSelector('[data-act=ai-set]',{timeout:8000}).catch(()=>null)),'Read with AI button in Captured payments');
-await E("capLoad().then(function(){S.capInOk=true;S.capV=21;openCap()})");await p.waitForTimeout(500);
+await E("capLoad().then(function(){S.capInOk=true;S.capV=22;openCap()})");await p.waitForTimeout(500);
 ok(calls===0,'no key: nothing is sent to Gemini');
 await E("openAiSet()");await p.waitForTimeout(200);
 let t=await p.textContent('#sheet');ok(t.includes('Off.')&&t.includes('Privacy')&&t.includes('this phone'),'setup explains privacy and that the key stays on the phone');
@@ -42,7 +42,7 @@ ok((await E("aiKey()"))==='KEY123'&&(await p.textContent('#sheet')).includes('On
 ok((await E("localStorage.getItem('aek-gemini-model')"))==='gemini-3.8-flash','when the first model is missing it tries the next and remembers it');mode='good';
 ok((await p.textContent('#toast')).includes('Gemini is on'),'confirms it is on');
 // To review: Gemini reads the two unclear ones in one go
-calls=0;await E("capLoad().then(function(){S.capInOk=true;S.capV=21;openCap()})");await p.waitForTimeout(900);
+calls=0;await E("capLoad().then(function(){S.capInOk=true;S.capV=22;openCap()})");await p.waitForTimeout(900);
 ok(calls===1,'one request for the unclear texts: '+calls);
 const sent=JSON.parse(lastBody).contents[0].parts[0].text;ok(sent.includes('Bilal')&&sent.includes('OTP')&&!sent.includes('Ali Khan'),'only the unclear texts are sent (not the clear UBL one)');
 t=await p.textContent('#sheet');
@@ -57,7 +57,7 @@ ok((await p.inputValue('#pp-amt'))==='40'&&(await p.textContent('#sheet')).inclu
 calls=0;await E("openCap()");await p.waitForTimeout(500);ok(calls===0,'answers kept on this phone, no new request');
 // remove key
 await E("openAiSet()");await p.click('[data-act=ai-off]');await p.waitForTimeout(200);ok(!(await E("aiKey()")),'Remove key works');
-ok(await E("V21_SQL.indexOf('select 21')>0&&V21_SQL.indexOf('PKR')>0"),'setup script 21 in the app');
-ok(fs.readFileSync(dir+'../database/21-more-banks.sql','utf8')===await E('V21_SQL'),'app script matches database/21');
+ok(await E("V22_SQL.indexOf('select 22')>0&&V22_SQL.indexOf('PKR')>0"),'setup script 21 in the app');
+ok(fs.readFileSync(dir+'../database/22-ubl-texts.sql','utf8')===await E('V22_SQL'),'app script matches database/21');
 ok(!errs.length,'no page errors '+errs.join('|'));
 await b.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0)})();
