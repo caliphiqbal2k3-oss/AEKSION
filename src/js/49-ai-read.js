@@ -1,7 +1,8 @@
 /* v131: Gemini reads bank texts the app's own rules could not read for sure ("In or out?", an unknown bank, or no amount).
    Your free Gemini key stays on this phone (localStorage). Only those texts are sent, straight from this phone to Google.
    Gemini only fills in a suggestion: nothing is recorded until you accept it in To review. */
-var AI_MODEL='gemini-flash-latest';
+/* the same model list as WINGRA: try each until one answers, then remember it */
+var AI_MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
 function aiKey(){try{return localStorage.getItem('aek-gemini-key')||''}catch(e){return ''}}
 function aiCache(){try{return JSON.parse(localStorage.getItem('aek-ai')||'{}')||{}}catch(e){return {}}}
 function aiSaveCache(m){try{var k=Object.keys(m);if(k.length>300)k.slice(0,k.length-300).forEach(function(x){delete m[x]});localStorage.setItem('aek-ai',JSON.stringify(m))}catch(e){}}
@@ -26,12 +27,23 @@ function aiPrompt(items){return 'You read bank and wallet text messages (SMS) fo
   '"what":"short title such as the shop or bank, else empty","bank":"bank or wallet name that sent the text, else empty","last4":"last digits of the owner\'s card or account if shown, else empty"}. '+
   'Use "own" only when it is clearly a move between the owner\'s own accounts. Do not guess a person if none is named.\n\nMessages:\n'+
   items.map(function(x,i){return i+': '+String(x.body).replace(/\s+/g,' ').slice(0,1200)}).join('\n')}
-async function aiAsk(items,key){var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+AI_MODEL+':generateContent?key='+encodeURIComponent(key),
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:aiPrompt(items)}]}],generationConfig:{responseMimeType:'application/json'}})});
-  if(!r.ok){var e=new Error('gemini '+r.status);e.status=r.status;throw e}
-  var j=await r.json(),t=(((j.candidates||[])[0]||{}).content||{}).parts||[],txt=t.map(function(p){return p.text||''}).join('');
-  var a=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim());return Array.isArray(a)?a:(a&&Array.isArray(a.items)?a.items:[])}
-function aiErrText(e){var s=e&&e.status;return s===400||s===401||s===403?'Gemini refused the key. Check it in Settings → Captured payments → Read with AI.':s===429?'Gemini\'s free daily limit is reached. It will try again later.':'Gemini could not be reached. It will try again next time.'}
+function aiJson(t){t=String(t||'').trim();try{return JSON.parse(t)}catch(e){}var f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch(e){}}
+  var a=t.indexOf('['),b=t.lastIndexOf(']');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}var e2=new Error('odd answer');e2.code='odd';throw e2}
+async function aiAsk(items,key){var saved='';try{saved=localStorage.getItem('aek-gemini-model')||''}catch(e){}
+  var list=[saved].concat(AI_MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last=null,
+      body=JSON.stringify({contents:[{role:'user',parts:[{text:aiPrompt(items)}]}],generationConfig:{responseMimeType:'application/json'}});
+  for(var n=0;n<list.length;n++){var m=list[n],r,j=null;
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body})}
+    catch(e){var off=new Error('offline');off.status=0;throw off}
+    try{j=await r.json()}catch(e){}
+    var msg=(j&&j.error&&j.error.message)||'';
+    if(r.ok){var c=j&&j.candidates&&j.candidates[0];if(!c||!c.content||!c.content.parts){last=new Error('empty');last.status=500;continue}
+      try{localStorage.setItem('aek-gemini-model',m)}catch(e){}
+      var a=aiJson(c.content.parts.map(function(x){return x.text||''}).join(''));return Array.isArray(a)?a:(a&&Array.isArray(a.items)?a.items:[a])}
+    if(r.status===400&&/api key|API_KEY/i.test(msg)||r.status===401||r.status===403){var bk=new Error('bad key');bk.status=403;throw bk}
+    last=new Error('gemini '+r.status);last.status=r.status===400&&/model/i.test(msg)?404:r.status}
+  throw last||new Error('no model')}
+function aiErrText(e){var s=e&&e.status;return s===401||s===403?'Gemini refused the key. Check that you copied all of it.':s===429?'Gemini\'s free limit is reached for now. Try again later.':s===0?'No internet, or Gemini could not be reached. Try again when you are online.':s===404?'None of the Gemini models answered for this key. Try again later.':e&&e.code==='odd'?'Gemini answered in an unexpected way. Try again.':'Gemini had a problem (error '+(s||'?')+'). Try again in a minute.'}
 /* ask Gemini about new items that need it (at most 10 at a time), then show To review again */
 async function aiKick(){var key=aiKey();if(!key||S.aiBusy||S.offline||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
   var m=aiCache(),need=(S.cap||[]).filter(function(c){return aiNeeds(c)&&!m[c.id]&&!(S.aiTried||{})[c.id]}).slice(0,10);if(!need.length)return;
@@ -52,6 +64,6 @@ async function aiSaveKey(){var el=$('#ai-key'),msg=$('#ai-msg'),v=String(el&&el.
   try{var a=await aiAsk([{body:'Good news! AED 10.00 from TEST PERSON landed in your account. Check your new balance: 110.00'}],v);
     if(!a.length||a[0].dir!=='in')throw new Error('odd answer');
     try{localStorage.setItem('aek-gemini-key',v)}catch(e){}S.aiTried={};openAiSet();toast('Gemini is on. It read the test text correctly.')}
-  catch(e){if(msg)msg.textContent=e&&e.status?aiErrText(e):'The test did not work. Check the key and your internet, then try again.'}}
+  catch(e){var t=e&&(e.status!=null||e.code)?aiErrText(e):'The test did not work. Check the key and your internet, then try again.';openAiSet();var m2=$('#ai-msg'),k2=$('#ai-key');if(m2)m2.textContent=t;if(k2&&!aiKey())k2.value=v}}
 Object.assign(BACT,{'ai-set':function(){openAiSet()},'ai-save':function(){aiSaveKey()},
   'ai-off':function(){try{localStorage.removeItem('aek-gemini-key')}catch(e){}openAiSet();toast('Key removed. Gemini is off.')}});
