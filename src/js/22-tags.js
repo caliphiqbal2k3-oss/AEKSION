@@ -12,7 +12,6 @@ function tagIsSpend(t){return !((t.kind==='income'&&!t.is_refund)||t.kind==='tra
 function tagSum(items,cur){return r2(items.reduce(function(s,t){if(!tagIsSpend(t))return s;var v=tagVal(t,cur);return v===null?s:s+(t.kind==='income'?-v:v)},0))}
 function tagCurs(items){var n={};items.forEach(function(t){if(!tagIsSpend(t))return;var c=isSepCur(accCur(t.account_id))?accCur(t.account_id):base();n[c]=(n[c]||0)+1});return Object.keys(n).sort(function(a,b){return n[b]-n[a]||(a===base()?-1:1)})}
 function tagAmt(items){var cs=tagCurs(items);if(!cs.length)return money(0,base(),0);return cs.slice().sort(function(a,b){return a===base()?-1:b===base()?1:0}).map(function(c){return money(tagSum(items,c),c,0)}).join(' · ')}
-function tagSpent(items){return r2(items.reduce(function(s,t){return s+((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment?0:signedBase(t))},0))}
 function tagField(f){
   if(!tagsReady()||f.kind==='transfer'||f.adjustment)return '';
   var cur=tagClean(f.tag).toLowerCase(),rec=tagGroups().slice(0,4);

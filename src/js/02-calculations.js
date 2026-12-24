@@ -18,5 +18,5 @@ function monthStats(month){
   var list=Object.keys(cat).map(function(k){return {id:k,amount:r2(cat[k])}}).filter(function(x){return x.amount>0}).sort(function(a,b){return b.amount-a.amount});
   var sp=r2(spent-refunds);return {income:r2(income),spent:sp,net:r2(income-sp),cats:list}}
 
-function daySpent(d){var s=0,rf=0;liveTx().forEach(function(t){if(t.date!==d||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;if(t.kind==='income'){if(t.is_refund)rf+=v}else s+=v});return r2(Math.max(0,s-rf))}
+function daySpent(d){var s=0,rf=0;liveTx().forEach(function(t){if(t.date!==d||t.is_adjustment||t.kind==='transfer')return;var v=locVal(t);if(v===null)return;/* follows where you are, like monthStats */if(t.kind==='income'){if(t.is_refund)rf+=v}else s+=v});return r2(Math.max(0,s-rf))}
 function monthName(m){return new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long'})}

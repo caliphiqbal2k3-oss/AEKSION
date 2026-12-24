@@ -76,6 +76,10 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 /* v118: balance on the card */
 .wl-bc{position:relative;container-type:inline-size;overflow:hidden}
 .wl-bc.none{flex-direction:column;gap:4px}.wl-bc.none .wl-nb{font-size:22px;font-weight:700;color:var(--ink)}.wl-bc.none small{letter-spacing:0;font-size:12.5px}
+/* cards with no design yet: dirham sign and currency letters sized to the amount */
+.wl-nb .wl-dh{display:inline-block;height:.713em;width:.788em;vertical-align:-.02em;margin-right:.22em}
+.wl-nb .wl-dh .sh{fill:none}.wl-nb .wl-dh .fg{fill:currentColor}
+.wl-nb small.cur{display:inline;font-size:.7em;color:inherit;font-weight:800;margin-right:.2em;opacity:1}
 .wl-bal{position:absolute;white-space:nowrap;font-family:'Manrope',var(--font-body);font-weight:800;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none}
 .wl-bal.s-s{font-size:6cqw}.wl-bal.s-m{font-size:8.2cqw}.wl-bal.s-l{font-size:10.5cqw}
 .wl-bal.c-white,.wl-bal.c-white *{color:#fff!important;-webkit-text-fill-color:#fff!important}.wl-bal.c-white{text-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -127,11 +131,7 @@ html[data-theme=light] .wl-crop .wlc-dim{fill:rgba(244,245,248,.6)}
 .wl-crop .wlc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .wl-crop .wlc-acts .btn{width:100%;white-space:nowrap;padding-left:10px;padding-right:10px}
 
-/* v146: wallet sections (AED, PKR, Cash) */
+/* wallet sheet: the Overall heading and the totals box under each tab */
 #sheet .wl-sec{margin:18px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi)}
 html[data-theme=light] #sheet .wl-sec{color:var(--gold-lo)}
 #sheet .wl-sum.wl-gsum{margin:10px 0 4px}
-/* v146: cards with no design yet: dirham sign and currency letters sized to the amount (sign was huge) */
-.wl-nb .wl-dh{display:inline-block;height:.713em;width:.788em;vertical-align:-.02em;margin-right:.22em}
-.wl-nb .wl-dh .sh{fill:none}.wl-nb .wl-dh .fg{fill:currentColor}
-.wl-nb small.cur{display:inline;font-size:.7em;color:inherit;font-weight:800;margin-right:.2em;opacity:1}
