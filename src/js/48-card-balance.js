@@ -23,21 +23,35 @@ function wlBalHtml(b,text,drag){b=b||{x:7,y:40,c:'white',s:'m'};var x=Math.max(0
 async function wlOpen(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=wlByUse(activeAccounts()).reverse();
   await Promise.all(accs.map(function(a){var d=wlDesign(a);return d&&!(d.bal&&isFinite(+d.bal.x))?wlAutoBal(d):null}));
   var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p>';
-  var card=function(a){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
-    return '<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'};
-  /* v146: one section per currency (the country you are set to first): banks, then wallets, then cash; under it the total in accounts and the total with cash. Then a Cash section with every cash account. */
-  var KO={bank:0,wallet:1,cash:2},sum=function(l){return r2(l.reduce(function(x,a){return x+(+b[a.id]||0)},0))},cur0=alCur(),curs=[];
-  accs.forEach(function(a){if(curs.indexOf(a.currency)<0)curs.push(a.currency)});curs.sort(function(x,y){return (x===cur0?-1:0)-(y===cur0?-1:0)||(x===base()?-1:0)-(y===base()?-1:0)});
-  curs.forEach(function(c){var l=accs.filter(function(a){return a.currency===c}).sort(function(x,y){return (KO[x.kind]||0)-(KO[y.kind]||0)}),nc=l.filter(function(a){return a.kind!=='cash'}),hc=nc.length<l.length;
-    h+='<h3 class="wl-sec">'+esc(c)+'</h3><div class="wl-list">'+l.map(card).join('')+'</div><div class="wl-sum wl-gsum"><div><span>Total in accounts</span><b>'+money(sum(nc),c)+'</b></div>'+(hc?'<div class="tot"><span>Total with cash</span><b>'+money(sum(l),c)+'</b></div>':'')+'</div>'});
-  var cash=accs.filter(function(a){return a.kind==='cash'}).sort(function(x,y){return (curs.indexOf(x.currency))-(curs.indexOf(y.currency))});
-  if(cash.length){var cc=[];cash.forEach(function(a){if(cc.indexOf(a.currency)<0)cc.push(a.currency)});
-    h+='<h3 class="wl-sec">Cash</h3><div class="wl-list">'+cash.map(card).join('')+'</div><div class="wl-sum wl-gsum"><div class="tot"><span>Cash</span><b>'+cc.map(function(c){return money(sum(cash.filter(function(a){return a.currency===c})),c)}).join(' · ')+'</b></div></div>'}
+  /* v147: tabs All · AED · PKR · Cash at the top; tap or swipe to switch. AED and PKR show banks, wallets, then cash, with Total in accounts and Total with cash. */
+  S.wlTabs=wlTabsFor(accs);S.wlTab='all';/* opens on All every time */
+  h+='<div class="seg wl-tabs" role="tablist" aria-label="Which cards">'+S.wlTabs.map(function(t){return '<button role="tab" data-act="wl-tab" data-v="'+esc(t[0])+'" aria-pressed="'+(S.wlTab===t[0])+'">'+esc(t[1])+'</button>'}).join('')+'</div>'+
+    '<div id="wl-pane" class="wl-pane">'+wlPane(S.wlTab,accs,b)+'</div>';
   h+='<h3 class="wl-sec">Overall</h3><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
     (ft>0?'<div><span>− Funds</span><b>'+money(ft,base())+'</b></div>':'')+(held>0?'<div><span>− Amana (held for others)</span><b>'+money(held,base())+'</b></div>':'')+
     '<div class="tot"><span>= Cash in hand</span><b>'+money(safe,base())+'</b></div>'+pkWalletLine()+'</div>'+
     '<div class="actions"><button class="btn" data-act="wl-lib">Card library</button><button class="btn" data-act="close">Close</button></div>';
   showSheet(h);requestAnimationFrame(function(){wlBalFit(document.getElementById('sheet'))})};
+
+/* v147: the wallet tabs and what each one shows */
+var WL_KO={bank:0,wallet:1,cash:2};
+function wlCurs(accs){var c0=alCur(),cs=[];accs.forEach(function(a){if(cs.indexOf(a.currency)<0)cs.push(a.currency)});return cs.sort(function(x,y){return (x===c0?-1:0)-(y===c0?-1:0)||(x===base()?-1:0)-(y===base()?-1:0)})}
+function wlTabsFor(accs){var t=[['all','All']];wlCurs(accs).forEach(function(c){t.push([c,c])});if(accs.some(function(a){return a.kind==='cash'}))t.push(['cash','Cash']);return t}
+function wlCardBtn(a,b){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
+  return '<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'}
+function wlPane(tab,accs,b){var sum=function(l){return r2(l.reduce(function(x,a){return x+(+b[a.id]||0)},0))},cs=wlCurs(accs),byKind=function(x,y){return (WL_KO[x.kind]||0)-(WL_KO[y.kind]||0)};
+  if(tab==='all'){var l=accs.slice().sort(function(x,y){return cs.indexOf(x.currency)-cs.indexOf(y.currency)||byKind(x,y)});return '<div class="wl-list">'+l.map(function(a){return wlCardBtn(a,b)}).join('')+'</div>'}
+  if(tab==='cash'){var c=accs.filter(function(a){return a.kind==='cash'}).sort(function(x,y){return cs.indexOf(x.currency)-cs.indexOf(y.currency)}),cc=[];c.forEach(function(a){if(cc.indexOf(a.currency)<0)cc.push(a.currency)});
+    return '<div class="wl-list">'+c.map(function(a){return wlCardBtn(a,b)}).join('')+'</div><div class="wl-sum wl-gsum">'+cc.map(function(x,i){return '<div'+(i===cc.length-1?' class="tot"':'')+'><span>Cash '+esc(x)+'</span><b>'+money(sum(c.filter(function(a){return a.currency===x})),x)+'</b></div>'}).join('')+'</div>'}
+  var l2=accs.filter(function(a){return a.currency===tab}).sort(byKind),nc=l2.filter(function(a){return a.kind!=='cash'}),hc=nc.length<l2.length;
+  return '<div class="wl-list">'+l2.map(function(a){return wlCardBtn(a,b)}).join('')+'</div><div class="wl-sum wl-gsum"><div'+(hc?'':' class="tot"')+'><span>Total in accounts</span><b>'+money(sum(nc),tab)+'</b></div>'+(hc?'<div class="tot"><span>Total with cash</span><b>'+money(sum(l2),tab)+'</b></div>':'')+'</div>'}
+function wlTabGo(v){var accs=wlByUse(activeAccounts()).reverse(),p=$('#wl-pane');if(!p)return;S.wlTab=v;p.innerHTML=wlPane(v,accs,balances());
+  document.querySelectorAll('#sheet .wl-tabs [data-act=wl-tab]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.v===v))});wlBalFit(p)}
+Object.assign(ZACT,{'wl-tab':function(t){wlTabGo(t.dataset.v)}});
+/* swipe left / right on the cards to go to the next / previous tab */
+(function(){var x0=null,y0=null;document.addEventListener('touchstart',function(e){var p=e.target.closest&&e.target.closest('#wl-pane');if(!p||e.touches.length!==1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null||!S.wlTabs)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    var i=S.wlTabs.map(function(q){return q[0]}).indexOf(S.wlTab),j=i+(dx<0?1:-1);if(j<0||j>=S.wlTabs.length)return;wlTabGo(S.wlTabs[j][0])},{passive:true})})();
 /* the design window: drag the balance, pick its colour and size */
 function wlBalEditor(src,c,id){var acct=id&&S.accounts.find(function(a){return a.card_design===id}),txt=wlBalText(acct?money(balances()[acct.id]||0,acct.currency):money(1234.56,base()));
   var b=S.form&&S.form.bal||(c&&wlBalOf(c))||{x:7,y:40,c:'white',s:'m'};S.form.bal=Object.assign({},b);delete S.form.bal.auto;S.form.balTxt=txt;
