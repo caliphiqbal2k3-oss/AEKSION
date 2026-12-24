@@ -8,7 +8,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-24.143','version');
+ok(await E('APP_VERSION')==='2026-12-24.144','version');
 await p.evaluate(()=>{const D=window.__db;D.accounts[0].created_at='2026-11-01T00:00:00Z';D.settings[0].allowance=D.settings[0].allowance||{'2026-12':1500}});
 await E("loadAll().then(function(){return v99Load()}).then(function(){S.view='settings';render()})");await p.waitForSelector('#bmcard');await p.waitForTimeout(200);
 let t=await p.textContent('#bmcard');ok(t.includes('November')&&t.includes('Not matched yet'),'November not matched yet');

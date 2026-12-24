@@ -1325,7 +1325,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.143';
+var APP_VERSION='2026-12-24.144';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1841,6 +1841,7 @@ function openAccount(id){
   showSheet('<h2>'+(a?'Account':'New account')+'</h2><div class="field"><label for="a-name">Name</label><input type="text" id="a-name" maxlength="60" value="'+esc(a?a.name:'')+'"></div>'+
    '<div class="two"><div class="field"><label for="a-cur">Currency</label><select id="a-cur"'+(used?' disabled':'')+'>'+CURRENCIES.map(function(c){return '<option'+(a&&a.currency===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="a-kind">Type</label><select id="a-kind">'+[['bank','Bank'],['cash','Cash'],['wallet','Wallet']].map(function(k){return '<option value="'+k[0]+'"'+(a&&a.kind===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></div></div>'+
+   '<p class="sm muted">Type: <b>Cash</b> is money in your pocket. ATM withdrawals move money into the Cash account of the same currency, and it is left out of the monthly bank match. <b>Bank</b> and <b>Wallet</b> (like NayaPay or e&amp; money) are in the bank match.</p>'+
    '<div class="field"><label for="a-open">'+(a?'Opening balance (before your first entry)':'Balance today')+'</label><input type="text" id="a-open" inputmode="decimal" value="'+(a?esc(a.opening_balance):'')+'" placeholder="0"></div>'+
    (used?'<p class="sm muted">Currency is locked because this account has entries.</p>':'')+
    '<div class="err" id="a-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-acc">Save</button></div>'+
@@ -4296,7 +4297,7 @@ async function openHistAll(){if(!S.histOk){v99Setup();return}showSheet('<h2>Chan
 /* ---- monthly bank match ---- */
 function bmLastDay(m){var d=new Date(+m.slice(0,4),+m.slice(5,7),0);return d.toLocaleDateString('en-CA')}
 function bmDefault(){var now=today().slice(0,7);return shiftMonth(now,-1)}
-function bmAccs(m){var end=bmLastDay(m);return S.accounts.filter(function(a){return (!a.archived||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))&&String(a.created_at||'').slice(0,10)<=end})}
+function bmAccs(m){var end=bmLastDay(m);return S.accounts.filter(function(a){return (a.kind!=='cash'||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))/* v144: cash has no bank statement */&&(!a.archived||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))&&String(a.created_at||'').slice(0,10)<=end})}
 /* v135: months you chose to skip (e.g. before your accounts were fully set up). Kept with your settings, inside the allowance map
    under the key "_bm_skip" (a list of months), so it syncs between devices without a database step. */
 function bmSkips(){var a=allowMap()._bm_skip;return Array.isArray(a)?a:[]}
@@ -4314,7 +4315,7 @@ function bmCard(){if(S.offline)return '';var m=bmDefault();
     (st.state==='matched'||!allowReady()?'':st.state==='skipped'?'<button class="btn" data-act="mt-unskip" data-m="'+m+'">Undo skip</button>':'<button class="btn" data-act="mt-skip" data-m="'+m+'">Skip this month</button>')+'</div></div>'}
 function openBm(m){if(!S.matchOk){v99Setup();return}S.bmMonth=m=m||S.bmMonth||bmDefault();var end=bmLastDay(m),b=balancesAt(end),as=bmAccs(m),st=bmStatus(m),nxt=shiftMonth(m,1);
   var h='<h2>Bank match</h2><div class="mnav mt-nav"><button class="icon-btn" data-act="mt-open" data-m="'+shiftMonth(m,-1)+'" aria-label="Previous month">‹</button><b>'+esc(fmtMonth(m))+'</b><button class="icon-btn" data-act="mt-open" data-m="'+nxt+'" aria-label="Next month"'+(nxt>=today().slice(0,7)?' disabled':'')+'>›</button></div>'+
-   '<p class="sm muted">For each account, type the balance your bank app showed at the end of <b>'+esc(fmtDay(end))+'</b>.</p><p class="sm" id="mt-st"><b>'+esc(bmLabel(st))+'</b></p>';
+   '<p class="sm muted">For each account, type the balance your bank app showed at the end of <b>'+esc(fmtDay(end))+'</b>.'+(S.accounts.some(function(a){return a.kind==='cash'&&!a.archived})?' Cash accounts are not here, because there is no bank statement for cash: count your cash and use Check balance on the account instead.':'')+'</p><p class="sm" id="mt-st"><b>'+esc(bmLabel(st))+'</b></p>';
   if(!as.length)h+='<p class="muted">No accounts existed in this month.</p>';
   h+=as.map(function(a){var r=bmRow(a.id,m),app=r2(b[a.id]||0),v=r?String(+r.bank_balance):'';var rs=r?bmRowState(r,app):'',ok=rs==='ok';
     return '<div class="card mt-acc" style="box-shadow:none;padding:12px"><div class="b-top" style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(a.name)+'</b><span class="pill '+(ok?'ok':r?'bad':'')+'">'+(ok?'Matched ✓':rs==='changed'?'Changed after matching':r?'Difference':'Open')+'</span></div>'+
@@ -4678,7 +4679,9 @@ function capHalf(c){if(c.amount==null)return null;var a=capMatch(c),d=new Date(c
 var CAP_IN=[['income','Income'],['repaid','Loan repaid to me'],['borrow','Borrowing'],['amana','Amana'],['refund','Refund'],['dividend','Dividend'],['own','From own account'],['other','Other']],
     CAP_OUT=[['expense','Expense'],['own','Move to own account'],['lent','Lent'],['payback','Paid back'],['fee','Fee'],['other','Other']];
 function capKindOf(c){var k=S.capKind[c.id];if(k)return k;if(c.aiKind&&(capDir(c)==='in'?CAP_IN:CAP_OUT).some(function(x){return x[0]===c.aiKind}))return c.aiKind;var h=c.hint||'';if(capDir(c)==='in')return h==='refund'?'refund':(h==='deposit'?'own':(h==='received'&&capOwnName(c)?'own':(h==='received'&&capSenderGroup(c,capOwedGroups(['lent'],c))?'repaid':'income')));
-  if(h==='fee'||h==='charge')return 'fee';if(h==='sent'&&capOwnName(c))return 'own';if(h==='atm'&&S.accounts.some(function(a){return /cash/i.test(a.name||'')}))return 'own';return 'expense'}
+  if(h==='fee'||h==='charge')return 'fee';if(h==='sent'&&capOwnName(c))return 'own';if(h==='atm'&&capCashFor(c))return 'own';return 'expense'}
+/* v144: an ATM withdrawal moves money to your Cash account in the same currency (account type Cash) */
+function capCashFor(c){var cur=c&&c.currency||accCur(capMatch(c))||base();return S.accounts.find(function(a){return !a.archived&&a.kind==='cash'&&a.currency===cur})||null}
 /* v136: "Sent to KHALIFA IQBAL (NayaPay)" / "From Khalifa Iqbal": your own name means a move between your own accounts */
 function capOwnName(c){var me=personKey(profName()).split(' ')[0],m=String(c&&c.merchant||'').match(/^(?:From|Sent to) (.+)$/i);if(!me||!m)return false;return personKey(m[1]).split(' ')[0]===me}
 function capAccLine(c,label){var a=acc(capMatch(c)),d=a&&wlDesign(a),u=d&&wlImg(d);
@@ -4726,7 +4729,7 @@ function capPersonPay(c,dir,key){openPersonPay(dir,key);capSet('pp-amt',c.amount
 function capGo(id){var c=capGet(id);if(!c)return;var k=capKindOf(c),a=capMatch(c),inn=capDir(c)==='in';
   if(inn){if(k==='borrow'||k==='amana')return capLoanNew(c,k);if(k==='repaid')return capPeople(c,['lent']);if(k==='own')return capFill('transfer',c,'',{to_account_id:a,to_amount:c.amount==null?'':String(c.amount)});
     return capFill('income',c,a,{refund:k==='refund',desc:k==='dividend'?('Dividend'+(c.merchant&&c.merchant!=='Money in'?' · '+c.merchant:'')).slice(0,120):String(c.merchant||'').slice(0,120)})}
-  if(k==='lent')return capLoanNew(c,'lent');if(k==='payback')return capPeople(c,['borrowed','amana']);if(k==='own')return capFill('transfer',c,a,{to_account_id:'',to_amount:c.amount==null?'':String(c.amount)});
+  if(k==='lent')return capLoanNew(c,'lent');if(k==='payback')return capPeople(c,['borrowed','amana']);if(k==='own')return capFill('transfer',c,a,{to_account_id:c.hint==='atm'&&capCashFor(c)?capCashFor(c).id:'',to_amount:c.amount==null?'':String(c.amount)});
   return capFill('expense',c,a,k==='fee'?{desc:('Bank fee · '+(c.merchant||'')).slice(0,120)}:null)}
 function capMove(key){var ids=String(key||'').split('|'),o=capGet(ids[0]),i=capGet(ids[1]);if(!o||!i)return;S.capLink[o.id]=i.id;capFill('transfer',o,capMatch(o),{to_account_id:capMatch(i),to_amount:String(i.amount),desc:'Move'})}
 /* one accepted move clears both texts; a loan or repayment started here clears its text when saved */

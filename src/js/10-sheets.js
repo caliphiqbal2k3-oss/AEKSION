@@ -122,6 +122,7 @@ function openAccount(id){
   showSheet('<h2>'+(a?'Account':'New account')+'</h2><div class="field"><label for="a-name">Name</label><input type="text" id="a-name" maxlength="60" value="'+esc(a?a.name:'')+'"></div>'+
    '<div class="two"><div class="field"><label for="a-cur">Currency</label><select id="a-cur"'+(used?' disabled':'')+'>'+CURRENCIES.map(function(c){return '<option'+(a&&a.currency===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="a-kind">Type</label><select id="a-kind">'+[['bank','Bank'],['cash','Cash'],['wallet','Wallet']].map(function(k){return '<option value="'+k[0]+'"'+(a&&a.kind===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select></div></div>'+
+   '<p class="sm muted">Type: <b>Cash</b> is money in your pocket. ATM withdrawals move money into the Cash account of the same currency, and it is left out of the monthly bank match. <b>Bank</b> and <b>Wallet</b> (like NayaPay or e&amp; money) are in the bank match.</p>'+
    '<div class="field"><label for="a-open">'+(a?'Opening balance (before your first entry)':'Balance today')+'</label><input type="text" id="a-open" inputmode="decimal" value="'+(a?esc(a.opening_balance):'')+'" placeholder="0"></div>'+
    (used?'<p class="sm muted">Currency is locked because this account has entries.</p>':'')+
    '<div class="err" id="a-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-acc">Save</button></div>'+

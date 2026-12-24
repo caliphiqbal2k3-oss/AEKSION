@@ -53,7 +53,9 @@ function capHalf(c){if(c.amount==null)return null;var a=capMatch(c),d=new Date(c
 var CAP_IN=[['income','Income'],['repaid','Loan repaid to me'],['borrow','Borrowing'],['amana','Amana'],['refund','Refund'],['dividend','Dividend'],['own','From own account'],['other','Other']],
     CAP_OUT=[['expense','Expense'],['own','Move to own account'],['lent','Lent'],['payback','Paid back'],['fee','Fee'],['other','Other']];
 function capKindOf(c){var k=S.capKind[c.id];if(k)return k;if(c.aiKind&&(capDir(c)==='in'?CAP_IN:CAP_OUT).some(function(x){return x[0]===c.aiKind}))return c.aiKind;var h=c.hint||'';if(capDir(c)==='in')return h==='refund'?'refund':(h==='deposit'?'own':(h==='received'&&capOwnName(c)?'own':(h==='received'&&capSenderGroup(c,capOwedGroups(['lent'],c))?'repaid':'income')));
-  if(h==='fee'||h==='charge')return 'fee';if(h==='sent'&&capOwnName(c))return 'own';if(h==='atm'&&S.accounts.some(function(a){return /cash/i.test(a.name||'')}))return 'own';return 'expense'}
+  if(h==='fee'||h==='charge')return 'fee';if(h==='sent'&&capOwnName(c))return 'own';if(h==='atm'&&capCashFor(c))return 'own';return 'expense'}
+/* v144: an ATM withdrawal moves money to your Cash account in the same currency (account type Cash) */
+function capCashFor(c){var cur=c&&c.currency||accCur(capMatch(c))||base();return S.accounts.find(function(a){return !a.archived&&a.kind==='cash'&&a.currency===cur})||null}
 /* v136: "Sent to KHALIFA IQBAL (NayaPay)" / "From Khalifa Iqbal": your own name means a move between your own accounts */
 function capOwnName(c){var me=personKey(profName()).split(' ')[0],m=String(c&&c.merchant||'').match(/^(?:From|Sent to) (.+)$/i);if(!me||!m)return false;return personKey(m[1]).split(' ')[0]===me}
 function capAccLine(c,label){var a=acc(capMatch(c)),d=a&&wlDesign(a),u=d&&wlImg(d);
@@ -101,7 +103,7 @@ function capPersonPay(c,dir,key){openPersonPay(dir,key);capSet('pp-amt',c.amount
 function capGo(id){var c=capGet(id);if(!c)return;var k=capKindOf(c),a=capMatch(c),inn=capDir(c)==='in';
   if(inn){if(k==='borrow'||k==='amana')return capLoanNew(c,k);if(k==='repaid')return capPeople(c,['lent']);if(k==='own')return capFill('transfer',c,'',{to_account_id:a,to_amount:c.amount==null?'':String(c.amount)});
     return capFill('income',c,a,{refund:k==='refund',desc:k==='dividend'?('Dividend'+(c.merchant&&c.merchant!=='Money in'?' · '+c.merchant:'')).slice(0,120):String(c.merchant||'').slice(0,120)})}
-  if(k==='lent')return capLoanNew(c,'lent');if(k==='payback')return capPeople(c,['borrowed','amana']);if(k==='own')return capFill('transfer',c,a,{to_account_id:'',to_amount:c.amount==null?'':String(c.amount)});
+  if(k==='lent')return capLoanNew(c,'lent');if(k==='payback')return capPeople(c,['borrowed','amana']);if(k==='own')return capFill('transfer',c,a,{to_account_id:c.hint==='atm'&&capCashFor(c)?capCashFor(c).id:'',to_amount:c.amount==null?'':String(c.amount)});
   return capFill('expense',c,a,k==='fee'?{desc:('Bank fee · '+(c.merchant||'')).slice(0,120)}:null)}
 function capMove(key){var ids=String(key||'').split('|'),o=capGet(ids[0]),i=capGet(ids[1]);if(!o||!i)return;S.capLink[o.id]=i.id;capFill('transfer',o,capMatch(o),{to_account_id:capMatch(i),to_amount:String(i.amount),desc:'Move'})}
 /* one accepted move clears both texts; a loan or repayment started here clears its text when saved */

@@ -49,7 +49,7 @@ async function openHistAll(){if(!S.histOk){v99Setup();return}showSheet('<h2>Chan
 /* ---- monthly bank match ---- */
 function bmLastDay(m){var d=new Date(+m.slice(0,4),+m.slice(5,7),0);return d.toLocaleDateString('en-CA')}
 function bmDefault(){var now=today().slice(0,7);return shiftMonth(now,-1)}
-function bmAccs(m){var end=bmLastDay(m);return S.accounts.filter(function(a){return (!a.archived||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))&&String(a.created_at||'').slice(0,10)<=end})}
+function bmAccs(m){var end=bmLastDay(m);return S.accounts.filter(function(a){return (a.kind!=='cash'||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))/* v144: cash has no bank statement */&&(!a.archived||S.matches.some(function(x){return x.account_id===a.id&&x.month.slice(0,7)===m}))&&String(a.created_at||'').slice(0,10)<=end})}
 /* v135: months you chose to skip (e.g. before your accounts were fully set up). Kept with your settings, inside the allowance map
    under the key "_bm_skip" (a list of months), so it syncs between devices without a database step. */
 function bmSkips(){var a=allowMap()._bm_skip;return Array.isArray(a)?a:[]}
@@ -67,7 +67,7 @@ function bmCard(){if(S.offline)return '';var m=bmDefault();
     (st.state==='matched'||!allowReady()?'':st.state==='skipped'?'<button class="btn" data-act="mt-unskip" data-m="'+m+'">Undo skip</button>':'<button class="btn" data-act="mt-skip" data-m="'+m+'">Skip this month</button>')+'</div></div>'}
 function openBm(m){if(!S.matchOk){v99Setup();return}S.bmMonth=m=m||S.bmMonth||bmDefault();var end=bmLastDay(m),b=balancesAt(end),as=bmAccs(m),st=bmStatus(m),nxt=shiftMonth(m,1);
   var h='<h2>Bank match</h2><div class="mnav mt-nav"><button class="icon-btn" data-act="mt-open" data-m="'+shiftMonth(m,-1)+'" aria-label="Previous month">‹</button><b>'+esc(fmtMonth(m))+'</b><button class="icon-btn" data-act="mt-open" data-m="'+nxt+'" aria-label="Next month"'+(nxt>=today().slice(0,7)?' disabled':'')+'>›</button></div>'+
-   '<p class="sm muted">For each account, type the balance your bank app showed at the end of <b>'+esc(fmtDay(end))+'</b>.</p><p class="sm" id="mt-st"><b>'+esc(bmLabel(st))+'</b></p>';
+   '<p class="sm muted">For each account, type the balance your bank app showed at the end of <b>'+esc(fmtDay(end))+'</b>.'+(S.accounts.some(function(a){return a.kind==='cash'&&!a.archived})?' Cash accounts are not here, because there is no bank statement for cash: count your cash and use Check balance on the account instead.':'')+'</p><p class="sm" id="mt-st"><b>'+esc(bmLabel(st))+'</b></p>';
   if(!as.length)h+='<p class="muted">No accounts existed in this month.</p>';
   h+=as.map(function(a){var r=bmRow(a.id,m),app=r2(b[a.id]||0),v=r?String(+r.bank_balance):'';var rs=r?bmRowState(r,app):'',ok=rs==='ok';
     return '<div class="card mt-acc" style="box-shadow:none;padding:12px"><div class="b-top" style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(a.name)+'</b><span class="pill '+(ok?'ok':r?'bad':'')+'">'+(ok?'Matched ✓':rs==='changed'?'Changed after matching':r?'Difference':'Open')+'</span></div>'+
