@@ -188,8 +188,11 @@ var ZACT2={'open-saved':function(){offlineStart({message:'Failed to fetch'}).the
 if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.peek=function(){return {cash:freeMoney(),f1:fundBal('f1'),f2:fundBal('f2'),sql:EXTRAS_SQL,backup:backupText()}};window.__testHooks.lockNow=lockNow;window.__testHooks.snap=function(){return idbSet('snap',snapData())};window.__testHooks.ms=function(){return monthStats(today().slice(0,7))};window.__testHooks.ev=function(c){return eval(c)}}
 
 Object.assign(ACT,ZACT);Object.assign(ACT,ZACT2);Object.assign(ACT,WACT);Object.assign(ACT,PACT);Object.assign(ACT,LACT);Object.assign(ACT,BACT);Object.assign(ACT,RACT);Object.assign(ACT,XACT);Object.assign(ACT,YACT);Object.assign(ACT,{'inv-pm':function(t){invSwitch('pm',t.dataset.v)},'inv-cm':function(t){invSwitch('cm',t.dataset.v)}});
+/* v149: PIN keys react the moment a finger touches them (not when it lifts) */
+var PIN_PD=0;document.addEventListener('pointerdown',function(e){var p=e.target.closest&&e.target.closest('#lock [data-pin]');if(!p||e.button>0)return;e.preventDefault();PIN_PD=Date.now();
+  p.classList.add('down');setTimeout(function(){p.classList.remove('down')},140);pinKey(p.dataset.pin)});
 document.addEventListener('click',function(e){
-  var p=e.target.closest('[data-pin]');if(p){pinKey(p.dataset.pin);return}
+  var p=e.target.closest('[data-pin]');if(p){if(Date.now()-PIN_PD>900)pinKey(p.dataset.pin);return}
   var t=e.target.closest('[data-act],[data-go]');if(!t)return;
   if(t.dataset.act&&ACT[t.dataset.act]){e.preventDefault();ACT[t.dataset.act](t)}else if(t.dataset.go){e.preventDefault();closeSheet();go(t.dataset.go)}});
 document.addEventListener('change',function(e){var t=e.target.closest('[data-chg]');if(!t)return;var k=t.dataset.chg;

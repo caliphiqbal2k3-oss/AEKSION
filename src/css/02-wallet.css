@@ -11,7 +11,7 @@
 .wl-fxp{z-index:21}
 .wl-fxt{z-index:0;-webkit-mask-image:url(wallet-tray.webp);mask-image:url(wallet-tray.webp)}
 .wl-fx::after{content:'';position:absolute;top:-40%;bottom:-40%;width:40%;left:-60%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:wlSweep 7.5s cubic-bezier(.35,.1,.25,1) 1.2s infinite both}
-@keyframes wlSweep{0%{left:-60%}35%{left:140%}100%{left:140%}}
+@keyframes wlSweep{0%{transform:translateX(0) rotate(18deg)}35%{transform:translateX(500%) rotate(18deg)}100%{transform:translateX(500%) rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){.wl-fx::after{animation:none;display:none}}
 .wl-ic{position:absolute;z-index:23;right:9.5%;top:46.2%;width:11.6cqw;height:9cqw;border-radius:2.3cqw;background:linear-gradient(180deg,#EDCB7A,#DDB35E);border:1px solid rgba(120,80,15,.28);box-shadow:inset 0 0 0 1px rgba(255,240,200,.35),0 1px 3px rgba(80,50,5,.22);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .wl-ic svg{width:66%;height:auto;filter:drop-shadow(0 1px 0 rgba(255,240,200,.6))}

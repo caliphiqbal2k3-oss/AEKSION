@@ -20,16 +20,20 @@ function drawLock(msg){
   $('#lock').innerHTML=LKW+LKW.replace('lk-wave tr','lk-wave bl').replace(/lkg1/g,'lkg1b')+'<div class="lk-logo">'+LOGO(50)+'</div><div class="lk-lock">'+LKI.lock+'</div><h1>Welcome back</h1><p class="lk-sub">Enter your PIN to access your finances</p><div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
   '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-pin="'+n+'" aria-label="'+n+'">'+n+'</button>'}).join('')+'<button data-pin="back" aria-label="Delete">'+LKI.back+'</button><button data-pin="0" aria-label="0">0</button><button data-pin="go" aria-label="Unlock" class="ok">OK</button></div>'+
   '<button class="linkbtn so" data-act="pin-signout">'+LKI.out+'<span>Sign out instead</span></button>'}
+/* v149: a key press only updates the six dots (the screen is not rebuilt) */
+function pinDots(){var d=document.querySelector('#lock .dots');if(!d||$('#lock').hidden)return false;var isNew=lockBuf.length>lockPrev;lockPrev=lockBuf.length;d.classList.remove('shake');
+  Array.prototype.forEach.call(d.children,function(el,i){el.className=(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')});var er=document.querySelector('#lock .err');if(er)er.textContent='';return true}
 async function pinKey(k){
-  if(k==='back'){lockBuf=lockBuf.slice(0,-1);drawLock('');return}
+  if(k==='back'){lockBuf=lockBuf.slice(0,-1);if(!pinDots())drawLock('');return}
   if(k==='go'){if(lockBuf.length<4){drawLock('Enter at least 4 digits.');return}
     if(S.encSnap){try{var dr=await decSnap(S.encSnap,lockBuf);S.offKey=dr.key;S.offSalt=dr.salt;applySnap(dr.sn);S.encSnap=null;S.ready=true;S.err=null;S.failedPins=0;lockBuf='';$('#lock').hidden=true;render();return}
       catch(e){S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;S.encSnap=null;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}}
     var okp=await verifyHash(lockBuf,S.settings.pin_salt,S.settings.pin_hash);
-    if(okp){if(String(S.settings.pin_hash).indexOf('v2:')!==0){try{var ns=b64e(crypto.getRandomValues(new Uint8Array(16)));var nh=await hashV2(lockBuf,ns);await saveSettings({pin_salt:ns,pin_hash:nh})}catch(e){}}
-      try{await offKeyFor(lockBuf)}catch(e){}S.failedPins=0;lockBuf='';$('#lock').hidden=true;saveSnap(true);return}
+    if(okp){var pin=lockBuf;S.failedPins=0;lockBuf='';$('#lock').hidden=true;/* v149: open at once; the offline copy's key is made in the background */
+      (async function(){if(String(S.settings.pin_hash).indexOf('v2:')!==0){try{var ns=b64e(crypto.getRandomValues(new Uint8Array(16)));var nh=await hashV2(pin,ns);await saveSettings({pin_salt:ns,pin_hash:nh})}catch(e){}}
+        try{await offKeyFor(pin)}catch(e){}saveSnap(true)})();return}
     S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}
-  if(lockBuf.length<6){lockBuf+=k;drawLock('')}}
+  if(lockBuf.length<6){lockBuf+=k;if(!pinDots())drawLock('')}}
 document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else{var away=hiddenAt?Date.now()-hiddenAt:0;if(hiddenAt&&away>lockMs()&&S.ready)lockNow();if(S.ready){checkUpdate(false);processRecurring();if(away>30000)softRefresh()}}});
 var refreshing=false;
 async function softRefresh(){if(refreshing||!S.ready||S.offline||S.form||!$('#scrim').hidden)return;refreshing=true;

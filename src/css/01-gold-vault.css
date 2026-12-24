@@ -24,7 +24,7 @@ html[data-theme] body.gv .gv-hello h2{font-family:var(--gv-serif);font-weight:50
 html[data-theme] body.gv .card.allow,html[data-theme] body.gv .hero.cash,html[data-theme] body.gv .nwhero,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero),html[data-theme] body.gv .hero.invhero{position:relative;border:0;border-radius:26px;overflow:hidden;isolation:isolate}
 html[data-theme] body.gv .card.allow>svg:first-child,html[data-theme] body.gv .hero.cash>svg:first-child,html[data-theme] body.gv .nwhero>svg:first-child{display:none}
 html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero::after{content:'';position:absolute;top:-40%;bottom:-40%;width:40%;left:-60%;transform:rotate(18deg);pointer-events:none;z-index:2;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:gvSweep 2.6s cubic-bezier(.35,.1,.25,1) .5s 1 both}
-@keyframes gvSweep{to{left:140%}}
+@keyframes gvSweep{from{transform:translateX(0) rotate(18deg)}to{transform:translateX(500%) rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero::after{animation:none;display:none}}
 
 /* 1. Monthly allowance: navy metal with a gold bevel */
@@ -216,7 +216,7 @@ html[data-theme] body.gv .btn:not(.primary):not(.afford):not(.stmt):not(.linkbtn
 html[data-theme] body.gv .btn.danger,html[data-theme] body.gv .btn.bad{color:var(--coral)}
 html[data-theme] body.gv input,html[data-theme] body.gv select,html[data-theme] body.gv textarea{color-scheme:dark}
 html[data-theme] body.gv #app[data-view=settings] .card h2,html[data-theme] body.gv #app[data-view=reports] .card h2{font-family:var(--gv-serif)!important}
-html[data-theme] body.gv .scrim{background:rgba(2,6,14,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-theme] body.gv .scrim{background:rgba(2,6,14,.8)}/* v149: plain tint, no live blur (lighter for the phone) */
 
 /* fixes after first real-screen check */
 :root[data-theme][data-theme]{--v-nw-bg:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(150deg,#3A5FA8 0%,#1D3F86 24%,#0F2559 52%,#0A1A42 74%,#24478C 100%)}
@@ -273,7 +273,7 @@ html[data-theme] body.gv .card.allow .al-msg{color:var(--muted)}
 html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{animation:gvSweepLoop 7.5s cubic-bezier(.35,.1,.25,1) infinite both}
 html[data-theme] body.gv .hero.cash::after{animation-delay:1.2s}
 html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero)::after{animation-delay:2.4s}
-@keyframes gvSweepLoop{0%{left:-60%}35%{left:140%}100%{left:140%}}
+@keyframes gvSweepLoop{0%{transform:translateX(0) rotate(18deg)}35%{transform:translateX(500%) rotate(18deg)}100%{transform:translateX(500%) rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){html[data-theme] body.gv .card.allow::after,html[data-theme] body.gv .hero.cash::after,html[data-theme] body.gv .nwhero::after,html[data-theme] body.gv #app[data-view=wealth] section.hero::after{animation:none!important;display:none}}
 html[data-theme] body.gv .hero.invhero{background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.03) 1px 2px,transparent 2px 4px),linear-gradient(125deg,#E9CC86 0%,#CFA24A 30%,#B5862F 55%,#D2AE62 75%,#A8782A 100%)!important}
 html[data-theme] body.gv .hero.invhero .eyebrow,html[data-theme] body.gv .hero.invhero .eyebrow *{color:rgba(36,22,3,.78)!important;-webkit-text-fill-color:rgba(36,22,3,.78)}
@@ -322,7 +322,7 @@ html[data-theme] body.gv .gv-scard .actions+.actions .btn.gv-srow:first-child{bo
 .lock#lock h1{font-weight:600!important;font-size:clamp(30px,8.4vw,36px)!important;color:#FFF6DD!important;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.85)!important}
 .lock#lock .lk-sub{font-weight:600!important;color:#E6ECF5!important;opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.9)!important}
 .lock#lock .pad button:not(.ok){background:radial-gradient(circle at 50% 30%,rgba(22,44,80,.95),rgba(6,16,34,.94) 75%)!important;border:1.5px solid rgba(221,170,66,.7)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#FFFFFF!important;font-weight:600!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-.lock#lock .pad button:not(.ok):active{background:radial-gradient(circle at 50% 40%,rgba(221,170,66,.45),rgba(12,28,52,.95) 75%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 22px rgba(221,170,66,.55)!important}
+.lock#lock .pad button:not(.ok):active,.lock#lock .pad button:not(.ok).down{background:radial-gradient(circle at 50% 40%,rgba(221,170,66,.45),rgba(12,28,52,.95) 75%)!important;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 22px rgba(221,170,66,.55)!important}
 .lock#lock .pad button svg{stroke:#F7E2A3}
 .lock#lock .pad .ok{box-shadow:0 0 0 1.5px rgba(255,240,200,.65),0 10px 26px rgba(221,170,66,.45)!important}
 .lock#lock .dots i{width:15px!important;height:15px!important;border:2px solid #E8B84F!important;box-shadow:0 0 8px rgba(0,0,0,.8)}
@@ -398,7 +398,7 @@ html[data-theme=light][data-theme] body.gv .card.allow .al-bar{background:rgba(2
 html[data-theme=light][data-theme] body.gv .card.allow .al-sub b,html[data-theme=light][data-theme] body.gv .card.allow .al-sub small{color:inherit}
 html[data-theme=light][data-theme] body.gv .card.allow .al-sub small{color:#A7B5CA}
 /* forms in white */
-html[data-theme=light][data-theme] body.gv .scrim{background:rgba(12,28,52,.28)}
+html[data-theme=light][data-theme] body.gv .scrim{background:rgba(12,28,52,.5)}
 html[data-theme=light][data-theme] body.gv .sheet{background:radial-gradient(120% 50% at 50% 0%,rgba(221,170,66,.10),transparent 60%),#FFFFFF;color:#0C1C34;box-shadow:0 -1px 0 rgba(184,134,47,.45),0 -30px 60px -20px rgba(12,28,52,.35)}
 html[data-theme=light][data-theme] body.gv .sheet p,html[data-theme=light][data-theme] body.gv .sheet .sm{color:#5E6E86}
 html[data-theme=light][data-theme] body.gv .sheet .gv-lab,html[data-theme=light][data-theme] body.gv .sheet h3.gv-lab{color:#33435C!important}
