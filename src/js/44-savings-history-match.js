@@ -83,7 +83,7 @@ async function bmSave(aid,quiet){var m=S.bmMonth,inp=document.getElementById('mt
     S.matches=(S.matches||[]).filter(function(y){return !(y.account_id===aid&&y.month.slice(0,7)===m)}).concat([saved]);if(!quiet){openBm(m);render();toast(r2(x)===app?'Matched':'Saved. There is a difference to check.')}return true}
   catch(e){if(err)err.textContent=friendly(e);return false}}
 async function bmFix(aid){var m=S.bmMonth,inp=document.getElementById('mt-v-'+aid),d=bmDiff(aid,m,inp?inp.value:''),a=acc(aid);if(!d||!a)return;
-  try{var row=await insertRows('transactions',[{kind:d>0?'income':'expense',account_id:aid,amount:Math.abs(d),rate:rateFor(a.currency)||1,date:bmLastDay(m),description:'Balance adjustment',notes:'Bank match '+fmtMonth(m),is_adjustment:true}]);
+  try{var row=await insertRows('transactions',[{kind:d>0?'income':'expense',account_id:aid,amount:Math.abs(d),rate:txRate(a.id,rateFor(a.currency)||1),date:bmLastDay(m),description:'Balance adjustment',notes:'Bank match '+fmtMonth(m),is_adjustment:true}]);
     S.tx=S.tx.concat(row);await bmSave(aid,true);openBm(m);render();toast('Difference recorded. '+monthName(m)+' matches now.')}catch(e){var er=$('#mt-err');if(er)er.textContent=friendly(e)}}
 /* warn before changing an entry that a saved bank match already counted */
 function bmHit(pairs){if(!S.matchOk||!(S.matches||[]).length)return null;var hit=null;pairs.forEach(function(p){if(hit||!p[0]||!p[1])return;(S.matches||[]).forEach(function(x){if(!hit&&x.account_id===p[1]&&bmLastDay(x.month.slice(0,7))>=p[0])hit=x})});return hit}

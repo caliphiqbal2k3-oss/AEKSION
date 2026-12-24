@@ -36,17 +36,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.click('.plus');await p.click('#f-save');ok((await txt('#f-err')).includes('amount'),'zero amount rejected');await p.click('[data-act=close]');
   // PKR account via accounts tab
   await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=accounts]');await p.click('[data-act=add-account]');await p.fill('#a-name','Pakistan cash');await p.selectOption('#a-cur','PKR');await p.fill('#a-open','100000');await p.click('[data-act=save-acc]');await p.waitForTimeout(200);
-  t=await txt();ok(t.includes('Set the PKR exchange rate')||t.includes('exchange rate'),'asked to set PKR rate');
-  await p.fill('#r-PKR','0.013');await p.dispatchEvent('#r-PKR','change');await p.waitForTimeout(200);
-  await p.click('[data-go=home]');t=await txt();
-  // 21379.50 + 100000*0.013=1300 => 22679.50
-  ok(t.includes('AED 22,680')||t.includes('AED 22,679'),'total includes PKR at rate: '+(t.match(/AED 22,[0-9,]+/)||[''])[0]);
-  // PKR expense: 15000 PKR = 195 AED
+  t=await txt();ok(!t.includes('exchange rate'),'v137: PKR is kept separate, no rate asked');
+  await p.click('[data-go=home]');await p.waitForTimeout(300);
+  t=await txt();
+  // v137: PKR is not converted: the AED total stays 21,379.50 and Pakistan money shows on its own line
+  ok(t.includes('AED 21,379')&&t.includes('In Pakistan'),'total stays in AED, PKR shown on its own line');
+  // PKR expense: kept separate (this old mock has no loans table, so mark the PKR setup step as done)
+  await p.evaluate(()=>window.__testHooks.ev('S.pkOk=true'));
   await p.click('.plus');await p.selectOption('#f-acct',{label:'Pakistan cash (PKR)'});
-  ok(await p.inputValue('#f-rate')==='0.013','rate prefilled from settings');
+  ok(!(await p.$('#f-rate')),'v137: no rate box for PKR');
   await p.fill('#f-amount','15000');await p.click('[data-act=pick-cat]:has-text("Shopping")');await p.fill('#f-desc','Gift');await p.click('#f-save');await p.waitForTimeout(200);
   const row=await p.evaluate(()=>window.__db.transactions.find(x=>x.description==='Gift'));
-  ok(row&&row.amount_base===195,'PKR expense base amount 195: '+(row&&row.amount_base));
+  ok(row&&row.amount_base===0&&row.rate===0,'v137: PKR expense kept out of AED (base 0): '+(row&&row.amount_base));
   // transfer AED->PKR cross currency
   await p.click('.plus');await p.click('[data-act=form-kind][data-v=transfer]');await p.selectOption('#f-acct',{label:'Main account (AED)'});await p.fill('#f-amount','1000');
   await p.selectOption('#f-to',{label:'Pakistan cash (PKR)'});await p.waitForSelector('#f-toamt');await p.fill('#f-toamt','77000');await p.click('#f-save');await p.waitForTimeout(200);
@@ -56,11 +57,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(t.includes('AED 20,379.50'),'AED account after transfer');ok(t.includes('PKR 162,000'),'PKR account after transfer');
   // transfer not counted as spend
   await p.click('[data-go=home]');t=await txt();
-  const home=await __three(p);ok(home.includes('16,500')&&home.includes('316'),'income 16,500, spent 316 (120.5+195)—got '+home.replace(/\s+/g,' '));
+  const home=await __three(p);ok(home.includes('16,500')&&home.includes('121'),'income 16,500, spent 121 (PKR not counted)—got '+home.replace(/\s+/g,' '));
   // refund reduces spend
   await p.click('.plus');await p.click('[data-act=form-kind][data-v=income]');await p.click('[data-act=form-refund][data-v=true]');await p.fill('#f-amount','20.50');
   await p.click('[data-act=pick-cat]:has-text("Food")');await p.fill('#f-desc','Return');await p.click('#f-save');await p.waitForTimeout(200);
-  const h2=await __three(p);ok(h2.includes('16,500')&&h2.includes('295'),'refund: income unchanged, spent 295—got '+h2.replace(/\s+/g,' '));
+  const h2=await __three(p);ok(h2.includes('16,500')&&h2.includes('100'),'refund: income unchanged, spent 100—got '+h2.replace(/\s+/g,' '));
   // reconcile
   await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=accounts]');await p.click('[data-act=acc]:has-text("Main account")');await p.click('[data-act=reconcile]');
   await p.fill('#c-real','20000');await p.dispatchEvent('#c-real','input');
@@ -68,7 +69,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok((await txt('#c-diff')).includes('400'),'reconcile shows difference 400: '+(await txt('#c-diff')));
   await p.click('#c-save');await p.waitForTimeout(200);
   const ad=await p.evaluate(()=>window.__db.transactions.find(x=>x.is_adjustment));ok(ad&&ad.kind==='expense'&&ad.amount===400,'adjustment expense 400 recorded');
-  await p.click('[data-go=home]');const h3=await __three(p);ok(h3.includes('295'),'adjustment excluded from spending');
+  await p.click('[data-go=home]');const h3=await __three(p);ok(h3.includes('100'),'adjustment excluded from spending');
   t=await txt();ok(t.includes('AED 20,000')||t.includes('AED 41,'),'balances match bank after adjustment');
   // soft delete + undo + restore
   await p.click('[data-go=activity]');await p.click('[data-act=edit]:has-text("Carrefour")');await p.click('[data-act=del-tx]');await p.click('[data-act=del-tx]');await p.waitForSelector('#tact');

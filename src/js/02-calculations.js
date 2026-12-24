@@ -9,7 +9,7 @@ function balancesAt(td0){
     else if(t.kind==='expense')m[t.account_id]=(m[t.account_id]||0)- +t.amount;
     else{m[t.account_id]=(m[t.account_id]||0)- +t.amount;m[t.to_account_id]=(m[t.to_account_id]||0)+ +t.to_amount}});
   Object.keys(m).forEach(function(k){m[k]=r2(m[k])});return m}
-function totalBase(b){var sum=0,missing=[];activeAccounts().forEach(function(a){var r=rateFor(a.currency);if(r==null){if(missing.indexOf(a.currency)<0)missing.push(a.currency)}else sum+=(b[a.id]||0)*r});return {sum:r2(sum),missing:missing}}
+function totalBase(b){var sum=0,missing=[];activeAccounts().forEach(function(a){if(isSepCur(a.currency))return;var r=rateFor(a.currency);if(r==null){if(missing.indexOf(a.currency)<0)missing.push(a.currency)}else sum+=(b[a.id]||0)*r});return {sum:r2(sum),missing:missing}}
 function monthStats(month){
   var income=0,spent=0,refunds=0,cat={};
   liveTx().forEach(function(t){if(txMonth(t)!==month||fmKept(t)||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;var tp=top(t.category_id);var k=tp?tp.id:'none';

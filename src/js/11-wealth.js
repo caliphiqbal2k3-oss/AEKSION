@@ -43,7 +43,7 @@ function nwBody(){
   var w=worth(),h='';
   if(w.missing.length)h+='<div class="note"><span>Set the '+esc(w.missing.join(', '))+' exchange rate in Settings so those balances count.</span></div>';
   var snaps=S.snaps.slice().sort(function(a,b){return a.month<b.month?-1:1}).slice(-12),prev=snaps.filter(function(s){return s.month<today().slice(0,7)+'-01'}).pop();
-  h+='<section class="hero"><span class="eyebrow">Net worth</span><div class="hero-num">'+money(w.netWorth,base(),0)+'</div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:6px"><div><span class="sm" style="color:var(--hero-mute)">Assets</span><br><b>'+moneyBig(w.assets)+'</b></div><div><span class="sm" style="color:var(--hero-mute)">Debts</span><br><b>'+moneyBig(w.liab)+'</b></div></div>'+realLine(w)+
+  h+='<section class="hero"><span class="eyebrow">Net worth</span><div class="hero-num">'+money(w.netWorth,base(),0)+'</div><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:6px"><div><span class="sm" style="color:var(--hero-mute)">Assets</span><br><b>'+moneyBig(w.assets)+'</b></div><div><span class="sm" style="color:var(--hero-mute)">Debts</span><br><b>'+moneyBig(w.liab)+'</b></div></div>'+realLine(w)+pkWorthLine()+
     (prev?'<p>'+(function(d){return d===0?'No change':(d>0?'Up ':'Down ')+money(Math.abs(d),base(),0)})(w.netWorth-prev.net_worth)+' since '+mShort(prev.month.slice(0,7))+'</p>':'')+'</section>';
   var seg=[['In accounts',Math.max(0,w.cash),'var(--p1)'],['Investments',w.inv,'#A3E635'],['Other assets',w.other,'var(--p3)'],['Owed to you',w.owed,'var(--p5)'],['Debts',w.liab,'var(--bad)']],tot=Math.max(1,seg.reduce(function(a,x){return a+Math.max(0,x[1])},0));
   h+='<div class="card dist"><h2>Asset distribution</h2><span class="stack" role="img" aria-label="Assets by type, and debts">'+seg.map(function(x){return '<i style="width:'+Math.max(0,x[1]/tot*100).toFixed(1)+'%;background:'+x[2]+'"></i>'}).join('')+'</span><div class="dleg">'+seg.filter(function(x){return x[1]>0}).map(function(x){return '<div><i style="background:'+x[2]+'"></i><span>'+x[0]+'</span><b>'+(x[1]/tot*100).toFixed(1)+'%</b></div>'}).join('')+'</div></div>';
@@ -58,7 +58,7 @@ function nwBody(){
   h+='<p class="sm muted">Money set aside in funds is not added on top. It already sits inside your accounts and investments.</p>';
   return h}
 var baseAccs=function(){return activeAccounts().filter(function(a){return a.currency===base()})};
-var accOptions=function(sel,none){return (none?'<option value="">'+none+'</option>':'')+baseAccs().map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')};
+var accOptions=function(sel,none,cur){return (none?'<option value="">'+none+'</option>':'')+(cur==='*'?activeAccounts():cur?activeAccounts().filter(function(a){return a.currency===cur}):baseAccs()).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+(a.currency!==base()?' ('+esc(a.currency)+')':'')+'</option>'}).join('')};
 function openInvForm(id){
   var v=id?S.invs.find(function(x){return x.id===id}):null;S.imode='own';S.pm='unit';S.cm='unit';S.form={invId:id||null};
   var plats=[];S.invs.forEach(function(x){if(x.platform&&plats.indexOf(x.platform)<0)plats.push(x.platform)});

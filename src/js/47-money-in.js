@@ -11,7 +11,7 @@ function capDirPicks(){try{return JSON.parse(localStorage.getItem('aek-capdir')|
 /* v130: the person named in "From NAME" / "Sent to NAME", matched to someone in your loans (all their name words in the text) */
 function capSenderGroup(c,gs){var m=String(c&&c.merchant||'').match(/^(?:From|Sent to) (.+)$/i);if(!m)return null;var w=personKey(m[1]).split(' ');
   var hits=gs.filter(function(x){var pw=personKey(x.g.name).split(' ').filter(Boolean);return pw.length&&pw.every(function(y){return w.indexOf(y)>=0})});return hits.length===1?hits[0]:null}
-function capOwedGroups(dirs){var gs=[];dirs.forEach(function(d){personGroups(d).forEach(function(g){if(g.left>0.004)gs.push({d:d,g:g})})});return gs}
+function capOwedGroups(dirs,c){var gs=[],cu=c?(c.currency||accCur(capMatch(c))):null;dirs.forEach(function(d){personGroups(d).forEach(function(g){if(g.left>0.004&&(!cu||g.cur===cu))gs.push({d:d,g:g})})});return gs}
 function capIsCard(c){return capDir(c)==='out'&&(!c.hint||c.hint==='card')}
 /* Wallet copy and bank text of one card payment: only card payments are compared */
 async function capPair(){var since=new Date(Date.now()-5*864e5).toISOString();
@@ -52,7 +52,7 @@ function capHalf(c){if(c.amount==null)return null;var a=capMatch(c),d=new Date(c
     return inn?((!a||t.to_account_id===a)&&Math.abs(+(t.to_amount||t.amount)-+c.amount)<0.005):((!a||t.account_id===a)&&Math.abs(+t.amount-+c.amount)<0.005)})||null}
 var CAP_IN=[['income','Income'],['repaid','Loan repaid to me'],['borrow','Borrowing'],['amana','Amana'],['refund','Refund'],['dividend','Dividend'],['own','From own account'],['other','Other']],
     CAP_OUT=[['expense','Expense'],['own','Move to own account'],['lent','Lent'],['payback','Paid back'],['fee','Fee'],['other','Other']];
-function capKindOf(c){var k=S.capKind[c.id];if(k)return k;if(c.aiKind&&(capDir(c)==='in'?CAP_IN:CAP_OUT).some(function(x){return x[0]===c.aiKind}))return c.aiKind;var h=c.hint||'';if(capDir(c)==='in')return h==='refund'?'refund':(h==='deposit'?'own':(h==='received'&&capOwnName(c)?'own':(h==='received'&&capSenderGroup(c,capOwedGroups(['lent']))?'repaid':'income')));
+function capKindOf(c){var k=S.capKind[c.id];if(k)return k;if(c.aiKind&&(capDir(c)==='in'?CAP_IN:CAP_OUT).some(function(x){return x[0]===c.aiKind}))return c.aiKind;var h=c.hint||'';if(capDir(c)==='in')return h==='refund'?'refund':(h==='deposit'?'own':(h==='received'&&capOwnName(c)?'own':(h==='received'&&capSenderGroup(c,capOwedGroups(['lent'],c))?'repaid':'income')));
   if(h==='fee'||h==='charge')return 'fee';if(h==='sent'&&capOwnName(c))return 'own';if(h==='atm'&&S.accounts.some(function(a){return /cash/i.test(a.name||'')}))return 'own';return 'expense'}
 /* v136: "Sent to KHALIFA IQBAL (NayaPay)" / "From Khalifa Iqbal": your own name means a move between your own accounts */
 function capOwnName(c){var me=personKey(profName()).split(' ')[0],m=String(c&&c.merchant||'').match(/^(?:From|Sent to) (.+)$/i);if(!me||!m)return false;return personKey(m[1]).split(' ')[0]===me}
@@ -94,7 +94,7 @@ function capLoanNew(c,dir){var a=capMatch(c);openLoanForm(null,null);if(dir!=='l
   capSet('l-amt',c.amount==null?'':String(c.amount));capSet('l-date',capDate(c));if(a)capSet('l-acct',a);
   if(dir==='amana'){var ck=$('#l-amana');if(ck&&!ck.checked){ck.checked=true;try{ck.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}}try{lHelp()}catch(x){}}
   if(dir==='lent'){try{lsAuto()}catch(x){}}S.capPend=c.id}
-function capPeople(c,dirs){var gs=capOwedGroups(dirs),one=capSenderGroup(c,gs);if(one)return capPersonPay(c,one.d,one.g.key);
+function capPeople(c,dirs){var gs=capOwedGroups(dirs,c),one=capSenderGroup(c,gs);if(one)return capPersonPay(c,one.d,one.g.key);
   var inn=capDir(c)==='in';if(!gs.length){toast(inn?'Nobody owes you money right now.':'You do not owe anyone right now.');return}
   showSheet('<h2>'+(inn?'Who paid you back?':'Who did you pay back?')+'</h2><p class="sm muted">'+money(+c.amount,base())+' on '+esc(fmtDay(capDate(c)))+'. Choose the person.</p><div class="list">'+gs.map(function(x){return '<button class="btn cap-person" data-act="cap-person" data-id="'+esc(c.id)+'" data-dir="'+x.d+'" data-key="'+esc(x.g.key)+'"><span>'+esc(x.g.name)+(x.d==='amana'?' (amana)':'')+'</span><small>'+money(x.g.left,base())+' left</small></button>'}).join('')+'</div><div class="actions"><button class="btn" data-act="cap-open">Back</button></div>')}
 function capPersonPay(c,dir,key){openPersonPay(dir,key);capSet('pp-amt',c.amount==null?'':String(c.amount));capSet('pp-date',capDate(c));var a=capMatch(c);if(a)capSet('pp-acct',a);S.capPend=c.id}

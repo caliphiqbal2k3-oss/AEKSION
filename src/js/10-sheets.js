@@ -27,7 +27,8 @@ function txHtml(){
   if(!f.adjustment)h+='<div class="seg" role="group" aria-label="Type">'+[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(function(k){return '<button data-act="form-kind" data-v="'+k[0]+'" aria-pressed="'+(kind===k[0])+'">'+si(k[0])+k[1]+'</button>'}).join('')+'</div>';
   if(!ed&&!tr){var q=quickChips();if(q.length)h+='<div><div class="lbl" style="margin-bottom:6px">Repeat</div><div class="chips">'+q.map(function(t,i){return '<button class="chip quick" data-act="quick" data-id="'+esc(t.id)+'">'+esc(t.description)+' · '+num(t.amount)+'</button>'}).join('')+'</div></div>'}
   h+='<div class="field"><label for="f-amount">Amount ('+esc(cur)+')</label><input type="text" id="f-amount" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(f.amount)+'" autocomplete="off"></div>';
-  if(cur!==b){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
+  if(cur!==b&&isSepCur(cur))h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
+  else if(cur!==b){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
   h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(f.capId&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(f.account_id)+'</select></div>';
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
@@ -76,7 +77,8 @@ async function saveTx(){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')){err.textContent='Choose a date.';return}
   if(!f.bmOk){var bmh=bmFormHit();if(bmh){f.bmOk=true;err.textContent='This changes a balance you already matched with your bank ('+monthName(bmh.month.slice(0,7))+'). That month will show "Changed after matching". Tap Save again to go ahead.';return}}
   if(f.kind==='expense'&&!f.adjustment){var tpo=top(f.category_id);if(tpo&&tpo.name==='Other'&&!f.desc.trim()&&!f.notes.trim()){err.textContent='Write what it was for in Description, so Other never hides anything.';return}}
-  var rate=1;if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
+  var rate=1;if(isSepCur(a.currency)){if(!pkReady()){err.textContent='One setup step is needed for '+a.currency+': Settings → Where are you? → Copy setup script.';return}rate=0}
+  else if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};
   if(tagsReady()&&f.kind!=='transfer'&&!f.adjustment)row.tag=canonTag(f.tag);
   fmApply(f,row);
@@ -96,7 +98,7 @@ async function saveTx(){
       S.tx.push(tmp);closeSheet();render();toast('Saved');
       try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t});if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
       catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});if(!keep.capId&&(isNetErr(e2)||/^You are offline/.test((e2&&e2.message)||''))){try{await oqAdd(row,tmp);await oqApply();toast('Saved on this phone. It uploads when you are online.')}catch(e3){S.form=keep;render();showSheet(txHtml());var er3=$('#f-err');if(er3)er3.textContent='Could not save on this phone.'}return}S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
-    if(a.currency!==base()&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
+    if(a.currency!==base()&&!isSepCur(a.currency)&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
     if(f.id)closeSheet();render();
     var bn=isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id?budgetNote(row,pre):'';
     var fa=freeMoney(),ow=isNew&&row.kind==='expense'&&!row.is_adjustment&&fa<0&&fa<freeBefore?'Your cash in hand is now '+money(fa,base(),0)+'. This uses money you set aside in funds.':'';
@@ -131,7 +133,7 @@ async function saveAccount(){
     if(id){var u=await updateRow('accounts',id,Object.assign({name:name,kind:kind,currency:cur,opening_balance:r2(open)},card));S.accounts=S.accounts.map(function(a){return a.id===id?u:a})}
     else{var n=await insertRows('accounts',[Object.assign({name:name,kind:kind,currency:cur,opening_balance:r2(open),sort:S.accounts.length},card)]);S.accounts=S.accounts.concat(n)}
     closeSheet();render();toast('Saved');
-    if(cur!==base()&&!rateFor(cur)){S.view='settings';render();toast('Set the '+cur+' exchange rate here')}}
+    if(cur!==base()&&!isSepCur(cur)&&!rateFor(cur)){S.view='settings';render();toast('Set the '+cur+' exchange rate here')}}
   catch(e){err.textContent=friendly(e)}}
 function openReconcile(id){
   var a=acc(id),bal=balances()[id];
@@ -145,7 +147,7 @@ function recCalc(id){var a=acc(id),bal=balances()[id],v=num($('#c-real').value),
   else{d.innerHTML='Difference: <b class="'+(diff>0?'pos':'neg')+'">'+(diff>0?'+':'−')+money(Math.abs(diff),a.currency)+'</b>. It will be recorded as a balance adjustment and kept out of your income and spending.';b.disabled=false}}
 async function saveRec(id){
   var a=acc(id),bal=balances()[id],v=num($('#c-real').value),diff=r2(v-bal);if(!isFinite(v)||diff===0)return;
-  try{var r=rateFor(a.currency)||1;var row=await insertRows('transactions',[{kind:diff>0?'income':'expense',account_id:id,amount:Math.abs(diff),rate:r,date:today(),description:'Balance adjustment',is_adjustment:true}]);
+  try{var r=isSepCur(a.currency)?0:(rateFor(a.currency)||1);var row=await insertRows('transactions',[{kind:diff>0?'income':'expense',account_id:id,amount:Math.abs(diff),rate:r,date:today(),description:'Balance adjustment',is_adjustment:true}]);
     S.tx=S.tx.concat(row);closeSheet();render();toast('Balance adjusted')}
   catch(e){$('#c-err').textContent=friendly(e)}}
 

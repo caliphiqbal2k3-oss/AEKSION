@@ -17,7 +17,7 @@ function stmtData(key,dir,mode,from){dir=dir||'lent';mode=mode||'owed';var am=di
       olderEx=r2(ex.filter(function(x){return x.date<from}).reduce(function(t,x){return t+(+x.amount)},0));ex=ex.filter(function(x){return x.date>=from})}
     return {date:l.date,note:lnote(l),amount:+l.amount,extras:ex,pays:pays,olderPay:olderPay,olderEx:olderEx,paid:r2(loanPaid(l.id)-soT),total:loanTotal(l),left:r2(loanLeft(l)+soT)}});
   ded.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});var dsum=r2(ded.reduce(function(t,e){return t+e.amount},0));
-  return {name:g.name,am:am,dir:dir,mode:mode,from:from,rows:rows,ded:ded,recv:r2(rows.reduce(function(s,r){return s+r.total},0)),back:r2(rows.reduce(function(s,r){return s+r.paid},0)+dsum),left:r2(rows.reduce(function(s,r){return s+r.left},0)-dsum)}}
+  return {name:g.name,cur:g.cur||base(),am:am,dir:dir,mode:mode,from:from,rows:rows,ded:ded,recv:r2(rows.reduce(function(s,r){return s+r.total},0)),back:r2(rows.reduce(function(s,r){return s+r.paid},0)+dsum),left:r2(rows.reduce(function(s,r){return s+r.left},0)-dsum)}}
 function stmtWrap(ctx,text,maxW){
   var out=[],para=String(text||'').split(/\n/);
   para.forEach(function(p){var words=p.split(/\s+/).filter(Boolean),line='';
@@ -29,7 +29,7 @@ function stmtWrap(ctx,text,maxW){
   return out}
 function stmtPages(d){
   /* v74: premium AEKSION statement design (navy + gold ribbons, mint total box, navy table, gold total bar, signature block) */
-  var W=1240,H=1754,M=49,K=W/1054,SF='Newsreader,"Playfair Display",Georgia,"Times New Roman",serif',cur=base(),pages=[],c,x,y;
+  var W=1240,H=1754,M=49,K=W/1054,SF='Newsreader,"Playfair Display",Georgia,"Times New Roman",serif',cur=d.cur||base(),pages=[],c,x,y;
   var NAVY='#0C2340',INK='#10243B',MUTE='#4A5C72',G1='#E9C45F',G2='#C79A35',LIM=H-250;
   var col={d:M+34,n:M+255,a:832,p:962,l:W-M-30};
   var fm=function(n){return money(n,cur)},fp=function(n){return plain(n,2)},fd=function(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};

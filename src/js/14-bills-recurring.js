@@ -14,7 +14,7 @@ function dueText(r){var d=daysTo(r.next_date);return d<0?{t:'Overdue by '+(-d)+'
 async function postRec(r,date,skip){
   var nx=addPeriod(date,r.frequency),patch={next_date:nx};if(r.end_date&&nx>r.end_date)patch.active=false;
   var u=await sb.from('recurring').update(patch).eq('id',r.id).eq('next_date',date).select();if(u.error)throw u.error;if(!u.data.length)return false;
-  if(!skip){try{var t=await insertRows('transactions',[{kind:r.kind,account_id:r.account_id,amount:+r.amount,rate:1,date:date,description:r.description||'',category_id:r.category_id||null,recurring_id:r.id}]);S.tx=S.tx.concat(t)}
+  if(!skip){try{var t=await insertRows('transactions',[{kind:r.kind,account_id:r.account_id,amount:+r.amount,rate:txRate(r.account_id,1),date:date,description:r.description||'',category_id:r.category_id||null,recurring_id:r.id}]);S.tx=S.tx.concat(t)}
     catch(e){await sb.from('recurring').update({next_date:date,active:r.active}).eq('id',r.id);throw e}}
   S.recs=S.recs.map(function(x){return x.id===r.id?Object.assign({},x,u.data[0]):x});return true}
 var procBusy=false;

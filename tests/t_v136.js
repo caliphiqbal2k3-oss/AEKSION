@@ -7,10 +7,10 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-24.136','version');
+ok(await E('APP_VERSION')==='2026-12-24.137','version');
 await E(`(async function(){S.session.user.user_metadata=Object.assign({},S.session.user.user_metadata,{name:'Khalifa Iqbal'});var a=S.accounts[0];
   await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2,card_last4:'0768'},{name:'NayaPay',kind:'wallet',currency:'PKR',opening_balance:0,sort:3}]);
-  await insertRows('loans',[{person:'Salman Khan',direction:'lent',amount:10000,date:'2026-07-01',account_id:a.id,note:''}]);await loadAll();render()})()`);await p.waitForTimeout(300);
+  await insertRows('loans',[{person:'Salman Khan',direction:'lent',amount:10000,date:'2026-07-01',account_id:a.id,note:'',currency:'PKR'}]);await loadAll();render()})()`);await p.waitForTimeout(300);
 const now=Date.now(),iso=m=>new Date(now-m*6e4).toISOString();
 await p.evaluate(([a,b2,c,d,e])=>{const D=window.__db,u=D.accounts[0].user_id,mk=(id,o)=>Object.assign({id:id,user_id:u,status:'new',source:'sms',created_at:new Date().toISOString(),ref:'sms-'+id,card:'UBL 0768',currency:'PKR'},o);
   D.captured_payments.push(mk('t1',{amount:36500,merchant:'Sent to Khalifa Iqbal (NayaPay)',paid_at:a,direction:'out',hint:'sent'}),mk('t1f',{amount:37,merchant:'Transfer fee (IBFT)',paid_at:a,direction:'out',hint:'fee'}),
