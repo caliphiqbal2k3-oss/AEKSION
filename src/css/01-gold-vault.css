@@ -72,7 +72,7 @@ html[data-theme] body.gv .nwhero::before,html[data-theme] body.gv #app[data-view
 html[data-theme] body.gv .nwhero .eyebrow,html[data-theme] body.gv #app[data-view=wealth] section.hero .eyebrow{color:#C3D2F0!important;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500}
 html[data-theme] body.gv .nwhero .hero-num,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero) .hero-num{font-family:var(--gv-serif)!important;font-weight:500;color:#F4F7FF;background:linear-gradient(180deg,#FFFFFF,#C9D6EE);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 html[data-theme] body.gv .nwhero .hero-num .dh,html[data-theme] body.gv #app[data-view=wealth] section.hero .hero-num .dh{-webkit-text-fill-color:#C9D6EE}
-html[data-theme] body.gv .nwhero small,html[data-theme] body.gv .nwhero .nw-real span,html[data-theme] body.gv .nwhero .legend,html[data-theme] body.gv #app[data-view=wealth] section.hero .sm{color:#C3D2F0!important}
+html[data-theme] body.gv .nwhero small,html[data-theme] body.gv .nwhero .nw-real>span,html[data-theme] body.gv .nwhero .legend,html[data-theme] body.gv #app[data-view=wealth] section.hero .sm{color:#C3D2F0!important}
 html[data-theme] body.gv .nwhero b,html[data-theme] body.gv #app[data-view=wealth] section.hero b{color:#F4F7FF}
 html[data-theme] body.gv .nwhero .nw-real,html[data-theme] body.gv #app[data-view=wealth] section.hero .nw-real{border-top:1px solid rgba(195,210,240,.2);background:none}
 html[data-theme] body.gv .nwhero .vl{background:rgba(195,210,240,.2)}

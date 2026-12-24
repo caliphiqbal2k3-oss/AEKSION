@@ -781,7 +781,7 @@ html[data-theme] body.gv .nwhero::before,html[data-theme] body.gv #app[data-view
 html[data-theme] body.gv .nwhero .eyebrow,html[data-theme] body.gv #app[data-view=wealth] section.hero .eyebrow{color:#C3D2F0!important;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500}
 html[data-theme] body.gv .nwhero .hero-num,html[data-theme] body.gv #app[data-view=wealth] section.hero:not(.invhero) .hero-num{font-family:var(--gv-serif)!important;font-weight:500;color:#F4F7FF;background:linear-gradient(180deg,#FFFFFF,#C9D6EE);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 html[data-theme] body.gv .nwhero .hero-num .dh,html[data-theme] body.gv #app[data-view=wealth] section.hero .hero-num .dh{-webkit-text-fill-color:#C9D6EE}
-html[data-theme] body.gv .nwhero small,html[data-theme] body.gv .nwhero .nw-real span,html[data-theme] body.gv .nwhero .legend,html[data-theme] body.gv #app[data-view=wealth] section.hero .sm{color:#C3D2F0!important}
+html[data-theme] body.gv .nwhero small,html[data-theme] body.gv .nwhero .nw-real>span,html[data-theme] body.gv .nwhero .legend,html[data-theme] body.gv #app[data-view=wealth] section.hero .sm{color:#C3D2F0!important}
 html[data-theme] body.gv .nwhero b,html[data-theme] body.gv #app[data-view=wealth] section.hero b{color:#F4F7FF}
 html[data-theme] body.gv .nwhero .nw-real,html[data-theme] body.gv #app[data-view=wealth] section.hero .nw-real{border-top:1px solid rgba(195,210,240,.2);background:none}
 html[data-theme] body.gv .nwhero .vl{background:rgba(195,210,240,.2)}
@@ -1259,7 +1259,7 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-pv.ed .wl-bal{pointer-events:auto;cursor:grab;padding:2px 6px;margin:-2px -6px;border-radius:8px;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:0;touch-action:none}
 .wl-pv.ed .wl-bal.c-dark{outline-color:rgba(20,20,20,.55)}.wl-pv.ed .wl-bal.on{cursor:grabbing;outline-style:solid}
 .wl-balopt{display:grid;gap:8px;margin:0 0 10px}
-.wl-bal small.cur{font-size:.66em;font-weight:700;margin-right:.18em;letter-spacing:0}
+.wl-bal small.cur{font-size:.7em;font-weight:800!important;margin-right:.18em;letter-spacing:.01em;opacity:1!important;filter:none}
 .wl-bal *{font-family:inherit}.wl-bal .dh{font-family:"DirhamSign"!important}
 .wl-bal.l-above{display:flex;flex-direction:column;align-items:flex-start;gap:.08em}
 .wl-bal.l-beside{display:flex;flex-direction:row;align-items:baseline;gap:.4em}
@@ -1300,6 +1300,15 @@ html[data-theme=light] .wl-crop .wlc-dim{fill:rgba(244,245,248,.6)}
 .wl-crop .err{text-align:center;min-height:0}
 .wl-crop .wlc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .wl-crop .wlc-acts .btn{width:100%;white-space:nowrap;padding-left:10px;padding-right:10px}
+
+/* v146: wallet sections (AED, PKR, Cash) */
+#sheet .wl-sec{margin:18px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi)}
+html[data-theme=light] #sheet .wl-sec{color:var(--gold-lo)}
+#sheet .wl-sum.wl-gsum{margin:10px 0 4px}
+/* v146: cards with no design yet: dirham sign and currency letters sized to the amount (sign was huge) */
+.wl-nb .wl-dh{display:inline-block;height:.713em;width:.788em;vertical-align:-.02em;margin-right:.22em}
+.wl-nb .wl-dh .sh{fill:none}.wl-nb .wl-dh .fg{fill:currentColor}
+.wl-nb small.cur{display:inline;font-size:.7em;color:inherit;font-weight:800;margin-right:.2em;opacity:1}
 </style>
 </head>
 <body>
@@ -1325,7 +1334,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.145';
+var APP_VERSION='2026-12-24.146';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -4767,10 +4776,18 @@ function wlBalHtml(b,text,drag){b=b||{x:7,y:40,c:'white',s:'m'};var x=Math.max(0
 /* the opened wallet: the balance sits on the card, nothing under it */
 async function wlOpen(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=wlByUse(activeAccounts()).reverse();
   await Promise.all(accs.map(function(a){var d=wlDesign(a);return d&&!(d.bal&&isFinite(+d.bal.x))?wlAutoBal(d):null}));
-  var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p><div class="wl-list">';
-  accs.forEach(function(a){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
-    h+='<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'});
-  h+='</div><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
+  var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p>';
+  var card=function(a){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
+    return '<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'};
+  /* v146: one section per currency (the country you are set to first): banks, then wallets, then cash; under it the total in accounts and the total with cash. Then a Cash section with every cash account. */
+  var KO={bank:0,wallet:1,cash:2},sum=function(l){return r2(l.reduce(function(x,a){return x+(+b[a.id]||0)},0))},cur0=alCur(),curs=[];
+  accs.forEach(function(a){if(curs.indexOf(a.currency)<0)curs.push(a.currency)});curs.sort(function(x,y){return (x===cur0?-1:0)-(y===cur0?-1:0)||(x===base()?-1:0)-(y===base()?-1:0)});
+  curs.forEach(function(c){var l=accs.filter(function(a){return a.currency===c}).sort(function(x,y){return (KO[x.kind]||0)-(KO[y.kind]||0)}),nc=l.filter(function(a){return a.kind!=='cash'}),hc=nc.length<l.length;
+    h+='<h3 class="wl-sec">'+esc(c)+'</h3><div class="wl-list">'+l.map(card).join('')+'</div><div class="wl-sum wl-gsum"><div><span>Total in accounts</span><b>'+money(sum(nc),c)+'</b></div>'+(hc?'<div class="tot"><span>Total with cash</span><b>'+money(sum(l),c)+'</b></div>':'')+'</div>'});
+  var cash=accs.filter(function(a){return a.kind==='cash'}).sort(function(x,y){return (curs.indexOf(x.currency))-(curs.indexOf(y.currency))});
+  if(cash.length){var cc=[];cash.forEach(function(a){if(cc.indexOf(a.currency)<0)cc.push(a.currency)});
+    h+='<h3 class="wl-sec">Cash</h3><div class="wl-list">'+cash.map(card).join('')+'</div><div class="wl-sum wl-gsum"><div class="tot"><span>Cash</span><b>'+cc.map(function(c){return money(sum(cash.filter(function(a){return a.currency===c})),c)}).join(' · ')+'</b></div></div>'}
+  h+='<h3 class="wl-sec">Overall</h3><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
     (ft>0?'<div><span>− Funds</span><b>'+money(ft,base())+'</b></div>':'')+(held>0?'<div><span>− Amana (held for others)</span><b>'+money(held,base())+'</b></div>':'')+
     '<div class="tot"><span>= Cash in hand</span><b>'+money(safe,base())+'</b></div>'+pkWalletLine()+'</div>'+
     '<div class="actions"><button class="btn" data-act="wl-lib">Card library</button><button class="btn" data-act="close">Close</button></div>';

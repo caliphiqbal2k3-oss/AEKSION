@@ -85,7 +85,7 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-pv.ed .wl-bal{pointer-events:auto;cursor:grab;padding:2px 6px;margin:-2px -6px;border-radius:8px;outline:1.5px dashed rgba(255,255,255,.75);outline-offset:0;touch-action:none}
 .wl-pv.ed .wl-bal.c-dark{outline-color:rgba(20,20,20,.55)}.wl-pv.ed .wl-bal.on{cursor:grabbing;outline-style:solid}
 .wl-balopt{display:grid;gap:8px;margin:0 0 10px}
-.wl-bal small.cur{font-size:.66em;font-weight:700;margin-right:.18em;letter-spacing:0}
+.wl-bal small.cur{font-size:.7em;font-weight:800!important;margin-right:.18em;letter-spacing:.01em;opacity:1!important;filter:none}
 .wl-bal *{font-family:inherit}.wl-bal .dh{font-family:"DirhamSign"!important}
 .wl-bal.l-above{display:flex;flex-direction:column;align-items:flex-start;gap:.08em}
 .wl-bal.l-beside{display:flex;flex-direction:row;align-items:baseline;gap:.4em}
@@ -126,3 +126,12 @@ html[data-theme=light] .wl-crop .wlc-dim{fill:rgba(244,245,248,.6)}
 .wl-crop .err{text-align:center;min-height:0}
 .wl-crop .wlc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .wl-crop .wlc-acts .btn{width:100%;white-space:nowrap;padding-left:10px;padding-right:10px}
+
+/* v146: wallet sections (AED, PKR, Cash) */
+#sheet .wl-sec{margin:18px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi)}
+html[data-theme=light] #sheet .wl-sec{color:var(--gold-lo)}
+#sheet .wl-sum.wl-gsum{margin:10px 0 4px}
+/* v146: cards with no design yet: dirham sign and currency letters sized to the amount (sign was huge) */
+.wl-nb .wl-dh{display:inline-block;height:.713em;width:.788em;vertical-align:-.02em;margin-right:.22em}
+.wl-nb .wl-dh .sh{fill:none}.wl-nb .wl-dh .fg{fill:currentColor}
+.wl-nb small.cur{display:inline;font-size:.7em;color:inherit;font-weight:800;margin-right:.2em;opacity:1}

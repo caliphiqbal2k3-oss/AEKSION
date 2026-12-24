@@ -22,10 +22,18 @@ function wlBalHtml(b,text,drag){b=b||{x:7,y:40,c:'white',s:'m'};var x=Math.max(0
 /* the opened wallet: the balance sits on the card, nothing under it */
 async function wlOpen(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=amanaHeld(),safe=r2(tb.sum-ft-held),accs=wlByUse(activeAccounts()).reverse();
   await Promise.all(accs.map(function(a){var d=wlDesign(a);return d&&!(d.bal&&isFinite(+d.bal.x))?wlAutoBal(d):null}));
-  var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p><div class="wl-list">';
-  accs.forEach(function(a){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
-    h+='<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'});
-  h+='</div><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
+  var h='<h2>Your wallet</h2><p class="sm muted">Tap a card to change its design or details.</p>';
+  var card=function(a){var d=wlDesign(a),u=d&&wlImg(d),bal=wlBalText(money(b[a.id]||0,a.currency));
+    return '<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'};
+  /* v146: one section per currency (the country you are set to first): banks, then wallets, then cash; under it the total in accounts and the total with cash. Then a Cash section with every cash account. */
+  var KO={bank:0,wallet:1,cash:2},sum=function(l){return r2(l.reduce(function(x,a){return x+(+b[a.id]||0)},0))},cur0=alCur(),curs=[];
+  accs.forEach(function(a){if(curs.indexOf(a.currency)<0)curs.push(a.currency)});curs.sort(function(x,y){return (x===cur0?-1:0)-(y===cur0?-1:0)||(x===base()?-1:0)-(y===base()?-1:0)});
+  curs.forEach(function(c){var l=accs.filter(function(a){return a.currency===c}).sort(function(x,y){return (KO[x.kind]||0)-(KO[y.kind]||0)}),nc=l.filter(function(a){return a.kind!=='cash'}),hc=nc.length<l.length;
+    h+='<h3 class="wl-sec">'+esc(c)+'</h3><div class="wl-list">'+l.map(card).join('')+'</div><div class="wl-sum wl-gsum"><div><span>Total in accounts</span><b>'+money(sum(nc),c)+'</b></div>'+(hc?'<div class="tot"><span>Total with cash</span><b>'+money(sum(l),c)+'</b></div>':'')+'</div>'});
+  var cash=accs.filter(function(a){return a.kind==='cash'}).sort(function(x,y){return (curs.indexOf(x.currency))-(curs.indexOf(y.currency))});
+  if(cash.length){var cc=[];cash.forEach(function(a){if(cc.indexOf(a.currency)<0)cc.push(a.currency)});
+    h+='<h3 class="wl-sec">Cash</h3><div class="wl-list">'+cash.map(card).join('')+'</div><div class="wl-sum wl-gsum"><div class="tot"><span>Cash</span><b>'+cc.map(function(c){return money(sum(cash.filter(function(a){return a.currency===c})),c)}).join(' · ')+'</b></div></div>'}
+  h+='<h3 class="wl-sec">Overall</h3><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
     (ft>0?'<div><span>− Funds</span><b>'+money(ft,base())+'</b></div>':'')+(held>0?'<div><span>− Amana (held for others)</span><b>'+money(held,base())+'</b></div>':'')+
     '<div class="tot"><span>= Cash in hand</span><b>'+money(safe,base())+'</b></div>'+pkWalletLine()+'</div>'+
     '<div class="actions"><button class="btn" data-act="wl-lib">Card library</button><button class="btn" data-act="close">Close</button></div>';
