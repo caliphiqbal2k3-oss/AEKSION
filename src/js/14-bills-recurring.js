@@ -8,7 +8,8 @@ function addPeriod(d,fr){var p=d.split('-').map(Number),dt;
 var daysTo=function(d){return Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)};
 var recAct=function(){return S.recs.filter(function(r){return r.active})};
 var monthEnd=function(){var d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).toLocaleDateString('en-CA')};
-function upcomingBills(){var me=monthEnd(),sum=0;recAct().forEach(function(r){if(r.kind!=='expense')return;var a=acc(r.account_id);if(a&&!!isSepCur(a.currency)!==!!locPk())return;/* v142: only bills of the place you are in */var d=r.next_date,n=0;while(d<=me&&(!r.end_date||d<=r.end_date)&&n<40){sum+=+r.amount;d=addPeriod(d,r.frequency);n++}});return r2(sum)}
+/* v143: other=true gives the bills of the other country (shown too, never hidden) */
+function upcomingBills(other){var me=monthEnd(),sum=0,pk=other?!locPk():locPk();recAct().forEach(function(r){if(r.kind!=='expense')return;var a=acc(r.account_id);if(a&&!!isSepCur(a.currency)!==!!pk)return;/* v142: only bills of the place you are in */var d=r.next_date,n=0;while(d<=me&&(!r.end_date||d<=r.end_date)&&n<40){sum+=+r.amount;d=addPeriod(d,r.frequency);n++}});return r2(sum)}
 function monthlyCost(r){var a=+r.amount;return r.frequency==='weekly'?a*52/12:r.frequency==='yearly'?a/12:a}
 function dueText(r){var d=daysTo(r.next_date);return d<0?{t:'Overdue by '+(-d)+' day'+(d===-1?'':'s'),c:'bad'}:d===0?{t:'Due today',c:'warn'}:d<=7?{t:'Due in '+d+' day'+(d===1?'':'s'),c:d<=(+r.remind_days_before||0)?'warn':''}:{t:'Due '+fmtDay(r.next_date),c:''}}
 async function postRec(r,date,skip){
