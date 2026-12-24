@@ -1168,6 +1168,9 @@ html[data-theme] body.gv .pk-line small{font-size:12.5px;opacity:.8}
 html[data-theme] body.gv .pk-line b{font-size:17px;font-variant-numeric:lining-nums}
 html[data-theme] body.gv .pk-line em{font-style:normal;font-size:12px;opacity:.7}
 html[data-theme] body.gv .pk-ltot{margin:8px 2px 0}
+/* v138: PKR spending card on Budgets */
+.pk-spend .r-main small{display:block}
+.pk-spend .pk-stot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
 /* v113: the gold wallet on Home */
 .wl{position:relative;z-index:0;isolation:isolate;display:block;width:100%;aspect-ratio:800/778;margin:8px 0 6px;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 .wl:focus-visible{outline:2px solid #E3B95A;outline-offset:4px;border-radius:24px}
@@ -1273,6 +1276,9 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-labf.c-white{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.wl-labf.c-dark{color:#16181d;text-shadow:0 1px 0 rgba(255,255,255,.35)}.wl-labf.c-gold{color:#F3D58A;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .wl-pv.ed .wl-labf{pointer-events:auto;cursor:grab;padding:2px 5px;margin:-2px -5px;border-radius:6px;outline:1.5px dashed rgba(255,255,255,.75);touch-action:none}.wl-pv.ed .wl-labf.c-dark{outline-color:rgba(20,20,20,.55)}
 .wl-pv.ed .wl-bal .wl-lab{pointer-events:auto;cursor:grab;touch-action:none}
+/* v138: the PKR line under Cash in hand */
+.wl-sum .pk-wl{border-top:1px dashed rgba(201,167,92,.4);margin-top:6px;padding-top:4px}
+.wl-sum .pk-wln{display:block;margin:0 0 2px;line-height:1.4;font-size:12.5px;opacity:.72}
 </style>
 </head>
 <body>
@@ -1298,7 +1304,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.137';
+var APP_VERSION='2026-12-24.138';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1308,7 +1314,7 @@ var CURRENCIES=['AED','PKR','USD'];
 function money(n,cur,dec,whole){cur=cur||base();if(dec===0&&wholeBig())whole=true;var d=dec!=null?dec:(cur==='PKR'?0:2);if(d===0&&cur!=='PKR'&&!whole)d=2;
   try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,currencyDisplay:'code',minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}catch(e){return cur+' '+(+n||0).toFixed(d)}}
 function plain(n,d,whole){if(d===0&&wholeBig())whole=true;if(d===0&&!whole)d=2;return new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}
-function rateFor(cur){if(cur===base())return 1;var r=S.settings&&S.settings.rates&&+S.settings.rates[cur];return r>0?r:null}
+function rateFor(cur){if(cur===base())return 1;if(typeof isSepCur==='function'&&isSepCur(cur))return null;/* v138: PKR is never converted */var r=S.settings&&S.settings.rates&&+S.settings.rates[cur];return r>0?r:null}
 var C=function(id){return S.cats.find(function(c){return c.id===id})};
 var top=function(id){var c=C(id);return c&&c.parent_id?C(c.parent_id):c};
 function catLabel(id){var c=C(id);if(!c)return 'No category';return c.parent_id&&C(c.parent_id)?C(c.parent_id).name+' › '+c.name:c.name}
@@ -1620,7 +1626,9 @@ function vHome(){
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
   h+=oqBanner()+capBanner()+pkBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
   h+=cashNote()+homeAllowance();
-  h+='<section class="hero cash">'+VIC.sw+'<div class="cs-top"><span class="tile">'+VIC.tile+'</span><div><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">'+VIC.inf+'</span></button><div class="hero-num'+(safe<0?' neg':'')+'">'+money(safe,base(),0)+'</div></div></div><p class="hero-note" id="hero-note" hidden>'+(parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+' "In all accounts" is the total money in every account, funds included.</p><div class="hero-sub"><div class="hs">'+VIC.tr+'<span><small>Spent today</small><b>'+money(daySpentLoc(today()),alCur(),0)+'</b></span></div><i class="vl"></i><div class="hs">'+VIC.lay+'<span><small>In all accounts</small><b>'+money(tb.sum,base(),0)+'</b></span></div></div>'+(held>0?'<div class="hero-sub bills"><span>Includes '+money(held,base(),0)+' held for others</span><b></b></div>':'')+(ub>0?'<div class="hero-sub bills"><span>Bills still due this month</span><b>'+money(ub,base(),0)+'</b></div>':'')+'</section>';
+  /* v138: in Pakistan mode the whole card is in PKR (PKR accounts minus PKR amana); your AED cash shows in a small line */
+  var pkm=locPk(),pc=pkCash(),cV=pkm?pc.safe:safe,cC=pkm?'PKR':base(),aV=pkm?pc.accounts:tb.sum,hV=pkm?pc.held:held;
+  h+='<section class="hero cash">'+VIC.sw+'<div class="cs-top"><span class="tile">'+VIC.tile+'</span><div><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">'+VIC.inf+'</span></button><div class="hero-num'+(cV<0?' neg':'')+'">'+money(cV,cC,0)+'</div></div></div><p class="hero-note" id="hero-note" hidden>'+(pkm?'You are set to Pakistan. This is the money in your PKR accounts ('+money(pc.accounts,'PKR',0)+')'+(pc.held>0?' minus '+money(pc.held,'PKR',0)+' held for others':'')+'. Your AED money is not converted. It is shown on the line below.':parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+(pkm?'':' "In all accounts" is the total money in every account, funds included.')+'</p><div class="hero-sub"><div class="hs">'+VIC.tr+'<span><small>Spent today</small><b>'+money(daySpentLoc(today()),alCur(),0)+'</b></span></div><i class="vl"></i><div class="hs">'+VIC.lay+'<span><small>'+(pkm?'In PKR accounts':'In all accounts')+'</small><b>'+money(aV,cC,0)+'</b></span></div></div>'+(hV>0?'<div class="hero-sub bills"><span>Includes '+money(hV,cC,0)+' held for others</span><b></b></div>':'')+(pkm?'<div class="hero-sub bills pk-uae"><span>UAE cash in hand</span><b>'+money(safe,base(),0)+'</b></div>':'')+(!pkm&&ub>0?'<div class="hero-sub bills"><span>Bills still due this month</span><b>'+money(ub,base(),0)+'</b></div>':'')+'</section>';
   h+='<button class="btn afford" data-act="afford" style="width:100%"><span class="af-ic">'+ic('spark',22)+'</span><span>Can I afford something?</span></button>';
   var w0=worth(),seg=[['In accounts',Math.max(0,w0.cash),'var(--p1)'],['Investments',w0.inv,'#A3E635'],['Other assets',w0.other,'var(--p3)'],['Owed to you',w0.owed,'var(--p5)'],['Debts',w0.liab,'var(--bad)']],tot=Math.max(1,seg.reduce(function(a,x){return a+Math.max(0,x[1])},0));
   h+='<button class="nwhero" data-act="wtab" data-v="networth">'+VIC.tsw+'<span class="eyebrow">Net worth</span><span class="hero-num" style="font-size:clamp(32px,9vw,44px)">'+moneyBig(w0.netWorth)+'</span><span class="hero-split"><span><small>Assets</small><b>'+moneyBig(w0.assets)+'</b></span><i class="vl"></i><span><small>Debts</small><b>'+moneyBig(w0.liab)+'</b></span></span>'+realLine(w0)+pkWorthLine()+
@@ -1664,7 +1672,7 @@ function accountsBody(){
   if(arch.length)h+='<div class="card"><h2>Archived</h2><div class="list">'+arch.map(function(a){return '<button class="row" data-act="acc" data-id="'+esc(a.id)+'"><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+'</span></button>'}).join('')+'</div></div>';
   return h}
 function vSettings(){
-  var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
+  var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&!isSepCur(a.currency)&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
   /* v134: version, Check and Update in one place at the top */
   h+=S.updateReady?'<div class="card gv-upd ready"><span><b>A new version is ready</b><small>'+esc(S.updateReady)+'</small></span><button class="btn primary" data-act="apply-update">Update</button></div>'
@@ -2203,7 +2211,7 @@ function budgetsBody(){var rows=budgetRows(S.month),lim=0,sp=0;rows.forEach(func
   var cur=S.month===today().slice(0,7),h='<div class="pagehead">'+monthNav()+'</div>';
   if(rows.length){var left=r2(lim-sp),d=new Date(),dl=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;
     h+='<div class="card stackf"><h2>This month</h2><div class="two3"><div><small class="muted">Budgeted</small><b class="big num">'+money(lim,base(),0)+'</b></div><div><small class="muted">'+(left>=0?'Left':'Over by')+'</small><b class="big num '+(left<0?'neg':'')+'">'+money(Math.abs(left),base(),0)+'</b></div></div>'+(cur&&left>0?'<p class="sm muted">About '+money(left/dl,base(),0)+' a day for the rest of the month.</p>':'')+'</div>'}
-  h+='<div class="card stackf"><h2>By category</h2>'+(rows.length?rows.map(function(x){return '<button class="brow" data-act="bud" data-id="'+esc(x.b.id)+'"><span class="b-top"><b>'+esc(x.c.name)+'</b><span class="num">'+money(x.sp,base(),0)+' / '+money(x.lim,base(),0)+'</span></span><div class="bar"><i class="'+bcls(x.pct)+'" style="width:'+Math.min(100,x.pct).toFixed(0)+'%"></i></div><small class="'+(x.pct>100?'neg':'muted')+'">'+(x.pct>100?'Over by '+money(x.sp-x.lim,base(),0):x.pct>=80?'Close to the limit · '+money(x.lim-x.sp,base(),0)+' left':money(x.lim-x.sp,base(),0)+' left')+'</small></button>'}).join(''):'<p class="muted sm">No budgets yet. Set a monthly limit for a category and the app warns you as you get close.</p>')+'<button class="btn primary" data-act="bud-add">Set a budget</button></div>';return h}
+  h+='<div class="card stackf"><h2>By category</h2>'+(rows.length?rows.map(function(x){return '<button class="brow" data-act="bud" data-id="'+esc(x.b.id)+'"><span class="b-top"><b>'+esc(x.c.name)+'</b><span class="num">'+money(x.sp,base(),0)+' / '+money(x.lim,base(),0)+'</span></span><div class="bar"><i class="'+bcls(x.pct)+'" style="width:'+Math.min(100,x.pct).toFixed(0)+'%"></i></div><small class="'+(x.pct>100?'neg':'muted')+'">'+(x.pct>100?'Over by '+money(x.sp-x.lim,base(),0):x.pct>=80?'Close to the limit · '+money(x.lim-x.sp,base(),0)+' left':money(x.lim-x.sp,base(),0)+' left')+'</small></button>'}).join(''):'<p class="muted sm">No budgets yet. Set a monthly limit for a category and the app warns you as you get close.</p>')+'<button class="btn primary" data-act="bud-add">Set a budget</button></div>'+pkSpendCard(S.month);return h}
 function openBudget(id){var b=id?S.budgets.find(function(x){return x.id===id}):null;S.form={bud:id||null};
   var used=S.budgets.map(function(x){return x.category_id}),cats=S.cats.filter(function(c){return !c.parent_id&&c.kind==='expense'&&!c.archived&&(b?c.id===b.category_id:used.indexOf(c.id)<0)});
   if(!cats.length){toast('Every category already has a budget');return}
@@ -2614,7 +2622,7 @@ async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Try again'}}
 
 /* --- can I afford this? --- */
-function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.recurring_id&&!t.is_adjustment&&!t.is_refund)s+=+t.amount_base||+t.amount||0});return r2(s)}
+function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.recurring_id&&!t.is_adjustment&&!t.is_refund&&!isSepCur(accCur(t.account_id)))s+=+t.amount_base||+t.amount||0});return r2(s)}
 function daysLeftInMonth(){var d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,0);return e.getDate()-d.getDate()+1}
 function openAfford(){S.form={};
   showSheet('<h2>Can I afford this?</h2><p class="sm muted">Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills and future entries still due this month.</p>'+
@@ -2631,23 +2639,28 @@ function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(
   o.innerHTML='<div class="'+cls+'"'+(cls==='note good'?' style="background:var(--accent-soft);border-color:var(--accent)"':'')+'><span>'+msg+'</span></div>'+per+'<p class="sm muted">Cash in hand after bills '+money(safe,base(),0)+'. After this '+money(left,base(),0)+'.</p>'}
 
 /* --- zakat numbers --- */
-function zakatData(){var b=balances(),w=worth(),rows=[];
-  activeAccounts().forEach(function(a){var r=rateFor(a.currency);rows.push({g:'Money in accounts',n:a.name+(a.currency!==base()?' ('+a.currency+')':''),v:r2((b[a.id]||0)*(r||0))})});
+function zakatData(){var b=balances(),w=worth(),rows=[],pk=[];
+  /* v138: PKR is kept separate: its money and loans go in their own Rs section, never added to AED */
+  activeAccounts().forEach(function(a){if(isSepCur(a.currency)){pk.push({g:'In Pakistan (PKR, not converted)',n:a.name,v:r2(b[a.id]||0),cur:a.currency});return}var r=rateFor(a.currency);rows.push({g:'Money in accounts',n:a.name+(a.currency!==base()?' ('+a.currency+')':''),v:r2((b[a.id]||0)*(r||0))})});
   if(amanaHeld()>0)rows.push({g:'Money in accounts',n:'Held for others (not your money)',v:-r2(amanaHeld())});
   openInvs().forEach(function(v){rows.push({g:'Investments (current value)',n:v.name||v.symbol||'Investment',v:r2((+v.quantity||0)*(+v.current_price||0))})});
   S.assets.forEach(function(a){rows.push({g:'Other things you own',n:a.name,v:r2(+a.value||0)})});
-  S.loans.filter(function(l){return l.direction==='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Owed to you',n:l.person||'Loan',v:r2(loanLeft(l))})});
+  var put=function(l,g,neg){var c=lcur(l),x={g:g,n:l.person||'Loan',v:r2(loanLeft(l)),neg:neg};if(c===base())rows.push(x);else{x.g='In Pakistan (PKR, not converted)';x.n=(l.person||'Loan')+(isAmana(l)?' (held for them)':neg?' (you owe)':' (owed to you)');x.v=neg?-x.v:x.v;x.cur=c;pk.push(x)}};
+  S.loans.filter(function(l){return l.direction==='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){put(l,'Owed to you')});
   S.debts.forEach(function(d){rows.push({g:'Debts you owe',n:d.name,v:r2(+d.balance||0),neg:true})});
-  S.loans.filter(function(l){return l.direction!=='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Debts you owe',n:l.person||'Loan',v:r2(loanLeft(l)),neg:true})});
-  return {rows:rows,w:w}}
+  S.loans.filter(function(l){return l.direction!=='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){put(l,'Debts you owe',true)});
+  S.loans.filter(function(l){return isAmana(l)&&!isBaseLoan(l)&&loanLeft(l)>0}).forEach(function(l){var x={g:'In Pakistan (PKR, not converted)',n:(l.person||'Amana')+' (amana, not yours)',v:-r2(loanLeft(l)),cur:lcur(l)};pk.push(x)});
+  rows=rows.concat(pk);
+  return {rows:rows,w:w,pk:pk}}
 function openZakat(){var z=zakatData(),w=z.w,groups={},order=[];z.rows.forEach(function(r){if(!groups[r.g]){groups[r.g]=[];order.push(r.g)}groups[r.g].push(r)});
   var h='<h2>Zakat numbers</h2><p class="sm muted">As of '+fmtDay(today())+'. These are only your totals. The app does not decide what counts for Zakat. You work that out yourself.</p>';
-  order.forEach(function(g){var l=groups[g],sum=r2(l.reduce(function(s,x){return s+x.v},0));h+='<div class="card"><h2>'+esc(g)+' · '+money(sum,base(),0)+'</h2><div class="list">'+l.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b></span><span class="amt">'+money(x.v,base(),0)+'</span></div>'}).join('')+'</div></div>'});
+  order.forEach(function(g){var l=groups[g],sum=r2(l.reduce(function(s,x){return s+x.v},0));var cu=l[0].cur||base();h+='<div class="card"><h2>'+esc(g)+' · '+money(sum,cu,0)+'</h2><div class="list">'+l.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b></span><span class="amt">'+money(x.v,cu,0)+'</span></div>'}).join('')+'</div></div>'});
   h+='<div class="card"><div class="row"><span class="r-main"><b>All you own</b></span><span class="amt">'+money(w.assets,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Debts</b></span><span class="amt">'+money(w.liab,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Left after debts</b></span><span class="amt">'+money(w.netWorth,base(),0)+'</span></div></div>';
+  if(z.pk.length)h+='<p class="sm muted">Your PKR money is shown in rupees on its own and is not inside the AED totals above.</p>';
   if(S.funds.length)h+='<p class="sm muted">Money in your funds ('+money(fundsTotal(),base(),0)+') is already inside your account balances. It is not counted twice.</p>';
   h+='<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="zakat-copy">Copy numbers</button></div>';showSheet(h)}
-function zakatText(){var z=zakatData(),w=z.w,t='Zakat numbers as of '+today()+' ('+base()+')\n';var last='';z.rows.forEach(function(r){if(r.g!==last){t+='\n'+r.g+'\n';last=r.g}t+='  '+r.n+': '+plain(r.v,0)+'\n'});
-  return t+'\nAll you own: '+plain(w.assets,0)+'\nDebts: '+plain(w.liab,0)+'\nLeft after debts: '+plain(w.netWorth,0)}
+function zakatText(){var z=zakatData(),w=z.w,t='Zakat numbers as of '+today()+' ('+base()+')\n';var last='';z.rows.forEach(function(r){if(r.g!==last){t+='\n'+r.g+'\n';last=r.g}t+='  '+r.n+': '+(r.cur?r.cur+' ':'')+plain(r.v,0)+'\n'});
+  return t+'\nAll you own'+(z.pk.length?' (AED only)':'')+': '+plain(w.assets,0)+'\nDebts: '+plain(w.liab,0)+'\nLeft after debts: '+plain(w.netWorth,0)}
 async function zakatCopy(){var t=zakatText();try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){download('zakat-numbers-'+today()+'.txt',t,'text/plain');toast('File downloaded')}}
 
 /* --- restore from backup (adds what is missing, never deletes) --- */
@@ -2971,10 +2984,10 @@ Object.assign(ACT,{'tags':function(){openTags()},'tag-open':function(t){openTag(
 /* v41: Next 30 days forecast. Reads only. Uses recurring bills/income already set up, plus (separately) your usual day-to-day spending. */
 var FC_DAYS=30;
 function fcEvents(){var td=today(),end=new Date(td+'T00:00:00');end.setDate(end.getDate()+FC_DAYS);var ends=end.toLocaleDateString('en-CA'),ev=[],skipped=0;
-  recAct().forEach(function(r){var a=acc(r.account_id);if(!a||a.archived)return;var rt=rateFor(a.currency);if(rt==null){skipped++;return}
+  recAct().forEach(function(r){var a=acc(r.account_id);if(!a||a.archived||isSepCur(a.currency))return;var rt=rateFor(a.currency);if(rt==null){skipped++;return}
     var d=r.next_date<td?td:r.next_date,n=0;
     while(d<=ends&&(!r.end_date||d<=r.end_date)&&n<80){ev.push({date:d,name:r.description||catLabel(r.category_id)||'Recurring',amt:(r.kind==='income'?1:-1)*(+r.amount)*rt,kind:r.kind});d=addPeriod(d,r.frequency);n++}});
-  liveTx().forEach(function(t){if(t.date<=td||t.date>ends||t.recurring_id||t.kind==='transfer'||t.is_adjustment)return;var a=acc(t.account_id);if(!a||a.archived)return;var v=+t.amount_base||+t.amount||0;if(t.kind==='expense'&&!t.is_refund)v=-v;else if(t.kind!=='income')return;ev.push({date:t.date,name:t.description||catLabel(t.category_id)||'Entry',amt:v,kind:t.kind})});
+  liveTx().forEach(function(t){if(t.date<=td||t.date>ends||t.recurring_id||t.kind==='transfer'||t.is_adjustment)return;var a=acc(t.account_id);if(!a||a.archived||isSepCur(a.currency))return;var v=+t.amount_base||(a.currency===base()?+t.amount:0)||0;if(t.kind==='expense'&&!t.is_refund)v=-v;else if(t.kind!=='income')return;ev.push({date:t.date,name:t.description||catLabel(t.category_id)||'Entry',amt:v,kind:t.kind})});
   ev.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});return {ev:ev,ends:ends,skipped:skipped}}
 function fcUsual(){/* average daily spending that is NOT a recurring bill, from the last 60 days */
   var td=today(),cut=new Date(td+'T00:00:00');cut.setDate(cut.getDate()-60);var c=cut.toLocaleDateString('en-CA'),tx=liveTx();if(!tx.length)return 0;
@@ -3859,6 +3872,8 @@ function gsPeopleFile(dir){var am=dir==='amana',lab=am?{f:'AEKSION Amana',t:'Rec
 var GS_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&!fmKept(t)&&t.date&&t.date<=td})}
 function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
+  /* v138: PKR entries are kept separate: they go on their own tab in rupees, never in the AED totals */
+  var pkl=list.filter(function(t){return isSepCur(accCur(t.account_id))});list=list.filter(function(t){return !isSepCur(accCur(t.account_id))});
   list.forEach(function(t){var m=+txMonth(t).slice(5,7)-1;(byM[m]=byM[m]||[]).push(t)});
   var sum=[['Month','Entries','Spent','Received','Left over']];
   Object.keys(byM).map(Number).sort(function(a,b){return a-b}).forEach(function(m){var ts=byM[m].slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}),s=0,r=0;
@@ -3875,6 +3890,11 @@ function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   catOrder.sort(function(a,b){var x=cats[a],z=cats[b];return x.t===z.t?(x.n<z.n?-1:1):(x.t==='Expense'?-1:1)}).forEach(function(k){var c=cats[k],tot=0,row=[c.n,c.t];mk.forEach(function(m){var v=c.m[m]||0;tot=r2(tot+v);row.push(v||'')});row.push(tot);cr.push(row)});
   tabs.unshift({name:'By category',title:'By category',subtitle:'How much went to each category, month by month',rows:cr,formats:['',''].concat(mk.map(function(){return GS_F.money})).concat([GS_F.money])});
   tabs.unshift({name:'Year summary',title:'Year summary '+y,subtitle:'Your money in and out, month by month',totalRow:true,cards:[['Spent',sp,'money'],['Received',rc,'money'],['Left over',r2(rc-sp),'money',1]],rows:sum,formats:['','0',GS_F.money,GS_F.money,GS_F.money]});
+  if(pkl.length){var pr=[['Date','Type','Category','Description','Account','Spent (PKR)','Received (PKR)']],ps=0,pg=0;
+    pkl.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(t){var v=r2(+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),spent=ref?-v:inc?'':v,got=inc&&!ref?v:'';if(spent!=='')ps=r2(ps+spent);if(got!=='')pg=r2(pg+got);
+      pr.push([t.date,ref?'Refund':inc?'Income':'Expense',catLabel(t.category_id),t.description||'',a?a.name:'',spent,got])});
+    pr.push(['Total','','','','',ps,pg]);
+    tabs.push({name:'Pakistan PKR',title:'Pakistan (PKR) '+y,subtitle:'Entries in your PKR accounts, in rupees. Kept separate, not in the AED totals',totalRow:true,cards:[['Spent (PKR)',ps,'money'],['Received (PKR)',pg,'money']],rows:pr,formats:[GS_F.date,'','','','',GS_F.money,GS_F.money]})}
   return {key:'exp-'+y,name:'AEKSION Expenses and Income '+y,folder:'Expenses and Income',tabs:tabs}}
 function gsYearFiles(){var by={};gsMoneyTx().forEach(function(t){var y=txMonth(t).slice(0,4);(by[y]=by[y]||[]).push(t)});return Object.keys(by).sort().map(function(y){return gsYearFile(y,by[y])})}
 function gsData(){var tabs=[],inv=S.invs||[],open=inv.filter(function(v){return v.status==='open'}),sold=inv.filter(function(v){return v.status==='sold'});
@@ -4675,7 +4695,7 @@ async function wlOpen(){var b=balances(),tb=totalBase(b),ft=fundsTotal(),held=am
     h+='<button class="wl-big" data-act="acc" data-id="'+esc(a.id)+'" aria-label="'+esc(a.name)+', '+esc(String(bal).replace(/<[^>]*>/g,''))+'">'+(u?'<span class="wl-bc img" style="background-image:url(\''+u+'\')">'+wlBalHtml(wlBalOf(d),bal)+'</span>':'<span class="wl-bc none"><b>'+esc(a.name)+'</b><span class="wl-nb">'+bal+'</span><small>No design yet</small></span>')+'</button>'});
   h+='</div><div class="wl-sum"><div><span>In all accounts</span><b>'+money(tb.sum,base())+'</b></div>'+
     (ft>0?'<div><span>− Funds</span><b>'+money(ft,base())+'</b></div>':'')+(held>0?'<div><span>− Amana (held for others)</span><b>'+money(held,base())+'</b></div>':'')+
-    '<div class="tot"><span>= Cash in hand</span><b>'+money(safe,base())+'</b></div></div>'+
+    '<div class="tot"><span>= Cash in hand</span><b>'+money(safe,base())+'</b></div>'+pkWalletLine()+'</div>'+
     '<div class="actions"><button class="btn" data-act="wl-lib">Card library</button><button class="btn" data-act="close">Close</button></div>';
   showSheet(h);requestAnimationFrame(function(){wlBalFit(document.getElementById('sheet'))})};
 /* the design window: drag the balance, pick its colour and size */
@@ -4817,6 +4837,17 @@ function pkReady(){return S.pkOk!==false}
 /* net worth: the Pakistan line */
 function sepWorth(cur){var b=balances(),acc=0,n=0;activeAccounts().forEach(function(a){if(a.currency===cur){acc+=b[a.id]||0;n++}});var lt=sepLoanTotals(cur);
   return {n:n,accounts:r2(acc),owed:lt.owed,owe:lt.owe,held:lt.held,total:r2(acc-lt.held+lt.owed-lt.owe)}}
+/* v138: rupees that are yours to spend: PKR accounts minus PKR amana (Home card in Pakistan mode, and the wallet) */
+function pkCash(){var w=sepWorth('PKR');return {n:w.n,accounts:w.accounts,held:w.held,safe:r2(w.accounts-w.held)}}
+function pkWalletLine(){var c=pkCash();if(!c.n)return '';return '<div class="pk-wl"><span>Pakistan, kept separate</span><b>'+money(c.safe,'PKR')+'</b></div>'+(c.held>0?'<span class="pk-wln">'+esc(money(c.accounts,'PKR'))+' in PKR accounts, minus '+esc(money(c.held,'PKR'))+' held for others.</span>':'<span class="pk-wln">In your PKR accounts. Not converted, not in the AED total.</span>')}
+/* v138 (option A): budgets stay in AED. PKR spending gets its own simple list on the Budgets screen, by category, in rupees */
+function pkSpendBy(m){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||!isSepCur(accCur(t.account_id))||txMonth(t)!==m)return;
+    var v=+t.amount||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}else if(t.kind!=='expense')return;var tp=top(t.category_id),k=tp?tp.id:'none';
+    if(!by[k]){by[k]={n:tp?tp.name:'No category',v:0,c:0};ord.push(k)}by[k].v=r2(by[k].v+v);by[k].c++;tot=r2(tot+v)});
+  return {rows:ord.map(function(k){return by[k]}).filter(function(x){return x.v!==0}).sort(function(a,b){return b.v-a.v}),total:tot}}
+function pkSpendCard(m){if(!sepAccs().length)return '';var d=pkSpendBy(m);
+  return '<div class="card stackf pk-spend"><h2>Spent in PKR · '+esc(monthName(m))+'</h2><p class="sm muted">From your PKR accounts. Kept separate, so it does not count in the AED budgets above.</p>'+
+    (d.rows.length?'<div class="list">'+d.rows.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b><small class="muted">'+x.c+(x.c===1?' entry':' entries')+'</small></span><span class="amt">'+money(x.v,'PKR',0)+'</span></div>'}).join('')+'</div><div class="row pk-stot"><span class="r-main"><b>Total</b></span><span class="amt"><b>'+money(d.total,'PKR',0)+'</b></span></div>':'<p class="muted sm">Nothing spent in PKR this month.</p>')+'</div>'}
 function pkWorthLine(){var w=sepWorth('PKR');if(!w.n&&!w.owed&&!w.owe)return '';
   var bits=[];if(w.owed)bits.push('owed to you '+money(w.owed,'PKR',0));if(w.owe)bits.push('you owe '+money(w.owe,'PKR',0));if(w.held)bits.push('held for others '+money(w.held,'PKR',0));
   return '<span class="pk-line"><span><small>In Pakistan</small><b>'+money(w.total,'PKR',0)+'</b></span><em>Not converted. '+esc(w.n+(w.n===1?' account':' accounts'))+(bits.length?' · '+esc(bits.join(' · ')):'')+'</em></span>'}

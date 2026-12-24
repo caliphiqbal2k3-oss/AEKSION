@@ -103,3 +103,6 @@ html[data-theme=dark] .cap-tag.in,html[data-theme=dark] .cap-am .cap-in{color:#5
 .wl-labf.c-white{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.wl-labf.c-dark{color:#16181d;text-shadow:0 1px 0 rgba(255,255,255,.35)}.wl-labf.c-gold{color:#F3D58A;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .wl-pv.ed .wl-labf{pointer-events:auto;cursor:grab;padding:2px 5px;margin:-2px -5px;border-radius:6px;outline:1.5px dashed rgba(255,255,255,.75);touch-action:none}.wl-pv.ed .wl-labf.c-dark{outline-color:rgba(20,20,20,.55)}
 .wl-pv.ed .wl-bal .wl-lab{pointer-events:auto;cursor:grab;touch-action:none}
+/* v138: the PKR line under Cash in hand */
+.wl-sum .pk-wl{border-top:1px dashed rgba(201,167,92,.4);margin-top:6px;padding-top:4px}
+.wl-sum .pk-wln{display:block;margin:0 0 2px;line-height:1.4;font-size:12.5px;opacity:.72}

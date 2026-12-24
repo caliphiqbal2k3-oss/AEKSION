@@ -1,10 +1,10 @@
 /* v41: Next 30 days forecast. Reads only. Uses recurring bills/income already set up, plus (separately) your usual day-to-day spending. */
 var FC_DAYS=30;
 function fcEvents(){var td=today(),end=new Date(td+'T00:00:00');end.setDate(end.getDate()+FC_DAYS);var ends=end.toLocaleDateString('en-CA'),ev=[],skipped=0;
-  recAct().forEach(function(r){var a=acc(r.account_id);if(!a||a.archived)return;var rt=rateFor(a.currency);if(rt==null){skipped++;return}
+  recAct().forEach(function(r){var a=acc(r.account_id);if(!a||a.archived||isSepCur(a.currency))return;var rt=rateFor(a.currency);if(rt==null){skipped++;return}
     var d=r.next_date<td?td:r.next_date,n=0;
     while(d<=ends&&(!r.end_date||d<=r.end_date)&&n<80){ev.push({date:d,name:r.description||catLabel(r.category_id)||'Recurring',amt:(r.kind==='income'?1:-1)*(+r.amount)*rt,kind:r.kind});d=addPeriod(d,r.frequency);n++}});
-  liveTx().forEach(function(t){if(t.date<=td||t.date>ends||t.recurring_id||t.kind==='transfer'||t.is_adjustment)return;var a=acc(t.account_id);if(!a||a.archived)return;var v=+t.amount_base||+t.amount||0;if(t.kind==='expense'&&!t.is_refund)v=-v;else if(t.kind!=='income')return;ev.push({date:t.date,name:t.description||catLabel(t.category_id)||'Entry',amt:v,kind:t.kind})});
+  liveTx().forEach(function(t){if(t.date<=td||t.date>ends||t.recurring_id||t.kind==='transfer'||t.is_adjustment)return;var a=acc(t.account_id);if(!a||a.archived||isSepCur(a.currency))return;var v=+t.amount_base||(a.currency===base()?+t.amount:0)||0;if(t.kind==='expense'&&!t.is_refund)v=-v;else if(t.kind!=='income')return;ev.push({date:t.date,name:t.description||catLabel(t.category_id)||'Entry',amt:v,kind:t.kind})});
   ev.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});return {ev:ev,ends:ends,skipped:skipped}}
 function fcUsual(){/* average daily spending that is NOT a recurring bill, from the last 60 days */
   var td=today(),cut=new Date(td+'T00:00:00');cut.setDate(cut.getDate()-60);var c=cut.toLocaleDateString('en-CA'),tx=liveTx();if(!tx.length)return 0;

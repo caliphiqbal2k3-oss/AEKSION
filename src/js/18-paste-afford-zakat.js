@@ -53,7 +53,7 @@ async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Try again'}}
 
 /* --- can I afford this? --- */
-function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.recurring_id&&!t.is_adjustment&&!t.is_refund)s+=+t.amount_base||+t.amount||0});return r2(s)}
+function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.recurring_id&&!t.is_adjustment&&!t.is_refund&&!isSepCur(accCur(t.account_id)))s+=+t.amount_base||+t.amount||0});return r2(s)}
 function daysLeftInMonth(){var d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,0);return e.getDate()-d.getDate()+1}
 function openAfford(){S.form={};
   showSheet('<h2>Can I afford this?</h2><p class="sm muted">Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills and future entries still due this month.</p>'+
@@ -70,23 +70,28 @@ function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(
   o.innerHTML='<div class="'+cls+'"'+(cls==='note good'?' style="background:var(--accent-soft);border-color:var(--accent)"':'')+'><span>'+msg+'</span></div>'+per+'<p class="sm muted">Cash in hand after bills '+money(safe,base(),0)+'. After this '+money(left,base(),0)+'.</p>'}
 
 /* --- zakat numbers --- */
-function zakatData(){var b=balances(),w=worth(),rows=[];
-  activeAccounts().forEach(function(a){var r=rateFor(a.currency);rows.push({g:'Money in accounts',n:a.name+(a.currency!==base()?' ('+a.currency+')':''),v:r2((b[a.id]||0)*(r||0))})});
+function zakatData(){var b=balances(),w=worth(),rows=[],pk=[];
+  /* v138: PKR is kept separate: its money and loans go in their own Rs section, never added to AED */
+  activeAccounts().forEach(function(a){if(isSepCur(a.currency)){pk.push({g:'In Pakistan (PKR, not converted)',n:a.name,v:r2(b[a.id]||0),cur:a.currency});return}var r=rateFor(a.currency);rows.push({g:'Money in accounts',n:a.name+(a.currency!==base()?' ('+a.currency+')':''),v:r2((b[a.id]||0)*(r||0))})});
   if(amanaHeld()>0)rows.push({g:'Money in accounts',n:'Held for others (not your money)',v:-r2(amanaHeld())});
   openInvs().forEach(function(v){rows.push({g:'Investments (current value)',n:v.name||v.symbol||'Investment',v:r2((+v.quantity||0)*(+v.current_price||0))})});
   S.assets.forEach(function(a){rows.push({g:'Other things you own',n:a.name,v:r2(+a.value||0)})});
-  S.loans.filter(function(l){return l.direction==='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Owed to you',n:l.person||'Loan',v:r2(loanLeft(l))})});
+  var put=function(l,g,neg){var c=lcur(l),x={g:g,n:l.person||'Loan',v:r2(loanLeft(l)),neg:neg};if(c===base())rows.push(x);else{x.g='In Pakistan (PKR, not converted)';x.n=(l.person||'Loan')+(isAmana(l)?' (held for them)':neg?' (you owe)':' (owed to you)');x.v=neg?-x.v:x.v;x.cur=c;pk.push(x)}};
+  S.loans.filter(function(l){return l.direction==='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){put(l,'Owed to you')});
   S.debts.forEach(function(d){rows.push({g:'Debts you owe',n:d.name,v:r2(+d.balance||0),neg:true})});
-  S.loans.filter(function(l){return l.direction!=='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){rows.push({g:'Debts you owe',n:l.person||'Loan',v:r2(loanLeft(l)),neg:true})});
-  return {rows:rows,w:w}}
+  S.loans.filter(function(l){return l.direction!=='lent'&&!isAmana(l)&&loanLeft(l)>0}).forEach(function(l){put(l,'Debts you owe',true)});
+  S.loans.filter(function(l){return isAmana(l)&&!isBaseLoan(l)&&loanLeft(l)>0}).forEach(function(l){var x={g:'In Pakistan (PKR, not converted)',n:(l.person||'Amana')+' (amana, not yours)',v:-r2(loanLeft(l)),cur:lcur(l)};pk.push(x)});
+  rows=rows.concat(pk);
+  return {rows:rows,w:w,pk:pk}}
 function openZakat(){var z=zakatData(),w=z.w,groups={},order=[];z.rows.forEach(function(r){if(!groups[r.g]){groups[r.g]=[];order.push(r.g)}groups[r.g].push(r)});
   var h='<h2>Zakat numbers</h2><p class="sm muted">As of '+fmtDay(today())+'. These are only your totals. The app does not decide what counts for Zakat. You work that out yourself.</p>';
-  order.forEach(function(g){var l=groups[g],sum=r2(l.reduce(function(s,x){return s+x.v},0));h+='<div class="card"><h2>'+esc(g)+' · '+money(sum,base(),0)+'</h2><div class="list">'+l.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b></span><span class="amt">'+money(x.v,base(),0)+'</span></div>'}).join('')+'</div></div>'});
+  order.forEach(function(g){var l=groups[g],sum=r2(l.reduce(function(s,x){return s+x.v},0));var cu=l[0].cur||base();h+='<div class="card"><h2>'+esc(g)+' · '+money(sum,cu,0)+'</h2><div class="list">'+l.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b></span><span class="amt">'+money(x.v,cu,0)+'</span></div>'}).join('')+'</div></div>'});
   h+='<div class="card"><div class="row"><span class="r-main"><b>All you own</b></span><span class="amt">'+money(w.assets,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Debts</b></span><span class="amt">'+money(w.liab,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Left after debts</b></span><span class="amt">'+money(w.netWorth,base(),0)+'</span></div></div>';
+  if(z.pk.length)h+='<p class="sm muted">Your PKR money is shown in rupees on its own and is not inside the AED totals above.</p>';
   if(S.funds.length)h+='<p class="sm muted">Money in your funds ('+money(fundsTotal(),base(),0)+') is already inside your account balances. It is not counted twice.</p>';
   h+='<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="zakat-copy">Copy numbers</button></div>';showSheet(h)}
-function zakatText(){var z=zakatData(),w=z.w,t='Zakat numbers as of '+today()+' ('+base()+')\n';var last='';z.rows.forEach(function(r){if(r.g!==last){t+='\n'+r.g+'\n';last=r.g}t+='  '+r.n+': '+plain(r.v,0)+'\n'});
-  return t+'\nAll you own: '+plain(w.assets,0)+'\nDebts: '+plain(w.liab,0)+'\nLeft after debts: '+plain(w.netWorth,0)}
+function zakatText(){var z=zakatData(),w=z.w,t='Zakat numbers as of '+today()+' ('+base()+')\n';var last='';z.rows.forEach(function(r){if(r.g!==last){t+='\n'+r.g+'\n';last=r.g}t+='  '+r.n+': '+(r.cur?r.cur+' ':'')+plain(r.v,0)+'\n'});
+  return t+'\nAll you own'+(z.pk.length?' (AED only)':'')+': '+plain(w.assets,0)+'\nDebts: '+plain(w.liab,0)+'\nLeft after debts: '+plain(w.netWorth,0)}
 async function zakatCopy(){var t=zakatText();try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){download('zakat-numbers-'+today()+'.txt',t,'text/plain');toast('File downloaded')}}
 
 /* --- restore from backup (adds what is missing, never deletes) --- */

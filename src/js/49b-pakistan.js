@@ -28,6 +28,17 @@ function pkReady(){return S.pkOk!==false}
 /* net worth: the Pakistan line */
 function sepWorth(cur){var b=balances(),acc=0,n=0;activeAccounts().forEach(function(a){if(a.currency===cur){acc+=b[a.id]||0;n++}});var lt=sepLoanTotals(cur);
   return {n:n,accounts:r2(acc),owed:lt.owed,owe:lt.owe,held:lt.held,total:r2(acc-lt.held+lt.owed-lt.owe)}}
+/* v138: rupees that are yours to spend: PKR accounts minus PKR amana (Home card in Pakistan mode, and the wallet) */
+function pkCash(){var w=sepWorth('PKR');return {n:w.n,accounts:w.accounts,held:w.held,safe:r2(w.accounts-w.held)}}
+function pkWalletLine(){var c=pkCash();if(!c.n)return '';return '<div class="pk-wl"><span>Pakistan, kept separate</span><b>'+money(c.safe,'PKR')+'</b></div>'+(c.held>0?'<span class="pk-wln">'+esc(money(c.accounts,'PKR'))+' in PKR accounts, minus '+esc(money(c.held,'PKR'))+' held for others.</span>':'<span class="pk-wln">In your PKR accounts. Not converted, not in the AED total.</span>')}
+/* v138 (option A): budgets stay in AED. PKR spending gets its own simple list on the Budgets screen, by category, in rupees */
+function pkSpendBy(m){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||!isSepCur(accCur(t.account_id))||txMonth(t)!==m)return;
+    var v=+t.amount||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}else if(t.kind!=='expense')return;var tp=top(t.category_id),k=tp?tp.id:'none';
+    if(!by[k]){by[k]={n:tp?tp.name:'No category',v:0,c:0};ord.push(k)}by[k].v=r2(by[k].v+v);by[k].c++;tot=r2(tot+v)});
+  return {rows:ord.map(function(k){return by[k]}).filter(function(x){return x.v!==0}).sort(function(a,b){return b.v-a.v}),total:tot}}
+function pkSpendCard(m){if(!sepAccs().length)return '';var d=pkSpendBy(m);
+  return '<div class="card stackf pk-spend"><h2>Spent in PKR · '+esc(monthName(m))+'</h2><p class="sm muted">From your PKR accounts. Kept separate, so it does not count in the AED budgets above.</p>'+
+    (d.rows.length?'<div class="list">'+d.rows.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b><small class="muted">'+x.c+(x.c===1?' entry':' entries')+'</small></span><span class="amt">'+money(x.v,'PKR',0)+'</span></div>'}).join('')+'</div><div class="row pk-stot"><span class="r-main"><b>Total</b></span><span class="amt"><b>'+money(d.total,'PKR',0)+'</b></span></div>':'<p class="muted sm">Nothing spent in PKR this month.</p>')+'</div>'}
 function pkWorthLine(){var w=sepWorth('PKR');if(!w.n&&!w.owed&&!w.owe)return '';
   var bits=[];if(w.owed)bits.push('owed to you '+money(w.owed,'PKR',0));if(w.owe)bits.push('you owe '+money(w.owe,'PKR',0));if(w.held)bits.push('held for others '+money(w.held,'PKR',0));
   return '<span class="pk-line"><span><small>In Pakistan</small><b>'+money(w.total,'PKR',0)+'</b></span><em>Not converted. '+esc(w.n+(w.n===1?' account':' accounts'))+(bits.length?' · '+esc(bits.join(' · ')):'')+'</em></span>'}
