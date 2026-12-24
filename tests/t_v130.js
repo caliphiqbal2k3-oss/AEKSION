@@ -7,7 +7,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-24.144','version');
+ok(await E('APP_VERSION')==='2026-12-24.145','version');
 await E(`(async function(){var a=S.accounts[0];await updateRow('accounts',a.id,{card_last4:'3451'});
   await insertRows('loans',[{person:'Salman Khan',direction:'lent',amount:50,date:'2026-12-01',account_id:a.id,note:''},{person:'Awais Ahmad',direction:'lent',amount:25,date:'2026-12-16',account_id:a.id,note:''}]);await loadAll();render()})()`);await p.waitForTimeout(300);
 const now=Date.now(),iso=m=>new Date(now-m*6e4).toISOString();

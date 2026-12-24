@@ -1325,7 +1325,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-24.144';
+var APP_VERSION='2026-12-24.145';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -5225,7 +5225,7 @@ document.addEventListener('focusin',function(e){try{var el=e.target,sh=document.
 
 function busyFree(){document.querySelectorAll('#sheet [data-busy]').forEach(function(b){b.disabled=false;b.textContent=b.getAttribute('data-busy');b.removeAttribute('data-busy')})}
 try{document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sheet .btn.primary[data-act]');if(!b)return;var a=b.getAttribute('data-act');
-  if(!(/-save$/.test(a)||a==='loan-pay'||a==='person-pay'||a==='rec-post')||a==='save-tx'||a==='inv-save'||a==='bk-save')return;
+  if(!(/-save$/.test(a)||a==='save-acc'/* v145: account form too, so a double tap makes one account */||a==='loan-pay'||a==='person-pay'||a==='rec-post')||a==='save-tx'||a==='inv-save'||a==='bk-save')return;
   setTimeout(function(){if(!b.isConnected||b.disabled)return;b.setAttribute('data-busy',b.textContent);b.disabled=true;b.textContent='Saving…';setTimeout(busyFree,20000)},0)},true)}catch(e){}
 try{new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target.nodeType===3?m.target.parentNode:m.target;if(t&&t.classList&&t.classList.contains('err')&&t.textContent){busyFree();if(t.scrollIntoView)t.scrollIntoView({block:'nearest',behavior:'smooth'})}})}).observe(document.body,{childList:true,characterData:true,subtree:true})}catch(e){}
 

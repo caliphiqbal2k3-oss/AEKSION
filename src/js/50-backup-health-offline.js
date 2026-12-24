@@ -257,7 +257,7 @@ document.addEventListener('focusin',function(e){try{var el=e.target,sh=document.
 
 function busyFree(){document.querySelectorAll('#sheet [data-busy]').forEach(function(b){b.disabled=false;b.textContent=b.getAttribute('data-busy');b.removeAttribute('data-busy')})}
 try{document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sheet .btn.primary[data-act]');if(!b)return;var a=b.getAttribute('data-act');
-  if(!(/-save$/.test(a)||a==='loan-pay'||a==='person-pay'||a==='rec-post')||a==='save-tx'||a==='inv-save'||a==='bk-save')return;
+  if(!(/-save$/.test(a)||a==='save-acc'/* v145: account form too, so a double tap makes one account */||a==='loan-pay'||a==='person-pay'||a==='rec-post')||a==='save-tx'||a==='inv-save'||a==='bk-save')return;
   setTimeout(function(){if(!b.isConnected||b.disabled)return;b.setAttribute('data-busy',b.textContent);b.disabled=true;b.textContent='Saving…';setTimeout(busyFree,20000)},0)},true)}catch(e){}
 try{new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target.nodeType===3?m.target.parentNode:m.target;if(t&&t.classList&&t.classList.contains('err')&&t.textContent){busyFree();if(t.scrollIntoView)t.scrollIntoView({block:'nearest',behavior:'smooth'})}})}).observe(document.body,{childList:true,characterData:true,subtree:true})}catch(e){}
 
