@@ -43,7 +43,7 @@ document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' '
 
 /* Card library */
 function wlUsedOn(id){return S.accounts.filter(function(a){return a.card_design===id}).map(function(a){return a.name})}
-function wlLib(){if(!S.cardsOk){wlSetup();return}
+function wlLib(){var oc=document.getElementById('wl-crop');if(oc)oc.remove();if(!S.cardsOk){wlSetup();return}
   var h='<h2>Card library</h2><p class="sm muted">Your card designs. Put one on an account from that account (tap it in your wallet). Best size: 1000 × 630 pixels, with the bank name in the top quarter, because that part shows in the wallet.</p><div class="wl-grid">';
   S.cards.forEach(function(c){var on=wlUsedOn(c.id);h+='<button class="wl-lc" data-act="wl-card" data-id="'+esc(c.id)+'"><span class="wl-lim" style="background-image:url(\''+wlImg(c)+'\')"></span><b>'+esc(c.name||'Untitled')+'</b><small>'+(on.length?'On '+esc(on.join(', ')):'Not on an account')+'</small></button>'});
   h+='<button class="wl-add" data-act="wl-add"><b aria-hidden="true">+</b>Add a design</button></div><input type="file" id="wl-file" accept="image/png,image/jpeg,image/webp" hidden><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Close</button></div>';
@@ -107,7 +107,7 @@ Object.assign(ZACT,{'wl-open':function(){wlOpen()},'wl-lib':function(){wlLib()},
 /* match the gold look used around it: icon tiles in Settings, icons on the form labels */
 try{GV_IC.wallet='<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 9.5h18"/><rect x="14.5" y="11.5" width="6.5" height="4" rx="1.3"/>';
   GV_IC.cards='<rect x="3" y="8" width="15" height="10.5" rx="2"/><path d="M6.5 5h12a2.5 2.5 0 0 1 2.5 2.5V15"/><path d="M3 11.5h15"/>';
-  GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';}catch(e){}
+  GV_IC.x='<path d="M6 6l12 12M18 6L6 18"/>';GV_SET_T['Wallet']='wallet';GV_SET_A['wl-lib']='cards';}catch(e){}
 
 /* captured payments: the account comes from the card's last digits (then the card name). No match leaves it empty, so you choose. */
 
@@ -122,27 +122,56 @@ function wlAutoQuad(d){var w=d.width,h=d.height,px=d.data,x0=w,y0=h,x1=-1,y1=-1,
   for(var y=0;y<h;y+=st)for(var x=0;x<w;x+=st){if(px[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}else clear=true}
   if(!clear||x1<0){var ix=w*0.06,iy=h*0.06;return [[ix,iy],[w-ix,iy],[w-ix,h-iy],[ix,h-iy]]}
   x1=Math.min(w,x1+st);y1=Math.min(h,y1+st);return [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]}
-function wlCropSheet(){showSheet('<h2>Crop your card</h2><p class="sm muted">Drag the four gold corners onto the corners of your card. It will be straightened to a card shape.</p><div class="wl-stage" id="wl-stage"><canvas id="wl-cimg"></canvas><svg id="wl-cmask" aria-hidden="true"></svg>'+[0,1,2,3].map(function(i){return '<span class="wl-h" data-i="'+i+'" role="slider" aria-label="Corner '+(i+1)+'"></span>'}).join('')+'<canvas class="wl-loupe" id="wl-loupe" width="240" height="240" hidden></canvas></div><div class="err" id="wl-err" role="alert"></div><div class="actions"><button class="btn" data-act="wl-crop-reset">Reset</button><button class="btn" data-act="wl-crop-skip">Skip crop</button></div><div class="actions"><button class="btn" data-act="wl-lib">Cancel</button><button class="btn primary" data-act="wl-crop-use" id="wl-crop-use">Use</button></div>');
-  requestAnimationFrame(wlCropLayout)}
-function wlCropLayout(){var cr=S.wlCrop,st=$('#wl-stage');if(!cr||!st)return;var w=cr.c.width,h=cr.c.height,maxW=st.clientWidth||320,maxH=Math.max(220,Math.round(window.innerHeight*0.52)),k=Math.min(maxW/w,maxH/h);cr.k=k;cr.dw=Math.round(w*k);cr.dh=Math.round(h*k);
-  st.style.height=cr.dh+'px';var cv=$('#wl-cimg'),ox=Math.round((maxW-cr.dw)/2);cr.ox=ox;cv.width=Math.round(cr.dw*2);cv.height=Math.round(cr.dh*2);cv.style.width=cr.dw+'px';cv.style.height=cr.dh+'px';cv.style.left=ox+'px';cv.getContext('2d').drawImage(cr.c,0,0,cv.width,cv.height);
-  var m=$('#wl-cmask');m.setAttribute('width',maxW);m.setAttribute('height',cr.dh);m.setAttribute('viewBox','0 0 '+maxW+' '+cr.dh);wlCropDraw()}
-function wlCropDraw(){var cr=S.wlCrop;if(!cr)return;var P=cr.q.map(function(p){return [cr.ox+p[0]*cr.k,p[1]*cr.k]}),m=$('#wl-cmask');if(!m)return;
-  var poly=P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
-  m.innerHTML='<path fill="rgba(10,14,26,.5)" fill-rule="evenodd" d="M'+cr.ox+',0h'+cr.dw+'v'+cr.dh+'h-'+cr.dw+'z M'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L')+'z"/><polygon points="'+poly+'" fill="none" stroke="#E3B95A" stroke-width="2"/>';
-  document.querySelectorAll('#wl-stage .wl-h').forEach(function(h){var p=P[+h.dataset.i];h.style.left=p[0]+'px';h.style.top=p[1]+'px'})}
-function wlLoupe(i){var cr=S.wlCrop,l=$('#wl-loupe'),st=$('#wl-stage');if(!cr||!l||!st)return;var p=cr.q[i],sz=240,half=20/cr.k,g=l.getContext('2d');/* 120px circle showing a 40px area: 3x zoom */
-  g.save();g.clearRect(0,0,sz,sz);g.beginPath();g.arc(sz/2,sz/2,sz/2,0,Math.PI*2);g.clip();g.fillStyle='#111';g.fillRect(0,0,sz,sz);g.imageSmoothingEnabled=true;g.drawImage(cr.c,p[0]-half,p[1]-half,half*2,half*2,0,0,sz,sz);
-  g.strokeStyle='#E3B95A';g.lineWidth=3;g.beginPath();g.moveTo(sz/2-24,sz/2);g.lineTo(sz/2+24,sz/2);g.moveTo(sz/2,sz/2-24);g.lineTo(sz/2,sz/2+24);g.stroke();g.restore();
-  var px=cr.ox+p[0]*cr.k,py=p[1]*cr.k,lw=120,W=st.clientWidth;l.hidden=false;l.style.left=Math.min(W-lw,Math.max(0,px<W/2?px+28:px-28-lw))+'px';l.style.top=Math.max(-50,py-lw-28)+'px'}
-(function(){var drag=null;
-  document.addEventListener('pointerdown',function(e){var h=e.target.closest&&e.target.closest('#wl-stage .wl-h');if(!h||!S.wlCrop)return;e.preventDefault();drag={i:+h.dataset.i,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(x){}h.classList.add('on');wlLoupe(drag.i)});
-  document.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;var cr=S.wlCrop,st=$('#wl-stage');if(!cr||!st)return;e.preventDefault();var r=st.getBoundingClientRect();
-    var x=(e.clientX-r.left-cr.ox)/cr.k,y=(e.clientY-r.top)/cr.k;cr.q[drag.i]=[Math.max(0,Math.min(cr.c.width,x)),Math.max(0,Math.min(cr.c.height,y))];wlCropDraw();wlLoupe(drag.i)},{passive:false});
-  var up=function(e){if(!drag||(e.pointerId!==undefined&&e.pointerId!==drag.id))return;drag=null;document.querySelectorAll('#wl-stage .wl-h.on').forEach(function(h){h.classList.remove('on')});var l=$('#wl-loupe');if(l)l.hidden=true};
+/* v141: crop works like SENTRA's: full screen, the outline follows the card's real rounded shape and bends with the photo,
+   a 3x magnifier shows the corner while you drag, rotate, use whole photo. Colours follow the Navy / White look. */
+var WLC_W=900,WLC_H=567,WLC_R=0.0366;
+function wlCropSheet(){var o=$('#wl-crop');if(o)o.remove();o=document.createElement('div');o.id='wl-crop';o.className='wl-crop';o.setAttribute('role','dialog');o.setAttribute('aria-label','Crop your card');
+  o.innerHTML='<div class="wlc-bar"><button class="wlc-btn" data-act="wl-crop-cancel" aria-label="Cancel">'+gvSvg('x',20)+'</button><b>Crop your card</b><button class="wlc-btn" data-act="wl-crop-rot" aria-label="Rotate">'+gvSvg('refresh',20)+'</button></div>'+
+    '<p class="wlc-sub">Drag the gold rings onto the corners of the card</p>'+
+    '<div class="wlc-area" id="wl-stage"><canvas id="wl-cimg"></canvas><svg id="wl-cmask" aria-hidden="true"></svg>'+[0,1,2,3].map(function(i){return '<span class="wl-h" data-i="'+i+'" role="slider" aria-label="Corner '+(i+1)+'"></span>'}).join('')+'<canvas class="wl-loupe" id="wl-loupe" width="300" height="300" hidden></canvas></div>'+
+    '<div class="err" id="wl-err" role="alert"></div><div class="wlc-acts"><button class="btn" data-act="wl-crop-skip">Use whole photo</button><button class="btn primary" data-act="wl-crop-use" id="wl-crop-use">Use this</button></div>';
+  document.body.appendChild(o);requestAnimationFrame(wlCropLayout)}
+function wlCropClose(){var o=$('#wl-crop');if(o)o.remove();S.wlCrop=null}
+function wlCropLayout(){var cr=S.wlCrop,st=$('#wl-stage');if(!cr||!st)return;var W=st.clientWidth||320,H=st.clientHeight||400,PAD=30,w=cr.c.width,h=cr.c.height,k=Math.min((W-PAD*2)/w,(H-PAD*2)/h);
+  cr.k=k;cr.dw=Math.round(w*k);cr.dh=Math.round(h*k);cr.ox=Math.round((W-cr.dw)/2);cr.oy=Math.round((H-cr.dh)/2);
+  var cv=$('#wl-cimg'),dp=Math.min(3,window.devicePixelRatio||2);cv.width=Math.round(cr.dw*dp);cv.height=Math.round(cr.dh*dp);Object.assign(cv.style,{left:cr.ox+'px',top:cr.oy+'px',width:cr.dw+'px',height:cr.dh+'px'});
+  var g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cr.c,0,0,cv.width,cv.height);
+  var m=$('#wl-cmask');m.setAttribute('width',W);m.setAttribute('height',H);m.setAttribute('viewBox','0 0 '+W+' '+H);wlCropDraw()}
+/* the rounded card outline, in card space, mapped through the four corners */
+function wlCardPts(n){var rx=WLC_R*WLC_W,ry=rx,pts=[],arc=function(cx,cy,a0){for(var i=0;i<=n;i++){var t=a0+Math.PI/2*(i/n);pts.push([cx+Math.cos(t)*rx,cy+Math.sin(t)*ry])}};
+  arc(WLC_W-rx,ry,-Math.PI/2);arc(WLC_W-rx,WLC_H-ry,0);arc(rx,WLC_H-ry,Math.PI/2);arc(rx,ry,Math.PI);return pts}
+var WLC_PTS=null;
+function wlCropShape(cr){var h=wlHomog(cr.q,WLC_W,WLC_H);if(!h)return cr.q.map(function(p){return [cr.ox+p[0]*cr.k,cr.oy+p[1]*cr.k]});WLC_PTS=WLC_PTS||wlCardPts(10);
+  return WLC_PTS.map(function(p){var z=h[6]*p[0]+h[7]*p[1]+1;return [cr.ox+(h[0]*p[0]+h[1]*p[1]+h[2])/z*cr.k,cr.oy+(h[3]*p[0]+h[4]*p[1]+h[5])/z*cr.k]})}
+function wlCropDraw(){var cr=S.wlCrop,m=$('#wl-cmask'),st=$('#wl-stage');if(!cr||!m||!st)return;var W=st.clientWidth,H=st.clientHeight;cr.shape=wlCropShape(cr);
+  var d='M'+cr.shape.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L')+'Z';
+  m.innerHTML='<path class="wlc-dim" fill-rule="evenodd" d="M0,0H'+W+'V'+H+'H0Z '+d+'"/><path d="'+d+'" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="5" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#F1D27E" stroke-width="2.4" stroke-linejoin="round"/>';
+  document.querySelectorAll('#wl-stage .wl-h').forEach(function(el){var p=cr.q[+el.dataset.i];el.style.left=(cr.ox+p[0]*cr.k)+'px';el.style.top=(cr.oy+p[1]*cr.k)+'px'})}
+/* 3x magnifier: the photo under the corner, the gold line and a centre dot; it sits above your finger (below near the top) */
+function wlLoupe(i){var cr=S.wlCrop,l=$('#wl-loupe'),st=$('#wl-stage');if(!cr||!l||!st)return;if(i<0){l.hidden=true;return}
+  var p=cr.q[i],sx=cr.ox+p[0]*cr.k,sy=cr.oy+p[1]*cr.k,Z=3,K=2,half=75/(Z*cr.k),g=l.getContext('2d');
+  g.save();g.clearRect(0,0,300,300);g.beginPath();g.arc(150,150,150,0,Math.PI*2);g.clip();g.fillStyle='#2A2F3A';g.fillRect(0,0,300,300);
+  var x0=Math.max(0,p[0]-half),y0=Math.max(0,p[1]-half),x1=Math.min(cr.c.width,p[0]+half),y1=Math.min(cr.c.height,p[1]+half),f=300/(half*2);
+  if(x1>x0&&y1>y0){g.imageSmoothingQuality='high';g.drawImage(cr.c,x0,y0,x1-x0,y1-y0,(x0-(p[0]-half))*f,(y0-(p[1]-half))*f,(x1-x0)*f,(y1-y0)*f)}
+  var mp=function(q){return [(q[0]-sx)*Z*K+150,(q[1]-sy)*Z*K+150]};g.beginPath();(cr.shape||[]).forEach(function(q,j){var r=mp(q);j?g.lineTo(r[0],r[1]):g.moveTo(r[0],r[1])});g.closePath();
+  g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.65)';g.lineWidth=7;g.stroke();g.strokeStyle='#F1D27E';g.lineWidth=3;g.stroke();
+  g.beginPath();g.arc(150,150,5,0,Math.PI*2);g.fillStyle='#F1D27E';g.fill();g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.7)';g.stroke();g.restore();
+  var W=st.clientWidth,below=sy-230<0;l.style.left=Math.max(4,Math.min(W-154,sx-75))+'px';l.style.top=(below?sy+70:sy-230)+'px';l.hidden=false}
+(function(){var drag=-1,grab=[0,0],pid=null;
+  /* touch near a ring (not only on it) picks the closest one */
+  document.addEventListener('pointerdown',function(e){var st=e.target.closest&&e.target.closest('#wl-stage'),cr=S.wlCrop;if(!st||!cr)return;var r=st.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=-1,bd=56;
+    for(var i=0;i<4;i++){var x=cr.ox+cr.q[i][0]*cr.k,y=cr.oy+cr.q[i][1]*cr.k,dd=Math.hypot(x-px,y-py);if(dd<bd){bd=dd;best=i}}if(best<0)return;
+    e.preventDefault();drag=best;pid=e.pointerId;grab=[cr.ox+cr.q[best][0]*cr.k-px,cr.oy+cr.q[best][1]*cr.k-py];try{st.setPointerCapture(e.pointerId)}catch(x){}
+    var hd=st.querySelector('.wl-h[data-i="'+best+'"]');if(hd)hd.classList.add('on');wlLoupe(best)});
+  document.addEventListener('pointermove',function(e){if(drag<0||e.pointerId!==pid)return;var cr=S.wlCrop,st=$('#wl-stage');if(!cr||!st)return;e.preventDefault();var r=st.getBoundingClientRect();
+    cr.q[drag]=[Math.max(0,Math.min(cr.c.width,(e.clientX-r.left+grab[0]-cr.ox)/cr.k)),Math.max(0,Math.min(cr.c.height,(e.clientY-r.top+grab[1]-cr.oy)/cr.k))];wlCropDraw();wlLoupe(drag)},{passive:false});
+  var up=function(e){if(drag<0||(e.pointerId!==undefined&&e.pointerId!==pid))return;drag=-1;document.querySelectorAll('#wl-stage .wl-h.on').forEach(function(h){h.classList.remove('on')});wlLoupe(-1)};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('#wl-crop'))e.preventDefault()});
   window.addEventListener('resize',function(){if($('#wl-stage'))wlCropLayout()})})();
-/* straighten: map the card rectangle back onto the four corners (a perspective warp) */
+/* turn the photo a quarter turn; the corners start again */
+function wlCropRot(){var cr=S.wlCrop;if(!cr)return;var c=document.createElement('canvas');c.width=cr.c.height;c.height=cr.c.width;var x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(cr.c,0,0);
+  cr.c=c;cr.data=x.getImageData(0,0,c.width,c.height);cr.q=wlAutoQuad(cr.data);cr.q0=cr.q.map(function(p){return p.slice()});cr.rot=((cr.rot||0)+1)%4;wlCropLayout()}
 function wlHomog(q,W,H){var d=[[0,0],[W,0],[W,H],[0,H]],A=[],b=[];for(var i=0;i<4;i++){var u=d[i][0],v=d[i][1],x=q[i][0],y=q[i][1];A.push([u,v,1,0,0,0,-u*x,-v*x]);b.push(x);A.push([0,0,0,u,v,1,-u*y,-v*y]);b.push(y)}
   for(var c=0;c<8;c++){var piv=c;for(var r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;var t=A[c];A[c]=A[piv];A[piv]=t;var tb=b[c];b[c]=b[piv];b[piv]=tb;if(Math.abs(A[c][c])<1e-12)return null;
     for(var r2_=0;r2_<8;r2_++){if(r2_===c)continue;var f=A[r2_][c]/A[c][c];if(!f)continue;for(var k=c;k<8;k++)A[r2_][k]-=f*A[c][k];b[r2_]-=f*b[c]}}
@@ -156,7 +185,9 @@ function wlWarp(cr){var W=900,H=567,h=wlHomog(cr.q,W,H);if(!h)return null;var sd
     for(var k=0;k<4;k++){var xx=x0+(k&1),yy=y0+(k>>1);if(xx<0||yy<0||xx>=sw||yy>=sh)continue;var wgt=((k&1)?ax:1-ax)*((k>>1)?ay:1-ay),i=(yy*sw+xx)*4,a=sp[i+3]/255*wgt;R+=sp[i]*a;G+=sp[i+1]*a;B+=sp[i+2]*a;A+=a}
     var j=(v*W+u)*4;o[j]=Math.round(R+fr*(1-A));o[j+1]=Math.round(G+fg*(1-A));o[j+2]=Math.round(B+fb*(1-A));o[j+3]=255}
   ox.putImageData(od,0,0);var q=0.86,d=out.toDataURL('image/jpeg',q);while(d.length>380000&&q>0.4){q-=0.1;d=out.toDataURL('image/jpeg',q)}return d}
-Object.assign(ZACT,{'wl-crop-reset':function(){var cr=S.wlCrop;if(!cr)return;cr.q=cr.q0.map(function(p){return p.slice()});wlCropDraw()},
-  'wl-crop-skip':async function(){var cr=S.wlCrop;if(!cr)return;try{var d=await wlPrep(cr.file);var nm=wlFileName(cr.file);S.wlCrop=null;wlNewSheet(d,nm)}catch(e){var er=$('#wl-err');if(er)er.textContent=(e&&e.message)||'That picture could not be opened.'}},
-  'wl-crop-use':function(){var cr=S.wlCrop,er=$('#wl-err');if(!cr)return;if(!wlQuadOk(cr.q)){if(er)er.textContent='The corners cross or are too close together. Put each gold corner on a corner of the card, going around in order.';return}
-    var b=$('#wl-crop-use');if(b){b.disabled=true;b.textContent='Straightening…'}setTimeout(function(){var d=null;try{d=wlWarp(cr)}catch(e){}if(!d){if(b){b.disabled=false;b.textContent='Use'}if(er)er.textContent='That did not work. Move the corners a little and try again.';return}var nm=wlFileName(cr.file);S.wlCrop=null;wlNewSheet(d,nm)},30)}});
+Object.assign(ZACT,{'wl-crop-cancel':function(){wlCropClose();wlLib()},'wl-crop-rot':function(){wlCropRot()},
+  'wl-crop-reset':function(){var cr=S.wlCrop;if(!cr)return;cr.q=cr.q0.map(function(p){return p.slice()});wlCropDraw()},
+  /* whole photo: as it is (turned if you rotated it) */
+  'wl-crop-skip':async function(){var cr=S.wlCrop;if(!cr)return;try{var nm=wlFileName(cr.file),d;if(cr.rot){var q=0.86;d=cr.c.toDataURL('image/jpeg',q);while(d.length>380000&&q>0.4){q-=0.1;d=cr.c.toDataURL('image/jpeg',q)}}else d=await wlPrep(cr.file);wlCropClose();wlNewSheet(d,nm)}catch(e){var er=$('#wl-err');if(er)er.textContent=(e&&e.message)||'That picture could not be opened.'}},
+  'wl-crop-use':function(){var cr=S.wlCrop,er=$('#wl-err');if(!cr)return;if(!wlQuadOk(cr.q)){if(er)er.textContent='The corners cross or are too close together. Put each gold ring on a corner of the card, going around in order.';return}
+    var b=$('#wl-crop-use');if(b){b.disabled=true;b.textContent='Straightening…'}setTimeout(function(){var d=null;try{d=wlWarp(cr)}catch(e){}if(!d){if(b){b.disabled=false;b.textContent='Use this'}if(er)er.textContent='That did not work. Move the corners a little and try again.';return}var nm=wlFileName(cr.file);wlCropClose();wlNewSheet(d,nm)},30)}});
