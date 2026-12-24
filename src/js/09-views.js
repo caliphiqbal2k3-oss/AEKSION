@@ -121,9 +121,9 @@ function txListHtml(){
   var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
   return order.map(function(d){return '<div class="dayhead">'+fmtDay(d)+'</div><div class="list">'+days[d].map(txRow).join('')+'</div>'}).join('')}
 function vActivity(){
-  var ms=monthStats(S.month);
+  var ms=msLoc(S.month),cu=alCur();/* v140: the boxes follow where you are (PKR in Pakistan mode) and say their currency */
   return '<div class="pagehead"><div><h1>Activity</h1></div><div class="mrow">'+monthNav()+'<button class="mtag" data-act="tags" aria-label="Tags"><span aria-hidden="true" style="opacity:.7">#</span>Tags</button></div></div>'+
-   '<div class="three"><div class="kpi"><span>Income</span><b>'+plain(ms.income,2)+'</b></div><div class="kpi"><span>Spent</span><b>'+plain(ms.spent,2)+'</b></div><div class="kpi"><span>Saved</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,2)+'</b></div></div>'+
+   '<div class="three"><div class="kpi"><span>Income · '+esc(cu)+'</span><b>'+plain(ms.income,2)+'</b></div><div class="kpi"><span>Spent · '+esc(cu)+'</span><b>'+plain(ms.spent,2)+'</b></div><div class="kpi"><span>Saved · '+esc(cu)+'</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,2)+'</b></div></div>'+
    '<div class="seg" role="group" aria-label="Type">'+[['all','All'],['expense','Expenses'],['income','Income'],['transfer','Transfers']].map(function(k){return '<button data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(S.kind===k[0])+'">'+si(k[0]==='expense'||k[0]==='income'||k[0]==='transfer'||k[0]==='all'?k[0]:'all')+k[1]+'</button>'}).join('')+'</div>'+
    '<input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'" aria-label="Search">'+
    '<div class="card" id="txlist">'+txListHtml()+'</div>'}

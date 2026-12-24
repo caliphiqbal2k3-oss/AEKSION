@@ -18,6 +18,15 @@ function txRate(id,typed){var c=accCur(id);if(c===base())return 1;if(isSepCur(c)
 /* spending in a kept-separate currency (amounts in that currency) */
 function sepSpent(cur,inM){var s=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||accCur(t.account_id)!==cur||!inM(t))return;
   if(t.kind==='expense')s+=+t.amount||0;else if(t.kind==='income'&&t.is_refund)s-=+t.amount||0});return r2(s)}
+/* v140: the value of an entry in the place you are: in Pakistan mode only PKR entries count (in rupees), in the UAE only AED ones (null = does not count here) */
+function locVal(t){var sep=!!isSepCur(accCur(t.account_id));if(locPk())return sep?(+t.amount||0):null;return sep?null:(+t.amount_base||0)}
+/* month income / spent / saved for where you are (Activity boxes) - same rules as monthStats */
+function msLoc(m){if(!locPk())return monthStats(m);var income=0,spent=0,refunds=0;
+  liveTx().forEach(function(t){if(txMonth(t)!==m||fmKept(t)||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=locVal(t);if(v===null)return;
+    if(t.kind==='income'){if(t.is_refund)refunds+=v;else income+=v}else spent+=v});
+  var sp=r2(spent-refunds);return {income:r2(income),spent:sp,net:r2(income-sp)}}
+/* tags and other totals: rupees spent in PKR accounts, shown beside the AED total */
+function pkPart(items){var s=0,n=0;items.forEach(function(t){if((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment||!isSepCur(accCur(t.account_id)))return;n++;s+=(t.kind==='income'?-1:1)*(+t.amount||0)});return n?r2(s):0}
 function alSpent(m){return locPk()?sepSpent('PKR',function(t){return txMonth(t)===m}):monthStats(m).spent}
 function daySpentLoc(d){return locPk()?sepSpent('PKR',function(t){return t.date===d}):daySpent(d)}
 /* loans */

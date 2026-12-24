@@ -13,15 +13,15 @@ function groupedHtml(items,kp){
     var op=!!S.gopen[x.k];
     return '<div><button class="row" data-act="grp-tog" data-k="'+esc(x.k)+'"><span class="r-main"><b>'+(op?'▾ ':'▸ ')+esc(o.n)+'</b><small>'+o.l.length+' times</small></span><span class="amt">'+money(r2(o.sum),base())+'</span></button>'+(op?'<div class="list" style="padding-left:12px">'+o.l.sort(stSort).map(txRow).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}
 function stData(m){
-  var all=liveTx().filter(function(t){return txMonth(t)===m}).sort(stSort),up=all.filter(function(t){return t.date>today()}),rows=all.filter(function(t){return t.date<=today()}),cats={},inc=0,ref=0,exp=0,other=[],incItems=[];
-  rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t)){other.push(t);return}
+  var all=liveTx().filter(function(t){return txMonth(t)===m}).sort(stSort),up=all.filter(function(t){return t.date>today()}),rows=all.filter(function(t){return t.date<=today()}),cats={},inc=0,ref=0,exp=0,other=[],incItems=[],pk=[];
+  rows.forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t)){other.push(t);return}if(isSepCur(accCur(t.account_id))){pk.push(t);return}/* v140 */
     var v=+t.amount_base||0,tp=top(t.category_id),k=tp?tp.id:'none';
     if(t.kind==='income'&&!t.is_refund){inc+=v;incItems.push(t);return}
     var c=cats[k]||(cats[k]={id:k,name:tp?tp.name:'No category',items:[],sum:0});c.items.push(t);
     if(t.kind==='income'){ref+=v;c.sum-=v}else{exp+=v;c.sum+=v}});
   var list=Object.keys(cats).map(function(k){cats[k].sum=r2(cats[k].sum);return cats[k]}).sort(function(a,b){return b.sum-a.sum});
-  return {up:up,rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,n:rows.length-other.length}}
-function catItems(id,s,e){return liveTx().filter(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer')return false;if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
+  return {up:up,rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,pk:pk,n:rows.length-other.length-pk.length}}
+function catItems(id,s,e){return liveTx().filter(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer'||isSepCur(accCur(t.account_id)))return false;/* v140: AED report, PKR kept separate */if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
 
 /* --- category detail sheet --- */
 function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c=C(id),tot=r2(items.reduce(function(a,t){return a+signedBase(t)},0));
@@ -56,6 +56,7 @@ function vStatement(){
     if(d.refunds>0)h+='<p class="sm muted">Spent = category totals. Refunds of '+money(d.refunds,base())+' are already taken off the categories they belong to.</p>'}
   else h+='<div class="card">'+dayList(d.rows.filter(function(t){return !(t.is_adjustment||t.kind==='transfer')}).reverse())+'</div>';
   if(S.stab==='cat'&&d.incItems.length)h+='<div class="card"><h2>Money received · '+money(d.income,base())+'</h2><div class="list">'+d.incItems.map(txRow).join('')+'</div></div>';
+  if(d.pk&&d.pk.length){var pks=pkPart(d.pk),pki=r2(d.pk.reduce(function(a,t){return a+(t.kind==='income'&&!t.is_refund?+t.amount||0:0)},0));h+='<div class="card"><h2>In PKR (kept separate)</h2><p class="sm muted">Entries in your PKR accounts. They are not in the AED totals above. Spent '+esc(money(pks,'PKR',0))+(pki?', received '+esc(money(pki,'PKR',0)):'')+'.</p><div class="list">'+d.pk.map(txRow).join('')+'</div></div>'}
   if(d.other.length)h+='<div class="card"><h2>Not counted as spending or income</h2><p class="sm muted">Transfers between your accounts and balance fixes. They move money around but are not spending.</p><div class="list">'+d.other.map(txRow).join('')+'</div></div>';
   if(d.up.length)h+='<div class="card"><h2>Upcoming, not counted yet</h2><p class="sm muted">These are dated after today. They are counted once their day arrives.</p><div class="list">'+d.up.map(txRow).join('')+'</div></div>';
   h+='<div class="actions"><button class="btn" data-act="sm-csv">Download CSV</button><button class="btn primary" data-act="sm-share">Share statement</button></div>';
