@@ -135,7 +135,7 @@ function hcCopy(){var t='AEKSION health check, '+new Date().toLocaleString('en-G
 
 /* ----- more charts for Reports ----- */
 var kf2=function(v){return v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v))};
-function spendBy(s,e,keyFn){var o={};liveTx().forEach(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer')return;var v=+t.amount_base||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}var k=keyFn(t);o[k]=(o[k]||0)+v});return o}
+function spendBy(s,e,keyFn){var o={};liveTx().forEach(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer')return;var v=locVal(t);if(v===null)return;/* v142 */if(t.kind==='income'){if(!t.is_refund)return;v=-v}var k=keyFn(t);o[k]=(o[k]||0)+v});return o}
 function dim2(ym){return new Date(+ym.slice(0,4),+ym.slice(5),0).getDate()}
 function niceTop(max){max=Math.max(max,1);var mag=Math.pow(10,Math.floor(Math.log10(max))),u=mag/2;return Math.ceil(max/u)*u}
 function compareCard(st,pv,rp){
@@ -144,7 +144,7 @@ function compareCard(st,pv,rp){
   var ids=Object.keys(Object.assign({},cur,prv)).sort(function(x,y){return Math.max(cur[y]||0,prv[y]||0)-Math.max(cur[x]||0,prv[x]||0)}).slice(0,6);
   var mx=Math.max.apply(null,ids.map(function(k){return Math.max(cur[k]||0,prv[k]||0)}).concat([1])),w=rp==='month'?'last month':rp==='quarter'?'last quarter':'last year';
   return '<div class="card"><h2>Compared with '+(pv.partial?'the same days of '+w:w)+'</h2>'+ids.map(function(k){var c=cur[k]||0,p=prv[k]||0,cat=C(k),d=p>0?Math.round((c-p)/p*100):null;
-    return '<div class="cmp"><div class="cmp-h"><b>'+esc(cat?cat.name:'No category')+'</b><span>'+money(c,base(),0)+' <small class="muted">vs '+money(p,base(),0)+'</small>'+(d!==null&&d!==0?' <small class="'+(d>0?'neg':'pos')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+'%</small>':'')+'</span></div><div class="bar"><i style="width:'+(c/mx*100)+'%;background:var(--p1)"></i></div><div class="bar"><i style="width:'+(p/mx*100)+'%;background:var(--p8);opacity:.55"></i></div></div>'}).join('')+
+    return '<div class="cmp"><div class="cmp-h"><b>'+esc(cat?cat.name:'No category')+'</b><span>'+money(c,alCur(),0)+' <small class="muted">vs '+money(p,alCur(),0)+'</small>'+(d!==null&&d!==0?' <small class="'+(d>0?'neg':'pos')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+'%</small>':'')+'</span></div><div class="bar"><i style="width:'+(c/mx*100)+'%;background:var(--p1)"></i></div><div class="bar"><i style="width:'+(p/mx*100)+'%;background:var(--p8);opacity:.55"></i></div></div>'}).join('')+
     '<div class="legend2"><span><i style="background:var(--p1)"></i>This '+(rp==='month'?'month':rp)+'</span><span><i style="background:var(--p8);opacity:.55"></i>'+w.charAt(0).toUpperCase()+w.slice(1)+'</span></div></div>'}
 function weekdayCard(st){
   var m=spendBy(st.r.s,st.r.e,function(t){return (new Date(t.date+'T00:00:00').getDay()+6)%7}),names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],cnt=[0,0,0,0,0,0,0];
@@ -156,7 +156,7 @@ function weekdayCard(st){
   var o='<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img" aria-label="Average spending by weekday">';
   [0,.5,1].forEach(function(f){var y=yv(top*f);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+kf2(top*f)+'</text>'});
   vals.forEach(function(v,i){var cx=pl+gw*i+gw/2;o+='<rect x="'+(cx-bw/2)+'" y="'+yv(v)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(v))+'" rx="3" style="fill:var(--p1);opacity:'+(i===hi?1:.5)+'"><title>'+names[i]+' '+plain(v,0)+'</title></rect><text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle" class="axis">'+names[i]+'</text>'});
-  return '<div class="card"><h2>Spending by weekday</h2>'+o+'</svg><p class="sm muted">Average per day. You spend the most on <b>'+['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][hi]+'</b> ('+money(mx,base(),0)+' on average).</p></div>'}
+  return '<div class="card"><h2>Spending by weekday</h2>'+o+'</svg><p class="sm muted">Average per day. You spend the most on <b>'+['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][hi]+'</b> ('+money(mx,alCur(),0)+' on average).</p></div>'}
 function trendCard(){
   var end=today().slice(0,7),ms=[],i;for(i=11;i>=0;i--)ms.push(shiftMonth(end,-i));
   var sp=spendBy(shiftMonth(ms[0],-1)+'-01',end+'-31',function(t){return txMonth(t)}),vals=ms.map(function(m){return r2(Math.max(0,sp[m]||0))}),f=0;
@@ -168,7 +168,7 @@ function trendCard(){
   [0,.5,1].forEach(function(f2){var y=yv(top*f2);o+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+kf2(top*f2)+'</text>'});
   vals.forEach(function(v,i2){var cx=pl+gw*i2+gw/2,last=i2===n-1;o+='<rect x="'+(cx-bw/2)+'" y="'+yv(v)+'" width="'+bw+'" height="'+Math.max(0,pt+ph-yv(v))+'" rx="3" style="fill:var(--p1);opacity:'+(last?.5:1)+'"><title>'+mShort(ms[i2])+' '+plain(v,0)+(last?' so far':'')+'</title></rect>';if(n<=7||i2%2===(n-1)%2)o+='<text x="'+cx+'" y="'+(H-7)+'" text-anchor="middle" class="axis">'+mShort(ms[i2])+'</text>'});
   if(done.length)o+='<line x1="'+pl+'" x2="'+W+'" y1="'+yv(avg)+'" y2="'+yv(avg)+'" style="stroke:var(--p3);stroke-width:1.5;stroke-dasharray:4 3"/>';
-  return '<div class="card"><h2>Spending, last '+n+' months</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>Spent</span>'+(done.length?'<span><i style="background:var(--p3)"></i>Average '+money(avg,base(),0)+' a month</span>':'')+'</div><p class="sm muted">The lighter bar is this month so far.</p></div>'}
+  return '<div class="card"><h2>Spending, last '+n+' months</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>Spent</span>'+(done.length?'<span><i style="background:var(--p3)"></i>Average '+money(avg,alCur(),0)+' a month</span>':'')+'</div><p class="sm muted">The lighter bar is this month so far.</p></div>'}
 function paceCard(a){
   var cm=a,pm=shiftMonth(a,-1),isCur=cm===today().slice(0,7),dc=dim2(cm),dp=dim2(pm),upto=isCur?+today().slice(8):dc;
   var c=spendBy(cm+'-01',cm+'-31',function(t){return +t.date.slice(8)}),p=spendBy(pm+'-01',pm+'-31',function(t){return +t.date.slice(8)});
@@ -182,7 +182,7 @@ function paceCard(a){
   o+='<polyline points="'+pts(pa)+'" fill="none" style="stroke:var(--p8);stroke-width:2;stroke-dasharray:5 4;opacity:.8"/>';
   if(ca.length)o+='<polyline points="'+pts(ca)+'" fill="none" style="stroke:var(--p1);stroke-width:2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+xv(ca.length)+'" cy="'+yv(ca[ca.length-1])+'" r="4" style="fill:var(--p1)"/>';
   var pAt=pa[Math.min(upto,dp)-1]||0,cNow=ca[ca.length-1]||0;
-  return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,base(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,base(),0)+'</b>.</p></div>'}
+  return '<div class="card"><h2>Spending day by day</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>'+(isCur?'This month':esc(fmtMonth(cm)))+'</span><span><i style="background:var(--p8);opacity:.7"></i>'+esc(fmtMonth(pm))+'</span></div><p class="sm muted">By day '+upto+', you had spent <b>'+money(cNow,alCur(),0)+'</b>. Last month, by the same day: <b>'+money(pAt,alCur(),0)+'</b>.</p></div>'}
 function rpExtra(a,rp,st,pv){return (rp==='month'?paceCard(a):'')+compareCard(st,pv,rp)+weekdayCard(st)+trendCard()}
 var ZACT2={'open-saved':function(){offlineStart({message:'Failed to fetch'}).then(function(ok){if(!ok)toast('No saved copy yet. Connect once and open the app.')})},'allow-open':function(){openAllow()},'allow-same':function(){allowSame()},'allow-save':function(){saveAllow(num(($('#al-amt')||{}).value))},'allow-copy':function(){allowCopy()},'allow-retry':function(){allowRetry()},'allow-setup':function(){openAllowSetup()},'cover-open':function(){var fm=freeMoney();if(fm<0)openCover(-fm)},'bk-go':function(){bkGo()},'bk-plain':function(){bkPlain()},'bk-save':function(){bkSave()},'bk-dl':function(){bkDl()},'rst-dec':function(){rstDec()},'go-online':function(){location.reload()},health:function(){openHealth()},'hc-run':function(){openHealth()},'hc-copy':function(){hcCopy()}};
 if(window.__testHooks){window.__testHooks.startApp=startApp;window.__testHooks.peek=function(){return {cash:freeMoney(),f1:fundBal('f1'),f2:fundBal('f2'),sql:EXTRAS_SQL,backup:backupText()}};window.__testHooks.lockNow=lockNow;window.__testHooks.snap=function(){return idbSet('snap',snapData())};window.__testHooks.ms=function(){return monthStats(today().slice(0,7))};window.__testHooks.ev=function(c){return eval(c)}}

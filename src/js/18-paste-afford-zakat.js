@@ -57,7 +57,7 @@ function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(funct
 function daysLeftInMonth(){var d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,0);return e.getDate()-d.getDate()+1}
 /* v139: in Pakistan mode the check is in PKR: your PKR accounts, minus PKR amana and future PKR entries this month */
 function afCtx(){if(locPk()&&sepAccs().length){var c=pkCash(),td=today(),me=monthEnd(),fu=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.is_refund&&!t.is_adjustment&&isSepCur(accCur(t.account_id)))fu+=+t.amount||0});
-    return {c:'PKR',all:c.accounts,ft:0,ub:r2(fu),held:c.held,pk:true}}
+    return {c:'PKR',all:c.accounts,ft:0,ub:r2(fu+upcomingBills()),held:c.held,pk:true}}
   return {c:base(),all:totalBase(balances()).sum,ft:fundsTotal(),ub:r2(upcomingBills()+upcomingTxOut()),held:amanaHeld(),pk:false}}
 function openAfford(){S.form={};var x=afCtx();
   showSheet('<h2>Can I afford this?</h2><p class="sm muted">'+(x.pk?'You are set to Pakistan, so this is in PKR. The app checks the price against your PKR accounts, minus money held for others and future PKR entries still due this month.':'Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills and future entries still due this month.')+'</p>'+

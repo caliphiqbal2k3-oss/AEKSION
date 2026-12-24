@@ -21,11 +21,20 @@ function sepSpent(cur,inM){var s=0;liveTx().forEach(function(t){if(t.is_adjustme
 /* v140: the value of an entry in the place you are: in Pakistan mode only PKR entries count (in rupees), in the UAE only AED ones (null = does not count here) */
 function locVal(t){var sep=!!isSepCur(accCur(t.account_id));if(locPk())return sep?(+t.amount||0):null;return sep?null:(+t.amount_base||0)}
 /* month income / spent / saved for where you are (Activity boxes) - same rules as monthStats */
-function msLoc(m){if(!locPk())return monthStats(m);var income=0,spent=0,refunds=0;
+/* v142: monthStats itself now follows where you are, so this is the same */
+function msLoc(m){return monthStats(m)}
+function msLoc_old(m){if(!locPk())return monthStats(m);var income=0,spent=0,refunds=0;
   liveTx().forEach(function(t){if(txMonth(t)!==m||fmKept(t)||t.date>today()||t.is_adjustment||t.kind==='transfer')return;var v=locVal(t);if(v===null)return;
     if(t.kind==='income'){if(t.is_refund)refunds+=v;else income+=v}else spent+=v});
   var sp=r2(spent-refunds);return {income:r2(income),spent:sp,net:r2(income-sp)}}
 /* tags and other totals: rupees spent in PKR accounts, shown beside the AED total */
+/* v142: the other side, kept separate: AED entries while in Pakistan mode, PKR entries in the UAE */
+function othCur(){return locPk()?base():'PKR'}
+function othVal(t){var sep=!!isSepCur(accCur(t.account_id));return locPk()?(sep?null:(+t.amount_base||0)):(sep?(+t.amount||0):null)}
+function othPart(items){var s=0;items.forEach(function(t){if((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment)return;var v=othVal(t);if(v===null)return;s+=(t.kind==='income'?-1:1)*v});return r2(s)}
+/* v142: budgets in Pakistan mode are their own PKR limits, kept with your settings (allowance map, key "_pkb": category id -> limit) */
+function budList(){if(!locPk())return S.budgets;var mp=allowMap()._pkb||{};return Object.keys(mp).filter(function(k){return +mp[k]>0}).map(function(k){return {id:'pk:'+k,category_id:k,monthly_limit:+mp[k],_pk:true}})}
+async function pkBudSave(cat,lim){var mp=Object.assign({},allowMap()),b=Object.assign({},mp._pkb||{});if(lim>0)b[cat]=r2(lim);else delete b[cat];mp._pkb=b;await saveSettings({allowance:mp})}
 function pkPart(items){var s=0,n=0;items.forEach(function(t){if((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment||!isSepCur(accCur(t.account_id)))return;n++;s+=(t.kind==='income'?-1:1)*(+t.amount||0)});return n?r2(s):0}
 function alSpent(m){return locPk()?sepSpent('PKR',function(t){return txMonth(t)===m}):monthStats(m).spent}
 function daySpentLoc(d){return locPk()?sepSpent('PKR',function(t){return t.date===d}):daySpent(d)}
@@ -45,7 +54,7 @@ function pkSpendBy(m){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.i
     var v=+t.amount||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}else if(t.kind!=='expense')return;var tp=top(t.category_id),k=tp?tp.id:'none';
     if(!by[k]){by[k]={n:tp?tp.name:'No category',v:0,c:0};ord.push(k)}by[k].v=r2(by[k].v+v);by[k].c++;tot=r2(tot+v)});
   return {rows:ord.map(function(k){return by[k]}).filter(function(x){return x.v!==0}).sort(function(a,b){return b.v-a.v}),total:tot}}
-function pkSpendCard(m){if(!sepAccs().length)return '';var d=pkSpendBy(m);
+function pkSpendCard(m){if(!sepAccs().length||locPk())return '';var d=pkSpendBy(m);
   return '<div class="card stackf pk-spend"><h2>Spent in PKR · '+esc(monthName(m))+'</h2><p class="sm muted">From your PKR accounts. Kept separate, so it does not count in the AED budgets above.</p>'+
     (d.rows.length?'<div class="list">'+d.rows.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b><small class="muted">'+x.c+(x.c===1?' entry':' entries')+'</small></span><span class="amt">'+money(x.v,'PKR',0)+'</span></div>'}).join('')+'</div><div class="row pk-stot"><span class="r-main"><b>Total</b></span><span class="amt"><b>'+money(d.total,'PKR',0)+'</b></span></div>':'<p class="muted sm">Nothing spent in PKR this month.</p>')+'</div>'}
 function pkWorthLine(){var w=sepWorth('PKR');if(!w.n&&!w.owed&&!w.owe)return '';

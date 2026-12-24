@@ -19,7 +19,7 @@ await p.evaluate(([y,mo])=>{const d=window.__db,acct=d.accounts[0].id,cat=n=>d.c
 await p.click('[data-go=settings]');await p.click('[data-act=signout]');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#tabbar button');await p.click('[data-go=home]');
 await p.click('[data-go=reports]');await p.waitForTimeout(200);
 let t=await txt();
-ok(t.includes('Reports')&&/Income\s+10,000/i.test(t)&&/Spent\s+1,900/i.test(t)&&/Saved\s+8,100/i.test(t),'month: income 10,000, spent 1,900 (1,800+300−200 refund), saved 8,100: '+t.replace(/\s+/g,' ').slice(0,160));
+ok(t.includes('Reports')&&/Income(?: · AED)?\s+10,000/i.test(t)&&/Spent(?: · AED)?\s+1,900/i.test(t)&&/Saved(?: · AED)?\s+8,100/i.test(t),'month: income 10,000, spent 1,900 (1,800+300−200 refund), saved 8,100: '+t.replace(/\s+/g,' ').slice(0,160));
 ok(t.includes('81%'),'savings rate 81%');
 ok(t.includes('Food')&&t.includes('1,600')&&t.includes('Transport'),'category totals after refund (Food 1,800−200=1,600)');
 ok(!t.includes('999'),'balance adjustments are left out');
@@ -29,9 +29,9 @@ ok(t.includes('Travel')&&t.includes('+AED 700'),'fund money set aside shown');
 // quarter
 await p.click('[data-act=rperiod][data-v=quarter]');t=await txt();
 const q=Math.floor((ym[1]-1)/3)+1;ok(t.includes('Q'+q+' '+ym[0]),'quarter title');
-await p.click('[data-act=rperiod][data-v=month]');await p.click('[data-act=rprev]');t=await txt();ok(/Spent\s+3,500/i.test(t)&&/Saved\s+6,500/i.test(t),'previous month: spent 3,500, saved 6,500');
+await p.click('[data-act=rperiod][data-v=month]');await p.click('[data-act=rprev]');t=await txt();ok(/Spent(?: · AED)?\s+3,500/i.test(t)&&/Saved(?: · AED)?\s+6,500/i.test(t),'previous month: spent 3,500, saved 6,500');
 // year
-await p.click('[data-act=rperiod][data-v=year]');t=await txt();ok(t.includes(String(ym[0]))&&/Income\s+30,000/i.test(t)&&/Spent\s+6,900/i.test(t),'year: income 30,000, spent 6,900: '+t.replace(/\s+/g,' ').slice(0,140));
+await p.click('[data-act=rperiod][data-v=year]');t=await txt();ok(t.includes(String(ym[0]))&&/Income(?: · AED)?\s+30,000/i.test(t)&&/Spent(?: · AED)?\s+6,900/i.test(t),'year: income 30,000, spent 6,900: '+t.replace(/\s+/g,' ').slice(0,140));
 ok(await p.isDisabled('[data-act=rnext]'),'cannot go into the future');
 await p.click('[data-act=rprev]');t=await txt();ok(t.includes(String(ym[0]-1))&&t.toLowerCase().includes('nothing recorded'),'empty year shows a calm message');
 await p.click('[data-act=rperiod][data-v=month]');
