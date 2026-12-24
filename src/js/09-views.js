@@ -138,8 +138,8 @@ function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&!isSepCur(a.currency)&&cur.indexOf(a.currency)<0)cur.push(a.currency)});
   var h='<div class="pagehead"><div><h1>Settings</h1></div></div>';
   /* v134: version, Check and Update in one place at the top */
-  h+=S.updateReady?'<div class="card gv-upd ready"><span><b>A new version is ready</b><small>'+esc(S.updateReady)+'</small></span><button class="btn primary" data-act="apply-update">Update</button></div>'
-    :'<div class="card gv-upd"><span><b>Version</b><small>'+esc(APP_VERSION)+'</small></span><button class="btn" data-act="check-update">Check</button></div>';
+  h+=S.updateReady?'<div class="card gv-upd gv-scard ready"><span class="gv-tile">'+gvSvg('refresh',18)+'</span><span class="gv-um"><b>A new version is ready</b><small>'+esc(S.updateReady)+'</small></span><button class="btn primary" data-act="apply-update">Update</button></div>'
+    :'<div class="card gv-upd gv-scard"><span class="gv-tile">'+gvSvg('refresh',18)+'</span><span class="gv-um"><b>Version</b><small>'+esc(APP_VERSION)+'</small></span><button class="btn" data-act="check-update">Check</button></div>';
   h+=ffHtml();
   h+=locCard();
   h+='<input type="file" id="cap-file2" accept=".txt,.csv,text/plain" hidden>';

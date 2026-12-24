@@ -1,0 +1,31 @@
+// v139: Settings cards match (icons), forms start on a PKR account in Pakistan mode, Can I afford in PKR
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+const LOOK=process.env.LOOK||'navy',SHOT=process.env.SHOT,sh=n=>'/home/claude/shots/v139_'+n+'_'+LOOK+'.png';
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'dark'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-24T12:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};try{localStorage.setItem("aek-look","'+LOOK+'")}catch(e){}'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
+await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+ok(await E('APP_VERSION')==='2026-12-24.139','version');
+await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-12':1500}});
+await E(`(async function(){await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
+const ubl=await E("S.accounts.find(a=>a.name==='UBL').id"),ae=await E("S.accounts.find(a=>a.name==='e& money').id");
+await E(`(async function(){await insertRows('transactions',[{kind:'expense',account_id:'${ubl}',amount:2500,rate:0,amount_base:0,date:'2026-12-20',description:'Old PKR'},{kind:'expense',account_id:'${ae}',amount:10,rate:1,amount_base:10,date:'2026-12-23',description:'AED last'}]);await loadAll();render()})()`);await p.waitForTimeout(300);
+ok((await E("lastAccount()"))===ae,'UAE mode: forms start on the AED account used last');
+await E("S.view='settings';render()");await p.waitForSelector('#loccard');
+ok(!!(await p.$('#loccard h2 .gv-tile'))&&!!(await p.$('.gv-upd .gv-tile')),'Where are you? and Version have the gold icon');
+const bm=await p.$('[data-act=v99-setup]');ok(!bm||await bm.evaluate(e=>e.classList.contains('gv-srow')),'bank match Set up is a row');
+await p.click('[data-act=loc-set][data-v=pk]');await p.waitForTimeout(400);
+ok((await E("lastAccount()"))===ubl,'Pakistan mode: forms start on UBL');
+await E("openTx()");await p.waitForTimeout(200);ok((await p.$eval('#f-acct',e=>e.value))===ubl,'new entry form starts on UBL');await E("closeSheet()");
+await E("openLoanForm(null)");await p.waitForTimeout(200);ok((await p.$eval('#l-acct',e=>e.value))===ubl,'loan form starts on UBL');await E("closeSheet()");
+await E("openAfford()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('Price (PKR)'),'Can I afford asks in PKR');
+await p.fill('#af-amt','5000');await p.dispatchEvent('#af-amt','input');await p.waitForTimeout(200);ok(/PKR\s?92,500/.test(await p.textContent('#af-out')),'afford: PKR 97,500 minus 5,000 = 92,500 left '+(await p.textContent('#af-out')));
+if(SHOT){await p.evaluate(()=>{var t=document.getElementById('toast');if(t)t.hidden=true});await p.screenshot({path:sh('afford')})}
+await E("closeSheet();S.view='settings';render()");await p.waitForSelector('#loccard');await p.click('[data-act=loc-set][data-v=ae]');await p.waitForTimeout(400);
+ok((await E("lastAccount()"))===ae,'back in UAE: forms start on AED again');
+await E("openAfford()");await p.waitForTimeout(200);ok((await p.textContent('#sheet')).includes('Price (AED)'),'Can I afford back in AED');
+ok(!errs.length,'no page errors '+errs.join('|'));
+await b.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0)})();

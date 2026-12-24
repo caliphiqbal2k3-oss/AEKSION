@@ -5,7 +5,10 @@ function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'<
   if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:(msg.length>40?6000:2800))}
 
 /* --- entry form --- */
-function lastAccount(){var t=liveTx().sort(txSort)[0];var a=t&&acc(t.account_id);return a&&!a.archived?a.id:(activeAccounts()[0]||{}).id||''}
+/* v139: forms start on the account you used last in the place you are: a PKR account in Pakistan mode, an AED one in the UAE */
+function lastAccount(){var pk=typeof locPk==='function'&&locPk()&&sepAccs().length,fit=function(a){return a&&!a.archived&&(!sepAccs().length||!!isSepCur(a.currency)===!!pk)};
+  var t=liveTx().sort(txSort).find(function(x){return fit(acc(x.account_id))});if(t)return t.account_id;
+  var f=activeAccounts().find(fit);if(f)return f.id;var t0=liveTx().sort(txSort)[0],a=t0&&acc(t0.account_id);return a&&!a.archived?a.id:(activeAccounts()[0]||{}).id||''}
 function openTx(id,dup){
   if(id&&String(id).indexOf('tmp-q-')===0){toast('Waiting to upload. You can change it after it uploads.');return}
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}

@@ -55,19 +55,23 @@ async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn
 /* --- can I afford this? --- */
 function upcomingTxOut(){var td=today(),me=monthEnd(),s=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.recurring_id&&!t.is_adjustment&&!t.is_refund&&!isSepCur(accCur(t.account_id)))s+=+t.amount_base||+t.amount||0});return r2(s)}
 function daysLeftInMonth(){var d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+1,0);return e.getDate()-d.getDate()+1}
-function openAfford(){S.form={};
-  showSheet('<h2>Can I afford this?</h2><p class="sm muted">Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills and future entries still due this month.</p>'+
-   '<div class="field"><label for="af-amt">Price ('+esc(base())+')</label><input type="text" id="af-amt" class="bigamt" inputmode="decimal" placeholder="0" autocomplete="off"></div><div id="af-out" class="stackf"></div>'+
+/* v139: in Pakistan mode the check is in PKR: your PKR accounts, minus PKR amana and future PKR entries this month */
+function afCtx(){if(locPk()&&sepAccs().length){var c=pkCash(),td=today(),me=monthEnd(),fu=0;liveTx().forEach(function(t){if(t.date>td&&t.date<=me&&t.kind==='expense'&&!t.is_refund&&!t.is_adjustment&&isSepCur(accCur(t.account_id)))fu+=+t.amount||0});
+    return {c:'PKR',all:c.accounts,ft:0,ub:r2(fu),held:c.held,pk:true}}
+  return {c:base(),all:totalBase(balances()).sum,ft:fundsTotal(),ub:r2(upcomingBills()+upcomingTxOut()),held:amanaHeld(),pk:false}}
+function openAfford(){S.form={};var x=afCtx();
+  showSheet('<h2>Can I afford this?</h2><p class="sm muted">'+(x.pk?'You are set to Pakistan, so this is in PKR. The app checks the price against your PKR accounts, minus money held for others and future PKR entries still due this month.':'Type the price. The app checks it against the money that is really free to spend: your accounts, minus your funds, minus bills and future entries still due this month.')+'</p>'+
+   '<div class="field"><label for="af-amt">Price ('+esc(x.c)+')</label><input type="text" id="af-amt" class="bigamt" inputmode="decimal" placeholder="0" autocomplete="off"></div><div id="af-out" class="stackf"></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="afford-add">Add as expense</button></div>');$('#af-amt').focus()}
-function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),tb=totalBase(balances()),ft=fundsTotal(),ub=r2(upcomingBills()+upcomingTxOut()),safe=r2(tb.sum-ft-ub-amanaHeld());
-  if(!(p>0)){o.innerHTML='<p class="muted">Cash in hand after bills: <b>'+money(safe,base(),0)+'</b></p>';return}
+function affordCalc(){var p=num($('#af-amt').value),o=$('#af-out'),x=afCtx(),C=x.c,ft=x.ft,ub=x.ub,held=x.held,all=x.all,safe=r2(all-ft-ub-held);
+  if(!(p>0)){o.innerHTML='<p class="muted">Cash in hand after bills: <b>'+money(safe,C,0)+'</b></p>';return}
   var left=r2(safe-p),dl=daysLeftInMonth(),cls,msg;
-  if(p>tb.sum-ub-amanaHeld()){cls='note bad';msg='<b>No.</b> This is more than you have, even if you used your funds. Your own money in accounts is '+money(r2(tb.sum-amanaHeld()),base(),0)+' and bills due this month are '+money(ub,base(),0)+'.'}
-  else if(left<0){cls='note bad';msg='<b>Not without touching your funds.</b> It would use '+money(-left,base(),0)+' of money you set aside in funds.'}
-  else if(left<safe*0.15||left<50){cls='note';msg='<b>Yes, but it is tight.</b> You would have '+money(left,base(),0)+' left to spend.'}
-  else{cls='note good';msg='<b>Yes.</b> You would still have '+money(left,base(),0)+' left to spend.'}
-  var per=left>0?'<p class="sm muted">That is about '+money(left/dl,base(),0)+' a day for the '+dl+' days left this month.</p>':'';
-  o.innerHTML='<div class="'+cls+'"'+(cls==='note good'?' style="background:var(--accent-soft);border-color:var(--accent)"':'')+'><span>'+msg+'</span></div>'+per+'<p class="sm muted">Cash in hand after bills '+money(safe,base(),0)+'. After this '+money(left,base(),0)+'.</p>'}
+  if(p>all-ub-held){cls='note bad';msg='<b>No.</b> This is more than you have'+(x.pk?'':', even if you used your funds')+'. Your own money in '+(x.pk?'PKR accounts':'accounts')+' is '+money(r2(all-held),C,0)+' and '+(x.pk?'future PKR entries':'bills')+' due this month are '+money(ub,C,0)+'.'}
+  else if(left<0){cls='note bad';msg='<b>Not without touching your funds.</b> It would use '+money(-left,C,0)+' of money you set aside in funds.'}
+  else if(left<safe*0.15||left<(x.pk?5000:50)){cls='note';msg='<b>Yes, but it is tight.</b> You would have '+money(left,C,0)+' left to spend.'}
+  else{cls='note good';msg='<b>Yes.</b> You would still have '+money(left,C,0)+' left to spend.'}
+  var per=left>0?'<p class="sm muted">That is about '+money(left/dl,C,0)+' a day for the '+dl+' days left this month.</p>':'';
+  o.innerHTML='<div class="'+cls+'"'+(cls==='note good'?' style="background:var(--accent-soft);border-color:var(--accent)"':'')+'><span>'+msg+'</span></div>'+per+'<p class="sm muted">Cash in hand after bills '+money(safe,C,0)+'. After this '+money(left,C,0)+'.</p>'}
 
 /* --- zakat numbers --- */
 function zakatData(){var b=balances(),w=worth(),rows=[],pk=[];
