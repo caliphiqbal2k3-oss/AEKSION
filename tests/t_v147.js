@@ -8,7 +8,7 @@ await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
 const SHOT=process.env.SHOT,LK=process.env.LOOK||'navy';
-ok(await E('APP_VERSION')==='2026-12-25.151','version');
+ok(await E('APP_VERSION')==='2026-12-25.152','version');
 await E(`(async function(){await insertRows('accounts',[{name:'ADIB',kind:'bank',currency:'AED',opening_balance:224.4,sort:2},{name:'UBL',kind:'bank',currency:'PKR',opening_balance:45082,sort:3},{name:'SadaPay',kind:'wallet',currency:'PKR',opening_balance:131,sort:4},{name:'Cash AED',kind:'cash',currency:'AED',opening_balance:40,sort:5},{name:'Cash PKR',kind:'cash',currency:'PKR',opening_balance:3000,sort:6}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
 await E("wlOpen()");await p.waitForTimeout(600);
 const tabs=async()=>await p.$$eval('#sheet .wl-tabs button',a=>a.map(e=>e.textContent+(e.getAttribute('aria-pressed')==='true'?'*':'')));

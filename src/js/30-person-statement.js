@@ -31,7 +31,7 @@ function stmtPages(d){
   /* v74: premium AEKSION statement design (navy + gold ribbons, mint total box, navy table, gold total bar, signature block) */
   var W=1240,H=1754,M=49,K=W/1054,SF='Newsreader,"Playfair Display",Georgia,"Times New Roman",serif',cur=d.cur||base(),pages=[],c,x,y;
   var NAVY='#0C2340',INK='#10243B',MUTE='#4A5C72',G1='#E9C45F',G2='#C79A35',LIM=H-250;
-  var col={d:M+34,n:M+255,a:832,p:962,l:W-M-30};
+  var col={d:M+34,n:M+235,a:770,p:965,l:W-M-30};/* v152: more room between the money columns */
   var fm=function(n){return money(n,cur)},fp=function(n){return plain(n,2)},fd=function(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
   var T=d.am?{pre:'Statement of ',main:'Amana Held',tot:'Total Still Held',c1:'Received ('+cur+')',c2:'Returned',c3:'Still Held'}
    :d.dir==='borrowed'?{pre:'Statement of ',main:'Money Borrowed',tot:'Total You Still Owe',c1:'Borrowed ('+cur+')',c2:'Paid',c3:'Still Owed'}
@@ -99,23 +99,23 @@ function stmtPages(d){
   /* v95: one list in date order, so a 'paid on my behalf' on 6 Dec sits before a loan on 7 Dec (same day: loans first) */
   var items=d.rows.map(function(r,i){return {r:r,k:0,i:i}}).concat((d.ded||[]).map(function(r,i){return {r:r,k:1,i:i}})).sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:(a.k-b.k)||(a.i-b.i)}).map(function(o){return o.r});
   items.forEach(function(r,ri){
-    x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||'(no note)',col.a-col.n-130),sub=[];
-    if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx)});
-    r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount)})});
-    if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:'−'+fp(r.olderPay)});
-    r.pays.forEach(function(p){sub.push({t:(d.am?'Returned ':'Paid back ')+fd(p.date)+(payNote(p)?' · '+payNote(p).replace(/^Paid on my behalf:?\s*/,'on my behalf: ').replace(/: $/,'').slice(0,34):''),v:'−'+fp(+p.amount)})});
+    x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||(r.ded?'Paid on my behalf':(d.am?'Amana received':(d.dir==='borrowed'?'Money borrowed':'Money lent'))),col.a-col.n-215),sub=[];
+    if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx),c:'a'});
+    r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount),c:'a'})});
+    if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:fp(r.olderPay),c:'p'});
+    r.pays.forEach(function(p){sub.push({t:(d.am?'Returned ':'Paid back ')+fd(p.date)+(payNote(p)?' · '+payNote(p).replace(/^Paid on my behalf:?\s*/,'on my behalf: ').replace(/: $/,'').slice(0,30):''),v:fp(+p.amount),c:'p'})});
     var rh=Math.max(66,Math.max(1,lines.length)*38+24+sub.length*32);
     var tail=(ri===items.length-1)?44+92+((d.sig&&SIGIMG)?40+52+Math.round(300*SIGIMG.naturalHeight/SIGIMG.naturalWidth)+78:0):0;
     if(y+rh>H-190||y+rh+tail>H-170){fresh();tableHead()}
     x.fillStyle=ri%2?'#F3F6FA':'#FFFFFF';x.fillRect(M,y,W-2*M,rh);
     txt(fd(r.date),col.d,y+43,'400 28px '+SF);
-    lines.forEach(function(ln,i){txt(ln,col.n,y+43+i*38,'400 28px '+SF,r.note?INK:'#8A98AA')});
+    lines.forEach(function(ln,i){txt(ln,col.n,y+43+i*38,'400 28px '+SF,r.note?INK:MUTE)});
     if(r.ded){txt('−'+fp(r.amount),col.l,y+43,'700 29px '+SF,'#8A5A12','right')}else{
     txt(fp(r.amount),col.a,y+43,'400 28px '+SF,INK,'right');
     txt(r.paid>0?fp(r.paid):'–',col.p,y+43,'400 28px '+SF,INK,'right');
     txt(fp(r.left),col.l,y+43,'700 29px '+SF,NAVY,'right')}
     var sy=y+43+(Math.max(1,lines.length)-1)*38+8;
-    sub.forEach(function(sx){txt(sx.t,col.n,sy+24,'400 23px '+SF,'#6B7C92');txt(sx.v,col.l,sy+24,'400 23px '+SF,'#6B7C92','right');sy+=32});
+    sub.forEach(function(sx){txt(sx.t,col.n,sy+24,'400 23px '+SF,'#6B7C92');txt(sx.v,sx.c==='a'?col.a:sx.c==='p'?col.p:col.l,sy+24,'400 23px '+SF,'#6B7C92','right');sy+=32});
     y+=rh});
   x.fillStyle='#DCE4EC';x.fillRect(M,y,W-2*M,2);y+=44;
   /* total bar */
