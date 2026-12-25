@@ -1,5 +1,8 @@
 /* v76: "He paid on my behalf" - records an expense with no cash movement; reduces what he owes you first, any extra becomes a new loan you owe him */
-function payNote(p){var t=p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;return t&&/^Paid on my behalf/.test(t.description||'')?t.description:''}
+/* v150: payBehalf = only the "paid on my behalf" text; payNote = what to show beside a payment (that text and/or the payment's own note) */
+function payTx(p){return p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null}
+function payBehalf(p){var t=payTx(p);return t&&/^Paid on my behalf/.test(t.description||'')?t.description:''}
+function payNote(p){var t=p&&p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;if(!t)return '';if(/^Paid on my behalf/.test(t.description||''))return t.description+(t.notes?' · '+t.notes:'');return t.notes||''/* v150: the payment's own note */}
 function pfmOwed(name){var k=personKey(name);return ppLoans('lent',k).slice().sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)})}
 /* v95: A to Z, each main category followed by its own subcategories */
 function catAZ(a,b){var A=catLabel(a.id).toLowerCase(),B=catLabel(b.id).toLowerCase();return A<B?-1:A>B?1:0}

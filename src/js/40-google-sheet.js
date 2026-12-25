@@ -18,8 +18,8 @@ function gsPurchLines(v){var items=(S.purch||[]).filter(function(p){return p.inv
 function gsLedger(g,dir){var ev=[],am=dir==='amana';
   g.loans.forEach(function(l){ev.push({d:l.date,c:l.created_at||'',w:am?'Received':dir==='lent'?'Lent':'Borrowed',n:lnote(l),a:+l.amount});
     (S.lex||[]).filter(function(x){return x.loan_id===l.id}).forEach(function(x){ev.push({d:x.date,c:x.created_at||'',w:'Extra charge',n:x.note||'',a:+x.amount})});
-    (S.lpay||[]).filter(function(p){return p.loan_id===l.id}).forEach(function(p){var pn=typeof payNote==='function'?payNote(p):'',t=p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;
-      ev.push({d:p.date,c:p.created_at||'',w:pn?(dir==='lent'?'Paid on my behalf':'I paid on their behalf'):am?'Given back':dir==='lent'?'Paid back':'You paid back',n:pn?pn.replace(/^Paid on my behalf:?\s*/,''):((t&&t.description&&!/^Loan|^Repay|^Paid back/i.test(t.description))?t.description:''),b:+p.amount})})});
+    (S.lpay||[]).filter(function(p){return p.loan_id===l.id}).forEach(function(p){var pn=typeof payBehalf==='function'?payBehalf(p):'',t=p.transaction_id?S.tx.find(function(x){return x.id===p.transaction_id}):null;
+      ev.push({d:p.date,c:p.created_at||'',w:pn?(dir==='lent'?'Paid on my behalf':'I paid on their behalf'):am?'Given back':dir==='lent'?'Paid back':'You paid back',n:(pn?pn.replace(/^Paid on my behalf:?\s*/,''):((t&&t.description&&!/^Loan|^Repay|^Paid back|^Payment from/i.test(t.description))?t.description:''))+(t&&t.notes?(pn?' · ':'')+t.notes:''),b:+p.amount})})});
   ev.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:(x.c<y.c?-1:x.c>y.c?1:(x.a?-1:1))});
   var bal=0,addT=0,backT=0,rows=[['Date','What','Note',am?'Received':dir==='lent'?'Lent':'Borrowed',am?'Given back':'Paid back',am?'Still held':dir==='lent'?'Still owed to you':'You still owe']];
   ev.forEach(function(e){var a=e.a||0,b=e.b||0;bal=r2(bal+a-b);addT=r2(addT+a);backT=r2(backT+b);rows.push([e.d,e.w,e.n,a||'',b||'',bal])});

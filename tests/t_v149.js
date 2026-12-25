@@ -4,7 +4,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};c
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/cdn\.jsdelivr\.net/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};'});await p.addInitScript({content:mock});await p.goto('file://'+dir+'../index.html');
 await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
-ok(await p.evaluate(()=>window.__testHooks.ev('APP_VERSION'))==='2026-12-24.149','version');
+ok(await p.evaluate(()=>window.__testHooks.ev('APP_VERSION'))==='2026-12-25.150','version');
 // no layout work while idle
 const cdp=await ctx.newCDPSession(p);await cdp.send('Performance.enable');const g=(m,n)=>m.find(x=>x.name===n).value;await p.waitForTimeout(500);
 const m0=(await cdp.send('Performance.getMetrics')).metrics;await p.waitForTimeout(3000);const m1=(await cdp.send('Performance.getMetrics')).metrics;

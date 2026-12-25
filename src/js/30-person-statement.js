@@ -1,7 +1,7 @@
 /* v57: PDF statement for money lent to one person. Lists only the loans that still have something owed, with notes and payments. */
 function stmtData(key,dir,mode,from){dir=dir||'lent';mode=mode||'owed';var am=dir==='amana';
   var g=personGroups(dir).find(function(x){return x.key===key});if(!g)return null;
-  var soAll=function(l){return S.lpay.filter(function(p){return p.loan_id===l.id&&payNote(p)})},soSum=function(l){return r2(soAll(l).reduce(function(t,p){return t+(+p.amount)},0))},ded=[];
+  var soAll=function(l){return S.lpay.filter(function(p){return p.loan_id===l.id&&payBehalf(p)})},soSum=function(l){return r2(soAll(l).reduce(function(t,p){return t+(+p.amount)},0))},ded=[];
   var byDate=function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)};
   var inRange=function(l){if(mode==='owed')return am||loanLeft(l)+soSum(l)>0.004;if(mode==='all')return true;
     if(l.date>=from)return true;
@@ -10,7 +10,7 @@ function stmtData(key,dir,mode,from){dir=dir||'lent';mode=mode||'owed';var am=di
     var pays=S.lpay.filter(function(p){return p.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
         ex=(S.lex||[]).filter(function(x){return x.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
         olderPay=0,olderEx=0;
-    var so=pays.filter(function(p){return payNote(p)&&(mode!=='date'||p.date>=from)}),soT=r2(so.reduce(function(t,p){return t+(+p.amount)},0));
+    var so=pays.filter(function(p){return payBehalf(p)&&(mode!=='date'||p.date>=from)}),soT=r2(so.reduce(function(t,p){return t+(+p.amount)},0));
     pays=pays.filter(function(p){return so.indexOf(p)<0});so.forEach(function(p){ded.push({date:p.date,note:payNote(p),amount:+p.amount,ded:true,extras:[],pays:[],olderPay:0,olderEx:0})});
     if(mode==='date'){
       olderPay=r2(pays.filter(function(p){return p.date<from}).reduce(function(t,p){return t+(+p.amount)},0));pays=pays.filter(function(p){return p.date>=from});
