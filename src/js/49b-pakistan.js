@@ -30,6 +30,9 @@ async function pkBudSave(cat,lim){var mp=Object.assign({},allowMap()),b=Object.a
 /* loans */
 function lcur(l){return (l&&l.currency)||base()}
 function isBaseLoan(l){return lcur(l)===base()}
+/* v151: "Held for others" total in each currency, e.g. AED 500 · PKR 28,015 */
+function heldTotText(){var h=amanaHeld(),out=[];if(h>0.004)out.push(money(h,base(),0));SEP_CUR.forEach(function(c){var x=sepLoanTotals(c).held;if(x>0.004)out.push(money(x,c,0))});return out.join(' · ')||money(0,base(),0)}
+function heldAny(){return amanaHeld()>0.004||SEP_CUR.some(function(c){return sepLoanTotals(c).held>0.004})}
 function sepLoanTotals(cur){var a=0,b=0,h=0;(S.loans||[]).forEach(function(l){if(lcur(l)!==cur)return;var r=loanLeft(l);if(isAmana(l))h+=r;else if(l.direction==='lent')a+=r;else b+=r});return {owed:r2(a),owe:r2(b),held:r2(h)}}
 function pkReady(){return S.pkOk!==false}
 /* net worth: the Pakistan line */

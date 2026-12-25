@@ -52,7 +52,7 @@ async function capDecline(id,t){if(t)t.disabled=true;var ok=await capMark(id,'de
 /* ---- split ---- */
 function capSplitHtml(){var sp=S.form.capSplit,c=capGet(sp.id);if(!c)return '';
   var tops=S.cats.filter(function(x){return !x.parent_id&&x.kind==='expense'&&!x.archived}).sort(function(a,b){return a.sort-b.sort}),names=capNames();
-  return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,base())+'. Type how much goes where: several categories, a friend\'s share, or both. Empty parts are skipped.</p>'+
+  return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,capCurOf(c))+'. Type how much goes where: several categories, a friend\'s share, or both. Empty parts are skipped.</p>'+
    '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+(!acc(sp.acct)?'<option value="" selected>Choose account</option>':'')+accOptions(sp.acct)+'</select></div>'+
    sp.spends.map(function(r,i){var sx=i?String(i):'';return '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">My spending'+(sp.spends.length>1?' '+(i+1):'')+'</h2><div class="two"><div class="field"><label for="cs-spend'+sx+'">Amount</label><input type="text" id="cs-spend'+sx+'" inputmode="decimal" value="'+esc(r.amount)+'" placeholder="0"></div>'+
    '<div class="field"><label for="cs-cat'+sx+'">Category</label><select id="cs-cat'+sx+'"><option value="">Choose</option>'+tops.map(function(x){return '<option value="'+esc(x.id)+'"'+(r.cat===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div></div>'+
@@ -68,7 +68,7 @@ function capSplitRead(){var sp=S.form&&S.form.capSplit;if(!sp)return;var g=funct
   if((v=g('cs-acct'))!=null)sp.acct=v;sp.spends.forEach(function(r,i){var sx=i?String(i):'';if((v=g('cs-spend'+sx))!=null)r.amount=v;if((v=g('cs-cat'+sx))!=null)r.cat=v;if((v=g('cs-note'+sx))!=null)r.note=v});
   sp.loans.forEach(function(l,i){if((v=g('cs-p'+i))!=null)l.person=v;if((v=g('cs-a'+i))!=null)l.amount=v})}
 function capLeft(){var sp=S.form&&S.form.capSplit,c=sp&&capGet(sp.id);if(!c)return 0;var t=0;sp.spends.forEach(function(r){t+=num(r.amount)||0});sp.loans.forEach(function(l){t+=num(l.amount)||0});return r2(+c.amount-t)}
-function capLeftShow(){capSplitRead();var el=$('#cs-left');if(!el)return;var l=capLeft();el.textContent=l>0.004?'Left over: '+money(l,base())+'. It will not be recorded anywhere.':(l<-0.004?'Too much by '+money(-l,base())+'.':'Everything is placed.');el.style.color=l<-0.004?'var(--bad)':''}
+function capLeftShow(){capSplitRead();var el=$('#cs-left');if(!el)return;var l=capLeft();el.textContent=l>0.004?'Left over: '+money(l,capCurOf(S.form&&S.form.capSplit&&capGet(S.form.capSplit.id)))+'. It will not be recorded anywhere.':(l<-0.004?'Too much by '+money(-l,capCurOf(S.form&&S.form.capSplit&&capGet(S.form.capSplit.id)))+'.':'Everything is placed.');el.style.color=l<-0.004?'var(--bad)':''}
 function capSplit(id){var c=capGet(id);if(!c||c.amount==null)return;S.form={capSplit:{id:id,acct:capGuess(c),spends:[{amount:'',cat:'',note:String(c.merchant||'')}],loans:[{person:'',amount:''}]}};showSheet(capSplitHtml());capLeftShow()}
 async function capSplitSave(){capSplitRead();var sp=S.form.capSplit,c=capGet(sp.id),er=$('#cs-err');if(!c)return;er.textContent='';
   var a=acc(sp.acct);if(!a){er.textContent='Choose the account.';return}
@@ -76,8 +76,8 @@ async function capSplitSave(){capSplitRead();var sp=S.form.capSplit,c=capGet(sp.
   for(var i=0;i<sp.loans.length;i++){var l=sp.loans[i],am=r2(num(l.amount)||0),pn=canonName(l.person||'');if(!pn&&!(am>0))continue;if(!pn){er.textContent='Write the name of who you lent to.';return}if(!(am>0)){er.textContent='Enter the amount for '+pn+'.';return}loans.push({person:pn,amount:am})}
   var tot=spend;loans.forEach(function(l){tot=r2(tot+l.amount)});
   if(!(tot>0)){er.textContent='Place some of the amount first.';return}
-  if(tot>+c.amount+0.004){er.textContent='The parts add up to '+money(tot,base())+', more than the payment ('+money(+c.amount,base())+').';return}
-  var left=r2(+c.amount-tot);if(left>0.004&&!sp.leftOk){sp.leftOk=true;er.textContent=money(left,base())+' will not be recorded anywhere, so this account will be higher than your bank by that much. Tap Save split again to continue.';return}
+  if(tot>+c.amount+0.004){er.textContent='The parts add up to '+money(tot,capCurOf(c))+', more than the payment ('+money(+c.amount,capCurOf(c))+').';return}
+  var left=r2(+c.amount-tot);if(left>0.004&&!sp.leftOk){sp.leftOk=true;er.textContent=money(left,capCurOf(c))+' will not be recorded anywhere, so this account will be higher than your bank by that much. Tap Save split again to continue.';return}
   var btn=$('#cs-save');btn.disabled=true;btn.textContent='Saving…';var date=capDate(c),madeTx=[],madeLoans=[];
   try{
     for(var q=0;q<spends.length;q++){var P=spends[q],t1=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:P.amount,rate:txRate(a.id,1),date:date,description:(P.note||c.merchant||'').trim().slice(0,120),notes:'From Apple Pay capture'+(spends.length>1?' (part '+(q+1)+' of '+spends.length+')':''),is_refund:false,is_adjustment:false,category_id:P.cat}]))[0];madeTx.push(t1)}
