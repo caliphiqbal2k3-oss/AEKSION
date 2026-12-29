@@ -1,0 +1,22 @@
+// v165: Find a feature: finds the wallet and every button and card on the Settings page
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+let fails=0;const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c||x===undefined?'':' -> '+JSON.stringify(x)));if(!c)fails++};
+const LOOK=process.env.LOOK||'navy',SHOT=process.env.SHOT;
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:2,colorScheme:LOOK==='white'?'light':'dark'})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-27T12:00:00')});await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
+await p.addInitScript({content:'window.__testHooks={dirham:'+!!SHOT+'};window.__capOn=true;try{localStorage.setItem("aek-look","'+LOOK+'")}catch(e){}'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');ok(await p.inputValue('#o-cur')==='AED','first account starts on AED');
+await p.fill('#o-name','ADIB');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c),W=ms=>p.waitForTimeout(ms||350),A=()=>p.evaluate(()=>document.getElementById('app').innerText),T=()=>p.evaluate(()=>document.getElementById('sheet').innerText);
+await E("go('settings')");await W(400);const q=async x=>{await p.fill('#ff-q','');await p.fill('#ff-q',x);await W(60);return p.$$eval('#ff-res .ff-row b',e=>e.map(y=>y.textContent))};
+let l=await q('Wallet');ok(l[0]==='Wallet: card library'&&l[1]==='Wallet on Home','wallet: card library first',l);if(SHOT){await p.evaluate(()=>document.getElementById('ff-q').scrollIntoView({block:'center'}));await W(300);await p.screenshot({path:SHOT+'/'+LOOK+'-search.png'})}
+await p.click('#ff-res .ff-row >> nth=0');await W(400);ok(await p.isVisible('#sheet')&&/Card library|card/i.test(await T()),'opens the card library',(await T()).slice(0,80));await E('closeSheet()');
+for(const [x,want] of [['sign out','Sign out'],['log out','Sign out'],['bank email','Bank emails'],['photo','Your photo'],['usd','Update investment'],['dark','Look, text'],['date','Balances on a date'],['wal','Wallet: card'],['zakat','Zakat'],['tag','Tags'],['balance','Check balance'],['backup','Back'],['loan','Loans and people'],['add account','Accounts']]){l=await q(x);ok(l.some(y=>y.startsWith(want)),x+' -> '+want,l)}
+ok((await q('zzzz')).length===0&&/Nothing found/.test(await p.innerText('#ff-res')),'nothing found message');
+// every card and button on the page can be found by its own name
+await p.fill('#ff-q','');const names=await p.evaluate(()=>{const o=[];document.querySelectorAll('#app .card').forEach(c=>{const h=c.querySelector('h2');if(!h)return;o.push(h.textContent.trim());c.querySelectorAll('.btn[data-act]').forEach(b=>{if(b.closest('.seg'))return;const n=b.cloneNode(true);n.querySelectorAll('.gv-ri,.gv-rc').forEach(x=>x.remove());o.push(n.textContent.trim())})});return o});ok(names.length>20,'page has '+names.length+' names');
+for(const n of names){l=await q(n);ok(l.length>0,'found: '+n)}
+await p.fill('#ff-q','wal');await E('render()');await W(100);ok(await p.inputValue('#ff-q')==='wal'&&(await p.$$('#ff-res .ff-row')).length>0&&await p.evaluate(()=>document.activeElement.id)==='ff-q','a redraw keeps the search');await E("S.settings.allowance=S.settings.allowance||{};render()");await W(150);l=await q('pakistan');ok(l.some(x=>/^Where are you/.test(x)),'pakistan',l);
+// every result leads somewhere
+await E('ffSearch("a")');const N=await E('ffNow.length');for(let i=0;i<N;i++){await E("closeSheet();go('settings')");await W(60);await p.fill('#ff-q','a');const f=await E(`JSON.stringify(ffNow[${i}])`);const v0=JSON.parse(f);await E(`ffGo(${i})`);await W(120);const st=await p.evaluate(()=>[document.getElementById('scrim').hidden,document.getElementById('app').dataset.view,!!document.querySelector('.ff-hit')]);ok(!st[0]||st[1]!=='settings'||st[2]||/check-update|export|reminders|health/.test(f),'leads somewhere: '+v0[0],st)}
+ok(errs.length===0,'no page errors',errs);console.log(fails?fails+' failed':'all ok');await b.close();process.exit(fails?1:0)})();

@@ -1,0 +1,26 @@
+// v153: Statement and History year boxes say which currency (AED / PKR) and long amounts fit inside the box.
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+(async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL ')+m);if(!c)bad++};
+const ctx=await b.newContext({viewport:{width:375,height:760,hasTouch:true,isMobile:true}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-26T15:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={dirham:true}'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-name','K');await p.fill('#o-open','2650');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+await E(`(async function(){var r=await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2}]);await loadAll();
+ var a=S.accounts.find(x=>x.currency==='AED').id,u=r[0].id,cat=S.cats.find(c=>c.kind==='expense').id;
+ await insertRows('transactions',[{kind:'expense',account_id:a,amount:20,amount_base:20,rate:1,date:'2026-12-02',description:'Tea',category_id:cat},{kind:'expense',account_id:u,amount:123456,amount_base:123456,rate:1,currency:'PKR',date:'2026-12-04',description:'Pk spend',category_id:cat}]);await loadAll();render()})()`);
+await p.waitForTimeout(400);
+const look=async()=>p.evaluate(()=>{const t=document.querySelector('#app .three')||document.querySelector('.three');const ks=[...t.querySelectorAll('.kpi')];
+ return {lab:ks.map(k=>k.querySelector('span').textContent),spent:ks[1].querySelector('b').textContent,long:t.classList.contains('klong'),fit:ks.every(k=>[...k.children].every(c=>c.getBoundingClientRect().right<=k.getBoundingClientRect().right+0.5))}});
+await E("S.sm='2026-12';S.view='statement';render()");await p.waitForTimeout(300);let r=await look();
+ok(r.lab.join('|')==='Income · AED|Spent · AED|Saved · AED','UAE statement labels say AED: '+r.lab.join('|'));
+ok(r.spent==='20.00','UAE spent counts only AED: '+r.spent);ok(r.fit,'UAE boxes fit');
+await E("locSet('pk');closeSheet();S.sm='2026-12';S.view='statement';render()");await p.waitForTimeout(300);r=await look();
+ok(r.lab.join('|')==='Income · PKR|Spent · PKR|Saved · PKR','Pakistan statement labels say PKR: '+r.lab.join('|'));
+ok(r.spent==='123,456.00','PK spent counts only PKR: '+r.spent);ok(r.long,'long amounts get the smaller size');ok(r.fit,'PK boxes fit');
+await E("closeSheet();S.view='history';render()");await p.waitForTimeout(300);
+r=await p.evaluate(()=>{const t=[...document.querySelectorAll('.three')].pop(),ks=[...t.querySelectorAll('.kpi')];return {lab:ks.map(k=>k.querySelector('span').textContent).join('|'),fit:ks.every(k=>[...k.children].every(c=>c.getBoundingClientRect().right<=k.getBoundingClientRect().right+0.5))}});
+ok(r.lab==='Income · PKR|Spent · PKR|Saved · PKR','History year box labels say PKR: '+r.lab);ok(r.fit,'History boxes fit');
+ok(!errs.length,'no page errors '+errs.join(';'));
+await b.close();if(bad){console.log(bad+' failed');process.exit(1)}console.log('all ok')})();

@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,colorScheme:'light'});const p=await ctx.newPage();
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={dirham:true};'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.waitForTimeout(500);
+await p.evaluate(()=>{const d=document.createElement('div');d.id='demo';d.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;padding:12px;color:#0f1f35;overflow:auto';
+const sizes=[12,16,20,28,36,44],fams=[['Inter / system sans','-apple-system,Helvetica,Arial,sans-serif',400],['Bold sans','-apple-system,Helvetica,Arial,sans-serif',700],['Serif (like the big card)','Georgia,serif',400]];
+let h='';fams.forEach(f=>{h+='<div style="font:600 11px sans-serif;color:#6b7a90;margin:10px 0 4px">'+f[0]+'</div>';sizes.forEach(s=>{h+='<div style="font-family:'+f[1]+';font-weight:'+f[2]+';font-size:'+s+'px;line-height:1.25;white-space:nowrap">AED 4,600.00 <span style="color:#1f9d6b">+AED 51,062.05</span> <span style="color:#b04a3d">−AED 11,654</span></div>'})});
+d.innerHTML=h;document.body.appendChild(d)});
+await p.waitForTimeout(600);await p.screenshot({path:'tests/out/v60f-sizes.png'});await b.close()})();

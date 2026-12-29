@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:844,deviceScaleFactor:2,hasTouch:true,isMobile:true},colorScheme:'light'});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-02T10:00:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={};'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+await p.evaluate(()=>{const d=window.__db;d.investments.push({id:'i1',user_id:'user-1',name:'Apple- USA',type:'stock',platform:'Sarwa',currency:'AED',quantity:1.04,buy_price:950/1.04,fees:0,buy_date:'2026-04-15',current_price:1291.73,price_updated_at:new Date().toISOString(),status:'open',sold_date:null,sold_price:null,sale_fees:0,notes:null,created_at:'2026-04-15T00:00:00Z'});d.investment_purchases=d.investment_purchases||[]});
+await p.evaluate(()=>window.__testHooks.startApp());await p.waitForTimeout(600);
+await p.click('[data-go=wealth]');await p.waitForTimeout(200);await p.click('[data-act=wtab][data-v=investments]');await p.waitForTimeout(200);
+await p.click('[data-act=inv]:has-text("Apple")');await p.waitForTimeout(300);
+const shot=async n=>{await p.evaluate(()=>{const s=document.querySelector('#sheet');s.scrollTop=s.scrollHeight});await p.waitForTimeout(300);await p.screenshot({path:dir+'out/v58-apple-'+n+'.png'})};
+await shot('1c');await p.click('[data-act=purch-tog]');await p.waitForTimeout(250);await shot('1o');
+await p.click('[data-act=inv-more]');await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('#sheet input,#sheet select')].map(e=>e.id+'='+e.value)));
+await p.fill('#bm-qty','0.5');await p.fill('#bm-price','1250');await p.fill('#bm-date','2026-12-02');
+const acct=await p.$('#bm-acct');if(acct)await p.selectOption('#bm-acct','');
+await p.click('[data-act=bm-save]');await p.waitForTimeout(700);
+console.log('sheet?',await p.evaluate(()=>(document.querySelector('#sheet')||{}).innerText?.slice(0,80)));
+if(!(await p.$('[data-act=inv-more]'))){await p.click('[data-act=inv]:has-text("Apple")');await p.waitForTimeout(300)}
+await shot('2c');await p.click('[data-act=purch-tog]');await p.waitForTimeout(250);if(!(await p.$('[data-act=purch-undo]')))await p.click('[data-act=purch-tog]');await shot('2o');console.log('errs',p.errs);
+await b.close()})();

@@ -1,0 +1,50 @@
+// v156: bank emails. Made-up emails in the banks' formats (no real data in the repo).
+const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+(async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL ')+m);if(!c)bad++};
+const ctx=await b.newContext({viewport:{width:393,height:852,hasTouch:true,isMobile:true}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-26T19:00:00+04:00')});
+await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await p.addInitScript({content:'window.__testHooks={dirham:true};window.__capOn=true;window.__mailOn=true;'});await p.addInitScript({content:mock});
+await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-name','Test User');await p.fill('#o-open','100');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
+const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
+const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
+// parser, straight
+const P=(f,s,bd,d)=>p.evaluate(a=>window.__testHooks.ev('JSON.stringify(mailParse('+a.map(x=>JSON.stringify(x)).join(',')+'))'),[f,s,bd,d]).then(JSON.parse);
+const UBL='Dear TEST USER , A debit transaction of PKR. 28,000.00 was made in your Account No: 12*****68, Title: TEST USER at Branch: Somewhere on 26-Dec-2026 at 03:17:29 PM. Transaction detail is given below: Transaction Type: Inter Bank Funds Transfer Beneficiary: TEST USER Account Details: Easypaisa Bank Limited - 0300****111 Transaction ID: 1543004678 Description: For any query please call UBL contact center at 111-825-888';
+let r=await P('admin.ebanking@ubl.com.pk','UBL netbanking: Transaction Alert for Account No: 12*****68',UBL,'2026-12-26T15:33:36+05:00');
+ok(r.length===1&&r[0].amount===28000&&r[0].currency==='PKR'&&r[0].hint==='sent'&&r[0].merchant==='Sent to Test User (Easypaisa)'&&r[0].card==='UBL 68'&&r[0].paid_at==='2026-12-26T15:17:29+05:00'&&r[0].ref==='sms-tx-1543004678','UBL transfer: '+JSON.stringify(r[0]));
+r=await P('ubldigital@ubl.com.pk','UBL Digital App: Successfully Logged-in','You have successfully logged in','2026-12-26T10:00:00+05:00');ok(r.length===0,'UBL login email is not money');
+const ATM='Hi Test! You withdrew Rs. 25,035 using your NayaPay Visa debit card (●●●●4966) at Bank Al Habib ATM SOMEWHERE PK Pakistan! Cash Withdrawal Bank Al Habib ATM 13 Jul 2026, 01:15 PM - Rs. 25,035 AMOUNT DETAILS Amount Withdrawn Rs. 25,000 Service Fee (Incl. Tax) Rs. 35 Total Amount Rs. 25,035 TRANSACTION DETAILS Transaction ID 932336 ADDITIONAL INFORMATION Card Visa ●●●●4966 Bank Name Bank Al Habib ATM Location SOMEWHERE PK';
+r=await P('NayaPay <service@nayapay.com>','Cash withdrawal of Rs. 25,035 🏧',ATM,'2026-07-13T13:15:28+05:00');
+ok(r.length===2&&r[0].hint==='atm'&&r[0].amount===25000&&r[1].hint==='fee'&&r[1].amount===35&&r[0].card==='NayaPay 4966','NayaPay ATM becomes withdrawal + fee: '+r.map(x=>x.hint+' '+x.amount).join(', '));
+const GOT='Cha-Ching! Sam Friend sam@nayapay 27 Nov 2026, 05:00 PM Rs. 2,500 AMOUNT DETAILS Principal Amount Rs. 2,500 Service Fee (Incl. Tax) Rs. 0 Amount Received Rs. 2,500 TRANSACTION DETAILS Transaction ID 6b0970e6ceb9eb2aecf1f7b7';
+r=await P('NayaPay <service@nayapay.com>','You got Rs. 2,500 from SAM FRIEND 🎉',GOT,'2026-11-27T17:00:30+05:00');ok(r.length===1&&r[0].direction==='in'&&r[0].amount===2500&&/From Sam Friend/.test(r[0].merchant),'NayaPay money in: '+JSON.stringify(r[0]));
+const ADIB='Your recipient has received the money you sent Dear TEST USER, Reference Number 530P8DCF0CF43139 Money transfer sent on Oct-25-2026 06:36 PM Money transfer received on Oct-25-2026 06:36 PM Transfer Amount AED 20.00 Beneficiary Name TEST USERSharjah Beneficiary IBAN / Account / Card Number *907 Beneficiary Bank Name First Abu Dhabi Bank Money transfer debited from your account number *789';
+r=await P('adibsms@adib.ae','Your recipient has received the money you sent',ADIB,'2026-10-25T18:36:55+04:00');ok(r.length===1&&r[0].amount===20&&r[0].merchant==='Sent to Test User (First Abu Dhabi Bank)'&&r[0].card==='ADIB 789'&&r[0].paid_at==='2026-10-25T18:36:00+04:00','ADIB transfer: '+JSON.stringify(r[0]));
+const INV='Dear TEST, For details regarding your latest transaction on e& money, please refer to the attached invoice. Product Name Send abroad - bank Transaction Date 11-11-2026 08:38 AM Total before VAT AED 15.00 VAT amount (5%) AED 0.75 Total incl. VAT AED 15.75';
+r=await P('no-reply-invoice@eandmoney.com','Your e& money invoice AEDFS/11112026/IMB08382021',INV,'2026-11-11T08:38:21+04:00');ok(r.length===1&&r[0].hint==='fee'&&r[0].amount===15.75&&r[0].paid_at==='2026-11-11T08:38:00+04:00','e& money invoice is a fee: '+JSON.stringify(r[0]));
+// into To review
+await E(`(async function(){await insertRows('accounts',[{name:'ADIB',kind:'bank',currency:'AED',opening_balance:500,sort:2,card_last4:'789'},{name:'NayaPay',kind:'wallet',currency:'PKR',opening_balance:30000,sort:3,card_last4:'4966'}]);await loadAll();
+  var D=window.__db,mk=function(o){D.captured_payments.push(Object.assign({id:crypto.randomUUID(),user_id:'user-1',status:'new',created_at:new Date().toISOString(),amount:null,direction:'ask',hint:'email',source:'email'},o))};
+  mk({ref:'mail-a1',card:'NayaPay <service@nayapay.com>',merchant:'Cash withdrawal of Rs. 25,035',body:${JSON.stringify(ATM)},paid_at:'2026-12-26T13:15:28+05:00'});
+  mk({ref:'mail-a2',card:'ubldigital@ubl.com.pk',merchant:'UBL Digital App: Successfully Logged-in',body:'You have successfully logged in',paid_at:'2026-12-26T10:00:00+05:00'});
+  mk({ref:'mail-a3',card:'adibsms@adib.ae',merchant:'Your recipient has received the money you sent',body:${JSON.stringify(ADIB.replace('Oct-25-2026 06:36','Dec-26-2026 06:36'))},paid_at:'2026-12-26T18:36:55+04:00'});
+  D.captured_payments.push({id:'sms1',user_id:'user-1',status:'accepted',source:'sms',ref:'sms-x1',amount:20,currency:'AED',direction:'out',hint:'transfer',card:'ADIB 789',merchant:'Funds transfer',paid_at:'2026-12-26T18:37:30+04:00',created_at:new Date().toISOString()});
+  mk({ref:'mail-a4',card:'admin.ebanking@ubl.com.pk',merchant:'UBL netbanking: Transaction Alert',body:${JSON.stringify(UBL)},paid_at:'2026-12-26T15:33:36+05:00'});
+  D.captured_payments.push({id:'sms2',user_id:'user-1',status:'accepted',source:'sms',ref:'sms-tx-1543004678',amount:28000,currency:'PKR',direction:'out',hint:'sent',card:'UBL',merchant:'Sent to Test User (Easypaisa)',paid_at:'2026-12-26T15:18:00+05:00',created_at:new Date().toISOString()});
+  await capLoad()})()`);
+await p.waitForTimeout(300);
+const st=await E("JSON.stringify(window.__db.captured_payments.map(c=>[c.ref,c.status,c.hint,c.amount,c.currency]))").then(JSON.parse);
+const f=k=>st.filter(x=>x[0].indexOf(k)===0);
+ok(f('np-932336').length===2&&f('np-932336').every(x=>x[1]==='new'),'ATM email: withdrawal and fee waiting in To review '+JSON.stringify(f('np-932336')));
+ok(f('mail-a2')[0][1]==='declined','login email set aside');
+ok(st.find(x=>x[0]==='adib-530P8DCF0CF43139'||x[0]==='mail-a3')[1]==='declined','ADIB email dropped: the bank text already had it');
+ok(st.filter(x=>x[0]==='sms-tx-1543004678').length===1&&st.find(x=>x[0]==='dup-sms-tx-1543004678')[1]==='declined','UBL email with the same transaction ID as the text is dropped');
+ok(await E("S.cap.filter(c=>c.source==='email').length")===2,'To review shows 2 items from email');
+await E("S.view='home';render();openCap()");await p.waitForTimeout(300);const tx=await p.textContent('.sheet');
+ok(/from email/.test(tx)&&/ATM withdrawal/.test(tx),'To review says "from email"');
+// setup screens
+await E("closeSheet();S.mailOk=null;window.__mailOn=false;openMailSetup()");await p.waitForTimeout(300);ok(/Step 1 of 2/.test(await p.textContent('.sheet')),'no database step yet: shows step 1');
+await E("window.__mailOn=true");await p.click('[data-act=ml-retry]');await p.waitForTimeout(300);ok(/Step 2 of 2/.test(await p.textContent('.sheet')),'after I did it: step 2');
+const sc=await E("capCode(false).then(c=>mailScript(c))");ok(/capture_mail/.test(sc)&&/admin\.ebanking@ubl\.com\.pk/.test(sc)&&/everyMinutes\(5\)/.test(sc),'Gmail helper has the address, the senders and the 5-minute check');
+ok(!errs.length,'no page errors '+errs.join(';'));
+await b.close();if(bad){console.log(bad+' failed');process.exit(1)}console.log('all ok')})();

@@ -1,0 +1,21 @@
+Salary credited AED +1,000.00 to A/C: 00100XXX62222. Available Balance is AED +1,010.00
+A/C: 00100XXX62222 Outward Remit AED 900.00. Available Balance is AED +110.00.
+A/C: 00100XXX62222 has been credited AED 900.00. Available Balance is AED +1,010.00 Ref. FT0000000ABC.
+A/C: 00100XXX62222 Within UAE Funds Transfer AED 500.00. Available Balance is AED +510.00.
+Your transfer of AED 500.00 to Test User, sent on 02-Oct-26, has been credited successfully.
+A hold has been placed on a portion of the funds available in your account due to Monthly Maintenance Fees. Kindly visit your branch or call 060000000 for more information.
+AED 200.50 was credited to your account *111. Your available account balance is AED 1200.50
+AED 300.00 was debited from your account *111. Your available account balance is AED 900.50
+Dear Customer, AED 26.25 has been debited from your account for not maintaining a minimum daily balance of AED 3,000 last month.
+Transaction of AED 5.00 debited from your a/c *111 at SAMPLE CAFE SH ARJAH AE. Avl Bal is AED 895.50
+A deposit of AED 100.00 has been made into your e& money. Your new balance is 150.00 AED. Your transaction ID is 100000001
+Dear Customer, AED 20.00 was successfully refunded to your e& money card.
+TEST, You have received 3.00 AED cash rewards from SAMPLE FRIEND NAME with the e& money application. Your available balance is 153.00 AED.
+Dear TEST, a purchase of AED 4.00 was successfully completed at SAMPLE CAFE using your e& money card ending with 4444. Date: 2026-12-13 21:00:00. Transaction ID: 100000002
+Card No. 520000XXXXXX3333 Purchase Txn. AED -42.00 at SAMPLE MARKET SHARJAH. Available Balance AED 100.00
+Hey bro send me AED 50 tomorrow
+Dear TEST, a purchase of AED 15.00 was successfully completed at SAMPLE MEN SALON using your e& money card ending with 4444. Date: 2026-12-16 11:00:00 You earned AED 0.15 cash rewards with this transaction. Available balance: AED 200.00 Transaction ID: 100000003
+Dear TEST, a purchase of AED 7.00 was successfully completed at SAMPLE REST using your e& money card ending with 4444. Date: 2026-12-16 12:00:00 You earned AED 0.04 cash rewards with this transaction. Available balance: AED 193.00 Transaction ID: 100000004
+Hello, your payment of AED 5 for account 0500000000 is successful. Transaction date: 2026-12-16 Transaction time: 19:00:00 Reference #: 100000000005 To receive your recharge confirmation and details via WhatsApp: https://api.whatsapp.com/send?phone=971800101 You've earned Smiles points on this payment.
+Dear TEST, a purchase of AED 5.00 was successfully completed at etisalat Digital App using your e& money card ending with 4444. Date: 2026-12-16 19:00:30 Available balance: AED 188.00 Transaction ID: 100000006
+You sent AED 25.00 to SAMPLE FRIEND NAME. New balance: 163.00 Transaction ID: 100000007
