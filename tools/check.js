@@ -19,4 +19,7 @@ say(!wraps.size,'no function replaced or wrapped later'+(wraps.size?': '+[...wra
 // 5. version is set and sw.js exists
 say(/var APP_VERSION='\d{4}-\d{2}-\d{2}\.\d+'/.test(html),'app version is set');
 say(fs.existsSync(path.join(root,'sw.js')),'sw.js present');
+// 6. the one outside file: same version everywhere, and its fingerprint is the checked one (to change it: node tools/library.js 2.x.y)
+const L=JSON.parse(fs.readFileSync(path.join(__dirname,'library.json'),'utf8')),LU='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@'+L.version+'/dist/umd/supabase.js',sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+say(html.includes("U='"+LU+"'")&&html.includes("K='fcc-lib-"+L.version+"'")&&html.includes("SUM='"+L.sha256+"'")&&sw.includes("CDN = '"+LU+"'"),'outside library: version and fingerprint match tools/library.json');
 console.log(bad?'\n'+bad+' problem(s) found':'\nAll checks passed');process.exit(bad?1:0);

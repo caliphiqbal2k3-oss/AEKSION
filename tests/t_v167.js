@@ -11,7 +11,7 @@ const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
 const P=(f,s,bd,d)=>p.evaluate(a=>window.__testHooks.ev('JSON.stringify(mailParse('+a.map(x=>JSON.stringify(x)).join(',')+'))'),[f,s,bd,d]).then(JSON.parse);
 const N='NayaPay <service@nayapay.com>';
 if(look==='navy'){
-ok(await E('APP_VERSION')==='2026-12-29.172','version');
+ok(await E('APP_VERSION')==='2026-12-29.173','version');
 let r=await P(N,'You got Rs. 1,000 from Test User 🎉',' ','2026-12-27T15:04:40+00:00');ok(r.length===1&&r[0].amount===1000&&r[0].direction==='in'&&r[0].merchant==='From Test User'&&r[0].currency==='PKR'&&r[0].ref===null,'empty email, money in: '+JSON.stringify(r[0]));
 r=await P(N,'You sent Rs. 1,250.50 to Test User 💸',' ','2026-12-27T15:06:11+00:00');ok(r.length===1&&r[0].amount===1250.5&&r[0].direction==='out'&&r[0].merchant==='Sent to Test User','empty email, money out');
 r=await P(N,'Cash withdrawal of Rs. 25,035 🏧',' ','2026-12-27T15:06:11+00:00');ok(r.length===1&&r[0].hint==='atm'&&r[0].amount===25035,'empty email, ATM: one amount');
