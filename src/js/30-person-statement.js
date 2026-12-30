@@ -174,7 +174,7 @@ async function stmtMake(key,dir,mode,from,cur){
   var blob;try{blob=stmtPdf(stmtPages(ds))}catch(e){toast('Could not make the PDF');return}
   var fn='Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+(cur?' - '+cur:'')+' - '+today()+'.pdf';
   try{var f=new File([blob],fn,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Statement for '+d.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
   var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast('Statement saved')}
 Object.assign(BACT,{'person-stmt':function(t){openStmtOpt(t.dataset.key,t.dataset.dir)},
  'stm-mode':function(t){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;st.mode=t.dataset.v;openStmtOpt(st.key,st.dir)},

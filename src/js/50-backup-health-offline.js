@@ -20,16 +20,20 @@ async function bkPull(){/* other devices: learn the last backup day from the ser
 function bkDone(msg){bkMark();closeSheet();toast(msg);render()}
 function openBackup(){if(S.offline){toast('You are offline. Try again when you have internet.');return}
   showSheet('<h2>Back up now</h2><p class="sm muted">Choose a backup password. The file is scrambled with it, so nobody who opens it in Files can read your money.</p>'+
+   '<p class="sm muted">It is saved as <b>'+bkName()+'</b>. If your phone says it is already there, tap <b>Replace</b>.</p>'+
    '<div class="field"><label for="bk-pw">Backup password</label><input type="password" id="bk-pw" autocomplete="new-password" autocapitalize="off" autocorrect="off"></div>'+
    '<div class="field"><label for="bk-pw2">Type it again</label><input type="password" id="bk-pw2" autocomplete="new-password" autocapitalize="off" autocorrect="off"></div>'+
    '<div class="note"><span><b>Do not forget it.</b> If you forget this password, nobody can open the backup, not even me. Use one password every time and keep it somewhere safe. Do not use your PIN.</span></div>'+
    '<div class="err" id="bk-err" role="alert"></div>'+
    '<div class="actions"><button class="btn primary" id="bk-go" data-act="bk-go">Save encrypted backup</button><button class="btn" data-act="close">Cancel</button></div>'+
    '<p class="sm"><button class="btn" data-act="bk-plain">Save without a password</button></p>')}
+/* v180: two names that take turns by backup month, so a new backup replaces the older one and the last one stays as a spare.
+   No title when sharing a file: the iPhone saves a title as an extra "text" file. */
+function bkName(){return 'aeksion-backup-'+(+bkDue().ym.slice(5)%2?'A':'B')+'.json'}
 async function bkSend(file,name,txt){
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'AEKSION backup'});bkDone('Backup saved');return}}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});bkDone('Backup saved');return}}
   catch(e){if(e&&e.name==='AbortError'){var b=$('#bk-go');if(b){b.disabled=false;b.textContent='Save encrypted backup'}return}
-    S.bk={file:file,name:name,txt:txt};showSheet('<h2>Your backup is ready</h2><p class="sm muted">Tap the button to choose where to save it. Pick your <b>AEKSION Backups</b> folder in Files or Google Drive.</p><div class="actions"><button class="btn primary" data-act="bk-save">Choose where to save</button><button class="btn" data-act="bk-dl">Download instead</button></div>');return}
+    S.bk={file:file,name:name,txt:txt};showSheet('<h2>Your backup is ready</h2><p class="sm muted">Tap the button to choose where to save it. Pick your <b>AEKSION Backups</b> folder in Files or Google Drive. If your phone says <b>'+esc(name)+'</b> is already there, tap <b>Replace</b>.</p><div class="actions"><button class="btn primary" data-act="bk-save">Choose where to save</button><button class="btn" data-act="bk-dl">Download instead</button></div>');return}
   download(name,txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}
 async function bkGo(){var pw=($('#bk-pw')||{}).value||'',pw2=($('#bk-pw2')||{}).value||'',err=$('#bk-err'),btn=$('#bk-go');
   if(pw.length<6){err.textContent='Use at least 6 characters.';return}
@@ -37,9 +41,9 @@ async function bkGo(){var pw=($('#bk-pw')||{}).value||'',pw2=($('#bk-pw2')||{}).
   if(!(window.crypto&&crypto.subtle)){err.textContent='This browser cannot encrypt. Use Save without a password.';return}
   err.textContent='';btn.disabled=true;btn.textContent='Scrambling\u2026';
   var txt;try{txt=await bkEncrypt(backupText(),pw)}catch(e){err.textContent='Could not encrypt the backup.';btn.disabled=false;btn.textContent='Save encrypted backup';return}
-  var name='aeksion-backup-'+today()+'.json';await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
-async function bkPlain(){var name='aeksion-backup-'+today()+'.json',txt=backupText();await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
-async function bkSave(){var b=S.bk;if(!b)return;try{await navigator.share({files:[b.file],title:'AEKSION backup'});bkDone('Backup saved')}catch(e){if(e&&e.name==='AbortError')return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}}
+  var name=bkName();await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
+async function bkPlain(){var name=bkName(),txt=backupText();await bkSend(new File([txt],name,{type:'application/json'}),name,txt)}
+async function bkSave(){var b=S.bk;if(!b)return;try{await navigator.share({files:[b.file]});bkDone('Backup saved')}catch(e){if(e&&e.name==='AbortError')return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}}
 function bkDl(){var b=S.bk;if(!b)return;download(b.name,b.txt,'application/json');bkDone('Backup downloaded. Put it in your AEKSION Backups folder.')}
 async function backupNow(){openBackup()}
 function lastDayOf(y,m){return new Date(y,m,0).getDate()}
@@ -47,7 +51,7 @@ function bkDue(){var q=today().split('-'),y=+q[0],m=+q[1],d=+q[2];if(d!==lastDay
 function bkNext(){var q=today().split('-'),y=+q[0],m=+q[1];return y+'-'+pad2(m)+'-'+pad2(lastDayOf(y,m))}
 function backupCard(){var lb=lsGet(lbKey()),d=daysSince(lb);
   return '<div class="card stackf"><h2>Backup</h2><p class="sm"><b>'+(lb?'Last backup: '+esc(niceDate(lb))+(d>0?' ('+d+' day'+(d===1?'':'s')+' ago)':' (today)'):'No backup made on this phone yet')+'</b></p>'+
-   '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>AEKSION Backups</b> folder in Files, iCloud Drive or Google Drive. The date is already in the file name.</p>'+
+   '<p class="sm muted">Make one on the last day of every month (or after it, if you were busy). The file is locked with a password you choose. Save each one in the same place: your <b>AEKSION Backups</b> folder in Files, iCloud Drive or Google Drive. Two files take turns, <b>A</b> and <b>B</b>: the new one replaces the older one, so you keep the latest and one spare. In Google Drive, delete the older one yourself.</p>'+
    '<p class="sm muted">Next backup day: <b>'+esc(niceDate(bkNext()))+'</b>.</p>'+
    '<div class="actions"><button class="btn primary" data-act="export-json">Back up now</button></div></div>'}
 function backupNudge(){if(S.offline||S.tx.length<10)return '';var lb=lsGet(lbKey()),m=bkDue();try{var sb2=typeof RM!=='undefined'&&RM.prefs&&RM.prefs.last_backup;if(sb2&&(!lb||sb2>lb))lb=sb2}catch(e){}if(lb&&lb>=m.date)return '';

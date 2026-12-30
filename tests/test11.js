@@ -17,7 +17,7 @@ ok((await p.locator('[data-act=bk-later]').count())===0&&/Monthly backup/.test(a
 await p.click('[data-go=settings]');t=await txt();ok(/No backup made on this phone yet/.test(t)&&/AEKSION Backups/.test(t),'settings shows backup card and the folder tip');
 ok((await p.locator('[data-act=export-json]').count())===1,'only one backup button');
 await p.click('[data-act=export-json]');await p.waitForSelector('[data-act=bk-plain]');const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=bk-plain]')]);
-const today=await p.evaluate(()=>new Date().toLocaleDateString('en-CA'));ok(dl.suggestedFilename()==='aeksion-backup-'+today+'.json','file name has the date: '+dl.suggestedFilename());
+ok(/^aeksion-backup-[AB]\.json$/.test(dl.suggestedFilename()),'file name is A or B: '+dl.suggestedFilename());
 const bp=dir+'out/bk.json';await dl.saveAs(bp);const bj=JSON.parse(fs.readFileSync(bp,'utf8'));ok(bj.transactions.length>=60&&!bj.settings.pin_hash,'backup holds all entries, no pin');
 await p.waitForTimeout(200);t=await txt();ok(/Last backup:.*\(today\)/.test(t),'last backup date shown');
 // ---- health check

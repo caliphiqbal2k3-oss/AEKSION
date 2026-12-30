@@ -75,7 +75,7 @@ const mock=fs.readFileSync(dir+'mock.js','utf8');
  const essId=await p.evaluate(()=>{const c=window.__db.categories.find(x=>x.name==='Food'&&!x.parent_id);return c&&c.id});
  await p.evaluate(id=>{const c=window.__db.categories.find(x=>x.id===id);c.essential=true},essId);
  // last month spending 1,200 of Food
- await p.evaluate(id=>{const d=new Date();d.setMonth(d.getMonth()-1);const acct=window.__db.accounts[0].id;window.__db.transactions.push({id:'old1',user_id:'user-1',kind:'expense',account_id:acct,category_id:window.__db.categories.find(x=>x.parent_id===id).id,date:d.toLocaleDateString('en-CA'),amount:1200,rate:1,amount_base:1200,description:'old',is_refund:false,is_adjustment:false,deleted_at:null,created_at:new Date().toISOString(),to_account_id:null})},essId);
+ await p.evaluate(id=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const acct=window.__db.accounts[0].id;window.__db.transactions.push({id:'old1',user_id:'user-1',kind:'expense',account_id:acct,category_id:window.__db.categories.find(x=>x.parent_id===id).id,date:d.toLocaleDateString('en-CA'),amount:1200,rate:1,amount_base:1200,description:'old',is_refund:false,is_adjustment:false,deleted_at:null,created_at:new Date().toISOString(),to_account_id:null})},essId);
  await p.click('[data-act=signout]');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#tabbar button');await sh();
  await p.click('[data-go=home]');
  await p.click('[data-go=plan]');await p.click('[data-act=ptab][data-v=funds]');t=await txt('#emcard');
