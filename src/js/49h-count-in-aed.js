@@ -60,3 +60,29 @@ document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';
   if(id==='f-amount'||id==='f-toamt'||id==='f-trate')trLive(id)});
 document.addEventListener('change',function(e){var id=e.target&&e.target.id||'';if(id==='f-date'||id==='cs-acct'||id==='pf-acct'||id==='pf-date')cntLive(true)});
 Object.assign(BACT,{'cnt-set':function(t){var b=document.getElementById('cntb');if(!b)return;var x=cntX(b.dataset.w);if(!x)return;x.cnt=t.dataset.v;cntLive(true);var p=document.querySelector('#cntb [data-v="'+t.dataset.v+'"]');if(p)p.focus({preventScroll:true})}});
+/* ---- transfer fee: a new transfer can carry its fee. It is saved as its own expense from the account that paid it, so the rate stays clean and the fee counts as spending ---- */
+function trFeeShows(f){return !!f&&!f.id&&f.kind==='transfer'&&!!acc(f.account_id)}
+function trIsFee(t){return t.kind==='expense'&&!t.is_adjustment&&/\bfees?\b|\bcharges?\b/i.test(t.description||'')}
+/* the category he used for a fee last time, else one named for bank fees or charges, else he chooses */
+function trFeeCat(){var ok=function(id){var c=C(id);return c&&c.kind==='expense'&&!c.archived},l=liveTx().filter(function(t){return trIsFee(t)&&/^(transfer|bank) fee/i.test(t.description)&&ok(t.category_id)}).sort(txSort)[0];if(l)return l.category_id;
+  var c=S.cats.find(function(c){return c.kind==='expense'&&!c.archived&&/bank (fee|charge)|transfer fee|fees? ?(&|and) ?charges?/i.test(c.name)});return c?c.id:''}
+function trFeeRow(f,row){var to=acc(f.to_account_id);return cntAuto(Object.assign({},row,{kind:'expense',amount:r2(num(f.fee)),rate:txRate(f.account_id,row.rate),to_account_id:null,to_amount:null,category_id:f.feeCat||null,description:('Transfer fee'+(to?' to '+to.name:'')).slice(0,120),notes:''}))}
+function trFeeNote(f){var v=num(f.fee),c=accCur(f.account_id);if(!(v>0))return 'Leave it empty if there was no fee.';var r=trFeeRow(f,{account_id:f.account_id,rate:1,date:f.date});
+  return 'Saved as its own expense: '+money(v,c,2)+(inBase(r)?', counts as '+money(r.to_amount,base()):'')+'. In all, '+money(r2((num(f.amount)||0)+v),c,2)+' leaves '+acc(f.account_id).name+'.'}
+function trFeeField(f){if(!trFeeShows(f))return '';var on=num(f.fee)>0;if(!f.feeCat)f.feeCat=trFeeCat();
+  return '<div class="field"><label for="f-fee">Fee, optional ('+esc(accCur(f.account_id))+')</label><input type="text" id="f-fee" inputmode="decimal" placeholder="0" value="'+esc(f.fee||'')+'" autocomplete="off"></div><div class="field" id="f-feecw"'+(on?'':' hidden')+'><label for="f-feecat">Category of the fee</label>'+catBox('<select id="f-feecat">'+pfmCats(f.feeCat).replace('Choose a category','Choose')+'</select>')+'</div><p class="sm muted" id="f-feen" style="margin:0 2px">'+esc(trFeeNote(f))+'</p>'}
+function trFeeLive(){var f=S.form,n=$('#f-feen'),w=$('#f-feecw');if(!n||!f)return;readForm();n.textContent=trFeeNote(f);if(w)w.hidden=!(num(f.fee)>0)}
+/* the same fee already waiting in To review, or already saved. Same account, same amount, at most 3 days apart */
+function trFeeNear(d1,d2){return Math.abs(new Date(d1+'T12:00:00')-new Date(d2+'T12:00:00'))<=3*864e5}
+function trFeeWait(f){var v=r2(num(f.fee));return (S.cap||[]).find(function(c){if((c.hint!=='fee'&&c.hint!=='charge')||+c.amount!==v||capDir(c)!=='out'||capCurOf(c)!==accCur(f.account_id)||!trFeeNear(capDate(c),f.date))return false;var a=capMatch(c);return !a||a===f.account_id})||null}
+function trFeeSaved(acct,v,date){return liveTx().find(function(t){return trIsFee(t)&&t.account_id===acct&&+t.amount===v&&trFeeNear(t.date,date)})||null}
+/* a fee text whose fee is already saved */
+function capFeeDone(c){if(c.amount==null||(c.hint!=='fee'&&c.hint!=='charge')||capDir(c)!=='out')return null;var a=capMatch(c);return a?trFeeSaved(a,+c.amount,capDate(c)):null}
+/* checks the fee before saving. null = something to fix or confirm, [] = no fee, [row] = save it with the transfer */
+function trFeeRows(f,row,err){if(!trFeeShows(f)||!String(f.fee||'').trim())return [];var v=num(f.fee);if(v===0)return [];if(!(v>0)||v>10000000){err.textContent='The fee must be a number, or empty.';return null}
+  if(v<0.005)return [];if(!f.feeCat){err.textContent='Choose a category for the fee.';return null}
+  var tp=top(f.feeCat),k=r2(v)+'|'+f.account_id+'|'+f.date;if(f.feeOk!==k){var m=money(r2(v),accCur(f.account_id),2),w=trFeeWait(f),s=w?null:trFeeSaved(f.account_id,r2(v),f.date);
+    if(w||s){f.feeOk=k;err.textContent=w?'A fee of '+m+' is already waiting in To review. If it is the same one, leave the fee empty here and accept it there. If it is another fee, tap Save again.':'A fee of '+m+' is already saved on '+fmtDay(s.date)+'. If it is the same one, leave the fee empty. If it is another fee, tap Save again.';try{err.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}return null}}
+  return [trFeeRow(f,row)]}
+document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-fee'||id==='f-amount')trFeeLive()});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-date')trFeeLive()});

@@ -1879,7 +1879,8 @@ function txHtml(){
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
     if(trFx(f))h+=trField(f,ta.currency);
-    else if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
+    else if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>';
+    h+=trFeeField(f)}
   else{
     if(kind==='income'&&!f.adjustment)h+='<div class="seg" role="group" aria-label="Income type">'+[[false,'Money received'],[true,'Refund']].map(function(k){return '<button data-act="form-refund" data-v="'+k[0]+'" aria-pressed="'+(f.refund===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>';
     if(!f.adjustment){
@@ -1913,7 +1914,7 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   liveTx().forEach(function(t){if(!t.description||t.is_adjustment||t.kind!==(f.kind==='income'&&f.refund?'income':f.kind))return;var x=top(t.category_id);if((tp?(x&&x.id===tp.id):!x)){m[t.description]=(m[t.description]||0)+1}});
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
-  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;
+  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;if((v=g('f-fee'))!=null)f.fee=v;if((v=g('f-feecat'))!=null)f.feeCat=v;
   if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v;(f.extra||[]).forEach(function(r,i){if((v=g('f-xa'+i))!=null)r.amount=v;if((v=g('f-xc'+i))!=null)r.cat=v;if((v=g('f-xd'+i))!=null)r.desc=v})}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
@@ -1931,7 +1932,8 @@ async function saveTx(){
   fmApply(f,row);if(!cntApply(f,row)){err.textContent=cntErr(a.currency);return}
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
-    row.to_account_id=ta.id;row.to_amount=r2(ta2)}
+    row.to_account_id=ta.id;row.to_amount=r2(ta2);
+    var fr=trFeeRows(f,row,err);if(!fr)return;if(fr.length){await mxSave(f,[row].concat(fr),btn,err);return}}
   else if(!f.adjustment){if(f.kind==='expense'&&!f.category_id){err.textContent='Choose a category so this shows up in the right place.';return}if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
   if(!f.id&&f.kind==='expense'&&!f.adjustment&&amanaHeld()>0&&!f.amnOk){var aft=r2(totalBase(balances()).sum-r2(amt*rate));if(aft<amanaHeld()){f.amnOk=true;err.textContent='This would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';try{err.scrollIntoView({block:'center',behavior:'smooth'})}catch(e9){}return}}
   if(mxOn(f)&&(f.extra||[]).length){var xr=mxRows(f,row,err);if(!xr)return;if(xr.length>1){await mxSave(f,xr,btn,err);return}}
@@ -1955,8 +1957,9 @@ async function saveTx(){
     else toast('Saved')}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Save'}}
 async function softDelete(id){
+  var o=S.tx.find(function(t){return t.id===id}),fee=o&&o.kind==='transfer'&&liveTx().find(function(t){return /^Transfer fee/.test(t.description||'')&&t.account_id===o.account_id&&t.date===o.date});/* v175: the fee is its own entry */
   try{var u=await updateRow('transactions',id,{deleted_at:new Date().toISOString()});S.tx=S.tx.map(function(t){return t.id===id?u:t});closeSheet();render();
-    toast('Deleted','Undo',async function(){try{var r=await updateRow('transactions',id,{deleted_at:null});S.tx=S.tx.map(function(t){return t.id===id?r:t});render()}catch(e){toast(friendly(e))}})}
+    toast(fee?'Transfer deleted. Its fee of '+money(fee.amount,accCur(fee.account_id),2)+' is a separate entry, delete it too if needed.':'Deleted','Undo',async function(){try{var r=await updateRow('transactions',id,{deleted_at:null});S.tx=S.tx.map(function(t){return t.id===id?r:t});render()}catch(e){toast(friendly(e))}})}
   catch(e){toast(friendly(e))}}
 
 /* --- accounts --- */
@@ -4156,9 +4159,9 @@ async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving�
   try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
     var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);
     if(a&&!isSepCur(a.currency)&&a.currency!==base()&&!rateFor(a.currency)){var o={};o[a.currency]=rows[0].rate;await saveSettings({rates:Object.assign({},S.settings.rates,o)})}
-    S.form=null;closeSheet();render();toast('Saved '+n+' entries')}
-  catch(e){if(isNetErr(e)||/^You are offline/.test((e&&e.message)||'')){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
-    S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+' None of the entries were saved.'}}
+    S.form=null;closeSheet();render();toast(f.kind==='transfer'?'Transfer and fee saved':'Saved '+n+' entries');if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+  catch(e){if(!keep.capId&&(isNetErr(e)||/^You are offline/.test((e&&e.message)||''))){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
+    S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+(f.kind==='transfer'?' Nothing was saved.':' None of the entries were saved.')}}
 document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-amount'||/^f-xa\d+$/.test(id))mxTotalShow()});
 Object.assign(BACT,{'mx-add':function(){readForm();var f=S.form;f.extra=f.extra||[];if(f.extra.length>=15){toast('That is the most at once. Save these first.');return}f.extra.push({amount:'',cat:'',desc:''});redrawForm();var e=document.getElementById('f-xa'+(f.extra.length-1));if(e){e.focus();try{e.scrollIntoView({block:'center'})}catch(x){}}},
   'mx-del':function(t){readForm();var f=S.form,i=+t.dataset.i;if(f.extra&&i>=0)f.extra.splice(i,1);redrawForm()}});
@@ -4642,6 +4645,7 @@ var FF=[
  ['Next 30 days','forecast next 30 days upcoming coming cash flow','Home → Next 30 days',['go','home']],
  ['Your photo and name','profile photo picture name signature','Settings → your name at the top',['profile']],
  ['Count PKR spending in AED','count pkr in aed rate exchange transfer rupees allowance subscription ubl sadapay nayapay counts in','The + form, with a PKR account',['add']],
+ ['Transfer fee','fee fees charge transfer bank cost ibft','The + form, Transfer',['add']],
  ['Currencies','currency currencies usd pkr sar exchange rate foreign','Wealth → Accounts → Add account',['wtab','accounts']],
  ['Sign out','sign out log out logout account email','Settings → Account',['card','Account']],
  ['Check balance','balance match bank reconcile account wrong','Wealth → Accounts → tap an account',['wtab','accounts']],
@@ -5076,9 +5080,9 @@ function capItem(c){var dir=capDir(c),card=capIsCard(c),btn=function(a,t,p){retu
     '<p class="sm cap-q">The app could not tell if money came in or went out. Which one?</p><div class="cap-chips" role="group" aria-label="In or out?">'+
     [['in','Money in'],['out','Money out']].map(function(x){return '<button type="button" class="chip" data-act="cap-dir" data-id="'+esc(c.id)+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
     '<div class="actions" style="margin:0">'+btn('cap-decline','Decline')+'</div></div>';
-  var ks=dir==='in'?CAP_IN:CAP_OUT,k=capKindOf(c),half=capHalf(c),none=c.aiNone?'<p class="sm cap-half">Gemini thinks no money moved in this text (for example a code or an offer). If so, tap <b>Decline</b>.</p>':'';
+  var ks=dir==='in'?CAP_IN:CAP_OUT,k=capKindOf(c),half=capHalf(c)||capFeeDone(c),none=c.aiNone?'<p class="sm cap-half">Gemini thinks no money moved in this text (for example a code or an offer). If so, tap <b>Decline</b>.</p>':'';
   return '<div class="card cap-item" style="box-shadow:none;padding:12px">'+capHead(dir==='in'?'Money in':'Money out',dir,c.merchant||(dir==='in'?'Money in':'Money out'),capAmt(c,dir))+miss+capInfo(c)+capAccLine(c)+none+
-    (half?'<p class="sm cap-half">This looks like the other half of a move you already recorded ('+esc(acc(half.account_id)?acc(half.account_id).name:'?')+' → '+esc(acc(half.to_account_id)?acc(half.to_account_id).name:'?')+', '+esc(fmtDay(half.date))+'). If so, tap <b>Already recorded</b> so it is not counted twice.</p>':'')+
+    (half&&half.kind!=='transfer'?'<p class="sm cap-half">You already saved this fee ('+esc(half.description)+', '+esc(fmtDay(half.date))+'). If so, tap <b>Already recorded</b> so it is not counted twice.</p>':half?'<p class="sm cap-half">This looks like the other half of a move you already recorded ('+esc(acc(half.account_id)?acc(half.account_id).name:'?')+' → '+esc(acc(half.to_account_id)?acc(half.to_account_id).name:'?')+', '+esc(fmtDay(half.date))+'). If so, tap <b>Already recorded</b> so it is not counted twice.</p>':'')+
     '<p class="sm cap-q">What is it?</p><div class="cap-chips" role="group" aria-label="What is it?">'+ks.map(function(x){return '<button type="button" class="chip" data-act="cap-kind" data-id="'+esc(c.id)+'" data-v="'+x[0]+'" aria-pressed="'+(x[0]===k)+'">'+x[1]+'</button>'}).join('')+'</div>'+
     '<div class="actions" style="margin:0">'+(half?btn('cap-decline','Already recorded',1)+btn('cap-go','Accept'):btn('cap-go','Accept',1))+(dir==='out'&&c.amount!=null?btn('cap-split','Split'):'')+btn('cap-decline','Decline')+'</div></div>'}
 function capMoveItem(p){var o=p.o,i=p.i,ao=acc(capMatch(o)),ai=acc(capMatch(i)),key=esc(o.id+'|'+i.id);
@@ -5913,6 +5917,32 @@ document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';
   if(id==='f-amount'||id==='f-toamt'||id==='f-trate')trLive(id)});
 document.addEventListener('change',function(e){var id=e.target&&e.target.id||'';if(id==='f-date'||id==='cs-acct'||id==='pf-acct'||id==='pf-date')cntLive(true)});
 Object.assign(BACT,{'cnt-set':function(t){var b=document.getElementById('cntb');if(!b)return;var x=cntX(b.dataset.w);if(!x)return;x.cnt=t.dataset.v;cntLive(true);var p=document.querySelector('#cntb [data-v="'+t.dataset.v+'"]');if(p)p.focus({preventScroll:true})}});
+/* ---- transfer fee: a new transfer can carry its fee. It is saved as its own expense from the account that paid it, so the rate stays clean and the fee counts as spending ---- */
+function trFeeShows(f){return !!f&&!f.id&&f.kind==='transfer'&&!!acc(f.account_id)}
+function trIsFee(t){return t.kind==='expense'&&!t.is_adjustment&&/\bfees?\b|\bcharges?\b/i.test(t.description||'')}
+/* the category he used for a fee last time, else one named for bank fees or charges, else he chooses */
+function trFeeCat(){var ok=function(id){var c=C(id);return c&&c.kind==='expense'&&!c.archived},l=liveTx().filter(function(t){return trIsFee(t)&&/^(transfer|bank) fee/i.test(t.description)&&ok(t.category_id)}).sort(txSort)[0];if(l)return l.category_id;
+  var c=S.cats.find(function(c){return c.kind==='expense'&&!c.archived&&/bank (fee|charge)|transfer fee|fees? ?(&|and) ?charges?/i.test(c.name)});return c?c.id:''}
+function trFeeRow(f,row){var to=acc(f.to_account_id);return cntAuto(Object.assign({},row,{kind:'expense',amount:r2(num(f.fee)),rate:txRate(f.account_id,row.rate),to_account_id:null,to_amount:null,category_id:f.feeCat||null,description:('Transfer fee'+(to?' to '+to.name:'')).slice(0,120),notes:''}))}
+function trFeeNote(f){var v=num(f.fee),c=accCur(f.account_id);if(!(v>0))return 'Leave it empty if there was no fee.';var r=trFeeRow(f,{account_id:f.account_id,rate:1,date:f.date});
+  return 'Saved as its own expense: '+money(v,c,2)+(inBase(r)?', counts as '+money(r.to_amount,base()):'')+'. In all, '+money(r2((num(f.amount)||0)+v),c,2)+' leaves '+acc(f.account_id).name+'.'}
+function trFeeField(f){if(!trFeeShows(f))return '';var on=num(f.fee)>0;if(!f.feeCat)f.feeCat=trFeeCat();
+  return '<div class="field"><label for="f-fee">Fee, optional ('+esc(accCur(f.account_id))+')</label><input type="text" id="f-fee" inputmode="decimal" placeholder="0" value="'+esc(f.fee||'')+'" autocomplete="off"></div><div class="field" id="f-feecw"'+(on?'':' hidden')+'><label for="f-feecat">Category of the fee</label>'+catBox('<select id="f-feecat">'+pfmCats(f.feeCat).replace('Choose a category','Choose')+'</select>')+'</div><p class="sm muted" id="f-feen" style="margin:0 2px">'+esc(trFeeNote(f))+'</p>'}
+function trFeeLive(){var f=S.form,n=$('#f-feen'),w=$('#f-feecw');if(!n||!f)return;readForm();n.textContent=trFeeNote(f);if(w)w.hidden=!(num(f.fee)>0)}
+/* the same fee already waiting in To review, or already saved. Same account, same amount, at most 3 days apart */
+function trFeeNear(d1,d2){return Math.abs(new Date(d1+'T12:00:00')-new Date(d2+'T12:00:00'))<=3*864e5}
+function trFeeWait(f){var v=r2(num(f.fee));return (S.cap||[]).find(function(c){if((c.hint!=='fee'&&c.hint!=='charge')||+c.amount!==v||capDir(c)!=='out'||capCurOf(c)!==accCur(f.account_id)||!trFeeNear(capDate(c),f.date))return false;var a=capMatch(c);return !a||a===f.account_id})||null}
+function trFeeSaved(acct,v,date){return liveTx().find(function(t){return trIsFee(t)&&t.account_id===acct&&+t.amount===v&&trFeeNear(t.date,date)})||null}
+/* a fee text whose fee is already saved */
+function capFeeDone(c){if(c.amount==null||(c.hint!=='fee'&&c.hint!=='charge')||capDir(c)!=='out')return null;var a=capMatch(c);return a?trFeeSaved(a,+c.amount,capDate(c)):null}
+/* checks the fee before saving. null = something to fix or confirm, [] = no fee, [row] = save it with the transfer */
+function trFeeRows(f,row,err){if(!trFeeShows(f)||!String(f.fee||'').trim())return [];var v=num(f.fee);if(v===0)return [];if(!(v>0)||v>10000000){err.textContent='The fee must be a number, or empty.';return null}
+  if(v<0.005)return [];if(!f.feeCat){err.textContent='Choose a category for the fee.';return null}
+  var tp=top(f.feeCat),k=r2(v)+'|'+f.account_id+'|'+f.date;if(f.feeOk!==k){var m=money(r2(v),accCur(f.account_id),2),w=trFeeWait(f),s=w?null:trFeeSaved(f.account_id,r2(v),f.date);
+    if(w||s){f.feeOk=k;err.textContent=w?'A fee of '+m+' is already waiting in To review. If it is the same one, leave the fee empty here and accept it there. If it is another fee, tap Save again.':'A fee of '+m+' is already saved on '+fmtDay(s.date)+'. If it is the same one, leave the fee empty. If it is another fee, tap Save again.';try{err.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}return null}}
+  return [trFeeRow(f,row)]}
+document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-fee'||id==='f-amount')trFeeLive()});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='f-date')trFeeLive()});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}

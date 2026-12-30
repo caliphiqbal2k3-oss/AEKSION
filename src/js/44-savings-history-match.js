@@ -105,6 +105,7 @@ var FF=[
  ['Next 30 days','forecast next 30 days upcoming coming cash flow','Home → Next 30 days',['go','home']],
  ['Your photo and name','profile photo picture name signature','Settings → your name at the top',['profile']],
  ['Count PKR spending in AED','count pkr in aed rate exchange transfer rupees allowance subscription ubl sadapay nayapay counts in','The + form, with a PKR account',['add']],
+ ['Transfer fee','fee fees charge transfer bank cost ibft','The + form, Transfer',['add']],
  ['Currencies','currency currencies usd pkr sar exchange rate foreign','Wealth → Accounts → Add account',['wtab','accounts']],
  ['Sign out','sign out log out logout account email','Settings → Account',['card','Account']],
  ['Check balance','balance match bank reconcile account wrong','Wealth → Accounts → tap an account',['wtab','accounts']],

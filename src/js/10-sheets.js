@@ -39,7 +39,8 @@ function txHtml(){
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
     if(trFx(f))h+=trField(f,ta.currency);
-    else if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
+    else if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>';
+    h+=trFeeField(f)}
   else{
     if(kind==='income'&&!f.adjustment)h+='<div class="seg" role="group" aria-label="Income type">'+[[false,'Money received'],[true,'Refund']].map(function(k){return '<button data-act="form-refund" data-v="'+k[0]+'" aria-pressed="'+(f.refund===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>';
     if(!f.adjustment){
@@ -73,7 +74,7 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   liveTx().forEach(function(t){if(!t.description||t.is_adjustment||t.kind!==(f.kind==='income'&&f.refund?'income':f.kind))return;var x=top(t.category_id);if((tp?(x&&x.id===tp.id):!x)){m[t.description]=(m[t.description]||0)+1}});
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
-  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;
+  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;if((v=g('f-fee'))!=null)f.fee=v;if((v=g('f-feecat'))!=null)f.feeCat=v;
   if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v;(f.extra||[]).forEach(function(r,i){if((v=g('f-xa'+i))!=null)r.amount=v;if((v=g('f-xc'+i))!=null)r.cat=v;if((v=g('f-xd'+i))!=null)r.desc=v})}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
@@ -91,7 +92,8 @@ async function saveTx(){
   fmApply(f,row);if(!cntApply(f,row)){err.textContent=cntErr(a.currency);return}
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
-    row.to_account_id=ta.id;row.to_amount=r2(ta2)}
+    row.to_account_id=ta.id;row.to_amount=r2(ta2);
+    var fr=trFeeRows(f,row,err);if(!fr)return;if(fr.length){await mxSave(f,[row].concat(fr),btn,err);return}}
   else if(!f.adjustment){if(f.kind==='expense'&&!f.category_id){err.textContent='Choose a category so this shows up in the right place.';return}if(f.refund&&!f.category_id){err.textContent='Choose what was refunded.';return}row.category_id=f.category_id||null}
   if(!f.id&&f.kind==='expense'&&!f.adjustment&&amanaHeld()>0&&!f.amnOk){var aft=r2(totalBase(balances()).sum-r2(amt*rate));if(aft<amanaHeld()){f.amnOk=true;err.textContent='This would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';try{err.scrollIntoView({block:'center',behavior:'smooth'})}catch(e9){}return}}
   if(mxOn(f)&&(f.extra||[]).length){var xr=mxRows(f,row,err);if(!xr)return;if(xr.length>1){await mxSave(f,xr,btn,err);return}}
@@ -115,8 +117,9 @@ async function saveTx(){
     else toast('Saved')}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Save'}}
 async function softDelete(id){
+  var o=S.tx.find(function(t){return t.id===id}),fee=o&&o.kind==='transfer'&&liveTx().find(function(t){return /^Transfer fee/.test(t.description||'')&&t.account_id===o.account_id&&t.date===o.date});/* v175: the fee is its own entry */
   try{var u=await updateRow('transactions',id,{deleted_at:new Date().toISOString()});S.tx=S.tx.map(function(t){return t.id===id?u:t});closeSheet();render();
-    toast('Deleted','Undo',async function(){try{var r=await updateRow('transactions',id,{deleted_at:null});S.tx=S.tx.map(function(t){return t.id===id?r:t});render()}catch(e){toast(friendly(e))}})}
+    toast(fee?'Transfer deleted. Its fee of '+money(fee.amount,accCur(fee.account_id),2)+' is a separate entry, delete it too if needed.':'Deleted','Undo',async function(){try{var r=await updateRow('transactions',id,{deleted_at:null});S.tx=S.tx.map(function(t){return t.id===id?r:t});render()}catch(e){toast(friendly(e))}})}
   catch(e){toast(friendly(e))}}
 
 /* --- accounts --- */

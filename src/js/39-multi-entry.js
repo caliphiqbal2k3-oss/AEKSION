@@ -27,9 +27,9 @@ async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Savingâ
   try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
     var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);
     if(a&&!isSepCur(a.currency)&&a.currency!==base()&&!rateFor(a.currency)){var o={};o[a.currency]=rows[0].rate;await saveSettings({rates:Object.assign({},S.settings.rates,o)})}
-    S.form=null;closeSheet();render();toast('Saved '+n+' entries')}
-  catch(e){if(isNetErr(e)||/^You are offline/.test((e&&e.message)||'')){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
-    S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+' None of the entries were saved.'}}
+    S.form=null;closeSheet();render();toast(f.kind==='transfer'?'Transfer and fee saved':'Saved '+n+' entries');if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+  catch(e){if(!keep.capId&&(isNetErr(e)||/^You are offline/.test((e&&e.message)||''))){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
+    S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+(f.kind==='transfer'?' Nothing was saved.':' None of the entries were saved.')}}
 document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-amount'||/^f-xa\d+$/.test(id))mxTotalShow()});
 Object.assign(BACT,{'mx-add':function(){readForm();var f=S.form;f.extra=f.extra||[];if(f.extra.length>=15){toast('That is the most at once. Save these first.');return}f.extra.push({amount:'',cat:'',desc:''});redrawForm();var e=document.getElementById('f-xa'+(f.extra.length-1));if(e){e.focus();try{e.scrollIntoView({block:'center'})}catch(x){}}},
   'mx-del':function(t){readForm();var f=S.form,i=+t.dataset.i;if(f.extra&&i>=0)f.extra.splice(i,1);redrawForm()}});
