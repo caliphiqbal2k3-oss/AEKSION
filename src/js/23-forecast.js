@@ -9,7 +9,7 @@ function fcEvents(){var td=today(),end=new Date(td+'T00:00:00');end.setDate(end.
 function fcUsual(){/* average daily spending that is NOT a recurring bill, from the last 60 days */
   var td=today(),cut=new Date(td+'T00:00:00');cut.setDate(cut.getDate()-60);var c=cut.toLocaleDateString('en-CA'),tx=liveTx();if(!tx.length)return 0;
   var first=tx.reduce(function(m,t){return t.date<m?t.date:m},td),from=first>c?first:c,days=Math.round((new Date(td+'T00:00:00')-new Date(from+'T00:00:00'))/86400000)+1;
-  if(days<14)return 0;var s=0,rf=0,big=0;tx.forEach(function(t){if(t.date<from||t.date>td||t.is_adjustment||t.kind==='transfer'||t.recurring_id)return;var v=locVal(t);if(v===null)return;if(t.kind==='expense'){s+=v;if(v>big)big=v}else if(t.kind==='income'&&t.is_refund)rf+=v});
+  if(days<14)return 0;var s=0,rf=0,big=0;tx.forEach(function(t){if(t.date<from||t.date>td||t.is_adjustment||t.kind==='transfer'||t.recurring_id||inBase(t))return;/* v175: PKR that counts in AED left the AED cash on the transfer day, so it is not used up again */var v=locVal(t);if(v===null)return;if(t.kind==='expense'){s+=v;if(v>big)big=v}else if(t.kind==='income'&&t.is_refund)rf+=v});
   if(big>0&&big>(s-big))s-=big;/* one huge one-off purchase is left out of the daily average */
   return r2(Math.max(0,s-rf)/days)}
 /* v143: bills and income of the other country in the next 30 days: listed, not in the balance line (different currency) */

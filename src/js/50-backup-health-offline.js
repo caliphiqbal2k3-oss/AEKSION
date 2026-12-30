@@ -198,8 +198,8 @@ document.addEventListener('click',function(e){
   if(t.dataset.act&&ACT[t.dataset.act]){e.preventDefault();ACT[t.dataset.act](t)}else if(t.dataset.go){e.preventDefault();closeSheet();go(t.dataset.go)}});
 document.addEventListener('change',function(e){var t=e.target.closest('[data-chg]');if(!t)return;var k=t.dataset.chg;
   if(k==='rate'){var v=num(t.value),c=t.dataset.cur;if(!(v>0)){toast('Enter a rate greater than zero');return}saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[c]=v;return o})({}))}).then(function(){toast('Rate saved');render()}).catch(function(x){toast(friendly(x))})}
-  else if(k==='form-acct'){readForm();var a=acc(S.form.account_id);S.form.rate=a&&a.currency!==base()?String(rateFor(a.currency)||''):'1';S.form.to_account_id='';S.form.to_amount='';redrawForm()}
-  else if(k==='form-to'){readForm();redrawForm()}
+  else if(k==='form-acct'){readForm();var a=acc(S.form.account_id);S.form.rate=a&&a.currency!==base()?String(rateFor(a.currency)||''):'1';S.form.trv=null;if(!S.form.capId||S.form.to_account_id===S.form.account_id){S.form.to_account_id='';S.form.to_amount=''}trCapFix(S.form);redrawForm()}
+  else if(k==='form-to'){readForm();S.form.trv=null;trCapFix(S.form);redrawForm()}
   else if(k==='form-desc'){readForm();var f=S.form;if(!f.category_id&&f.kind!=='transfer'&&f.desc.trim()){var d=f.desc.trim().toLowerCase(),m=liveTx().sort(txSort).find(function(x){return x.kind===f.kind&&(x.description||'').toLowerCase()===d&&x.category_id});if(m){f.category_id=m.category_id;redrawForm()}}}});
 document.addEventListener('input',function(e){var t=e.target;
   if(t.id==='q'){S.q=t.value;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}

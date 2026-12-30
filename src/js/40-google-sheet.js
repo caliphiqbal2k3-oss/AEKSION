@@ -41,12 +41,12 @@ var GS_MON=['January','February','March','April','May','June','July','August','S
 function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&!fmKept(t)&&t.date&&t.date<=td})}
 function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   /* v138: PKR entries are kept separate: they go on their own tab in rupees, never in the AED totals */
-  var pkl=list.filter(function(t){return isSepCur(accCur(t.account_id))});list=list.filter(function(t){return !isSepCur(accCur(t.account_id))});
+  var pkl=list.filter(function(t){return isSepCur(cntCur(t))});list=list.filter(function(t){return !isSepCur(cntCur(t))});
   list.forEach(function(t){var m=+txMonth(t).slice(5,7)-1;(byM[m]=byM[m]||[]).push(t)});
   var sum=[['Month','Entries','Spent','Received','Left over']];
   Object.keys(byM).map(Number).sort(function(a,b){return a-b}).forEach(function(m){var ts=byM[m].slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}),s=0,r=0;
     var rows=[['Date','Type','Category','Description','Account','Spent','Received']];
-    ts.forEach(function(t){var v=r2(+t.amount_base||+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),tp=top(t.category_id),cn=tp?tp.name:'No category',ty=(ref?'Refund':inc?'Income':'Expense')+(t.budget_only?' (record only)':''),dsc=(t.description||'')+(typeof fmMoved==='function'&&fmMoved(t)?' (arrived '+(+t.date.slice(8,10))+' '+GS_MON[+t.date.slice(5,7)-1].slice(0,3)+', for '+GS_MON[m]+')':'');
+    ts.forEach(function(t){var v=r2(curVal(t)||+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),tp=top(t.category_id),cn=tp?tp.name:'No category',ty=(ref?'Refund':inc?'Income':'Expense')+(t.budget_only?' (record only)':''),dsc=(t.description||'')+(inBase(t)?' ('+accCur(t.account_id)+' '+plain(+t.amount,2)+')':'')+(typeof fmMoved==='function'&&fmMoved(t)?' (arrived '+(+t.date.slice(8,10))+' '+GS_MON[+t.date.slice(5,7)-1].slice(0,3)+', for '+GS_MON[m]+')':'');
       var spent=ref?-v:inc?'':v,got=inc&&!ref?v:'';if(spent!=='')s=r2(s+spent);if(got!=='')r=r2(r+got);
       var ty2=ref?'Expense':inc?'Income':'Expense',ck=ty2+'|'+cn;if(!cats[ck]){cats[ck]={t:ty2,n:cn,m:{}};catOrder.push(ck)}cats[ck].m[m]=r2((cats[ck].m[m]||0)+(ref?-v:v));
       rows.push([t.date,ty,catLabel(t.category_id),dsc,a?a.name:'',spent,got])});
@@ -58,11 +58,11 @@ function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   catOrder.sort(function(a,b){var x=cats[a],z=cats[b];return x.t===z.t?(x.n<z.n?-1:1):(x.t==='Expense'?-1:1)}).forEach(function(k){var c=cats[k],tot=0,row=[c.n,c.t];mk.forEach(function(m){var v=c.m[m]||0;tot=r2(tot+v);row.push(v||'')});row.push(tot);cr.push(row)});
   tabs.unshift({name:'By category',title:'By category',subtitle:'How much went to each category, month by month',rows:cr,formats:['',''].concat(mk.map(function(){return GS_F.money})).concat([GS_F.money])});
   tabs.unshift({name:'Year summary',title:'Year summary '+y,subtitle:'Your money in and out, month by month',totalRow:true,cards:[['Spent',sp,'money'],['Received',rc,'money'],['Left over',r2(rc-sp),'money',1]],rows:sum,formats:['','0',GS_F.money,GS_F.money,GS_F.money]});
-  uniqCurs(pkl.map(function(t){return accCur(t.account_id)})).forEach(function(cu){var cl=pkl.filter(function(t){return accCur(t.account_id)===cu}),pr=[['Date','Type','Category','Description','Account','Spent ('+cu+')','Received ('+cu+')']],ps=0,pg=0;
+  uniqCurs(pkl.map(cntCur)).forEach(function(cu){var cl=pkl.filter(function(t){return cntCur(t)===cu}),pr=[['Date','Type','Category','Description','Account','Spent ('+cu+')','Received ('+cu+')']],ps=0,pg=0;
     cl.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(t){var v=r2(+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),spent=ref?-v:inc?'':v,got=inc&&!ref?v:'';if(spent!=='')ps=r2(ps+spent);if(got!=='')pg=r2(pg+got);
       pr.push([t.date,ref?'Refund':inc?'Income':'Expense',catLabel(t.category_id),t.description||'',a?a.name:'',spent,got])});
     pr.push(['Total','','','','',ps,pg]);
-    tabs.push({name:cu==='PKR'?'Pakistan PKR':cu,title:(cu==='PKR'?'Pakistan (PKR) ':cu+' ')+y,subtitle:'Entries in your '+cu+' accounts. Kept separate, not in the AED totals',totalRow:true,cards:[['Spent ('+cu+')',ps,'money'],['Received ('+cu+')',pg,'money']],rows:pr,formats:[GS_F.date,'','','','',GS_F.money,GS_F.money]})});
+    tabs.push({name:cu==='PKR'?'Pakistan PKR':cu,title:(cu==='PKR'?'Pakistan (PKR) ':cu+' ')+y,subtitle:'Entries that count in '+cu+'. Kept separate, not in the AED totals',totalRow:true,cards:[['Spent ('+cu+')',ps,'money'],['Received ('+cu+')',pg,'money']],rows:pr,formats:[GS_F.date,'','','','',GS_F.money,GS_F.money]})});
   return {key:'exp-'+y,name:'AEKSION Expenses and Income '+y,folder:'Expenses and Income',tabs:tabs}}
 function gsYearFiles(){var by={};gsMoneyTx().forEach(function(t){var y=txMonth(t).slice(0,4);(by[y]=by[y]||[]).push(t)});return Object.keys(by).sort().map(function(y){return gsYearFile(y,by[y])})}
 function gsData(){var tabs=[],inv=S.invs||[],open=inv.filter(function(v){return v.status==='open'}),sold=inv.filter(function(v){return v.status==='sold'});

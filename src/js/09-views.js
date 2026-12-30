@@ -30,7 +30,7 @@ function txRow(t){
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));
   var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+(pbMap().by[t.id]?'Paid by '+esc(pbMap().by[t.id]):esc(a?a.name:''))+(t.is_refund?' · Refund':'')+(t.date>today()?' · Upcoming':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');sub=fmBadge(t)+sub;
   var amt=tr?money(t.amount,cur):(inc?'+':'−')+money(t.amount,cur);
-  var second=(!tr&&cur!==base()&&!isSepCur(cur))?'<small>'+money(t.amount_base,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
+  var second=(!tr&&cur!==base()&&!isSepCur(cur))?'<small>'+money(t.amount_base,base())+'</small>':inBase(t)?'<small>counts as '+money(t.to_amount,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
   return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
 function chart6(n){n=n||6;
   var now=today().slice(0,7),data=[];for(var k=1-n;k<=0;k++){var m=shiftMonth(now,k),st=monthStats(m);data.push({m:m,inc:st.income,sp:st.spent})}

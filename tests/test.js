@@ -45,7 +45,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.evaluate(()=>window.__testHooks.ev('S.pkOk=true'));
   await p.click('.plus');await p.selectOption('#f-acct',{label:'Pakistan cash (PKR)'});
   ok(!(await p.$('#f-rate')),'v137: no rate box for PKR');
-  await p.fill('#f-amount','15000');await p.click('[data-act=pick-cat]:has-text("Shopping")');await p.fill('#f-desc','Gift');await p.click('#f-save');await p.waitForTimeout(200);
+  await p.click('#cntb [data-act=cnt-set][data-v=own]');/* v175: in the UAE it starts on AED */await p.fill('#f-amount','15000');await p.click('[data-act=pick-cat]:has-text("Shopping")');await p.fill('#f-desc','Gift');await p.click('#f-save');await p.waitForTimeout(200);
   const row=await p.evaluate(()=>window.__db.transactions.find(x=>x.description==='Gift'));
   ok(row&&row.amount_base===0&&row.rate===0,'v137: PKR expense kept out of AED (base 0): '+(row&&row.amount_base));
   // transfer AED->PKR cross currency

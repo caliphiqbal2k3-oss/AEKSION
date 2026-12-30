@@ -42,12 +42,13 @@ function stmRead2(){var q=S.stm;if(!q)return;document.querySelectorAll('#sheet [
 function stmReview(){var q=S.stm,a=acc(q.acc);
   var h='<h2>Check these entries</h2><p class="sm muted">'+q.rows.length+' lines read'+(q.skipped?', '+q.skipped+' could not be read':'')+'. Account: <b>'+esc(a.name)+'</b>. Untick any you do not want. Possible repeats are unticked.</p><div class="list">';
   q.rows.forEach(function(r,i){h+='<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><label style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0"><input type="checkbox" data-si="'+i+'" data-f="on"'+(r.on?' checked':'')+' style="margin-top:4px"><span class="r-main"><b>'+esc(r.desc)+(r.dup?' <span class="pill">already added?</span>':'')+'</b><small>'+fmtDay(r.date)+'</small></span></label><span class="amt '+(r.kind==='income'?'pos':'')+'">'+(r.kind==='income'?'+':'−')+money(r.amt,a.currency)+'</span>'+catBox('<select data-si="'+i+'" data-f="cat" aria-label="Category">'+xCatOpts(r.kind,r.cat)+'</select>','flex-basis:100%')+'<button class="chip" data-act="stm-kind" data-i="'+i+'">'+(r.kind==='income'?'Change to spending':'Change to money received')+'</button></div>'});
-  h+='</div><div class="err" id="stm-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="stm-go" id="stm-go">Save the ticked entries</button></div>';
+  h+='</div>'+(q.rows.some(function(r){return r.kind==='expense'})?cntBlock(cntX('stm'),'stm'):'')+'<div class="err" id="stm-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="stm-go" id="stm-go">Save the ticked entries</button></div>';
   showSheet(h)}
 async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn=$('#stm-go'),rate=isSepCur(a.currency)?0:rateFor(a.currency);
   if(rate==null||(!rate&&!isSepCur(a.currency))){err.textContent='Set the '+a.currency+' exchange rate in Settings first.';return}
   var list=q.rows.filter(function(r){return r.on}).map(function(r){return {kind:r.kind,account_id:a.id,amount:r.amt,rate:rate,date:r.date,description:r.desc,notes:'Pasted from statement',is_refund:false,is_adjustment:false,to_account_id:null,to_amount:null,category_id:r.cat||null}});
   if(!list.length){err.textContent='Nothing is ticked.';return}
+  if(!list.every(function(r){return r.kind!=='expense'||cntApply(cntX('stm'),r,r.date)})){err.textContent=cntErr(a.currency);return}
   btn.disabled=true;btn.textContent='Saving…';
   try{S.tx=S.tx.concat(await insertChunks('transactions',list));S.stm=null;closeSheet();render();toast('Saved '+list.length+(list.length===1?' entry':' entries'))}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Try again'}}

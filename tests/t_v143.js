@@ -7,8 +7,8 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-29.174','version');
-ok(await E('APP_VERSION')==='2026-12-29.174','version');
+ok(await E('APP_VERSION')==='2026-12-30.175','version');
+ok(await E('APP_VERSION')==='2026-12-30.175','version');
 await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-12':1500,'PKR:2026-12':40000}});
 await E(`(async function(){await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
 const ubl=await E("S.accounts.find(a=>a.name==='UBL').id"),ae=await E("S.accounts.find(a=>a.name==='e& money').id");
@@ -26,7 +26,7 @@ let hc=await p.textContent('#app');ok(/Bills still due in Pakistan[^]*PKR\s?2,00
 let fc=await E("fcCard()");ok(/Also due in Pakistan/.test(fc)&&/PK internet/.test(fc),'UAE: forecast lists the Pakistan bill');
 await E("closeSheet();S.view='settings';render()");await p.waitForSelector('#loccard');await p.click('[data-act=loc-set][data-v=pk]');await p.waitForTimeout(400);
 let t2=await tagsIn();ok(t2.replace(/\s+/g,' ')===t1.replace(/\s+/g,' '),'Pakistan: tags list exactly the same as in UAE');
-await E("openTag('trip')");await p.waitForTimeout(200);let td=await p.textContent('#sheet');ok(/Total · PKR\s*4,000/.test(td)&&/Also spent in AED accounts: AED\s?12/.test(td),'Trip tag: PKR main (more entries), AED part '+td.replace(/\s+/g,' ').slice(0,180));
+await E("openTag('trip')");await p.waitForTimeout(200);let td=await p.textContent('#sheet');ok(/Total · PKR\s*4,000/.test(td)&&/Also spent in AED: AED\s?12/.test(td),'Trip tag: PKR main (more entries), AED part '+td.replace(/\s+/g,' ').slice(0,180));
 if(SHOT){await p.evaluate(()=>{var t=document.getElementById('toast');if(t)t.hidden=true});await p.screenshot({path:sh('tag')})}
 await E("closeSheet();S.view='home';render()");await p.waitForTimeout(300);hc=await p.textContent('#app');
 ok(/Bills still due in the UAE[^]*AED\s?50/.test(hc)&&/Bills still due this month[^]*PKR\s?2,000/.test(hc),'Pakistan: cash card shows PKR bills and the UAE bill');

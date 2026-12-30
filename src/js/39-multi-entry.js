@@ -20,8 +20,8 @@ function mxRows(f,row,err){var rows=[row],tot=row.amount;
     if(am>10000000){err.textContent='Entry '+(i+2)+' looks too big. Check for an extra zero.';return null}
     if(!r.cat){err.textContent='Choose a category for entry '+(i+2)+'.';return null}
     var tp=top(r.cat);if(tp&&tp.name==='Other'&&!d){err.textContent='Write what entry '+(i+2)+' was for, so Other never hides anything.';return null}
-    var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});rows.push(o);tot=r2(tot+o.amount)}
-  if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
+    var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});if(inBase(row))cntPut(o,cntState(f).fac);rows.push(o);tot=r2(tot+o.amount)}
+  if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(isSepCur(accCur(row.account_id))?0:tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
   return rows}
 async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),n=rows.length,a=acc(rows[0].account_id);
   try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');

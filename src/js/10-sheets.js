@@ -14,7 +14,8 @@ function openTx(id,dup){
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
-  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
+  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.kind==='transfer'&&t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
+    if(!dup&&cntShows(f)){f.cnt=inBase(t)?'aed':'own';if(inBase(t))f.cf=+t.rate}/* v175: an old entry keeps counting where it counted */
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
   else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',tag:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
   S.form=f;showSheet(txHtml());var el=$('#f-amount');if(el&&!id){var fine=false;try{fine=window.matchMedia('(pointer:fine)').matches}catch(e){}var sgb=fine&&document.querySelector('#sheet .seg button[aria-pressed="true"],#sheet .seg button.on');if(sgb)sgb.focus({preventScroll:true});else el.focus()}}
@@ -31,12 +32,14 @@ function txHtml(){
   if(!ed&&!tr){var q=quickChips();if(q.length)h+='<div><div class="lbl" style="margin-bottom:6px">Repeat</div><div class="chips">'+q.map(function(t,i){return '<button class="chip quick" data-act="quick" data-id="'+esc(t.id)+'">'+esc(t.description)+' · '+num(t.amount)+'</button>'}).join('')+'</div></div>'}
   h+='<div class="field"><label for="f-amount">Amount ('+esc(cur)+')</label><input type="text" id="f-amount" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(f.amount)+'" autocomplete="off"></div>';
   var pbn=ed&&pbMap().by[f.id];if(pbn)h+='<p class="sm muted">'+esc(pbn)+' paid this for you, so no cash left your account. It is also in Wealth, Loans. If you change the amount or delete it here, change it there too.</p>';
-  if(cur!==b&&isSepCur(cur))h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
-  else if(cur!==b){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
+  if(cur!==b&&isSepCur(cur)&&!cntShows(f)&&!tr)h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
+  else if(cur!==b&&!isSepCur(cur)){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
   h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(f.capId&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(f.account_id)+'</select></div>';
+  if(!tr)h+=cntBlock(f,'f');
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
-    if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
+    if(trFx(f))h+=trField(f,ta.currency);
+    else if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
   else{
     if(kind==='income'&&!f.adjustment)h+='<div class="seg" role="group" aria-label="Income type">'+[[false,'Money received'],[true,'Refund']].map(function(k){return '<button data-act="form-refund" data-v="'+k[0]+'" aria-pressed="'+(f.refund===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>';
     if(!f.adjustment){
@@ -85,7 +88,7 @@ async function saveTx(){
   else if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};
   if(tagsReady()&&f.kind!=='transfer'&&!f.adjustment)row.tag=canonTag(f.tag);
-  fmApply(f,row);
+  fmApply(f,row);if(!cntApply(f,row)){err.textContent=cntErr(a.currency);return}
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}

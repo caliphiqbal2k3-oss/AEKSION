@@ -8,7 +8,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-29.174','version');
+ok(await E('APP_VERSION')==='2026-12-30.175','version');
 await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-12':1500}});
 await E(`(async function(){await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2,card_last4:'5568'}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
 const ubl=await E("S.accounts.find(a=>a.name==='UBL').id"),ae=await E("S.accounts.find(a=>a.name==='e& money').id");
@@ -18,7 +18,7 @@ ok(t.includes('In Pakistan')&&/PKR\s?100,000/.test(t),'net worth shows In Pakist
 if(SHOT){const el=await p.$('.nwhero');await el.scrollIntoViewIfNeeded();await el.screenshot({path:sh('networth')})}
 // a PKR expense on UBL
 await E("openTx()");await p.waitForTimeout(200);await p.selectOption('#f-acct',ubl);await p.dispatchEvent('#f-acct','change');await p.waitForTimeout(200);
-ok(!(await p.$('#f-rate'))&&(await p.textContent('#sheet')).includes('kept separate'),'no rate box for PKR, says it is kept separate');
+await p.click('#cntb [data-act=cnt-set][data-v=own]');ok(!(await p.$('#f-rate'))&&!(await p.$('#f-cr'))&&(await p.textContent('#sheet')).includes('PKR only'),'kept in PKR: no rate box, says PKR only');
 const food=await E("S.cats.find(c=>c.kind==='expense'&&!c.parent_id).id");
 await p.fill('#f-amount','2500');await p.click('[data-act=pick-cat][data-id="'+food+'"]');await p.fill('#f-desc','Dinner');await p.click('[data-act=save-tx]');await p.waitForTimeout(600);
 const tx=await p.evaluate(()=>window.__db.transactions.slice(-1)[0]);ok(tx.amount===2500&&tx.rate===0,'saved in PKR with rate 0');

@@ -26,14 +26,14 @@ function alKey(m){return locPk()?'PKR:'+m:m}
 /* rate for a new entry in this account: 1 for AED, 0 for a kept-separate currency, otherwise the saved rate */
 function txRate(id,typed){var c=accCur(id);if(c===base())return 1;if(isSepCur(c))return 0;return typed}
 /* spending in a kept-separate currency (amounts in that currency) */
-function sepSpent(cur,inM){var s=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||accCur(t.account_id)!==cur||!inM(t))return;
+function sepSpent(cur,inM){var s=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||cntCur(t)!==cur||!inM(t))return;
   if(t.kind==='expense')s+=+t.amount||0;else if(t.kind==='income'&&t.is_refund)s-=+t.amount||0});return r2(s)}
 /* THE rule for "where you are": the value of an entry in the mode's currency. In Pakistan mode only PKR entries count (in rupees), in the UAE only AED ones (null = does not count here). monthStats, daySpent, reports, budgets, history and the forecast all use it. */
-function curVal(t){return isSepCur(accCur(t.account_id))?(+t.amount||0):(+t.amount_base||0)}
-function locVal(t){return accCur(t.account_id)===alCur()?curVal(t):null}
+function curVal(t){return inBase(t)?+t.to_amount:isSepCur(accCur(t.account_id))?(+t.amount||0):(+t.amount_base||0)}/* v175: a PKR entry that counts in AED gives its AED value */
+function locVal(t){return cntCur(t)===alCur()?curVal(t):null}
 /* v142: the other side, kept separate: AED entries while in Pakistan mode, PKR entries in the UAE */
-function othCurs(items){return uniqCurs((items||[]).map(function(t){return accCur(t.account_id)}).filter(function(c){return c!==alCur()}))}
-function othVal(t){return accCur(t.account_id)===alCur()?null:curVal(t)}
+function othCurs(items){return uniqCurs((items||[]).map(cntCur).filter(function(c){return c!==alCur()}))}
+function othVal(t){return cntCur(t)===alCur()?null:curVal(t)}
 function othPart(items){var s=0;items.forEach(function(t){if((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment)return;var v=othVal(t);if(v===null)return;s+=(t.kind==='income'?-1:1)*v});return r2(s)}
 /* v142: budgets in Pakistan mode are their own PKR limits, kept with your settings (allowance map, key "_pkb": category id -> limit) */
 function budList(){if(!locPk())return S.budgets;var mp=allowMap()._pkb||{};return Object.keys(mp).filter(function(k){return +mp[k]>0}).map(function(k){return {id:'pk:'+k,category_id:k,monthly_limit:+mp[k],_pk:true}})}
@@ -55,26 +55,28 @@ function sepWorth(cur){var b=balances(),acc=0,n=0;activeAccounts().forEach(funct
 function pkCash(){var w=sepWorth('PKR');return {n:w.n,accounts:w.accounts,held:w.held,safe:r2(w.accounts-w.held)}}
 function pkWalletLine(){return sepCurs().map(function(k){var c=sepWorth(k);if(!c.n)return '';return '<div class="pk-wl"><span>'+(k==='PKR'?'Pakistan':esc(k))+', kept separate</span><b>'+money(r2(c.accounts-c.held),k)+'</b></div>'+(c.held>0?'<span class="pk-wln">'+esc(money(c.accounts,k))+' in '+esc(k)+' accounts, minus '+esc(money(c.held,k))+' held for others.</span>':'<span class="pk-wln">In your '+esc(k)+' accounts. Not converted, not in the AED total.</span>')}).join('')}
 /* v138 (option A): budgets stay in AED. PKR spending gets its own simple list on the Budgets screen, by category, in rupees */
-function pkSpendBy(m,cur){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||accCur(t.account_id)!==cur||txMonth(t)!==m)return;
+function pkSpendBy(m,cur){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||cntCur(t)!==cur||txMonth(t)!==m)return;
     var v=+t.amount||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}else if(t.kind!=='expense')return;var tp=top(t.category_id),k=tp?tp.id:'none';
     if(!by[k]){by[k]={n:tp?tp.name:'No category',v:0,c:0};ord.push(k)}by[k].v=r2(by[k].v+v);by[k].c++;tot=r2(tot+v)});
   return {rows:ord.map(function(k){return by[k]}).filter(function(x){return x.v!==0}).sort(function(a,b){return b.v-a.v}),total:tot}}
 function pkSpendCard(m){if(locPk())return '';return uniqCurs(sepAccs().map(function(a){return a.currency})).map(function(c){return sepSpendCard(m,c)}).join('')}
 function sepSpendCard(m,cur){var d=pkSpendBy(m,cur);if(cur!=='PKR'&&!d.rows.length)return '';
-  return '<div class="card stackf pk-spend"><h2>Spent in '+esc(cur)+' · '+esc(monthName(m))+'</h2><p class="sm muted">From your '+esc(cur)+' accounts. Kept separate, so it does not count in the AED budgets above.</p>'+
+  return '<div class="card stackf pk-spend"><h2>Spent in '+esc(cur)+' · '+esc(monthName(m))+'</h2><p class="sm muted">Spending that counts in '+esc(cur)+' only, so it is not in the AED budgets above.</p>'+
     (d.rows.length?'<div class="list">'+d.rows.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b><small class="muted">'+x.c+(x.c===1?' entry':' entries')+'</small></span><span class="amt">'+money(x.v,cur,0)+'</span></div>'}).join('')+'</div><div class="row pk-stot"><span class="r-main"><b>Total</b></span><span class="amt"><b>'+money(d.total,cur,0)+'</b></span></div>':'<p class="muted sm">Nothing spent in '+esc(cur)+' this month.</p>')+'</div>'}
 function pkWorthLine(){return sepCurs().map(function(c){var w=sepWorth(c),bits=[];if(!w.n&&!w.owed&&!w.owe)return '';
   if(w.owed)bits.push('owed to you '+money(w.owed,c,0));if(w.owe)bits.push('you owe '+money(w.owe,c,0));if(w.held)bits.push('held for others '+money(w.held,c,0));
   return '<span class="pk-line"><span><small>In '+esc(c==='PKR'?'Pakistan':c)+'</small><b>'+money(w.total,c,0)+'</b></span><em>Not converted. '+(w.n?esc(w.n+(w.n===1?' account':' accounts')):'No account')+(bits.length?' · '+esc(bits.join(' · ')):'')+'</em></span>'}).join('')}
 /* Settings: Where are you? */
 function locCard(){if(!allowReady())return '';var pk=locPk();
-  return '<div class="card stackf" id="loccard"><h2>Where are you?</h2><p class="sm muted">In Pakistan, your Monthly allowance and "Spent today" switch to PKR and count only PKR spending. Back in the UAE, they are in AED again. Each currency keeps its own allowance.</p>'+
+  return '<div class="card stackf" id="loccard"><h2>Where are you?</h2><p class="sm muted">In Pakistan, your Monthly allowance and "Spent today" switch to PKR and count only PKR spending. Back in the UAE, they are in AED again, and spending from a PKR account counts in AED too, at the rate of your transfer. You can change it on each entry. Each currency keeps its own allowance.</p>'+
     '<div class="seg" role="group" aria-label="Where are you?"><button data-act="loc-set" data-v="ae" aria-pressed="'+!pk+'">UAE · AED</button><button data-act="loc-set" data-v="pk" aria-pressed="'+pk+'">Pakistan · PKR</button></div>'+
     (!pkReady()?'<div class="note"><span><b>One update is waiting for PKR.</b> It keeps PKR entries out of your AED totals and lets loans and amana be in PKR. Tap Copy setup script, then in Supabase open SQL Editor, New query, paste and Run. Then tap I did it.</span></div><div class="actions"><button class="btn" data-act="pk-copy">Copy setup script</button><button class="btn" data-act="pk-retry">I did it</button></div>':'')+'</div>'}
 async function locSet(v){var mp=Object.assign({},allowMap());if(v==='pk')mp._loc='pk';else delete mp._loc;
   try{await saveSettings({allowance:mp});render();toast(v==='pk'?'Pakistan. Your allowance and spending are in PKR now.':'UAE. Your allowance and spending are in AED again.')}catch(e){toast(friendly(e))}}
 /* Home: spent in PKR while set to UAE */
-function pkBanner(){if(locPk()||!pkAccs().length)return '';var s=sepSpent('PKR',function(t){return t.date===today()});if(!(s>0))return '';
+/* v175: paper rupees spent today that counted in AED. Cards are used from the UAE too, cash is not, so only cash asks */
+function pkCashInBase(){return liveTx().reduce(function(s,t){var a=acc(t.account_id);return s+(t.kind==='expense'&&t.date===today()&&inBase(t)&&a.kind==='cash'&&a.currency==='PKR'?+t.amount:0)},0)}
+function pkBanner(){if(locPk()||!pkAccs().length)return '';var s=r2(sepSpent('PKR',function(t){return t.date===today()})+pkCashInBase());if(!(s>0))return '';
   try{if(localStorage.getItem('aek-pkq')===today())return ''}catch(e){}
   return '<div class="note info"><span>You spent '+esc(money(s,'PKR',0))+' in PKR today. <b>Are you in Pakistan?</b></span><button class="btn primary" data-act="loc-set" data-v="pk">Switch to Pakistan</button><button class="btn" data-act="pk-quiet">Not now</button></div>'}
 /* database step 23 */

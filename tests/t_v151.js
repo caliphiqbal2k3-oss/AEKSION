@@ -8,7 +8,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-29.174','version');
+ok(await E('APP_VERSION')==='2026-12-30.175','version');
 await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-12':1500}});
 await E(`(async function(){await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2,card_last4:'5568'}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
 const ubl=await E("S.accounts.find(a=>a.name==='UBL').id"),ae=await E("S.accounts.find(a=>a.name==='e& money').id");
@@ -29,7 +29,7 @@ const sd=await E("JSON.stringify(stmtData(personGroups('amana').find(g=>g.name==
 // paid on my behalf in PKR for Sohail (PKR) - only the PKR loan goes down
 await E("openLoan('"+sp.id+"')");await p.waitForTimeout(300);await p.click('#sheet [data-act=pfm]');await p.waitForTimeout(300);
 ok((await p.textContent('#sheet')).includes('Amount (PKR)'),'paid on my behalf asks in PKR');ok((await p.$$eval('#pf-acct option',o=>o.map(x=>x.textContent).join('|'))).includes('UBL')&&!(await p.$$eval('#pf-acct option',o=>o.map(x=>x.textContent).join('|'))).includes('e& money'),'only PKR accounts to record it in');
-await p.fill('#pf-amt','1000');await p.selectOption('#pf-cat',{index:1});await p.fill('#pf-note','Dinner');await p.waitForTimeout(150);
+await p.fill('#pf-amt','1000');await p.selectOption('#pf-cat',{index:1});await p.fill('#pf-note','Dinner');await p.click('#cntb [data-act=cnt-set][data-v=own]');await p.waitForTimeout(150);
 ok(/PKR\s?1,000[^]*PKR\s?4,000/.test(await p.textContent('#pf-prev')),'preview: takes PKR 1,000 off, PKR 4,000 left');
 await p.click('[data-act=pfm-save]');await p.waitForTimeout(900);
 ok((await E("loanLeft(S.loans.find(l=>l.id==='"+sp.id+"'))"))===4000&&(await E("loanLeft(S.loans.find(l=>l.id==='"+sa.id+"'))"))===100,'PKR loan now 4,000; the AED Sohail loan untouched');

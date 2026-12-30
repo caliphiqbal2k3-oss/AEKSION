@@ -27,8 +27,8 @@ var HX_T={transactions:'Entry',loans:'Loan',loan_payments:'Loan payment',loan_ex
 function hxVal(k,v){if(v==null||v==='')return 'empty';if(k==='account_id'||k==='to_account_id'){var a=acc(v);return a?a.name:'another account'}if(k==='category_id')return catLabel(v)||'no category';
   if(k==='date'||k==='due_date'||k==='target_date')return fmtDay(String(v).slice(0,10));if(k==='for_month')return monthName(v);if(v===true)return 'yes';if(v===false)return 'no';
   if(/amount|balance|price|fees|value/.test(k)&&isFinite(+v))return plain(+v,2);return String(v).slice(0,60)}
-function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k];if(String(a==null?'':a)===String(b==null?'':b))return;if(k==='description'&&/^Payment from /.test(a||'')&&/^Paid on my behalf/.test(b||''))return;
-    if(/amount|balance|price|fees|value|rate|units|quantity/.test(k)&&+a===+b)return;out.push('<b>'+f[1]+'</b>: '+esc(hxVal(k,a))+' → '+esc(hxVal(k,b)))});return out}
+function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k],ce=k==='to_amount'&&n.kind!=='transfer';if(k==='rate'&&n.kind!=='transfer'&&(o.to_amount!=null||n.to_amount!=null))return;/* v175: the AED value says it */if(String(a==null?'':a)===String(b==null?'':b))return;if(k==='description'&&/^Payment from /.test(a||'')&&/^Paid on my behalf/.test(b||''))return;
+    if(/amount|balance|price|fees|value|rate|units|quantity/.test(k)&&+a===+b)return;out.push('<b>'+(ce?'Counts in '+base()+' as':f[1])+'</b>: '+esc(ce&&a==null?'no':hxVal(k,a))+' → '+esc(ce&&b==null?'no':hxVal(k,b)))});return out}
 function hxWhen(ts){var d=new Date(ts);return fmtDay(d.toLocaleDateString('en-CA'))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function hxLine(h){var w='<small class="muted">'+esc(hxWhen(h.changed_at))+'</small>';
   if(h.action==='deleted')return w+'<div>Deleted (moved to Recently deleted)</div>';if(h.action==='restored')return w+'<div>Restored</div>';if(h.action==='delete')return w+'<div>Deleted for good</div>';
@@ -104,6 +104,7 @@ var FF=[
  ['Other assets and debts','assets debts car house property liabilities','Wealth → Net worth',['wtab','networth']],
  ['Next 30 days','forecast next 30 days upcoming coming cash flow','Home → Next 30 days',['go','home']],
  ['Your photo and name','profile photo picture name signature','Settings → your name at the top',['profile']],
+ ['Count PKR spending in AED','count pkr in aed rate exchange transfer rupees allowance subscription ubl sadapay nayapay counts in','The + form, with a PKR account',['add']],
  ['Currencies','currency currencies usd pkr sar exchange rate foreign','Wealth → Accounts → Add account',['wtab','accounts']],
  ['Sign out','sign out log out logout account email','Settings → Account',['card','Account']],
  ['Check balance','balance match bank reconcile account wrong','Wealth → Accounts → tap an account',['wtab','accounts']],

@@ -1215,6 +1215,9 @@ body.pin-on #app *,body.pin-on #app *::before,body.pin-on #app *::after{animatio
 #sheet .wl-accf{display:flex;flex-direction:column;gap:12px}
 #sheet .wl-accf>*{margin-top:0;margin-bottom:0}
 #sheet .wl-accf p .linkbtn{display:inline;padding:0;min-height:0;line-height:inherit;font-size:inherit}
+/* v175: counts in AED, and the rate on a transfer */
+.cnt-two{margin-top:10px;align-items:end}
+.cnt-val{min-height:46px;display:flex;align-items:center;font-weight:600}
 /* v113: the gold wallet on Home */
 .wl{position:relative;z-index:0;isolation:isolate;display:block;width:100%;aspect-ratio:800/778;margin:8px 0 6px;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 .wl:focus-visible{outline:2px solid #E3B95A;outline-offset:4px;border-radius:24px}
@@ -1420,7 +1423,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-29.174';
+var APP_VERSION='2026-12-30.175';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1489,7 +1492,7 @@ async function saveSettings(patch){
   S.settings=Object.assign({},S.settings||{},r.data[0])}
 async function loadAll(){
   var res=await Promise.all([fetchAll('accounts'),fetchAll('categories'),fetchAll('transactions'),sb.from('settings').select('*'),fetchAll('investments'),fetchAll('assets'),fetchAll('liabilities'),fetchAll('net_worth_snapshots'),fetchAll('funds'),fetchAll('fund_moves'),fetchAll('budgets'),fetchAll('salary_split'),fetchAll('loans').catch(function(){return null}),fetchAll('loan_payments').catch(function(){return null}),fetchAll('recurring').catch(function(){return null}),fetchAll('loan_extras').catch(function(){return null}),fetchAll('loan_receipts').catch(function(){return null}),fetchAll('investment_purchases').catch(function(){return null}),fetchAll('nw_days').catch(function(){return null}),Promise.resolve((function(){var q=sb.from('investments').select('logo');return q.limit?q.limit(1):q})()).then(function(r){return !r.error}).catch(function(){return false})]);
-  S.accounts=res[0].sort(function(a,b){return a.sort-b.sort||(a.created_at<b.created_at?-1:1)});S.cats=res[1];S.tx=res[2];S.tx.forEach(function(t){if(t.account_id&&isSepCur(accCur(t.account_id)))t.amount_base=0});/* v159: old entries saved with a rate no longer count in AED */
+  S.accounts=res[0].sort(function(a,b){return a.sort-b.sort||(a.created_at<b.created_at?-1:1)});S.cats=res[1];S.tx=res[2];S.tx.forEach(function(t){if(t.account_id&&isSepCur(accCur(t.account_id)))t.amount_base=inBase(t)?+t.to_amount:0});/* v159: old entries saved with a rate no longer count in AED. v175: unless he chose Counts in AED (inBase) */
   if(res[3].error)throw res[3].error;S.settings=res[3].data&&res[3].data[0]||null;S.invs=res[4];S.assets=res[5];S.debts=res[6];S.snaps=res[7];S.funds=res[8];S.fmoves=res[9];S.budgets=res[10];S.splits=res[11];S.loansOk=res[12]!==null&&res[13]!==null;S.loans=res[12]||[];S.pkOk=S.loans.length?Object.prototype.hasOwnProperty.call(S.loans[0],'currency'):S.pkOk;if(!S.loans.length&&S.pkOk==null)setTimeout(function(){pkCheck().then(function(){if(S.pkOk===false)render()})},0);S.lpay=res[13]||[];S.recsOk=res[14]!==null;S.recs=res[14]||[];S.xOk=res[15]!==null&&res[16]!==null&&S.loansOk;S.lex=res[15]||[];S.lrc=res[16]||[];S.purchOk=res[17]!==null&&res[17]!==undefined;S.purch=res[17]||[];S.daysOk=res[18]!==null&&res[18]!==undefined;S.nwDays=res[18]||[];S.logoOk=res[19]===true;
   /* an amana shows as "Amana from …", not "Borrowed from …" */
   try{S.tx.forEach(function(t){if(t.loan_id&&/^Borrowed from /.test(t.description||'')){var l=S.loans.find(function(x){return x.id===t.loan_id});if(l&&isAmana(l))t.description=t.description.replace(/^Borrowed from /,'Amana from ')}})}catch(e){}
@@ -1701,7 +1704,7 @@ function txRow(t){
   var title=t.description||(t.is_adjustment?'Balance adjustment':tr?'Transfer':catLabel(t.category_id));
   var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+(pbMap().by[t.id]?'Paid by '+esc(pbMap().by[t.id]):esc(a?a.name:''))+(t.is_refund?' · Refund':'')+(t.date>today()?' · Upcoming':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');sub=fmBadge(t)+sub;
   var amt=tr?money(t.amount,cur):(inc?'+':'−')+money(t.amount,cur);
-  var second=(!tr&&cur!==base()&&!isSepCur(cur))?'<small>'+money(t.amount_base,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
+  var second=(!tr&&cur!==base()&&!isSepCur(cur))?'<small>'+money(t.amount_base,base())+'</small>':inBase(t)?'<small>counts as '+money(t.to_amount,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
   return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
 function chart6(n){n=n||6;
   var now=today().slice(0,7),data=[];for(var k=1-n;k<=0;k++){var m=shiftMonth(now,k),st=monthStats(m);data.push({m:m,inc:st.income,sp:st.spent})}
@@ -1851,7 +1854,8 @@ function openTx(id,dup){
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
-  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
+  if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.kind==='transfer'&&t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
+    if(!dup&&cntShows(f)){f.cnt=inBase(t)?'aed':'own';if(inBase(t))f.cf=+t.rate}/* v175: an old entry keeps counting where it counted */
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
   else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',tag:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
   S.form=f;showSheet(txHtml());var el=$('#f-amount');if(el&&!id){var fine=false;try{fine=window.matchMedia('(pointer:fine)').matches}catch(e){}var sgb=fine&&document.querySelector('#sheet .seg button[aria-pressed="true"],#sheet .seg button.on');if(sgb)sgb.focus({preventScroll:true});else el.focus()}}
@@ -1868,12 +1872,14 @@ function txHtml(){
   if(!ed&&!tr){var q=quickChips();if(q.length)h+='<div><div class="lbl" style="margin-bottom:6px">Repeat</div><div class="chips">'+q.map(function(t,i){return '<button class="chip quick" data-act="quick" data-id="'+esc(t.id)+'">'+esc(t.description)+' · '+num(t.amount)+'</button>'}).join('')+'</div></div>'}
   h+='<div class="field"><label for="f-amount">Amount ('+esc(cur)+')</label><input type="text" id="f-amount" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(f.amount)+'" autocomplete="off"></div>';
   var pbn=ed&&pbMap().by[f.id];if(pbn)h+='<p class="sm muted">'+esc(pbn)+' paid this for you, so no cash left your account. It is also in Wealth, Loans. If you change the amount or delete it here, change it there too.</p>';
-  if(cur!==b&&isSepCur(cur))h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
-  else if(cur!==b){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
+  if(cur!==b&&isSepCur(cur)&&!cntShows(f)&&!tr)h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
+  else if(cur!==b&&!isSepCur(cur)){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
   h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(f.capId&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(f.account_id)+'</select></div>';
+  if(!tr)h+=cntBlock(f,'f');
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
-    if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
+    if(trFx(f))h+=trField(f,ta.currency);
+    else if(dif)h+='<div class="field"><label for="f-toamt">Amount received ('+esc(ta.currency)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'"></div>'}
   else{
     if(kind==='income'&&!f.adjustment)h+='<div class="seg" role="group" aria-label="Income type">'+[[false,'Money received'],[true,'Refund']].map(function(k){return '<button data-act="form-refund" data-v="'+k[0]+'" aria-pressed="'+(f.refund===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>';
     if(!f.adjustment){
@@ -1922,7 +1928,7 @@ async function saveTx(){
   else if(a.currency!==base()){rate=num(f.rate);if(!(rate>0)){err.textContent='Enter the exchange rate for '+a.currency+'.';return}}
   var row={kind:f.kind,account_id:a.id,amount:r2(amt),rate:rate,date:f.date,description:f.desc.trim().slice(0,120),notes:f.notes.trim().slice(0,300),is_refund:f.kind==='income'&&!!f.refund,is_adjustment:!!f.adjustment,to_account_id:null,to_amount:null,category_id:null};
   if(tagsReady()&&f.kind!=='transfer'&&!f.adjustment)row.tag=canonTag(f.tag);
-  fmApply(f,row);
+  fmApply(f,row);if(!cntApply(f,row)){err.textContent=cntErr(a.currency);return}
   if(f.kind==='transfer'){var ta=acc(f.to_account_id);if(!ta){err.textContent='Choose the account it goes to.';return}
     var ta2=ta.currency===a.currency?amt:num(f.to_amount);if(!(ta2>0)){err.textContent='Enter the amount received in '+ta.currency+'.';return}
     row.to_account_id=ta.id;row.to_amount=r2(ta2)}
@@ -2586,7 +2592,7 @@ function dueText(r){var d=daysTo(r.next_date);return d<0?{t:'Overdue by '+(-d)+'
 async function postRec(r,date,skip){
   var nx=addPeriod(date,r.frequency),patch={next_date:nx};if(r.end_date&&nx>r.end_date)patch.active=false;
   var u=await sb.from('recurring').update(patch).eq('id',r.id).eq('next_date',date).select();if(u.error)throw u.error;if(!u.data.length)return false;
-  if(!skip){try{var t=await insertRows('transactions',[{kind:r.kind,account_id:r.account_id,amount:+r.amount,rate:txRate(r.account_id,1),date:date,description:r.description||'',category_id:r.category_id||null,recurring_id:r.id}]);S.tx=S.tx.concat(t)}
+  if(!skip){try{var t=await insertRows('transactions',[cntAuto({kind:r.kind,account_id:r.account_id,amount:+r.amount,rate:txRate(r.account_id,1),date:date,description:r.description||'',category_id:r.category_id||null,recurring_id:r.id})]);S.tx=S.tx.concat(t)}
     catch(e){await sb.from('recurring').update({next_date:date,active:r.active}).eq('id',r.id);throw e}}
   S.recs=S.recs.map(function(x){return x.id===r.id?Object.assign({},x,u.data[0]):x});return true}
 var procBusy=false;
@@ -2816,12 +2822,13 @@ function stmRead2(){var q=S.stm;if(!q)return;document.querySelectorAll('#sheet [
 function stmReview(){var q=S.stm,a=acc(q.acc);
   var h='<h2>Check these entries</h2><p class="sm muted">'+q.rows.length+' lines read'+(q.skipped?', '+q.skipped+' could not be read':'')+'. Account: <b>'+esc(a.name)+'</b>. Untick any you do not want. Possible repeats are unticked.</p><div class="list">';
   q.rows.forEach(function(r,i){h+='<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><label style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0"><input type="checkbox" data-si="'+i+'" data-f="on"'+(r.on?' checked':'')+' style="margin-top:4px"><span class="r-main"><b>'+esc(r.desc)+(r.dup?' <span class="pill">already added?</span>':'')+'</b><small>'+fmtDay(r.date)+'</small></span></label><span class="amt '+(r.kind==='income'?'pos':'')+'">'+(r.kind==='income'?'+':'−')+money(r.amt,a.currency)+'</span>'+catBox('<select data-si="'+i+'" data-f="cat" aria-label="Category">'+xCatOpts(r.kind,r.cat)+'</select>','flex-basis:100%')+'<button class="chip" data-act="stm-kind" data-i="'+i+'">'+(r.kind==='income'?'Change to spending':'Change to money received')+'</button></div>'});
-  h+='</div><div class="err" id="stm-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="stm-go" id="stm-go">Save the ticked entries</button></div>';
+  h+='</div>'+(q.rows.some(function(r){return r.kind==='expense'})?cntBlock(cntX('stm'),'stm'):'')+'<div class="err" id="stm-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="stm-go" id="stm-go">Save the ticked entries</button></div>';
   showSheet(h)}
 async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn=$('#stm-go'),rate=isSepCur(a.currency)?0:rateFor(a.currency);
   if(rate==null||(!rate&&!isSepCur(a.currency))){err.textContent='Set the '+a.currency+' exchange rate in Settings first.';return}
   var list=q.rows.filter(function(r){return r.on}).map(function(r){return {kind:r.kind,account_id:a.id,amount:r.amt,rate:rate,date:r.date,description:r.desc,notes:'Pasted from statement',is_refund:false,is_adjustment:false,to_account_id:null,to_amount:null,category_id:r.cat||null}});
   if(!list.length){err.textContent='Nothing is ticked.';return}
+  if(!list.every(function(r){return r.kind!=='expense'||cntApply(cntX('stm'),r,r.date)})){err.textContent=cntErr(a.currency);return}
   btn.disabled=true;btn.textContent='Saving…';
   try{S.tx=S.tx.concat(await insertChunks('transactions',list));S.stm=null;closeSheet();render();toast('Saved '+list.length+(list.length===1?' entry':' entries'))}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Try again'}}
@@ -3001,7 +3008,7 @@ function vStatement(){
     if(d.refunds>0)h+='<p class="sm muted">Spent = category totals. Refunds of '+money(d.refunds,alCur())+' are already taken off the categories they belong to.</p>'}
   else h+='<div class="card">'+dayList(d.rows.filter(function(t){return !(t.is_adjustment||t.kind==='transfer')}).reverse())+'</div>';
   if(S.stab==='cat'&&d.incItems.length)h+='<div class="card"><h2>Money received · '+money(d.income,alCur())+'</h2><div class="list">'+d.incItems.map(txRow).join('')+'</div></div>';
-  othCurs(d.pk).forEach(function(oc){var l=d.pk.filter(function(t){return accCur(t.account_id)===oc}),pks=othPart(l),pki=r2(l.reduce(function(a,t){return a+(t.kind==='income'&&!t.is_refund?othVal(t)||0:0)},0));h+='<div class="card"><h2>In '+esc(oc)+' (kept separate)</h2><p class="sm muted">Entries in your '+esc(oc)+' accounts. They are not in the '+esc(alCur())+' totals above. Spent '+esc(money(pks,oc,0))+(pki?', received '+esc(money(pki,oc,0)):'')+'.</p><div class="list">'+l.map(txRow).join('')+'</div></div>'});
+  othCurs(d.pk).forEach(function(oc){var l=d.pk.filter(function(t){return cntCur(t)===oc}),pks=othPart(l),pki=r2(l.reduce(function(a,t){return a+(t.kind==='income'&&!t.is_refund?othVal(t)||0:0)},0));h+='<div class="card"><h2>In '+esc(oc)+' (kept separate)</h2><p class="sm muted">Entries that count in '+esc(oc)+'. They are not in the '+esc(alCur())+' totals above. Spent '+esc(money(pks,oc,0))+(pki?', received '+esc(money(pki,oc,0)):'')+'.</p><div class="list">'+l.map(txRow).join('')+'</div></div>'});
   var oth=pbHide(d.other);if(oth.length)h+='<div class="card"><h2>Not counted as spending or income</h2><p class="sm muted">Transfers between your accounts and balance fixes. They move money around but are not spending.</p><div class="list">'+oth.map(txRow).join('')+'</div></div>';
   if(d.up.length)h+='<div class="card"><h2>Upcoming, not counted yet</h2><p class="sm muted">These are dated after today. They are counted once their day arrives.</p><div class="list">'+d.up.map(txRow).join('')+'</div></div>';
   h+='<div class="actions"><button class="btn" data-act="sm-csv">Download CSV</button><button class="btn primary" data-act="sm-share">Share statement</button></div>';
@@ -3012,7 +3019,7 @@ function csvRange(s,e,name){var rows=liveTx().filter(function(t){return t.date>=
   download(name+'.csv','﻿'+['Date','Type','Category','Description','Account','To account','Amount','Currency','Amount in '+base(),'Note'].map(xq).join(',')+'\n'+rows.join('\n'),'text/csv');toast('File downloaded')}
 function stText(m){var d=stData(m),t='Statement for '+fmtMonth(m)+' ('+alCur()+')\n';
   t+='Income '+plain(d.income,2)+'  |  Spent '+plain(d.spent,2)+'  |  Saved '+plain(r2(d.income-d.spent),2)+'\n';
-  d.cats.forEach(function(c){t+='\n'+c.name.toUpperCase()+'  '+plain(c.sum,2)+'\n';c.items.forEach(function(x){var a=acc(x.account_id);t+='  '+x.date.slice(8)+'/'+x.date.slice(5,7)+'  '+(x.description||catLabel(x.category_id))+(x.kind==='income'?' (refund)':'')+'  '+(x.kind==='income'?'-':'')+plain(x.amount,2)+(a&&a.currency!==base()?' '+a.currency:'')+'\n'})});
+  d.cats.forEach(function(c){t+='\n'+c.name.toUpperCase()+'  '+plain(c.sum,2)+'\n';c.items.forEach(function(x){var a=acc(x.account_id);t+='  '+x.date.slice(8)+'/'+x.date.slice(5,7)+'  '+(x.description||catLabel(x.category_id))+(x.kind==='income'?' (refund)':'')+'  '+(x.kind==='income'?'-':'')+(inBase(x)?plain(x.to_amount,2)+' ('+a.currency+' '+plain(x.amount,2)+')':plain(x.amount,2)+(a&&a.currency!==base()?' '+a.currency:''))+'\n'})});
   if(d.incItems.length){t+='\nMONEY RECEIVED  '+plain(d.income,2)+'\n';d.incItems.forEach(function(x){t+='  '+x.date.slice(8)+'/'+x.date.slice(5,7)+'  '+(x.description||catLabel(x.category_id))+'  '+plain(x.amount,2)+'\n'})}
   return t}
 async function stShare(){var m=S.sm,t=stText(m),title='Statement '+fmtMonth(m);
@@ -3051,7 +3058,7 @@ var ACT={
   'home-tab':function(t){S.homeTab=t.dataset.v;render()},
   'show-note':function(){readForm();S.form.showNote=true;redrawForm();var e=document.getElementById('f-notes');if(e)e.focus()},
   'pick-cat':function(t){readForm();S.form.category_id=S.form.category_id===t.dataset.id?'':t.dataset.id;redrawForm()},
-  quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
+  quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;delete f.cnt;delete f.cr;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
   'save-tx':function(){saveTx()},
   'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=bmHit(bmTxPairs(S.tx.find(function(x){return x.id===S.form.id})))?'Bank-matched month. Tap again to delete':'Tap again to delete';return}softDelete(S.form.id)},
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},
@@ -3172,10 +3179,10 @@ function tagGroups(){var g={},order=[];liveTx().forEach(function(t){if(!t.tag)re
   var c=t.date+'|'+(t.created_at||'');if(c>o.lastC){o.lastC=c;o.last=t.date;o.name=t.tag}});
   return order.map(function(k){return g[k]}).sort(function(a,b){return a.lastC<b.lastC?1:-1})}
 /* v143: a tag shows the same in both modes: the total of each currency it has (AED from AED accounts, PKR from PKR accounts) */
-function tagVal(t,cur){var sep=!!isSepCur(accCur(t.account_id));return cur===base()?(sep?null:(+t.amount_base||0)):(sep&&accCur(t.account_id)===cur?(+t.amount||0):null)}
+function tagVal(t,cur){return cntCur(t)===cur?curVal(t):null}
 function tagIsSpend(t){return !((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment)}
 function tagSum(items,cur){return r2(items.reduce(function(s,t){if(!tagIsSpend(t))return s;var v=tagVal(t,cur);return v===null?s:s+(t.kind==='income'?-v:v)},0))}
-function tagCurs(items){var n={};items.forEach(function(t){if(!tagIsSpend(t))return;var c=isSepCur(accCur(t.account_id))?accCur(t.account_id):base();n[c]=(n[c]||0)+1});return Object.keys(n).sort(function(a,b){return n[b]-n[a]||(a===base()?-1:1)})}
+function tagCurs(items){var n={};items.forEach(function(t){if(!tagIsSpend(t))return;var c=cntCur(t);n[c]=(n[c]||0)+1});return Object.keys(n).sort(function(a,b){return n[b]-n[a]||(a===base()?-1:1)})}
 function tagAmt(items){var cs=tagCurs(items);if(!cs.length)return money(0,base(),0);return cs.slice().sort(function(a,b){return a===base()?-1:b===base()?1:0}).map(function(c){return money(tagSum(items,c),c,0)}).join(' · ')}
 function tagField(f){
   if(!tagsReady()||f.kind==='transfer'||f.adjustment)return '';
@@ -3195,7 +3202,7 @@ function openTag(k){var g=tagGet(k);if(!g){openTags();return}
   var items=g.items.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:((a.created_at||'')<(b.created_at||'')?1:-1)}),cs0=tagCurs(items),mc=cs0[0]||base(),tot=tagSum(items,mc),oth=cs0.slice(1),cat={},spentN=0;/* v143: main currency = the one with most entries, same in both modes */
   items.forEach(function(t){if(!tagIsSpend(t))return;var v=tagVal(t,mc);if(v===null)return;spentN++;var tp=top(t.category_id),id=tp?tp.id:'none';cat[id]=(cat[id]||0)+(t.kind==='income'?-v:v)});
   var cs=Object.keys(cat).map(function(id){return {id:id,v:r2(cat[id])}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v}),first=items[items.length-1].date;
-  showSheet('<h2>'+esc(g.name)+'</h2><p class="muted">'+esc(fmtDay(first))+(items[0].date!==first?' to '+esc(fmtDay(items[0].date)):'')+'</p><div class="three"><div class="kpi k-out"><span>Total · '+esc(mc)+'</span><b>'+plain(tot,2)+'</b></div><div class="kpi"><span>Entries</span><b>'+items.length+'</b></div><div class="kpi"><span>Average · '+esc(mc)+'</span><b>'+plain(spentN?tot/spentN:0,2)+'</b></div></div>'+oth.map(function(c){return '<p class="sm muted">Also spent in '+esc(c)+' accounts: <b>'+esc(money(tagSum(items,c),c,0))+'</b>. Kept separate, not in the '+esc(mc)+' total.</p>'}).join('')+
+  showSheet('<h2>'+esc(g.name)+'</h2><p class="muted">'+esc(fmtDay(first))+(items[0].date!==first?' to '+esc(fmtDay(items[0].date)):'')+'</p><div class="three"><div class="kpi k-out"><span>Total · '+esc(mc)+'</span><b>'+plain(tot,2)+'</b></div><div class="kpi"><span>Entries</span><b>'+items.length+'</b></div><div class="kpi"><span>Average · '+esc(mc)+'</span><b>'+plain(spentN?tot/spentN:0,2)+'</b></div></div>'+oth.map(function(c){return '<p class="sm muted">Also spent in '+esc(c)+': <b>'+esc(money(tagSum(items,c),c,0))+'</b>. Kept separate, not in the '+esc(mc)+' total.</p>'}).join('')+
    (cs.length?'<div class="card"><h2>By category</h2><div class="list">'+cs.map(function(x){var c=x.id==='none'?null:C(x.id);return '<div class="row"><span class="r-main"><b>'+esc(c?c.name:'No category')+'</b><small>'+(tot>0?Math.round(x.v/tot*100):0)+'% of the total</small></span><span class="amt">'+plain(x.v,2)+'</span></div>'}).join('')+'</div></div>':'')+
    '<div class="list">'+items.map(txRow).join('')+'</div><div class="actions"><button class="btn" data-act="tag-rename" data-k="'+esc(k)+'">Rename</button><button class="btn danger" data-act="tag-remove" data-k="'+esc(k)+'">Remove tag</button></div><div class="actions"><button class="btn" data-act="tags">All tags</button><button class="btn" data-act="close">Close</button></div>')}
 function openTagRename(k,msg,val){var g=tagGet(k);if(!g)return;showSheet('<h2>Rename tag</h2><p class="sm muted">All '+g.items.length+(g.items.length===1?' entry':' entries')+' with this tag will use the new name.</p><div class="field"><label for="tg-name">New name</label><input type="text" id="tg-name" maxlength="40" value="'+esc(val!=null?val:g.name)+'" autocomplete="off"></div><div class="err" id="tg-err" role="alert">'+esc(msg||'')+'</div><div class="actions"><button class="btn" data-act="tag-open" data-k="'+esc(k)+'">Back</button><button class="btn primary" data-act="tag-rename-save" data-k="'+esc(k)+'">Save</button></div>')}
@@ -3222,7 +3229,7 @@ function fcEvents(){var td=today(),end=new Date(td+'T00:00:00');end.setDate(end.
 function fcUsual(){/* average daily spending that is NOT a recurring bill, from the last 60 days */
   var td=today(),cut=new Date(td+'T00:00:00');cut.setDate(cut.getDate()-60);var c=cut.toLocaleDateString('en-CA'),tx=liveTx();if(!tx.length)return 0;
   var first=tx.reduce(function(m,t){return t.date<m?t.date:m},td),from=first>c?first:c,days=Math.round((new Date(td+'T00:00:00')-new Date(from+'T00:00:00'))/86400000)+1;
-  if(days<14)return 0;var s=0,rf=0,big=0;tx.forEach(function(t){if(t.date<from||t.date>td||t.is_adjustment||t.kind==='transfer'||t.recurring_id)return;var v=locVal(t);if(v===null)return;if(t.kind==='expense'){s+=v;if(v>big)big=v}else if(t.kind==='income'&&t.is_refund)rf+=v});
+  if(days<14)return 0;var s=0,rf=0,big=0;tx.forEach(function(t){if(t.date<from||t.date>td||t.is_adjustment||t.kind==='transfer'||t.recurring_id||inBase(t))return;/* v175: PKR that counts in AED left the AED cash on the transfer day, so it is not used up again */var v=locVal(t);if(v===null)return;if(t.kind==='expense'){s+=v;if(v>big)big=v}else if(t.kind==='income'&&t.is_refund)rf+=v});
   if(big>0&&big>(s-big))s-=big;/* one huge one-off purchase is left out of the daily average */
   return r2(Math.max(0,s-rf)/days)}
 /* v143: bills and income of the other country in the next 30 days: listed, not in the balance line (different currency) */
@@ -3849,7 +3856,7 @@ async function capDecline(id,t){if(t)t.disabled=true;var ok=await capMark(id,'de
 function capSplitHtml(){var sp=S.form.capSplit,c=capGet(sp.id);if(!c)return '';
   var names=capNames();
   return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,capCurOf(c))+'. Type how much goes where: several categories, a friend\'s share, or both. Empty parts are skipped.</p>'+
-   '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+(!acc(sp.acct)?'<option value="" selected>Choose account</option>':'')+accOptions(sp.acct,null,capCurOf(c))+'</select></div>'+
+   '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+(!acc(sp.acct)?'<option value="" selected>Choose account</option>':'')+accOptions(sp.acct,null,capCurOf(c))+'</select></div>'+cntBlock(cntX('split'),'split')+
    sp.spends.map(function(r,i){var sx=i?String(i):'';return '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">My spending'+(sp.spends.length>1?' '+(i+1):'')+'</h2><div class="two"><div class="field"><label for="cs-spend'+sx+'">Amount</label><input type="text" id="cs-spend'+sx+'" inputmode="decimal" value="'+esc(r.amount)+'" placeholder="0"></div>'+
    '<div class="field"><label for="cs-cat'+sx+'">Category</label>'+catBox('<select id="cs-cat'+sx+'">'+pfmCats(r.cat).replace('Choose a category','Choose')+'</select>')+'</div></div>'+
    '<div class="field"><label for="cs-note'+sx+'">What was it</label><input type="text" id="cs-note'+sx+'" maxlength="120" value="'+esc(r.note)+'"></div>'+(i?'<div class="actions" style="margin-top:10px"><button class="btn" data-act="cs-delspend" data-i="'+i+'">Remove this part</button></div>':'')+'</div>'}).join('')+
@@ -3875,11 +3882,12 @@ async function capSplitSave(){capSplitRead();capBlShow();var sp=S.form.capSplit,
   var lcu=accCur(a.id);if(loans.length&&lcu!==base()&&!pkReady()){er.textContent='One setup step is needed for '+lcu+': Settings → Where are you? → Copy setup script.';return}
   var tot=spend;loans.forEach(function(l){tot=r2(tot+l.amount)});
   if(!(tot>0)){er.textContent='Place some of the amount first.';return}
+  if(spends.length&&!cntApply(cntX('split'),{amount:1})){er.textContent=cntErr(lcu);return}
   if(tot>+c.amount+0.004){er.textContent='The parts add up to '+money(tot,capCurOf(c))+', more than the payment ('+money(+c.amount,capCurOf(c))+').';return}
   var left=r2(+c.amount-tot);if(left>0.004&&!sp.leftOk){sp.leftOk=true;er.textContent=money(left,capCurOf(c))+' will not be recorded anywhere, so this account will be higher than your bank by that much. Tap Save split again to continue.';return}
-  var btn=$('#cs-save');btn.disabled=true;btn.textContent='Saving…';var date=capDate(c),madeTx=[],madeLoans=[];
+  var cxs=cntX('split'),btn=$('#cs-save');btn.disabled=true;btn.textContent='Saving…';var date=capDate(c),madeTx=[],madeLoans=[];
   try{
-    for(var q=0;q<spends.length;q++){var P=spends[q],t1=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:P.amount,rate:txRate(a.id,1),date:date,description:(P.note||c.merchant||'').trim().slice(0,120),notes:(capCashCur(c)?'From the cash card':'From Apple Pay capture')+(spends.length>1?' (part '+(q+1)+' of '+spends.length+')':''),is_refund:false,is_adjustment:false,category_id:P.cat}]))[0];madeTx.push(t1)}
+    for(var q=0;q<spends.length;q++){var P=spends[q],t1r={kind:'expense',account_id:a.id,amount:P.amount,rate:txRate(a.id,1),date:date,description:(P.note||c.merchant||'').trim().slice(0,120),notes:(capCashCur(c)?'From the cash card':'From Apple Pay capture')+(spends.length>1?' (part '+(q+1)+' of '+spends.length+')':''),is_refund:false,is_adjustment:false,category_id:P.cat};cntApply(cxs,t1r);var t1=(await insertRows('transactions',[t1r]))[0];madeTx.push(t1)}
     for(var k=0;k<loans.length;k++){var L=loans[k],ln=(await insertRows('loans',[Object.assign({person:L.person,amount:L.amount,date:date,due_date:null,note:L.note||(capCashCur(c)?'From a cash payment'+(c.merchant?': '+c.merchant:''):'From a card payment'+(c.merchant?' at '+c.merchant:'')),direction:'lent'},lcu!==base()?{currency:lcu}:{})]))[0];madeLoans.push(ln);
       var tl=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:L.amount,rate:txRate(a.id,1),date:date,description:'Lent to '+L.person,is_adjustment:true,loan_id:ln.id}]))[0];madeTx.push(tl)}
     var ok=await capMark(c.id,'accepted');if(!ok)throw new Error('Could not mark the payment as done.');
@@ -4075,8 +4083,8 @@ function openPfm(name,cur){cur=cur||base();S.form={pfm:true,pfmName:name||'',pfm
    '<div class="field"><label for="pf-date">Date</label><input type="date" id="pf-date" value="'+today()+'"></div>'+
    '<div class="field"><label for="pf-cat">Category</label>'+catBox('<select id="pf-cat">'+pfmCats('')+'</select>')+'</div>'+
    '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+
-   '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div>'+
-   '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev()}
+   '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div><div id="cntb" data-w="pfm" hidden></div>'+
+   '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev();cntLive(true)}
 function pfmPrev(){blBoxTick();var el=$('#pf-prev');if(!el||!S.form||!S.form.pfm)return;var nm=nameClean(($('#pf-person')||{}).value||''),amt=num(($('#pf-amt')||{}).value)||0;if(!nm||!(amt>0)){el.textContent='';return}
   var b=(S.form.pfmCur||base()),owed=r2(pfmOwed(nm,b).reduce(function(t,l){return t+loanLeft(l)},0));
   el.textContent=owed<=0.004?'You will owe '+nm+' '+money(amt,b,2)+'. Your cash does not change.':(amt<=owed+0.004?'This takes '+money(amt,b,2)+' off what '+nm+' owes you. They will owe you '+money(r2(owed-amt),b,2)+'. Your cash does not change.':'This clears the '+money(owed,b,2)+' '+nm+' owes you, and you will owe them the other '+money(r2(amt-owed),b,2)+'. Your cash does not change.')}
@@ -4087,10 +4095,11 @@ async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}if(!cat){err.textContent='Choose a category so this shows up in the right place.';return}
   var tpo=top(cat);if(tpo&&tpo.name==='Other'&&!note){err.textContent='Write what it was for, so Other never hides anything.';return}
   if(!a){err.textContent='Choose an account to record it in.';return}var cur=f.pfmCur||base();if(a.currency!==cur){err.textContent='Choose an account in '+cur+'.';return}
+  var prow={kind:'expense',account_id:acct,amount:amt,rate:txRate(acct,1),date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat};if(!cntApply(cntX('pfm'),prow)){err.textContent=cntErr(cur);return}
   var owedL=pfmOwed(person,cur),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
   var desc='Paid on my behalf'+(note?': '+note:''),btn=document.querySelector('[data-act="pfm-save"]'),made={tx:[],pay:[],loan:null};btn.disabled=true;
   try{
-    var t=(await insertRows('transactions',[{kind:'expense',account_id:acct,amount:amt,rate:txRate(acct,1),date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat}]))[0];S.tx.push(t);made.tx.push(t.id);
+    var t=(await insertRows('transactions',[prow]))[0];S.tx.push(t);made.tx.push(t.id);
     for(var i=0;i<parts.length;i++){var p=await payOne(parts[i].l,parts[i].part,date,acct,'cash');made.pay.push(p.id);if(p.transaction_id){made.tx.push(p.transaction_id);var u=await updateRow('transactions',p.transaction_id,{description:desc.slice(0,120)});S.tx=S.tx.map(function(x){return x.id===u.id?u:x})}}
     if(rem>0.004){var row={person:person,amount:r2(rem),date:date,due_date:null,note:desc.slice(0,200),direction:'borrowed'};if(cur!==base())row.currency=cur;var n=(await insertRows('loans',[row]))[0];made.loan=n.id;S.loans=S.loans.concat(n);
       var it=await insertRows('transactions',[{kind:'income',account_id:acct,amount:r2(rem),rate:txRate(acct,1),date:date,description:'Borrowed from '+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(it);made.tx.push(it[0].id)}
@@ -4140,8 +4149,8 @@ function mxRows(f,row,err){var rows=[row],tot=row.amount;
     if(am>10000000){err.textContent='Entry '+(i+2)+' looks too big. Check for an extra zero.';return null}
     if(!r.cat){err.textContent='Choose a category for entry '+(i+2)+'.';return null}
     var tp=top(r.cat);if(tp&&tp.name==='Other'&&!d){err.textContent='Write what entry '+(i+2)+' was for, so Other never hides anything.';return null}
-    var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});rows.push(o);tot=r2(tot+o.amount)}
-  if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
+    var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});if(inBase(row))cntPut(o,cntState(f).fac);rows.push(o);tot=r2(tot+o.amount)}
+  if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(isSepCur(accCur(row.account_id))?0:tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
   return rows}
 async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),n=rows.length,a=acc(rows[0].account_id);
   try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
@@ -4196,12 +4205,12 @@ var GS_MON=['January','February','March','April','May','June','July','August','S
 function gsMoneyTx(){var td=typeof today==='function'?today():'9999';return liveTx().filter(function(t){return t.kind!=='transfer'&&!t.is_adjustment&&!fmKept(t)&&t.date&&t.date<=td})}
 function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   /* v138: PKR entries are kept separate: they go on their own tab in rupees, never in the AED totals */
-  var pkl=list.filter(function(t){return isSepCur(accCur(t.account_id))});list=list.filter(function(t){return !isSepCur(accCur(t.account_id))});
+  var pkl=list.filter(function(t){return isSepCur(cntCur(t))});list=list.filter(function(t){return !isSepCur(cntCur(t))});
   list.forEach(function(t){var m=+txMonth(t).slice(5,7)-1;(byM[m]=byM[m]||[]).push(t)});
   var sum=[['Month','Entries','Spent','Received','Left over']];
   Object.keys(byM).map(Number).sort(function(a,b){return a-b}).forEach(function(m){var ts=byM[m].slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}),s=0,r=0;
     var rows=[['Date','Type','Category','Description','Account','Spent','Received']];
-    ts.forEach(function(t){var v=r2(+t.amount_base||+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),tp=top(t.category_id),cn=tp?tp.name:'No category',ty=(ref?'Refund':inc?'Income':'Expense')+(t.budget_only?' (record only)':''),dsc=(t.description||'')+(typeof fmMoved==='function'&&fmMoved(t)?' (arrived '+(+t.date.slice(8,10))+' '+GS_MON[+t.date.slice(5,7)-1].slice(0,3)+', for '+GS_MON[m]+')':'');
+    ts.forEach(function(t){var v=r2(curVal(t)||+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),tp=top(t.category_id),cn=tp?tp.name:'No category',ty=(ref?'Refund':inc?'Income':'Expense')+(t.budget_only?' (record only)':''),dsc=(t.description||'')+(inBase(t)?' ('+accCur(t.account_id)+' '+plain(+t.amount,2)+')':'')+(typeof fmMoved==='function'&&fmMoved(t)?' (arrived '+(+t.date.slice(8,10))+' '+GS_MON[+t.date.slice(5,7)-1].slice(0,3)+', for '+GS_MON[m]+')':'');
       var spent=ref?-v:inc?'':v,got=inc&&!ref?v:'';if(spent!=='')s=r2(s+spent);if(got!=='')r=r2(r+got);
       var ty2=ref?'Expense':inc?'Income':'Expense',ck=ty2+'|'+cn;if(!cats[ck]){cats[ck]={t:ty2,n:cn,m:{}};catOrder.push(ck)}cats[ck].m[m]=r2((cats[ck].m[m]||0)+(ref?-v:v));
       rows.push([t.date,ty,catLabel(t.category_id),dsc,a?a.name:'',spent,got])});
@@ -4213,11 +4222,11 @@ function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   catOrder.sort(function(a,b){var x=cats[a],z=cats[b];return x.t===z.t?(x.n<z.n?-1:1):(x.t==='Expense'?-1:1)}).forEach(function(k){var c=cats[k],tot=0,row=[c.n,c.t];mk.forEach(function(m){var v=c.m[m]||0;tot=r2(tot+v);row.push(v||'')});row.push(tot);cr.push(row)});
   tabs.unshift({name:'By category',title:'By category',subtitle:'How much went to each category, month by month',rows:cr,formats:['',''].concat(mk.map(function(){return GS_F.money})).concat([GS_F.money])});
   tabs.unshift({name:'Year summary',title:'Year summary '+y,subtitle:'Your money in and out, month by month',totalRow:true,cards:[['Spent',sp,'money'],['Received',rc,'money'],['Left over',r2(rc-sp),'money',1]],rows:sum,formats:['','0',GS_F.money,GS_F.money,GS_F.money]});
-  uniqCurs(pkl.map(function(t){return accCur(t.account_id)})).forEach(function(cu){var cl=pkl.filter(function(t){return accCur(t.account_id)===cu}),pr=[['Date','Type','Category','Description','Account','Spent ('+cu+')','Received ('+cu+')']],ps=0,pg=0;
+  uniqCurs(pkl.map(cntCur)).forEach(function(cu){var cl=pkl.filter(function(t){return cntCur(t)===cu}),pr=[['Date','Type','Category','Description','Account','Spent ('+cu+')','Received ('+cu+')']],ps=0,pg=0;
     cl.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(t){var v=r2(+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),spent=ref?-v:inc?'':v,got=inc&&!ref?v:'';if(spent!=='')ps=r2(ps+spent);if(got!=='')pg=r2(pg+got);
       pr.push([t.date,ref?'Refund':inc?'Income':'Expense',catLabel(t.category_id),t.description||'',a?a.name:'',spent,got])});
     pr.push(['Total','','','','',ps,pg]);
-    tabs.push({name:cu==='PKR'?'Pakistan PKR':cu,title:(cu==='PKR'?'Pakistan (PKR) ':cu+' ')+y,subtitle:'Entries in your '+cu+' accounts. Kept separate, not in the AED totals',totalRow:true,cards:[['Spent ('+cu+')',ps,'money'],['Received ('+cu+')',pg,'money']],rows:pr,formats:[GS_F.date,'','','','',GS_F.money,GS_F.money]})});
+    tabs.push({name:cu==='PKR'?'Pakistan PKR':cu,title:(cu==='PKR'?'Pakistan (PKR) ':cu+' ')+y,subtitle:'Entries that count in '+cu+'. Kept separate, not in the AED totals',totalRow:true,cards:[['Spent ('+cu+')',ps,'money'],['Received ('+cu+')',pg,'money']],rows:pr,formats:[GS_F.date,'','','','',GS_F.money,GS_F.money]})});
   return {key:'exp-'+y,name:'AEKSION Expenses and Income '+y,folder:'Expenses and Income',tabs:tabs}}
 function gsYearFiles(){var by={};gsMoneyTx().forEach(function(t){var y=txMonth(t).slice(0,4);(by[y]=by[y]||[]).push(t)});return Object.keys(by).sort().map(function(y){return gsYearFile(y,by[y])})}
 function gsData(){var tabs=[],inv=S.invs||[],open=inv.filter(function(v){return v.status==='open'}),sold=inv.filter(function(v){return v.status==='sold'});
@@ -4555,8 +4564,8 @@ var HX_T={transactions:'Entry',loans:'Loan',loan_payments:'Loan payment',loan_ex
 function hxVal(k,v){if(v==null||v==='')return 'empty';if(k==='account_id'||k==='to_account_id'){var a=acc(v);return a?a.name:'another account'}if(k==='category_id')return catLabel(v)||'no category';
   if(k==='date'||k==='due_date'||k==='target_date')return fmtDay(String(v).slice(0,10));if(k==='for_month')return monthName(v);if(v===true)return 'yes';if(v===false)return 'no';
   if(/amount|balance|price|fees|value/.test(k)&&isFinite(+v))return plain(+v,2);return String(v).slice(0,60)}
-function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k];if(String(a==null?'':a)===String(b==null?'':b))return;if(k==='description'&&/^Payment from /.test(a||'')&&/^Paid on my behalf/.test(b||''))return;
-    if(/amount|balance|price|fees|value|rate|units|quantity/.test(k)&&+a===+b)return;out.push('<b>'+f[1]+'</b>: '+esc(hxVal(k,a))+' → '+esc(hxVal(k,b)))});return out}
+function hxDiff(o,n){var out=[];HX_F.forEach(function(f){var k=f[0];if(!o||!n||!(k in o||k in n))return;var a=o[k],b=n[k],ce=k==='to_amount'&&n.kind!=='transfer';if(k==='rate'&&n.kind!=='transfer'&&(o.to_amount!=null||n.to_amount!=null))return;/* v175: the AED value says it */if(String(a==null?'':a)===String(b==null?'':b))return;if(k==='description'&&/^Payment from /.test(a||'')&&/^Paid on my behalf/.test(b||''))return;
+    if(/amount|balance|price|fees|value|rate|units|quantity/.test(k)&&+a===+b)return;out.push('<b>'+(ce?'Counts in '+base()+' as':f[1])+'</b>: '+esc(ce&&a==null?'no':hxVal(k,a))+' → '+esc(ce&&b==null?'no':hxVal(k,b)))});return out}
 function hxWhen(ts){var d=new Date(ts);return fmtDay(d.toLocaleDateString('en-CA'))+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function hxLine(h){var w='<small class="muted">'+esc(hxWhen(h.changed_at))+'</small>';
   if(h.action==='deleted')return w+'<div>Deleted (moved to Recently deleted)</div>';if(h.action==='restored')return w+'<div>Restored</div>';if(h.action==='delete')return w+'<div>Deleted for good</div>';
@@ -4632,6 +4641,7 @@ var FF=[
  ['Other assets and debts','assets debts car house property liabilities','Wealth → Net worth',['wtab','networth']],
  ['Next 30 days','forecast next 30 days upcoming coming cash flow','Home → Next 30 days',['go','home']],
  ['Your photo and name','profile photo picture name signature','Settings → your name at the top',['profile']],
+ ['Count PKR spending in AED','count pkr in aed rate exchange transfer rupees allowance subscription ubl sadapay nayapay counts in','The + form, with a PKR account',['add']],
  ['Currencies','currency currencies usd pkr sar exchange rate foreign','Wealth → Accounts → Add account',['wtab','accounts']],
  ['Sign out','sign out log out logout account email','Settings → Account',['card','Account']],
  ['Check balance','balance match bank reconcile account wrong','Wealth → Accounts → tap an account',['wtab','accounts']],
@@ -5323,14 +5333,14 @@ function alKey(m){return locPk()?'PKR:'+m:m}
 /* rate for a new entry in this account: 1 for AED, 0 for a kept-separate currency, otherwise the saved rate */
 function txRate(id,typed){var c=accCur(id);if(c===base())return 1;if(isSepCur(c))return 0;return typed}
 /* spending in a kept-separate currency (amounts in that currency) */
-function sepSpent(cur,inM){var s=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||accCur(t.account_id)!==cur||!inM(t))return;
+function sepSpent(cur,inM){var s=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||cntCur(t)!==cur||!inM(t))return;
   if(t.kind==='expense')s+=+t.amount||0;else if(t.kind==='income'&&t.is_refund)s-=+t.amount||0});return r2(s)}
 /* THE rule for "where you are": the value of an entry in the mode's currency. In Pakistan mode only PKR entries count (in rupees), in the UAE only AED ones (null = does not count here). monthStats, daySpent, reports, budgets, history and the forecast all use it. */
-function curVal(t){return isSepCur(accCur(t.account_id))?(+t.amount||0):(+t.amount_base||0)}
-function locVal(t){return accCur(t.account_id)===alCur()?curVal(t):null}
+function curVal(t){return inBase(t)?+t.to_amount:isSepCur(accCur(t.account_id))?(+t.amount||0):(+t.amount_base||0)}/* v175: a PKR entry that counts in AED gives its AED value */
+function locVal(t){return cntCur(t)===alCur()?curVal(t):null}
 /* v142: the other side, kept separate: AED entries while in Pakistan mode, PKR entries in the UAE */
-function othCurs(items){return uniqCurs((items||[]).map(function(t){return accCur(t.account_id)}).filter(function(c){return c!==alCur()}))}
-function othVal(t){return accCur(t.account_id)===alCur()?null:curVal(t)}
+function othCurs(items){return uniqCurs((items||[]).map(cntCur).filter(function(c){return c!==alCur()}))}
+function othVal(t){return cntCur(t)===alCur()?null:curVal(t)}
 function othPart(items){var s=0;items.forEach(function(t){if((t.kind==='income'&&!t.is_refund)||t.kind==='transfer'||t.is_adjustment)return;var v=othVal(t);if(v===null)return;s+=(t.kind==='income'?-1:1)*v});return r2(s)}
 /* v142: budgets in Pakistan mode are their own PKR limits, kept with your settings (allowance map, key "_pkb": category id -> limit) */
 function budList(){if(!locPk())return S.budgets;var mp=allowMap()._pkb||{};return Object.keys(mp).filter(function(k){return +mp[k]>0}).map(function(k){return {id:'pk:'+k,category_id:k,monthly_limit:+mp[k],_pk:true}})}
@@ -5352,26 +5362,28 @@ function sepWorth(cur){var b=balances(),acc=0,n=0;activeAccounts().forEach(funct
 function pkCash(){var w=sepWorth('PKR');return {n:w.n,accounts:w.accounts,held:w.held,safe:r2(w.accounts-w.held)}}
 function pkWalletLine(){return sepCurs().map(function(k){var c=sepWorth(k);if(!c.n)return '';return '<div class="pk-wl"><span>'+(k==='PKR'?'Pakistan':esc(k))+', kept separate</span><b>'+money(r2(c.accounts-c.held),k)+'</b></div>'+(c.held>0?'<span class="pk-wln">'+esc(money(c.accounts,k))+' in '+esc(k)+' accounts, minus '+esc(money(c.held,k))+' held for others.</span>':'<span class="pk-wln">In your '+esc(k)+' accounts. Not converted, not in the AED total.</span>')}).join('')}
 /* v138 (option A): budgets stay in AED. PKR spending gets its own simple list on the Budgets screen, by category, in rupees */
-function pkSpendBy(m,cur){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||accCur(t.account_id)!==cur||txMonth(t)!==m)return;
+function pkSpendBy(m,cur){var by={},ord=[],tot=0;liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||t.date>today()||cntCur(t)!==cur||txMonth(t)!==m)return;
     var v=+t.amount||0;if(t.kind==='income'){if(!t.is_refund)return;v=-v}else if(t.kind!=='expense')return;var tp=top(t.category_id),k=tp?tp.id:'none';
     if(!by[k]){by[k]={n:tp?tp.name:'No category',v:0,c:0};ord.push(k)}by[k].v=r2(by[k].v+v);by[k].c++;tot=r2(tot+v)});
   return {rows:ord.map(function(k){return by[k]}).filter(function(x){return x.v!==0}).sort(function(a,b){return b.v-a.v}),total:tot}}
 function pkSpendCard(m){if(locPk())return '';return uniqCurs(sepAccs().map(function(a){return a.currency})).map(function(c){return sepSpendCard(m,c)}).join('')}
 function sepSpendCard(m,cur){var d=pkSpendBy(m,cur);if(cur!=='PKR'&&!d.rows.length)return '';
-  return '<div class="card stackf pk-spend"><h2>Spent in '+esc(cur)+' · '+esc(monthName(m))+'</h2><p class="sm muted">From your '+esc(cur)+' accounts. Kept separate, so it does not count in the AED budgets above.</p>'+
+  return '<div class="card stackf pk-spend"><h2>Spent in '+esc(cur)+' · '+esc(monthName(m))+'</h2><p class="sm muted">Spending that counts in '+esc(cur)+' only, so it is not in the AED budgets above.</p>'+
     (d.rows.length?'<div class="list">'+d.rows.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b><small class="muted">'+x.c+(x.c===1?' entry':' entries')+'</small></span><span class="amt">'+money(x.v,cur,0)+'</span></div>'}).join('')+'</div><div class="row pk-stot"><span class="r-main"><b>Total</b></span><span class="amt"><b>'+money(d.total,cur,0)+'</b></span></div>':'<p class="muted sm">Nothing spent in '+esc(cur)+' this month.</p>')+'</div>'}
 function pkWorthLine(){return sepCurs().map(function(c){var w=sepWorth(c),bits=[];if(!w.n&&!w.owed&&!w.owe)return '';
   if(w.owed)bits.push('owed to you '+money(w.owed,c,0));if(w.owe)bits.push('you owe '+money(w.owe,c,0));if(w.held)bits.push('held for others '+money(w.held,c,0));
   return '<span class="pk-line"><span><small>In '+esc(c==='PKR'?'Pakistan':c)+'</small><b>'+money(w.total,c,0)+'</b></span><em>Not converted. '+(w.n?esc(w.n+(w.n===1?' account':' accounts')):'No account')+(bits.length?' · '+esc(bits.join(' · ')):'')+'</em></span>'}).join('')}
 /* Settings: Where are you? */
 function locCard(){if(!allowReady())return '';var pk=locPk();
-  return '<div class="card stackf" id="loccard"><h2>Where are you?</h2><p class="sm muted">In Pakistan, your Monthly allowance and "Spent today" switch to PKR and count only PKR spending. Back in the UAE, they are in AED again. Each currency keeps its own allowance.</p>'+
+  return '<div class="card stackf" id="loccard"><h2>Where are you?</h2><p class="sm muted">In Pakistan, your Monthly allowance and "Spent today" switch to PKR and count only PKR spending. Back in the UAE, they are in AED again, and spending from a PKR account counts in AED too, at the rate of your transfer. You can change it on each entry. Each currency keeps its own allowance.</p>'+
     '<div class="seg" role="group" aria-label="Where are you?"><button data-act="loc-set" data-v="ae" aria-pressed="'+!pk+'">UAE · AED</button><button data-act="loc-set" data-v="pk" aria-pressed="'+pk+'">Pakistan · PKR</button></div>'+
     (!pkReady()?'<div class="note"><span><b>One update is waiting for PKR.</b> It keeps PKR entries out of your AED totals and lets loans and amana be in PKR. Tap Copy setup script, then in Supabase open SQL Editor, New query, paste and Run. Then tap I did it.</span></div><div class="actions"><button class="btn" data-act="pk-copy">Copy setup script</button><button class="btn" data-act="pk-retry">I did it</button></div>':'')+'</div>'}
 async function locSet(v){var mp=Object.assign({},allowMap());if(v==='pk')mp._loc='pk';else delete mp._loc;
   try{await saveSettings({allowance:mp});render();toast(v==='pk'?'Pakistan. Your allowance and spending are in PKR now.':'UAE. Your allowance and spending are in AED again.')}catch(e){toast(friendly(e))}}
 /* Home: spent in PKR while set to UAE */
-function pkBanner(){if(locPk()||!pkAccs().length)return '';var s=sepSpent('PKR',function(t){return t.date===today()});if(!(s>0))return '';
+/* v175: paper rupees spent today that counted in AED. Cards are used from the UAE too, cash is not, so only cash asks */
+function pkCashInBase(){return liveTx().reduce(function(s,t){var a=acc(t.account_id);return s+(t.kind==='expense'&&t.date===today()&&inBase(t)&&a.kind==='cash'&&a.currency==='PKR'?+t.amount:0)},0)}
+function pkBanner(){if(locPk()||!pkAccs().length)return '';var s=r2(sepSpent('PKR',function(t){return t.date===today()})+pkCashInBase());if(!(s>0))return '';
   try{if(localStorage.getItem('aek-pkq')===today())return ''}catch(e){}
   return '<div class="note info"><span>You spent '+esc(money(s,'PKR',0))+' in PKR today. <b>Are you in Pakistan?</b></span><button class="btn primary" data-act="loc-set" data-v="pk">Switch to Pakistan</button><button class="btn" data-act="pk-quiet">Not now</button></div>'}
 /* database step 23 */
@@ -5839,6 +5851,68 @@ Object.assign(BACT,{'cc-open':function(){openCashCard()},
  'cc-retry':async function(){var old=S.ccSeenOk===false||S.ccWords===false;await ccLoad();if(S.ccReady&&S.ccSeenOk!==false&&S.ccWords!==false){showSheet(ccHtml());toast(old?'Ready. Open the card once with internet.':'Ready. Now connect the card.')}else{var er=$('#cc-err');if(er)er.textContent='Not ready yet. Check that the script ran without a red error.'}},
  'cc-copy':function(){if(S.ccFile)capCopy(S.ccFile,'Card code copied');else toast('Could not get the card code. Check your internet and open this again.')},
  'cc-copylink':function(){capCopy('scriptable:///run/AEKSION%20Cash','Link copied')}});
+/* v175: spending from a PKR (or any other currency) account can count in AED.
+   In the UAE it starts on AED, in Pakistan mode on PKR, and he can change it on every form. The choice is saved with the entry, so switching modes later never moves an old one.
+   How it is saved: the account still loses the rupees (amount). The AED value is kept in to_amount, which only transfers used before, and rate = AED for 1 rupee.
+   So "a normal entry with a to_amount" means "counts in AED". Entries without it keep counting in their own currency. No database step is needed. */
+function inBase(t){return !!t&&t.kind!=='transfer'&&!t.is_adjustment&&+t.to_amount>0&&isSepCur(accCur(t.account_id))}
+/* the currency an entry counts in (allowance, budgets, reports). Balances always use the account's own currency */
+function cntCur(t){return inBase(t)?base():accCur(t.account_id)}
+/* AED for 1 unit of a currency, from his own transfers: the last one on or before the day, else the first one after it, else the last rate he used on an entry */
+function fxFactor(cur,date){var d=date||today(),ts=liveTx().filter(function(t){return t.kind==='transfer'&&+t.amount>0&&+t.to_amount>0&&accCur(t.account_id)===base()&&accCur(t.to_account_id)===cur}).sort(txSort),h=ts.find(function(t){return t.date<=d})||ts[ts.length-1];
+  if(h)return {f:+h.amount/+h.to_amount,src:'your transfer on '+fmtDay(h.date)};
+  var e=liveTx().filter(function(t){return inBase(t)&&+t.rate>0&&accCur(t.account_id)===cur}).sort(txSort)[0];return e?{f:+e.rate,src:'your last entry in '+cur}:null}
+function rateNum(cur,s){var r=num(s);return r>0?(curStrong(cur)?r:1/r):NaN}
+function rateShow(cur,f){if(!(f>0))return '';var v=curStrong(cur)?f:1/f;return String(v>=10?r2(v):+v.toFixed(4))}
+/* x = the open form: kind, refund, account_id, date, cnt ('aed' / 'own' when chosen), cr (a rate he typed), cf (the saved rate of an old entry) */
+function cntShows(x){return !!x&&!x.adjustment&&(x.kind==='expense'||(x.kind==='income'&&!!x.refund))&&!!acc(x.account_id)&&isSepCur(accCur(x.account_id))}
+function cntState(x){var cur=accCur(x.account_id);if(x.cc&&x.cc!==cur){delete x.cr;delete x.cf}x.cc=cur;
+  var fx=fxFactor(cur,x.date),on=!locPk(),fac=fx?fx.f:NaN,src=fx?fx.src:'';
+  /* a refund goes back to where the expense counted */
+  if(x.refund){var am=r2(num(x.amount)||0),m=liveTx().filter(function(t){return t.kind==='expense'&&!t.is_adjustment&&t.account_id===x.account_id&&+t.amount===am&&t.date<=(x.date||today())}).sort(txSort)[0];if(m){on=inBase(m);if(on){fac=+m.to_amount/+m.amount;src='the expense it refunds'}}}
+  if(x.cf>0){fac=x.cf;src='when you saved it'}
+  if(x.cr!=null){fac=rateNum(cur,x.cr);src=''}
+  if(x.cnt)on=x.cnt==='aed';return {on:on,fac:fac,src:src,cur:cur}}
+function cntAed(am,fac){return Math.max(0.01,r2(am*fac))}
+function cntAmts(x){return x.amts||[x.amount].concat((x.extra||[]).map(function(r){return r.amount}))}
+function cntSum(x,s){var t=0;if(s.fac>0)cntAmts(x).forEach(function(a){var v=num(a);if(v>0)t+=cntAed(v,s.fac)});return t>0?money(r2(t),base()):'—'}
+function cntNote(x,s){var c=s.cur;if(!s.on)return c+' only. It does not count in your '+base()+' totals.'+(c==='PKR'?' It comes off your PKR allowance.':'');
+  if(!(s.fac>0))return x.cr!=null?'Type a rate greater than zero.':'No transfer from an '+base()+' account to '+c+' yet, so type the rate.';
+  return (s.src?'Rate from '+s.src+'. You can change it. ':'')+'The '+c+' leaves this account, and the '+base()+' amount '+(x.refund?'goes back to':'comes off')+' your '+base()+' allowance.'}
+function cntInner(x){if(!cntShows(x))return '';var s=cntState(x),h='<div class="lbl" style="margin-bottom:6px">Counts in</div><div class="seg" role="group" aria-label="Counts in">'+[['aed',base()],['own',s.cur]].map(function(k){return '<button type="button" data-act="cnt-set" data-v="'+k[0]+'" aria-pressed="'+(s.on===(k[0]==='aed'))+'">'+esc(k[1])+'</button>'}).join('')+'</div>';
+  if(s.on)h+='<div class="two cnt-two"><div class="field"><label for="f-cr">'+esc(rateAsk(s.cur))+'</label><input type="text" id="f-cr" inputmode="decimal" placeholder="Rate" value="'+esc(x.cr!=null?x.cr:rateShow(s.cur,s.fac))+'" autocomplete="off"></div>'+(x.noSum?'':'<div class="field"><label>Counts as</label><div id="f-cbase" class="cnt-val">'+cntSum(x,s)+'</div></div>')+'</div>';
+  return h+'<p class="sm muted" id="f-cnote" style="margin:6px 2px 0">'+esc(cntNote(x,s))+'</p>'}
+/* w = which form it is on: f (new or edit entry), split (To review), pfm (paid on my behalf), stm (pasted statement) */
+function cntBlock(x,w){return '<div id="cntb" data-w="'+w+'"'+(cntShows(x)?'':' hidden')+'>'+cntInner(x)+'</div>'}
+function cntX(w){var f=S.form,x;if(w==='stm')return S.stm&&(S.stm.cx=S.stm.cx||{kind:'expense',account_id:S.stm.acc,noSum:true});if(!f)return null;
+  if(w==='split'){var sp=f.capSplit;if(!sp)return null;x=sp.cx=sp.cx||{kind:'expense'};x.account_id=sp.acct;x.date=capDate(capGet(sp.id)||{});x.amts=sp.spends.map(function(r){return r.amount});return x}
+  if(w==='pfm'){x=f.cx=f.cx||{kind:'expense'};var g=function(i){var e=document.getElementById(i);return e?e.value:''};x.account_id=g('pf-acct');x.date=g('pf-date');x.amts=[g('pf-amt')];return x}
+  return f}
+function cntLive(all){var b=document.getElementById('cntb');if(!b)return;var w=b.dataset.w;if(w==='f'&&S.form)readForm();if(w==='split')capSplitRead();var x=cntX(w);if(!x)return;
+  if(all||document.activeElement!==document.getElementById('f-cr')){b.hidden=!cntShows(x);b.innerHTML=cntInner(x);return}
+  var s=cntState(x),v=document.getElementById('f-cbase'),n=document.getElementById('f-cnote');if(v)v.textContent=cntSum(x,s);if(n)n.textContent=cntNote(x,s)}
+/* put the AED value on a row that is about to be saved. false = the rate is missing */
+function cntApply(x,row,date){if(!cntShows(x))return true;var s=cntState(date?Object.assign({},x,{date:date}):x);if(!s.on)return true;if(!(s.fac>0))return false;cntPut(row,s.fac);
+  if(x.id&&x.cr==null&&x.cf>0){var o=S.tx.find(function(t){return t.id===x.id});if(inBase(o)&&+o.amount===+row.amount&&o.account_id===row.account_id)row.to_amount=+o.to_amount}return true}
+function cntPut(row,fac){row.rate=Math.round(fac*1e8)/1e8;row.to_amount=cntAed(row.amount,fac);return row}
+function cntErr(cur){return 'Type the rate, or choose '+cur+' under Counts in.'}
+/* entries the app adds by itself (repeating bills): the mode decides, and with no known rate they stay in their own currency */
+function cntAuto(row){var c=accCur(row.account_id),fx=row.kind==='expense'&&isSepCur(c)&&!locPk()?fxFactor(c,row.date):null;return fx?cntPut(row,fx.f):row}
+/* ---- the transfer form: AED out, rupees in, and the rate between them. Typing one fills the other ---- */
+function trFx(f){var a=accCur(f.account_id),c=accCur(f.to_account_id);return f.kind==='transfer'&&acc(f.account_id)&&acc(f.to_account_id)&&a===base()&&isSepCur(c)?c:''}
+function trRate(f,c){if(f.trv!=null)return f.trv;var a=num(f.amount),b=num(f.to_amount);return a>0&&b>0?rateShow(c,a/b):''}
+function trField(f,c){return '<div class="two cnt-two"><div class="field"><label for="f-toamt">Amount received ('+esc(c)+')</label><input type="text" id="f-toamt" inputmode="decimal" value="'+esc(f.to_amount)+'" autocomplete="off"></div><div class="field"><label for="f-trate">'+esc(rateAsk(c))+'</label><input type="text" id="f-trate" inputmode="decimal" placeholder="Rate" value="'+esc(trRate(f,c))+'" autocomplete="off"></div></div>'+
+  '<p class="sm muted" style="margin:0 2px">Type the amount received or the rate, and the other one fills in. While you are in the UAE, spending this '+esc(c)+' counts in '+esc(base())+' at this rate.</p>'}
+function trLive(id){var f=S.form,c=f&&trFx(f),r=$('#f-trate'),t=$('#f-toamt');if(!c||!r||!t)return;if(id==='f-trate')f.trv=r.value.trim()?r.value:null;if(id==='f-toamt')f.trv=null;readForm();
+  if(f.trv!=null){var a=num(f.amount),x=rateNum(c,f.trv);f.to_amount=a>0&&x>0?String(r2(a/x)):'';t.value=f.to_amount}else if(id!=='f-trate')r.value=trRate(f,c)}
+/* a text says one amount only: when the two accounts have different currencies, it belongs to one side and the other side is empty */
+function trCapFix(f){var c=f.capId&&f.kind==='transfer'&&capGet(f.capId),a=acc(f.account_id),b=acc(f.to_account_id);if(!c||!a||!b||a.currency===b.currency||String(f.amount)!==String(f.to_amount))return;var out=capCurOf(c)===a.currency,e=document.getElementById(out?'f-toamt':'f-amount');if(out)f.to_amount='';else f.amount='';if(e)e.value=''}
+document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';
+  if(id==='f-cr'){var b=document.getElementById('cntb'),x=b&&cntX(b.dataset.w);if(x){x.cr=e.target.value;cntLive()}}
+  else if(id==='f-amount'||/^f-xa\d+$/.test(id)||/^cs-spend/.test(id)||id==='pf-amt')cntLive();
+  if(id==='f-amount'||id==='f-toamt'||id==='f-trate')trLive(id)});
+document.addEventListener('change',function(e){var id=e.target&&e.target.id||'';if(id==='f-date'||id==='cs-acct'||id==='pf-acct'||id==='pf-date')cntLive(true)});
+Object.assign(BACT,{'cnt-set':function(t){var b=document.getElementById('cntb');if(!b)return;var x=cntX(b.dataset.w);if(!x)return;x.cnt=t.dataset.v;cntLive(true);var p=document.querySelector('#cntb [data-v="'+t.dataset.v+'"]');if(p)p.focus({preventScroll:true})}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}
@@ -6039,8 +6113,8 @@ document.addEventListener('click',function(e){
   if(t.dataset.act&&ACT[t.dataset.act]){e.preventDefault();ACT[t.dataset.act](t)}else if(t.dataset.go){e.preventDefault();closeSheet();go(t.dataset.go)}});
 document.addEventListener('change',function(e){var t=e.target.closest('[data-chg]');if(!t)return;var k=t.dataset.chg;
   if(k==='rate'){var v=num(t.value),c=t.dataset.cur;if(!(v>0)){toast('Enter a rate greater than zero');return}saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[c]=v;return o})({}))}).then(function(){toast('Rate saved');render()}).catch(function(x){toast(friendly(x))})}
-  else if(k==='form-acct'){readForm();var a=acc(S.form.account_id);S.form.rate=a&&a.currency!==base()?String(rateFor(a.currency)||''):'1';S.form.to_account_id='';S.form.to_amount='';redrawForm()}
-  else if(k==='form-to'){readForm();redrawForm()}
+  else if(k==='form-acct'){readForm();var a=acc(S.form.account_id);S.form.rate=a&&a.currency!==base()?String(rateFor(a.currency)||''):'1';S.form.trv=null;if(!S.form.capId||S.form.to_account_id===S.form.account_id){S.form.to_account_id='';S.form.to_amount=''}trCapFix(S.form);redrawForm()}
+  else if(k==='form-to'){readForm();S.form.trv=null;trCapFix(S.form);redrawForm()}
   else if(k==='form-desc'){readForm();var f=S.form;if(!f.category_id&&f.kind!=='transfer'&&f.desc.trim()){var d=f.desc.trim().toLowerCase(),m=liveTx().sort(txSort).find(function(x){return x.kind===f.kind&&(x.description||'').toLowerCase()===d&&x.category_id});if(m){f.category_id=m.category_id;redrawForm()}}}});
 document.addEventListener('input',function(e){var t=e.target;
   if(t.id==='q'){S.q=t.value;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}
