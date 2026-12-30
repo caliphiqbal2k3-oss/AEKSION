@@ -48,7 +48,7 @@ async function stmGo(){stmRead2();var q=S.stm,a=acc(q.acc),err=$('#stm-err'),btn
   if(rate==null||(!rate&&!isSepCur(a.currency))){err.textContent='Set the '+a.currency+' exchange rate in Settings first.';return}
   var list=q.rows.filter(function(r){return r.on}).map(function(r){return {kind:r.kind,account_id:a.id,amount:r.amt,rate:rate,date:r.date,description:r.desc,notes:'Pasted from statement',is_refund:false,is_adjustment:false,to_account_id:null,to_amount:null,category_id:r.cat||null}});
   if(!list.length){err.textContent='Nothing is ticked.';return}
-  if(!list.every(function(r){return r.kind!=='expense'||cntApply(cntX('stm'),r,r.date)})){err.textContent=cntErr(a.currency);return}
+  if(!list.slice().sort(function(m,n){return m.date<n.date?-1:m.date>n.date?1:0}).every(function(r,i,o){return r.kind!=='expense'||cntApply(cntX('stm'),r,r.date,o.slice(0,i))})){err.textContent=cntErr(a.currency);return}
   btn.disabled=true;btn.textContent='Saving…';
   try{S.tx=S.tx.concat(await insertChunks('transactions',list));S.stm=null;closeSheet();render();toast('Saved '+list.length+(list.length===1?' entry':' entries'))}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Try again'}}
