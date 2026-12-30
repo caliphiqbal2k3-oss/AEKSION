@@ -14,14 +14,22 @@ var AI_IN={income:'income',salary:'income',repaid:'repaid',borrow:'borrow',amana
 /* put Gemini's answers (kept on this phone) onto the To review items before they are shown */
 function aiApply(list){var m=aiCache();(list||[]).forEach(function(c){var a=m[c.id];if(!a||c.aiRead)return;c.aiRead=true;
   if(a.dir==='none'){c.aiNone=c.hint!=='ai-back';return}
-  if(c.direction==='ask'&&(a.dir==='in'||a.dir==='out'))c.direction=a.dir;
+  /* v178: a bank the app does not know: Gemini's title and type replace the app's guess, and when the two disagree about in or out, the card asks */
+  var unk=!c.card,io=a.dir==='in'||a.dir==='out';
+  if(io&&unk&&c.amount!=null&&(c.direction==='in'||c.direction==='out')&&c.direction!==a.dir){c.aiClash=a.dir;c.direction='ask'}
+  else if(c.direction==='ask'&&io)c.direction=a.dir;
   if(c.amount==null&&+a.amount>0)c.amount=Math.round(+a.amount*100)/100;
   if(!c.currency&&a.currency)c.currency=String(a.currency).toUpperCase().slice(0,3);
   if(!c.card&&a.bank)c.card=(String(a.bank)+(a.last4?' '+String(a.last4).replace(/\D/g,'').slice(-4):'')).slice(0,60);
-  var gen=!c.merchant||c.hint==='unclear'||/^(Money in|Account debit|Bank text)$/.test(c.merchant)||String(c.merchant).length>60;
-  if(a.person&&gen)c.merchant=((c.direction==='in'?'From ':'Sent to ')+nameClean(a.person)).slice(0,120);
+  var gen=unk||!c.merchant||c.hint==='unclear'||/^(Money in|Account debit|Bank text)$/.test(c.merchant)||String(c.merchant).length>60;
+  var dr=c.aiClash?capDirPicks()[c.id]||a.dir:c.direction;
+  if(a.person&&gen)c.merchant=((dr==='in'?'From ':'Sent to ')+nameClean(a.person)).slice(0,120);
   else if(a.what&&gen)c.merchant=String(a.what).slice(0,120);
-  var k=(c.direction==='in'?AI_IN:AI_OUT)[String(a.kind||'').toLowerCase()];if(k)c.aiKind=k})}
+  var kd=String(a.kind||'').toLowerCase(),k=(dr==='in'?AI_IN:AI_OUT)[kd];
+  /* your own name on the other side is a move between your accounts */
+  if((!kd||/^(sent|income|other|own)$/.test(kd))&&capOwnName(c))k='own';if(k)c.aiKind=k})}
+/* he picked in or out himself: "From Ali" and "Sent to Ali" follow his choice */
+function aiTitleDir(c,d){c.merchant=String(c.merchant||'').replace(/^(From|Sent to) /,d==='in'?'From ':'Sent to ')}
 function aiPrompt(items){return 'You read bank and wallet text messages (SMS) for a personal finance app used in the UAE and Pakistan. '+
   'For each message, say whether money came IN to the owner\'s account, went OUT of it, or "none" when no money moved (one-time codes, offers, reminders, account or transfer limits, a card being created or activated, a fee of 0.00, failed or declined payments). '+
   'Reply with JSON only: an array of objects {"i":number,"dir":"in"|"out"|"none","amount":number|null,"currency":"AED"|"PKR"|other 3-letter code|null,'+

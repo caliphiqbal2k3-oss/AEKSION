@@ -23,7 +23,7 @@ await E("openLoanForm(null,{person:'Sara',dir:'amana'})");await W(150);ok(await 
 await E("openLoanForm(S.loans.find(function(l){return l.person==='Sara'}).id)");await W(150);ok(!await p.$('#l-bor')&&!await p.$('#l-amana'),'Edit as before');await E('closeSheet()');
 // from To review
 await p.evaluate(()=>window.__db.captured_payments.push({id:'am',user_id:'user-1',status:'new',source:'email',direction:'in',hint:'in',merchant:'someone',amount:2000,currency:'PKR',card:'UBL 68',ref:'am',paid_at:'2026-12-29T10:20:00+04:00',created_at:new Date().toISOString()}));
-await E("(async function(){await capLoad();S.capInOk=true;S.capV=24;openCap()})()");await W(300);await p.locator('#sheet .chip',{hasText:/^Amana$/}).click();await W(150);await p.locator('#sheet [data-id=am]',{hasText:/^Accept$/}).click();await W(300);
+await E("(async function(){await capLoad();S.capInOk=true;S.capV=25;openCap()})()");await W(300);await p.locator('#sheet .chip',{hasText:/^Amana$/}).click();await W(150);await p.locator('#sheet [data-id=am]',{hasText:/^Accept$/}).click();await W(300);
 ok(await p.isChecked('#l-amana')&&await vis('#l-amn-txt')&&await p.inputValue('#l-amt')==='2000','accepting an amana from To review: already gold');await p.fill('#l-person','Adeel');await p.click('[data-act=loan-save]');await W(600);
 ok(await E("S.loans.some(function(l){return l.person==='Adeel'&&isAmana(l)&&lcur(l)==='PKR'})")&&await p.evaluate(()=>window.__db.captured_payments.find(c=>c.id==='am').status)==='accepted','saved, and gone from To review');
 await E('openLoanForm(null)');await p.click('[data-act=l-dir][data-v=borrowed]');await p.click('#l-pfm');await W(250);ok(!!await p.$('#pf-note'),'He paid on my behalf still opens its form');

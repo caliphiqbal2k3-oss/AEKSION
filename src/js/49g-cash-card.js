@@ -39,7 +39,7 @@ function ccHtml(){var on=ccOn(),L='<ol class="sm cap-steps" style="padding-left:
    '<div class="actions"><button class="btn" data-act="cc-copy">Copy card code</button><button class="btn" data-act="cc-copylink">Copy link</button></div>'+
    '<h2>2. Shortcut: AEKSION Cash</h2>'+L+'<li>One step: <b>Open URLs</b>. Paste the link from <b>Copy link</b>.</li></ol>'+
    '<h2>3. Ways to open it</h2>'+L+'<li><b>Triple tap:</b> iPhone Settings, Accessibility, Touch, Back Tap, Triple Tap, <b>AEKSION Cash</b>.</li><li><b>Widget:</b> swipe right on the Home Screen, add a small <b>Shortcuts</b> widget and choose <b>AEKSION Cash</b>.</li></ol>'+
-   '<h2>4. Automation: Upload after cash</h2>'+L+'<li>Shortcuts, Automation, +, <b>App</b>. Choose <b>Scriptable</b>, <b>Is Closed</b>, <b>Run Immediately</b>.</li><li>Add one step: <b>Run</b> Upload Payments. Now each payment goes up when you leave the card. Without internet, the hourly upload sends it later.</li></ol></details>'+
+   '<h2>4. Automation: Upload after cash</h2>'+L+'<li>Shortcuts, Automation, +, <b>App</b>. Choose <b>Scriptable</b>, <b>Is Closed</b>, <b>Run Immediately</b>.</li><li>Add one step: <b>Run</b> Upload Payments. Now each payment goes up when you leave the card. Without internet, the next upload at :00 or :30 sends it later.</li></ol></details>'+
    '<div class="actions"><button class="btn" data-act="cap-open">To review</button><button class="btn" data-act="close">Close</button></div>'}
 async function openCashCard(){if(!S.capOk){openCapSetup();return}showSheet(ccHtml());await ccRefresh()}
 /* asks again and redraws only if something changed and this sheet is still the one open (keeps your place in it) */
