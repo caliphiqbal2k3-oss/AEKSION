@@ -15,7 +15,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-30.175','version');
+ok(await E('APP_VERSION')==='2026-12-30.176','version');
 
 const T=()=>p.evaluate(()=>document.getElementById('sheet').innerText),W=ms=>p.waitForTimeout(ms||600),st=id=>p.evaluate(i=>{const r=window.__db.captured_payments.find(x=>x.id===i);return r.status+'/'+r.hint},id);
 const shot=async n=>{if(SHOT){await W(500);await p.screenshot({path:SHOT+'/'+LOOK+'-'+n+'.png'})}};
@@ -27,7 +27,7 @@ await add('bon',{amount:10,merchant:'Money in',direction:'in',hint:'credit',body
 await add('buy',{amount:30,merchant:'Lulu',card:'e& money 4321',direction:'out',hint:'card'});
 await add('wal',{amount:null,merchant:'Some shop',source:'shortcut',direction:'out',hint:null,paid_at:new Date(now-9*36e5).toISOString()});
 // no key: nothing is set aside
-const load="capLoad().then(function(){S.capInOk=true;S.capV=23;render()})";
+const load="capLoad().then(function(){S.capInOk=true;S.capV=24;render()})";
 await E(load);await W();ok(calls===0&&await E('S.cap.length')===4,'no key: all four wait, nothing sent');
 await E("openCap()");await W();ok(!(await T()).includes('Set aside'),'no Set aside button when empty');await p.click('#sheet [data-act=close]');
 // key on, no internet: quiet, still waiting, and asked again later
@@ -52,7 +52,7 @@ await E("localStorage.removeItem('aek-ai');S.aiTried={}");await E(load);await W(
 // a choice you made yourself wins
 await add('mine',{amount:7,merchant:'You spent AED 7',direction:'ask',hint:'unclear',body:'You spent AED 7 at X'});await E("localStorage.setItem('aek-capdir',JSON.stringify({mine:'out'}))");await E(load);await W(900);ok(await E("S.cap.some(c=>c.id==='mine')"),'your own In / Out choice is never overruled');
 // new text while To review is open; decline and accept still work
-await add('otp',{amount:null,merchant:'OTP',direction:'out',hint:'debit',body:'Your OTP is 1234 for du Pay'});await E("capLoad().then(function(){S.capInOk=true;S.capV=23;openCap()})");await W(1000);t=await T();ok(!/1234/.test(t)&&/Set aside by Gemini \(1\)/.test(t),'set aside while To review is open');
+await add('otp',{amount:null,merchant:'OTP',direction:'out',hint:'debit',body:'Your OTP is 1234 for du Pay'});await E("capLoad().then(function(){S.capInOk=true;S.capV=24;openCap()})");await W(1000);t=await T();ok(!/1234/.test(t)&&/Set aside by Gemini \(1\)/.test(t),'set aside while To review is open');
 await p.click('[data-act=cap-decline][data-id=lim]');await W();ok(await st('lim')==='declined/ai-back'&&/Set aside by Gemini \(1\)/.test(await T()),'Decline still works and is not listed as set aside');
 await p.click('[data-act=cap-go][data-id=bon]');await W();ok(await p.inputValue('#f-amount')==='10','Accept opens the bonus with 10');const ch=await p.evaluate(()=>{const e=document.getElementById('f-acct');return e?(e.options?e.options[e.selectedIndex].text:e.outerHTML.slice(0,200)):'none'});ok(ch.indexOf('du Pay wallet')===0,'with du Pay chosen',ch);await p.click('#sheet [data-act=close]');
 // more than ten unclear texts are all read

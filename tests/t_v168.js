@@ -13,11 +13,11 @@ const ubT=(id,t,x)=>add(Object.assign({id,source:'sms',ref:'r'+id,direction:'out
 const ubE=(id,t,x)=>ubT(id,t,Object.assign({source:'email',card:'UBL 68'},x||{}));
 const npIn=(id,t,x)=>add(Object.assign({id,source:'email',ref:'r'+id,direction:'in',hint:'received',card:'NayaPay',merchant:'From Test User',paid_at:t},x||{}));
 const npOut=(id,t,x)=>add(Object.assign({id,source:'email',ref:'r'+id,direction:'out',hint:'sent',card:'NayaPay',merchant:'Sent to Test User',paid_at:t},x||{}));
-const load=async()=>{await E("(async function(){try{closeSheet()}catch(e){}await capLoad();S.capInOk=true;S.capV=23;render();openCap()})()");await W(250)};
+const load=async()=>{await E("(async function(){try{closeSheet()}catch(e){}await capLoad();S.capInOk=true;S.capV=24;render();openCap()})()");await W(250)};
 const st=async id=>E(`(function(){var c=window.__db.captured_payments.find(x=>x.id==='${id}');return c.status+' '+c.hint})()`);
 const clear=()=>E("(function(){window.__db.captured_payments.length=0;S.cap=[];S.capLink={};try{localStorage.removeItem('aek-nopair')}catch(e){}})()");
 const sheet=()=>p.textContent('#sheet');const cards=()=>p.locator('#sheet .cap-item').count();
-if(look==='navy')ok(await E('APP_VERSION')==='2026-12-30.175','version');
+if(look==='navy')ok(await E('APP_VERSION')==='2026-12-30.176','version');
 // 1. his real evening: everything declined, then the UBL text comes last with a morning time
 await npIn('a1','2026-12-27T19:04:40+04:00',{status:'declined'});await npOut('a2','2026-12-27T19:06:11+04:00',{status:'declined'});await ubE('a3','2026-12-27T19:04:31+04:00',{status:'declined'});await ubT('a4','2026-12-27T07:04:00+04:00');await ubT('a5','2026-12-27T07:04:00+04:00',{amount:1,hint:'fee',merchant:'Transfer fee (IBFT)'});await load();
 ok(await st('a4')==='declined copy:sent',look+': the late UBL text closes by itself');ok(await st('a5')==='new fee'&&await cards()===1,'the Rs. 1 fee still shows as its own item');
@@ -77,9 +77,9 @@ await clear();await npOut('w1','2026-12-27T19:06:11+04:00',{status:'declined'});
 await add({id:'w4',source:'email',ref:'mail-w4',status:'declined',direction:'ask',hint:'not money',amount:null,currency:null,card:'admin.ebanking@ubl.com.pk',merchant:'UBL Digital: Transaction Alert',body:CR('77.00','SAM FRIEND','MEBL','MEZN','448163261227190730'),paid_at:'2026-12-27T21:24:00+04:00'});
 await ubT('w5','2026-12-27T18:29:00+04:00',{amount:551,merchant:'Sent to Test User (Easypaisa)'});await E('S.mailOld=false');await load();
 ok(await st('w2')==='declined copy:received','my own money coming back from NayaPay: closed');ok(await st('w3')==='new received'&&await st('w5')==='new sent'&&!/→/.test(await sheet()),'money from a friend stays, and is not joined with my own 551 going out');ok(await st('w4')==='new received','one hidden by the older version is back');
-await E("(async function(){await insertRows('loans',[{person:'Sam Friend',amount:2000,date:'2026-12-01',direction:'lent',currency:'PKR'}]);await loadAll();S.capInOk=true;S.capV=23;openCap()})()");await W(300);ok(await E("capKindOf(S.cap.find(c=>c.id==='w3'))")==='repaid','a friend who owes me: "Loan repaid to me" is picked');
+await E("(async function(){await insertRows('loans',[{person:'Sam Friend',amount:2000,date:'2026-12-01',direction:'lent',currency:'PKR'}]);await loadAll();S.capInOk=true;S.capV=24;openCap()})()");await W(300);ok(await E("capKindOf(S.cap.find(c=>c.id==='w3'))")==='repaid','a friend who owes me: "Loan repaid to me" is picked');
 // 9. the update note
-await E("S.capV=22;openCap()");await W(200);let t=await sheet();ok(/without AM or PM/.test(t)&&!/It also reads your UBL/.test(t),'update note for the UBL time');if(SHOT)await p.screenshot({path:SHOT+'/c-note-'+look+'.png'});
-ok(fs.readFileSync(dir+'../database/27-ubl-time.sql','utf8')===await E('V23_SQL'),'app script matches database/27');
+await E("S.capV=22;openCap()");await W(200);let t=await sheet();ok(/evening UBL transfers/.test(t)&&!/It also reads your UBL/.test(t),'update note for the UBL time');if(SHOT)await p.screenshot({path:SHOT+'/c-note-'+look+'.png'});
+ok(fs.readFileSync(dir+'../database/30-du-pay.sql','utf8')===await E('V24_SQL'),'app script matches database/27');
 ok(!errs.length,'no page errors '+errs.join(';'));await ctx.close()}
 await b.close();if(bad){console.log(bad+' failed');process.exit(1)}console.log('all ok')})();

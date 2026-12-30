@@ -7,7 +7,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-30.175','version');
+ok(await E('APP_VERSION')==='2026-12-30.176','version');
 await E(`(async function(){var a=S.accounts[0];await updateRow('accounts',a.id,{card_last4:'4321'});
   await insertRows('loans',[{person:'Sohail Khan',direction:'lent',amount:50,date:'2026-12-01',account_id:a.id,note:''},{person:'Adeel Amjad',direction:'lent',amount:25,date:'2026-12-16',account_id:a.id,note:''}]);await loadAll();render()})()`);await p.waitForTimeout(300);
 const now=Date.now(),iso=m=>new Date(now-m*6e4).toISOString();
@@ -15,7 +15,7 @@ await p.evaluate(([a,b2,c])=>{const D=window.__db,u=D.accounts[0].user_id,mk=(id
   D.captured_payments.push(mk('sal',{amount:12,merchant:'From Sohail Khan Mansoor Ibrahim',card:'e& money',paid_at:a,direction:'in',hint:'received',balance:211.77}),
     mk('ask',{amount:7,merchant:'e& money: AED 7.00 transaction on your wallet. New balance: 500.00',card:'e& money',paid_at:b2,direction:'ask',hint:'unclear',balance:500}),
     mk('unk',{amount:9,merchant:'From Yasir Test',card:'e& money',paid_at:c,direction:'in',hint:'received'}))},[iso(30),iso(20),iso(10)]);
-await E("capLoad().then(function(){S.capInOk=true;S.capV=23;openCap()})");await p.waitForTimeout(400);
+await E("capLoad().then(function(){S.capInOk=true;S.capV=24;openCap()})");await p.waitForTimeout(400);
 let t=await p.textContent('#sheet');
 ok(t.includes('In or out?')&&t.includes('could not tell'),'unclear text asks In or out?');
 ok(!(await p.$('[data-act=cap-go][data-id=ask]')),'no Accept until you choose');
@@ -32,8 +32,8 @@ await p.click('[data-act=cap-go][data-id=sal]');await p.waitForTimeout(400);
 ok((await p.inputValue('#pp-amt'))==='12','opens Sohail\'s payment with 12.00 filled in');
 ok((await p.textContent('#sheet')).includes('Sohail Khan'),'for Sohail Khan');
 // setup script
-ok(await E("V23_SQL.indexOf('select 23')>0&&V23_SQL.indexOf('landed in your account')>0&&V23_SQL.indexOf(\"'ask'\")>0"),'setup script holds the new reader');
-ok(fs.readFileSync(dir+'../database/27-ubl-time.sql','utf8')===await E('V23_SQL'),'app script matches database/21');
+ok(await E("V24_SQL.indexOf('select 24')>0&&V24_SQL.indexOf('landed in your account')>0&&V24_SQL.indexOf(\"'ask'\")>0"),'setup script holds the new reader');
+ok(fs.readFileSync(dir+'../database/30-du-pay.sql','utf8')===await E('V24_SQL'),'app script matches database/21');
 await E("S.capV=21;openCap()");await p.waitForTimeout(300);
 ok((await p.textContent('#sheet')).includes('One update for bank texts is waiting'),'note shows while step 21 is missing');
 if(SHOT){await p.screenshot({path:'/home/claude/shots/v130_note_'+LOOK+'.png'})}

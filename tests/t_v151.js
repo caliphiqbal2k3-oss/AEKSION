@@ -8,7 +8,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-30.175','version');
+ok(await E('APP_VERSION')==='2026-12-30.176','version');
 await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-12':1500}});
 await E(`(async function(){await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2,card_last4:'5568'}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
 const ubl=await E("S.accounts.find(a=>a.name==='UBL').id"),ae=await E("S.accounts.find(a=>a.name==='e& money').id");
@@ -50,7 +50,7 @@ await E(`(async function(){await insertRows('recurring',[{kind:'expense',account
 let bt=(await p.textContent('#app')).replace(/\s+/g,' ');ok(/PK internet[^]{0,120}PKR\s?2,000/.test(bt)&&!/PK internet[^]{0,80}AED\s?2,000/.test(bt),'Bills: the PKR bill shows in PKR '+bt.slice(bt.indexOf('PK internet'),bt.indexOf('PK internet')+90));
 // captured PKR payment: split shows PKR
 await p.evaluate(([a])=>{const D=window.__db,u=D.accounts[0].user_id;D.captured_payments=D.captured_payments||[];D.captured_payments.push({id:'pk1',user_id:u,status:'new',source:'sms',created_at:new Date().toISOString(),ref:'sms-pk1',card:'UBL 5568',currency:'PKR',amount:1500,merchant:'Shop',paid_at:a,direction:'out'})},[new Date().toISOString()]);
-await E("capLoad().then(function(){S.capInOk=true;S.capV=23;openCap()})");await p.waitForTimeout(500);
+await E("capLoad().then(function(){S.capInOk=true;S.capV=24;openCap()})");await p.waitForTimeout(500);
 const spb=await p.$('[data-act=cap-split][data-id=pk1]');if(spb){await spb.click();await p.waitForTimeout(300);ok(/PKR\s?1,500/.test(await p.textContent('#sheet'))&&!/AED\s?1,500/.test(await p.textContent('#sheet')),'split of a PKR payment shows PKR')}else ok(/PKR\s?1,500/.test(await p.textContent('#sheet')),'To review shows the PKR payment in PKR');
 await E("ACT['cap-split']({dataset:{id:'pk1'}})");await p.waitForTimeout(300);const st2=await p.textContent('#sheet');ok(/Split this payment/.test(st2)&&/PKR\s?1,500/.test(st2)&&!/AED\s?1,500/.test(st2),'Split this payment: PKR 1,500');
 await E("closeSheet()");await p.waitForTimeout(300);

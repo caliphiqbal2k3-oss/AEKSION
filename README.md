@@ -14,7 +14,7 @@ In the app: photo, Settings, Check, Update to get a new version.
 | `tools/check.js` | Safety check: syntax, duplicate functions, no wrapped functions, build up to date. Run before every push. |
 | `tools/test.js` | Runs the browser tests two at a time. `node tools/test.js` runs all of them (before every push, about 5 minutes); `node tools/test.js wallet cap` runs only the tests that mention those words, plus a few core ones (under a minute). |
 | `tests/` | Browser tests (Playwright) with a pretend Supabase. `tests/vis.js` and `tests/vis2.js` save screenshots of every screen to compare before and after a change. |
-| `database/` | SQL to set up Supabase, run in number order (01 to 29) in the SQL Editor. Each is safe to run twice. `budget-app/` is for the budget app's own Supabase project. |
+| `database/` | SQL to set up Supabase, run in number order (01 to 30) in the SQL Editor. Each is safe to run twice. `budget-app/` is for the budget app's own Supabase project. |
 | `cash-card/` | The cash card for the iPhone (Scriptable app). Edit `page.html` (the look) and `script.js` (the work), then `node cash-card/build.js` makes `AEKSION-Cash.js`, which the app offers with Copy card code. |
 | `supabase/functions/send-reminders` | The reminder / backup-push Edge Function. |
 | `sw.js`, `manifest.webmanifest`, icons | Offline support and "Add to Home Screen". |
