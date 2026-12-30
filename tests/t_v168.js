@@ -17,7 +17,7 @@ const load=async()=>{await E("(async function(){try{closeSheet()}catch(e){}await
 const st=async id=>E(`(function(){var c=window.__db.captured_payments.find(x=>x.id==='${id}');return c.status+' '+c.hint})()`);
 const clear=()=>E("(function(){window.__db.captured_payments.length=0;S.cap=[];S.capLink={};try{localStorage.removeItem('aek-nopair')}catch(e){}})()");
 const sheet=()=>p.textContent('#sheet');const cards=()=>p.locator('#sheet .cap-item').count();
-if(look==='navy')ok(await E('APP_VERSION')==='2026-12-30.178','version');
+if(look==='navy')ok(await E('APP_VERSION')==='2026-12-30.179','version');
 // 1. his real evening: everything declined, then the UBL text comes last with a morning time
 await npIn('a1','2026-12-27T19:04:40+04:00',{status:'declined'});await npOut('a2','2026-12-27T19:06:11+04:00',{status:'declined'});await ubE('a3','2026-12-27T19:04:31+04:00',{status:'declined'});await ubT('a4','2026-12-27T07:04:00+04:00');await ubT('a5','2026-12-27T07:04:00+04:00',{amount:1,hint:'fee',merchant:'Transfer fee (IBFT)'});await load();
 ok(await st('a4')==='declined copy:sent',look+': the late UBL text closes by itself');ok(await st('a5')==='new fee'&&await cards()===1,'the Rs. 1 fee still shows as its own item');

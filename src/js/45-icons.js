@@ -36,4 +36,7 @@ var GV_NAME={'other':'more','miscellaneous':'more','essentials':'checklist','clo
  'rent':'house','utilities':'bolt','fuel':'fuel','taxi & rides':'taxi','salik & parking':'parking','car service':'wrench','maintenance':'wrench',
  'books & supplies':'book','courses':'course','exam fees':'exam','tuition':'cap','electronics':'phone','gifts':'gift',
  'sadaqah':'sadaqah','zakat':'zakat','donations':'donate','events':'party','family support':'people',
- 'doctor':'stetho','pharmacy':'pill','insurance':'medshield','gym':'dumbbell','other income':'walletplus','profit on sale':'coinsup'};
+ 'doctor':'stetho','pharmacy':'pill','insurance':'medshield','gym':'dumbbell','other income':'walletplus','profit on sale':'coinsup',
+ /* v179: the main categories keep the icon they always had */
+ 'housing':'house','food':'food','transport':'car','education':'cap','family':'people','shopping':'bag','entertainment':'game','charity':'give',
+ 'salary':'brief','bonus':'gift','allowance':'coins','freelance':'laptop','investment income':'trend','dividends':'trend'};

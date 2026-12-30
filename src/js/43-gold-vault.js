@@ -56,7 +56,8 @@ var GV_IC={
   spark:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/>'
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
-function gvCatIcon(name){var n=String(name||'').toLowerCase(),last=n.split('›').pop().trim();
+/* v179: gvCatIcon is the icon of a category (45c: the one he chose, else a guess); gvOldIcon guesses from a plain text */
+function gvOldIcon(name){var n=String(name||'').toLowerCase(),last=n.split('›').pop().trim();
   if(GV_NAME&&GV_NAME[last])return GV_NAME[last];/* exact subcategory icons (45-icons) */
   if(/netflix|spotify|youtube|prime|osn|shahid|subscr/.test(n))return 'repeat';
   if(/gym|fitness|insur|clinic|dent/.test(n))return 'heart';
@@ -92,8 +93,8 @@ function gvFirst(){var n='';try{n=(typeof profName==='function'&&profName())||''
 function gvRows(root){
   /* turn coloured dots into tinted category tiles */
   root.querySelectorAll('.row .dot').forEach(function(d){if(d.dataset.gv)return;d.dataset.gv='1';
-    var row=d.closest('.row'),sm=row&&row.querySelector('.r-main small'),txt=sm?sm.textContent:'',cat=txt.split('·')[0].replace(/^\s*(For [A-Za-z]+\.?\s*)/,'').trim();
-    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);if(k==='dots'){var bt=row&&row.querySelector('.r-main b');k=gvCatIcon(bt?bt.textContent:'')}
+    var cc=d.dataset.cat&&C(d.dataset.cat),row=d.closest('.row'),sm=row&&row.querySelector('.r-main small'),txt=sm?sm.textContent:'',cat=txt.split('·')[0].replace(/^\s*(For [A-Za-z]+\.?\s*)/,'').trim();
+    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':cc?ciIcon(cc):gvOldIcon(cat);if(k==='dots'){var bt=row&&row.querySelector('.r-main b');k=gvOldIcon(bt?bt.textContent:'')}
     d.className='gv-ico';d.style.setProperty('--c',d.style.background||'var(--muted)');d.style.background='';d.innerHTML=gvSvg(k,18)})}
 
 
@@ -133,7 +134,7 @@ function gvLabelIcon(t){t=String(t||'').toLowerCase();
   if(/person|who|name of|^name|friend/.test(t))return /^name/.test(t)?'tag':'user';
   if(/date|pay back by|when/.test(t))return 'cal';
   if(/quantity|units/.test(t))return 'grid';
-  if(/logo|photo|picture/.test(t))return 'image';
+  if(/logo|photo|picture|^icon$/.test(t))return 'image';
   if(/receipt|proof/.test(t))return 'camera';
   if(/repeat/.test(t))return 'repeat';
   if(/description|what was|where did|note|what for/.test(t))return 'pen';
@@ -159,7 +160,7 @@ function gvForm(sh){
 function gvSheet(){var sh=document.getElementById('sheet');if(!sh)return;
   var kind=sh.querySelector('[data-act=form-kind][aria-pressed=true]');
   if(kind){sh.classList.add('gv-entry');sh.setAttribute('data-gvm',kind.dataset.v)}else{sh.classList.remove('gv-entry');sh.removeAttribute('data-gvm')}
-  sh.querySelectorAll('.chip[data-act=pick-cat]').forEach(function(c){if(c.querySelector('.gv-ci'))return;var nm=(c.textContent||'').trim();if(nm.length>11&&nm.indexOf(' ')<0)c.classList.add('long');var i=document.createElement('span');i.className='gv-ci';i.innerHTML=gvSvg(gvCatIcon(nm),20);c.insertBefore(i,c.firstChild);c.classList.add('gv-cat')});
+  sh.querySelectorAll('.chip[data-act=pick-cat]').forEach(function(c){if(c.querySelector('.gv-ci'))return;var nm=(c.textContent||'').trim();if(nm.length>11&&nm.indexOf(' ')<0)c.classList.add('long');var i=document.createElement('span');i.className='gv-ci';i.innerHTML=gvSvg(gvCatIcon(nm,c.dataset.id),20);c.insertBefore(i,c.firstChild);c.classList.add('gv-cat')});
   var cats=sh.querySelector('.chip[data-act=pick-cat]');if(cats&&cats.parentNode)cats.parentNode.classList.add('gv-cats');
   var amt=sh.querySelector('#f-amount');if(amt){var f=amt.closest('.field');if(f)f.classList.add('gv-amt')}
   try{gvForm(sh)}catch(e){}

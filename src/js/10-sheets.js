@@ -1,6 +1,6 @@
 /* ---------- sheets ---------- */
 function showSheet(html){$('#sheet').innerHTML=html;try{if(typeof gvSheet==='function')gvSheet()}catch(e){}$('#scrim').hidden=false;$('#sheet').scrollTop=0;try{[].forEach.call(document.querySelectorAll('#sheet input:not([type=password])'),function(i){i.setAttribute('autocomplete','off')})}catch(e){}try{if(window.matchMedia('(pointer:fine)').matches){var fa=(function(){var st=typeof shStops==='function'?shStops(document.getElementById('sheet')):[];return st[0]&&st[0].g&&st[0].g.classList.contains('seg')?st[0].rep:null})()||document.getElementById('f-amount')||document.getElementById('fm-amt')||document.querySelector('#sheet input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]),#sheet textarea');if(fa)fa.focus({preventScroll:true})}}catch(e){}}
-function closeSheet(){try{cpClose()}catch(e){}if(S.accDraft&&!$('#a-name')){accBack();return}/* v162: an account being typed waits while the Card library is open */S.accDraft=null;S.capPend=null;$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
+function closeSheet(){try{cpClose();ciClose()}catch(e){}if(S.accDraft&&!$('#a-name')){accBack();return}/* v162: an account being typed waits while the Card library is open */S.accDraft=null;S.capPend=null;$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
 function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(action?'<button id="tact">'+esc(action)+'</button>':'');t.hidden=false;
   if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:(msg.length>40?6000:2800))}
 
@@ -173,27 +173,27 @@ async function savePin(){
   var p=$('#n-pin').value,p2=$('#n-pin2').value,e=$('#n-err');
   if(!/^\d{4,6}$/.test(p)){e.textContent='Use 4 to 6 digits.';return}if(p!==p2){e.textContent='The two PINs do not match.';return}
   try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashV2(p,salt);await saveSettings({pin_salt:salt,pin_hash:h});try{await offKeyFor(p)}catch(e){}saveSnap(true);closeSheet();render();toast('PIN saved')}catch(x){e.textContent=friendly(x)}}
-function openCats(){
+function openCats(){S.ciNew={};
   var tag=function(c){var t=[];if(c.essential)t.push('Essential');if(c.archived)t.push('Hidden');return t.join(' · ')};
   var rows=function(kind){return S.cats.filter(function(c){return !c.parent_id&&c.kind===kind}).sort(function(a,b){return a.sort-b.sort}).map(function(c){
     var subs=S.cats.filter(function(x){return x.parent_id===c.id}).sort(function(a,b){return a.sort-b.sort});
-    return '<div class="catgroup"><button class="row" data-act="cat-edit" data-id="'+esc(c.id)+'"><span class="r-main"><b>'+esc(c.name)+'</b><small>'+esc([tag(c),subs.length?subs.length+' inside':''].filter(Boolean).join(' · '))+'</small></span><span class="chev" aria-hidden="true">›</span></button>'+
-     subs.map(function(x){return '<button class="row sub" data-act="cat-edit" data-id="'+esc(x.id)+'"><span class="r-main"><span>'+esc(x.name)+'</span>'+(tag(x)?'<small>'+esc(tag(x))+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'}).join('')+'</div>'}).join('')};
+    return '<div class="catgroup"><button class="row" data-act="cat-edit" data-id="'+esc(c.id)+'">'+ciTile(ciIcon(c))+'<span class="r-main"><b>'+esc(c.name)+'</b><small>'+esc([tag(c),subs.length?subs.length+' inside':''].filter(Boolean).join(' · '))+'</small></span><span class="chev" aria-hidden="true">›</span></button>'+
+     subs.map(function(x){return '<button class="row sub" data-act="cat-edit" data-id="'+esc(x.id)+'">'+ciTile(ciIcon(x))+'<span class="r-main"><span>'+esc(x.name)+'</span>'+(tag(x)?'<small>'+esc(tag(x))+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'}).join('')+'</div>'}).join('')};
   var pars=S.cats.filter(function(c){return !c.parent_id}).sort(function(a,b){return a.kind<b.kind?1:-1});
-  showSheet('<h2>Categories</h2><p class="sm muted">Tap a category to rename, hide or delete it, or to add something inside it.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
-   '<div class="card stackf"><h2>Add a category</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label>'+catBox('<select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select>')+'</div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
+  showSheet('<h2>Categories</h2><p class="sm muted">Tap a category to change its name or icon, hide or delete it, or add something inside it.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
+   '<div class="card stackf"><h2>Add a category</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label>'+catBox('<select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select>')+'</div>'+ciField('new')+'<div class="err" id="k-err" role="alert"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
 function catsBack(){openCats();var sh=$('#sheet');if(sh&&S.catScroll)sh.scrollTop=S.catScroll}
-function openCatEdit(id){var c=C(id);if(!c){openCats();return}var isTop=!c.parent_id,subs=S.cats.filter(function(x){return x.parent_id===id});
+function openCatEdit(id){var c=C(id);if(!c){openCats();return}S.ciNew={};var isTop=!c.parent_id,subs=S.cats.filter(function(x){return x.parent_id===id});
   showSheet('<h2>'+esc(c.name)+'</h2><p class="sm muted">'+(isTop?'Main category':'Inside '+esc(C(c.parent_id)?C(c.parent_id).name:''))+' · '+(c.kind==='income'?'Income':'Expense')+'</p>'+
    '<div class="field"><label for="kc-name">Name</label><input type="text" id="kc-name" maxlength="40" value="'+esc(c.name)+'"></div><div class="err" id="kc-err" role="alert"></div>'+
-   '<div class="actions"><button class="btn primary" data-act="ce-save" data-id="'+esc(id)+'">Save name</button></div>'+
+   '<div class="actions"><button class="btn primary" data-act="ce-save" data-id="'+esc(id)+'">Save name</button></div>'+ciField('edit',id)+
    '<div class="card stackf" style="box-shadow:none"><div class="actions">'+(c.kind==='expense'?'<button class="chip" data-act="ce-ess" data-id="'+esc(id)+'" aria-pressed="'+!!c.essential+'">Essential</button>':'')+'<button class="chip" data-act="ce-arch" data-id="'+esc(id)+'">'+(c.archived?'Show again':'Hide')+'</button></div>'+
    (c.kind==='expense'?'<p class="sm muted">Essential means it counts toward your emergency fund target. Hide keeps old entries but removes it from the picker.</p>':'<p class="sm muted">Hide keeps old entries but removes it from the picker.</p>')+'</div>'+
-   (isTop?'<div class="card stackf" style="box-shadow:none"><div class="field"><label for="kc-sub">Add something inside '+esc(c.name)+'</label><input type="text" id="kc-sub" maxlength="40" placeholder="e.g. Groceries"></div><button class="btn" data-act="ce-addsub" data-id="'+esc(id)+'">Add inside</button></div>':'')+
+   (isTop?'<div class="card stackf" style="box-shadow:none"><div class="field"><label for="kc-sub">Add something inside '+esc(c.name)+'</label><input type="text" id="kc-sub" maxlength="40" placeholder="e.g. Groceries"></div>'+ciField('sub',id)+'<button class="btn" data-act="ce-addsub" data-id="'+esc(id)+'">Add inside</button></div>':'')+
    '<div class="actions"><button class="btn" data-act="cats-back">Back</button><button class="btn danger" data-act="cat-del" data-id="'+esc(id)+'">Delete</button></div>')}
-async function ceSave(id){var n=$('#kc-name').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id);toast('Saved')}catch(e){$('#kc-err').textContent=friendly(e)}}
+async function ceSave(id){var n=$('#kc-name').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id);render();toast('Saved')}catch(e){$('#kc-err').textContent=friendly(e)}}
 async function cePatch(id,p){try{var u=await updateRow('categories',id,p);S.cats=S.cats.map(function(c){return c.id===id?u:c});var sh=$('#sheet'),st=sh?sh.scrollTop:0;openCatEdit(id);if(sh)sh.scrollTop=st}catch(e){toast(friendly(e))}}
-async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);catsBack();toast('Added')}catch(e){$('#kc-err').textContent=friendly(e)}}
+async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);await ciAdded(ins[0],'sub');catsBack();render()}catch(e){$('#kc-err').textContent=friendly(e)}}
 function catFamily(id){var ids=[id];S.cats.forEach(function(c){if(c.parent_id===id)ids.push(c.id)});return ids}
 function openCatDel(id){var c=C(id),fam=catFamily(id),nTx=S.tx.filter(function(t){return fam.indexOf(t.category_id)>=0}).length,nRec=S.recs.filter(function(r){return fam.indexOf(r.category_id)>=0}).length,nBud=S.budgets.filter(function(b){return fam.indexOf(b.category_id)>=0}).length,nSub=fam.length-1;
   var opts=S.cats.filter(function(x){return x.kind===c.kind&&fam.indexOf(x.id)<0&&!x.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
@@ -207,7 +207,7 @@ async function delCat(id){var fam=catFamily(id),sel=$('#kd-to'),to=sel&&sel.valu
     await deleteRow('categories',id);
     S.tx=S.tx.map(function(t){return fam.indexOf(t.category_id)>=0?Object.assign({},t,{category_id:to}):t});
     S.recs=S.recs.map(function(r){return fam.indexOf(r.category_id)>=0?Object.assign({},r,{category_id:to}):r});
-    S.budgets=S.budgets.filter(function(b){return fam.indexOf(b.category_id)<0});S.cats=S.cats.filter(function(c){return fam.indexOf(c.id)<0});
+    S.budgets=S.budgets.filter(function(b){return fam.indexOf(b.category_id)<0});S.cats=S.cats.filter(function(c){return fam.indexOf(c.id)<0});try{await ciDrop(fam)}catch(x){}
     openCats();render();toast('Category deleted')}
   catch(e){if(err)err.textContent=friendly(e)}}
 async function delFund(id,t){var f=fnd(id),b=fundBal(id);
@@ -217,7 +217,7 @@ async function delFund(id,t){var f=fnd(id),b=fundBal(id);
 async function catAdd(){
   var name=$('#k-name').value.trim(),p=$('#k-parent').value,e=$('#k-err');if(!name){e.textContent='Enter a name.';return}
   var row=p==='expense'||p==='income'?{name:name,kind:p,sort:S.cats.filter(function(c){return !c.parent_id&&c.kind===p}).length}:{name:name,kind:C(p).kind,parent_id:p,sort:S.cats.filter(function(c){return c.parent_id===p}).length};
-  try{S.cats=S.cats.concat(await insertRows('categories',[row]));openCats()}catch(x){e.textContent=friendly(x)}}
+  try{var ins=await insertRows('categories',[row]);S.cats=S.cats.concat(ins);await ciAdded(ins[0],'new');openCats();render()}catch(x){e.textContent=friendly(x)}}
 async function catPatch(id,patch){try{var u=await updateRow('categories',id,patch);S.cats=S.cats.map(function(c){return c.id===id?u:c});openCats()}catch(e){toast(friendly(e))}}
 function openDeleted(){
   var d=S.tx.filter(function(t){return t.deleted_at}).sort(function(a,b){return a.deleted_at<b.deleted_at?1:-1});

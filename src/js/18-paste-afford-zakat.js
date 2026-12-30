@@ -136,11 +136,11 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
     var accIds=haveIds('accounts');(d.accounts||[]).forEach(function(a){if(accIds[a.id])map[a.id]=a.id;else{var m=S.accounts.find(function(x){return x.name===a.name&&x.currency===a.currency});if(m)map[a.id]=m.id}});
     var addA=(d.accounts||[]).filter(function(a){return !map[a.id]});if(addA.length){await insertChunks('accounts',addA.map(clean));addA.forEach(function(a){map[a.id]=a.id})}
     /* categories: parents first, match by id or name+kind */
-    var catIds=haveIds('categories'),cats=d.categories||[];cats.forEach(function(c){if(catIds[c.id])map[c.id]=c.id});
+    var catIds=haveIds('categories'),cats=d.categories||[],newCats=[];cats.forEach(function(c){if(catIds[c.id])map[c.id]=c.id});
     var pending=cats.filter(function(c){return !map[c.id]});
     for(var pass=0;pass<3&&pending.length;pass++){var ready=pending.filter(function(c){return !c.parent_id||map[c.parent_id]});var toAdd=[];
       ready.forEach(function(c){var par=c.parent_id?map[c.parent_id]:null,m=S.cats.find(function(x){return x.name===c.name&&x.kind===c.kind&&(x.parent_id||null)===par});if(m)map[c.id]=m.id;else toAdd.push(c)});
-      if(toAdd.length){await insertChunks('categories',toAdd.map(function(c){var o=clean(c);o.parent_id=c.parent_id?map[c.parent_id]:null;return o}));toAdd.forEach(function(c){map[c.id]=c.id})}
+      if(toAdd.length){await insertChunks('categories',toAdd.map(function(c){var o=clean(c);o.parent_id=c.parent_id?map[c.parent_id]:null;return o}));toAdd.forEach(function(c){map[c.id]=c.id;newCats.push(c.id)})}
       pending=pending.filter(function(c){return !map[c.id]})}
     var fk=function(r,cols){cols.forEach(function(k){if(r[k]&&map[r[k]])r[k]=map[r[k]]});return r};
     var step=async function(key,table,cols){var have=haveIds(key),rows=(d[key]||[]).filter(function(x){return x&&x.id&&!have[x.id]}).map(function(x){return fk(clean(x),cols)});if(table==='transactions'&&!S.loansOk)rows.forEach(function(r){delete r.loan_id});if(rows.length)await insertChunks(table,rows);rows.forEach(function(x){map[x.id]=x.id})};
@@ -153,6 +153,7 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
     await step('salary_split','salary_split',[]);
     if(S.loansOk)await step('loan_payments','loan_payments',[]);if(S.xOk){await step('loan_extras','loan_extras',[]);await step('loan_receipts','loan_receipts',[])}
     var months={};S.snaps.forEach(function(s){months[s.month]=1});var sn=(d.net_worth_history||[]).filter(function(s){return !months[s.month]}).map(clean);if(sn.length)await insertChunks('net_worth_snapshots',sn);
+    try{await ciRestore(((d.settings||{}).allowance||{})._ci,newCats)}catch(x){}/* v179: icons he had chosen for the categories that came back */
     S.rst=null;closeSheet();await startApp();S.view='settings';render();toast('Backup restored')}
   catch(e){err.textContent=friendly(e)+' Nothing was deleted. You can run the restore again.';btn.disabled=false;btn.textContent='Try again'}}
 

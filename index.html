@@ -1361,8 +1361,19 @@ html[data-theme=light] #sheet .wl-sec{color:var(--gold-lo)}
 .cp-tap{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:14px;padding:0;-webkit-tap-highlight-color:transparent}
 .cp-scrim{z-index:60}
 .sheet.cp-sheet{height:min(720px,90%);overflow:hidden}
-.cp-sheet #cp-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cp-sheet #cp-list,.cp-sheet #ci-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .cp-sheet .actions{margin:0}
+/* v179: choose an icon */
+.ci-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px;text-align:left;border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.03);color:inherit;font:inherit}
+.ci-btn .r-main{flex:1;min-width:0}.ci-btn .r-main b{display:block;font-weight:600}.ci-btn .r-main small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+html[data-theme=light] .ci-btn{background:#fff;border-color:rgba(12,28,52,.12)}
+.ci-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:2px 2px 10px}
+.ci-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:82px;padding:10px 3px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.025);color:#C9D3E2;font:inherit;font-size:11px;font-weight:600;line-height:1.2;text-align:center}
+.ci-i{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--gold-hi);background:rgba(221,170,66,.10)}
+.ci-t[aria-pressed=true]{border-color:rgba(221,170,66,.7);background:rgba(221,170,66,.08);box-shadow:0 0 0 3px rgba(221,170,66,.12);color:var(--gold-hi)}
+html[data-theme=light] .ci-t{background:#fff;border-color:rgba(12,28,52,.08);color:#33435C}
+html[data-theme=light] .ci-i{color:#8F6418;background:rgba(221,170,66,.12)}
+html[data-theme=light] .ci-t[aria-pressed=true]{color:#7A5414;background:rgba(221,170,66,.10);border-color:rgba(221,170,66,.7)}
 .cp-row{min-height:52px;padding:7px 0}
 .cp-row.sub{padding-left:26px}
 .cp-row .r-main b{white-space:normal}
@@ -1423,7 +1434,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-30.178';
+var APP_VERSION='2026-12-30.179';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1705,7 +1716,7 @@ function txRow(t){
   var sub=tr?esc(a?a.name:'')+' → '+esc(to?to.name:''):(t.is_adjustment?(t.investment_id?'Investment':t.loan_id?'Loan':'Adjustment'):esc(catLabel(t.category_id)))+' · '+(pbMap().by[t.id]?'Paid by '+esc(pbMap().by[t.id]):esc(a?a.name:''))+(t.is_refund?' · Refund':'')+(t.date>today()?' · Upcoming':'')+(t.recurring_id?' · Recurring':'')+(t.tag?' · #'+esc(t.tag):'');sub=fmBadge(t)+sub;
   var amt=tr?money(t.amount,cur):(inc?'+':'−')+money(t.amount,cur);
   var second=(!tr&&cur!==base()&&!isSepCur(cur))?'<small>'+money(t.amount_base,base())+'</small>':inBase(t)?'<small>counts as '+money(t.to_amount,base())+'</small>':(tr&&to&&to.currency!==cur?'<small>→ '+money(t.to_amount,to.currency)+'</small>':'');
-  return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot" style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
+  return '<button class="row" data-act="edit" data-id="'+esc(t.id)+'"><span class="dot"'+(!tr&&!t.is_adjustment&&t.category_id?' data-cat="'+esc(t.category_id)+'"':'')+' style="background:'+(tr?'var(--muted)':inc&&!t.is_refund?'var(--accent)':topColor(t.category_id))+'"></span><span class="r-main"><b>'+esc(title)+'</b><small>'+sub+'</small></span><span class="amt '+(tr?'transfer':inc?'income':'')+'">'+amt+second+'</span></button>'}
 function chart6(n){n=n||6;
   var now=today().slice(0,7),data=[];for(var k=1-n;k<=0;k++){var m=shiftMonth(now,k),st=monthStats(m);data.push({m:m,inc:st.income,sp:st.spent})}
   var max=Math.max.apply(null,data.map(function(d){return Math.max(d.inc,d.sp)}).concat([1]));
@@ -1840,7 +1851,7 @@ function vSettings(){
 
 /* ---------- sheets ---------- */
 function showSheet(html){$('#sheet').innerHTML=html;try{if(typeof gvSheet==='function')gvSheet()}catch(e){}$('#scrim').hidden=false;$('#sheet').scrollTop=0;try{[].forEach.call(document.querySelectorAll('#sheet input:not([type=password])'),function(i){i.setAttribute('autocomplete','off')})}catch(e){}try{if(window.matchMedia('(pointer:fine)').matches){var fa=(function(){var st=typeof shStops==='function'?shStops(document.getElementById('sheet')):[];return st[0]&&st[0].g&&st[0].g.classList.contains('seg')?st[0].rep:null})()||document.getElementById('f-amount')||document.getElementById('fm-amt')||document.querySelector('#sheet input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled]),#sheet textarea');if(fa)fa.focus({preventScroll:true})}}catch(e){}}
-function closeSheet(){try{cpClose()}catch(e){}if(S.accDraft&&!$('#a-name')){accBack();return}/* v162: an account being typed waits while the Card library is open */S.accDraft=null;S.capPend=null;$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
+function closeSheet(){try{cpClose();ciClose()}catch(e){}if(S.accDraft&&!$('#a-name')){accBack();return}/* v162: an account being typed waits while the Card library is open */S.accDraft=null;S.capPend=null;$('#scrim').hidden=true;$('#sheet').innerHTML='';S.form=null}
 function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(action?'<button id="tact">'+esc(action)+'</button>':'');t.hidden=false;
   if(action)$('#tact').onclick=function(){t.hidden=true;fn()};clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},action?7000:(msg.length>40?6000:2800))}
 
@@ -2013,27 +2024,27 @@ async function savePin(){
   var p=$('#n-pin').value,p2=$('#n-pin2').value,e=$('#n-err');
   if(!/^\d{4,6}$/.test(p)){e.textContent='Use 4 to 6 digits.';return}if(p!==p2){e.textContent='The two PINs do not match.';return}
   try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16)));var h=await hashV2(p,salt);await saveSettings({pin_salt:salt,pin_hash:h});try{await offKeyFor(p)}catch(e){}saveSnap(true);closeSheet();render();toast('PIN saved')}catch(x){e.textContent=friendly(x)}}
-function openCats(){
+function openCats(){S.ciNew={};
   var tag=function(c){var t=[];if(c.essential)t.push('Essential');if(c.archived)t.push('Hidden');return t.join(' · ')};
   var rows=function(kind){return S.cats.filter(function(c){return !c.parent_id&&c.kind===kind}).sort(function(a,b){return a.sort-b.sort}).map(function(c){
     var subs=S.cats.filter(function(x){return x.parent_id===c.id}).sort(function(a,b){return a.sort-b.sort});
-    return '<div class="catgroup"><button class="row" data-act="cat-edit" data-id="'+esc(c.id)+'"><span class="r-main"><b>'+esc(c.name)+'</b><small>'+esc([tag(c),subs.length?subs.length+' inside':''].filter(Boolean).join(' · '))+'</small></span><span class="chev" aria-hidden="true">›</span></button>'+
-     subs.map(function(x){return '<button class="row sub" data-act="cat-edit" data-id="'+esc(x.id)+'"><span class="r-main"><span>'+esc(x.name)+'</span>'+(tag(x)?'<small>'+esc(tag(x))+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'}).join('')+'</div>'}).join('')};
+    return '<div class="catgroup"><button class="row" data-act="cat-edit" data-id="'+esc(c.id)+'">'+ciTile(ciIcon(c))+'<span class="r-main"><b>'+esc(c.name)+'</b><small>'+esc([tag(c),subs.length?subs.length+' inside':''].filter(Boolean).join(' · '))+'</small></span><span class="chev" aria-hidden="true">›</span></button>'+
+     subs.map(function(x){return '<button class="row sub" data-act="cat-edit" data-id="'+esc(x.id)+'">'+ciTile(ciIcon(x))+'<span class="r-main"><span>'+esc(x.name)+'</span>'+(tag(x)?'<small>'+esc(tag(x))+'</small>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'}).join('')+'</div>'}).join('')};
   var pars=S.cats.filter(function(c){return !c.parent_id}).sort(function(a,b){return a.kind<b.kind?1:-1});
-  showSheet('<h2>Categories</h2><p class="sm muted">Tap a category to rename, hide or delete it, or to add something inside it.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
-   '<div class="card stackf"><h2>Add a category</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label>'+catBox('<select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select>')+'</div><div class="err" id="k-err"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
+  showSheet('<h2>Categories</h2><p class="sm muted">Tap a category to change its name or icon, hide or delete it, or add something inside it.</p><div class="card"><h2>Expenses</h2>'+rows('expense')+'</div><div class="card"><h2>Income</h2>'+rows('income')+'</div>'+
+   '<div class="card stackf"><h2>Add a category</h2><div class="field"><label for="k-name">Name</label><input type="text" id="k-name" maxlength="40"></div><div class="field"><label for="k-parent">Inside</label>'+catBox('<select id="k-parent"><option value="expense">New expense category</option><option value="income">New income category</option>'+pars.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+' ('+c.kind+')</option>'}).join('')+'</select>')+'</div>'+ciField('new')+'<div class="err" id="k-err" role="alert"></div><button class="btn primary" data-act="cat-add">Add</button></div><button class="btn" data-act="close">Done</button>')}
 function catsBack(){openCats();var sh=$('#sheet');if(sh&&S.catScroll)sh.scrollTop=S.catScroll}
-function openCatEdit(id){var c=C(id);if(!c){openCats();return}var isTop=!c.parent_id,subs=S.cats.filter(function(x){return x.parent_id===id});
+function openCatEdit(id){var c=C(id);if(!c){openCats();return}S.ciNew={};var isTop=!c.parent_id,subs=S.cats.filter(function(x){return x.parent_id===id});
   showSheet('<h2>'+esc(c.name)+'</h2><p class="sm muted">'+(isTop?'Main category':'Inside '+esc(C(c.parent_id)?C(c.parent_id).name:''))+' · '+(c.kind==='income'?'Income':'Expense')+'</p>'+
    '<div class="field"><label for="kc-name">Name</label><input type="text" id="kc-name" maxlength="40" value="'+esc(c.name)+'"></div><div class="err" id="kc-err" role="alert"></div>'+
-   '<div class="actions"><button class="btn primary" data-act="ce-save" data-id="'+esc(id)+'">Save name</button></div>'+
+   '<div class="actions"><button class="btn primary" data-act="ce-save" data-id="'+esc(id)+'">Save name</button></div>'+ciField('edit',id)+
    '<div class="card stackf" style="box-shadow:none"><div class="actions">'+(c.kind==='expense'?'<button class="chip" data-act="ce-ess" data-id="'+esc(id)+'" aria-pressed="'+!!c.essential+'">Essential</button>':'')+'<button class="chip" data-act="ce-arch" data-id="'+esc(id)+'">'+(c.archived?'Show again':'Hide')+'</button></div>'+
    (c.kind==='expense'?'<p class="sm muted">Essential means it counts toward your emergency fund target. Hide keeps old entries but removes it from the picker.</p>':'<p class="sm muted">Hide keeps old entries but removes it from the picker.</p>')+'</div>'+
-   (isTop?'<div class="card stackf" style="box-shadow:none"><div class="field"><label for="kc-sub">Add something inside '+esc(c.name)+'</label><input type="text" id="kc-sub" maxlength="40" placeholder="e.g. Groceries"></div><button class="btn" data-act="ce-addsub" data-id="'+esc(id)+'">Add inside</button></div>':'')+
+   (isTop?'<div class="card stackf" style="box-shadow:none"><div class="field"><label for="kc-sub">Add something inside '+esc(c.name)+'</label><input type="text" id="kc-sub" maxlength="40" placeholder="e.g. Groceries"></div>'+ciField('sub',id)+'<button class="btn" data-act="ce-addsub" data-id="'+esc(id)+'">Add inside</button></div>':'')+
    '<div class="actions"><button class="btn" data-act="cats-back">Back</button><button class="btn danger" data-act="cat-del" data-id="'+esc(id)+'">Delete</button></div>')}
-async function ceSave(id){var n=$('#kc-name').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id);toast('Saved')}catch(e){$('#kc-err').textContent=friendly(e)}}
+async function ceSave(id){var n=$('#kc-name').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}try{var u=await updateRow('categories',id,{name:n.slice(0,40)});S.cats=S.cats.map(function(c){return c.id===id?u:c});openCatEdit(id);render();toast('Saved')}catch(e){$('#kc-err').textContent=friendly(e)}}
 async function cePatch(id,p){try{var u=await updateRow('categories',id,p);S.cats=S.cats.map(function(c){return c.id===id?u:c});var sh=$('#sheet'),st=sh?sh.scrollTop:0;openCatEdit(id);if(sh)sh.scrollTop=st}catch(e){toast(friendly(e))}}
-async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);catsBack();toast('Added')}catch(e){$('#kc-err').textContent=friendly(e)}}
+async function ceAddSub(id){var n=$('#kc-sub').value.trim();if(!n){$('#kc-err').textContent='Enter a name.';return}var c=C(id);try{var ins=await insertRows('categories',[{name:n.slice(0,40),kind:c.kind,parent_id:id,sort:S.cats.filter(function(x){return x.parent_id===id}).length}]);S.cats=S.cats.concat(ins);await ciAdded(ins[0],'sub');catsBack();render()}catch(e){$('#kc-err').textContent=friendly(e)}}
 function catFamily(id){var ids=[id];S.cats.forEach(function(c){if(c.parent_id===id)ids.push(c.id)});return ids}
 function openCatDel(id){var c=C(id),fam=catFamily(id),nTx=S.tx.filter(function(t){return fam.indexOf(t.category_id)>=0}).length,nRec=S.recs.filter(function(r){return fam.indexOf(r.category_id)>=0}).length,nBud=S.budgets.filter(function(b){return fam.indexOf(b.category_id)>=0}).length,nSub=fam.length-1;
   var opts=S.cats.filter(function(x){return x.kind===c.kind&&fam.indexOf(x.id)<0&&!x.archived}).sort(function(a,b){return catLabel(a.id)<catLabel(b.id)?-1:1});
@@ -2047,7 +2058,7 @@ async function delCat(id){var fam=catFamily(id),sel=$('#kd-to'),to=sel&&sel.valu
     await deleteRow('categories',id);
     S.tx=S.tx.map(function(t){return fam.indexOf(t.category_id)>=0?Object.assign({},t,{category_id:to}):t});
     S.recs=S.recs.map(function(r){return fam.indexOf(r.category_id)>=0?Object.assign({},r,{category_id:to}):r});
-    S.budgets=S.budgets.filter(function(b){return fam.indexOf(b.category_id)<0});S.cats=S.cats.filter(function(c){return fam.indexOf(c.id)<0});
+    S.budgets=S.budgets.filter(function(b){return fam.indexOf(b.category_id)<0});S.cats=S.cats.filter(function(c){return fam.indexOf(c.id)<0});try{await ciDrop(fam)}catch(x){}
     openCats();render();toast('Category deleted')}
   catch(e){if(err)err.textContent=friendly(e)}}
 async function delFund(id,t){var f=fnd(id),b=fundBal(id);
@@ -2057,7 +2068,7 @@ async function delFund(id,t){var f=fnd(id),b=fundBal(id);
 async function catAdd(){
   var name=$('#k-name').value.trim(),p=$('#k-parent').value,e=$('#k-err');if(!name){e.textContent='Enter a name.';return}
   var row=p==='expense'||p==='income'?{name:name,kind:p,sort:S.cats.filter(function(c){return !c.parent_id&&c.kind===p}).length}:{name:name,kind:C(p).kind,parent_id:p,sort:S.cats.filter(function(c){return c.parent_id===p}).length};
-  try{S.cats=S.cats.concat(await insertRows('categories',[row]));openCats()}catch(x){e.textContent=friendly(x)}}
+  try{var ins=await insertRows('categories',[row]);S.cats=S.cats.concat(ins);await ciAdded(ins[0],'new');openCats();render()}catch(x){e.textContent=friendly(x)}}
 async function catPatch(id,patch){try{var u=await updateRow('categories',id,patch);S.cats=S.cats.map(function(c){return c.id===id?u:c});openCats()}catch(e){toast(friendly(e))}}
 function openDeleted(){
   var d=S.tx.filter(function(t){return t.deleted_at}).sort(function(a,b){return a.deleted_at<b.deleted_at?1:-1});
@@ -2609,7 +2620,7 @@ async function processRecurring(){
 function dueNow(){return recAct().filter(function(r){return !r.auto_post&&r.next_date<=today()})}
 function dueSoon(){return recAct().filter(function(r){var d=daysTo(r.next_date);return d<=(+r.remind_days_before||0)&&(!r.auto_post||d>0)}).sort(function(a,b){return a.next_date<b.next_date?-1:1})}
 function recRow(r){var dt=dueText(r),exp=r.kind==='expense';
-  return '<button class="row" data-act="rec-open" data-id="'+esc(r.id)+'"><span class="dot" style="background:'+(exp?topColor(r.category_id):'var(--accent)')+'"></span><span class="r-main"><b>'+esc(r.description||catLabel(r.category_id))+(r.active?'':' <span class="pill">paused</span>')+'</b><small class="'+(dt.c==='bad'?'neg':'')+'">'+esc(FREQ[r.frequency]||'')+' · '+esc(dt.t)+(r.auto_post?'':' · you add it')+'</small></span><span class="amt '+(exp?'':'income')+'">'+(exp?'−':'+')+money(r.amount,recCur(r))+'</span></button>'}
+  return '<button class="row" data-act="rec-open" data-id="'+esc(r.id)+'"><span class="dot"'+(r.category_id?' data-cat="'+esc(r.category_id)+'"':'')+' style="background:'+(exp?topColor(r.category_id):'var(--accent)')+'"></span><span class="r-main"><b>'+esc(r.description||catLabel(r.category_id))+(r.active?'':' <span class="pill">paused</span>')+'</b><small class="'+(dt.c==='bad'?'neg':'')+'">'+esc(FREQ[r.frequency]||'')+' · '+esc(dt.t)+(r.auto_post?'':' · you add it')+'</small></span><span class="amt '+(exp?'':'income')+'">'+(exp?'−':'+')+money(r.amount,recCur(r))+'</span></button>'}
 function billsBody(){
   var h='',now=dueNow(),act=recAct(),subs=S.recs.filter(function(r){return r.is_subscription&&r.kind==='expense'&&r.active});
   if(now.length)h+='<div class="card"><h2>Due now</h2>'+now.map(function(r){return '<div class="bmini"><div class="b-top"><b>'+esc(r.description||catLabel(r.category_id))+'</b><span class="num">'+money(r.amount,recCur(r))+'</span></div><small class="muted">'+esc(dueText(r).t)+'</small><div class="actions"><button class="btn primary" data-act="rec-post" data-id="'+esc(r.id)+'">'+(r.kind==='income'?'Add it':'I paid it')+'</button><button class="btn" data-act="rec-skip" data-id="'+esc(r.id)+'">Skip this time</button></div></div>'}).join('')+'</div>';
@@ -2919,11 +2930,11 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
     var accIds=haveIds('accounts');(d.accounts||[]).forEach(function(a){if(accIds[a.id])map[a.id]=a.id;else{var m=S.accounts.find(function(x){return x.name===a.name&&x.currency===a.currency});if(m)map[a.id]=m.id}});
     var addA=(d.accounts||[]).filter(function(a){return !map[a.id]});if(addA.length){await insertChunks('accounts',addA.map(clean));addA.forEach(function(a){map[a.id]=a.id})}
     /* categories: parents first, match by id or name+kind */
-    var catIds=haveIds('categories'),cats=d.categories||[];cats.forEach(function(c){if(catIds[c.id])map[c.id]=c.id});
+    var catIds=haveIds('categories'),cats=d.categories||[],newCats=[];cats.forEach(function(c){if(catIds[c.id])map[c.id]=c.id});
     var pending=cats.filter(function(c){return !map[c.id]});
     for(var pass=0;pass<3&&pending.length;pass++){var ready=pending.filter(function(c){return !c.parent_id||map[c.parent_id]});var toAdd=[];
       ready.forEach(function(c){var par=c.parent_id?map[c.parent_id]:null,m=S.cats.find(function(x){return x.name===c.name&&x.kind===c.kind&&(x.parent_id||null)===par});if(m)map[c.id]=m.id;else toAdd.push(c)});
-      if(toAdd.length){await insertChunks('categories',toAdd.map(function(c){var o=clean(c);o.parent_id=c.parent_id?map[c.parent_id]:null;return o}));toAdd.forEach(function(c){map[c.id]=c.id})}
+      if(toAdd.length){await insertChunks('categories',toAdd.map(function(c){var o=clean(c);o.parent_id=c.parent_id?map[c.parent_id]:null;return o}));toAdd.forEach(function(c){map[c.id]=c.id;newCats.push(c.id)})}
       pending=pending.filter(function(c){return !map[c.id]})}
     var fk=function(r,cols){cols.forEach(function(k){if(r[k]&&map[r[k]])r[k]=map[r[k]]});return r};
     var step=async function(key,table,cols){var have=haveIds(key),rows=(d[key]||[]).filter(function(x){return x&&x.id&&!have[x.id]}).map(function(x){return fk(clean(x),cols)});if(table==='transactions'&&!S.loansOk)rows.forEach(function(r){delete r.loan_id});if(rows.length)await insertChunks(table,rows);rows.forEach(function(x){map[x.id]=x.id})};
@@ -2936,6 +2947,7 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
     await step('salary_split','salary_split',[]);
     if(S.loansOk)await step('loan_payments','loan_payments',[]);if(S.xOk){await step('loan_extras','loan_extras',[]);await step('loan_receipts','loan_receipts',[])}
     var months={};S.snaps.forEach(function(s){months[s.month]=1});var sn=(d.net_worth_history||[]).filter(function(s){return !months[s.month]}).map(clean);if(sn.length)await insertChunks('net_worth_snapshots',sn);
+    try{await ciRestore(((d.settings||{}).allowance||{})._ci,newCats)}catch(x){}/* v179: icons he had chosen for the categories that came back */
     S.rst=null;closeSheet();await startApp();S.view='settings';render();toast('Backup restored')}
   catch(e){err.textContent=friendly(e)+' Nothing was deleted. You can run the restore again.';btn.disabled=false;btn.textContent='Try again'}}
 
@@ -4419,7 +4431,8 @@ var GV_IC={
   spark:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/>'
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
-function gvCatIcon(name){var n=String(name||'').toLowerCase(),last=n.split('›').pop().trim();
+/* v179: gvCatIcon is the icon of a category (45c: the one he chose, else a guess); gvOldIcon guesses from a plain text */
+function gvOldIcon(name){var n=String(name||'').toLowerCase(),last=n.split('›').pop().trim();
   if(GV_NAME&&GV_NAME[last])return GV_NAME[last];/* exact subcategory icons (45-icons) */
   if(/netflix|spotify|youtube|prime|osn|shahid|subscr/.test(n))return 'repeat';
   if(/gym|fitness|insur|clinic|dent/.test(n))return 'heart';
@@ -4455,8 +4468,8 @@ function gvFirst(){var n='';try{n=(typeof profName==='function'&&profName())||''
 function gvRows(root){
   /* turn coloured dots into tinted category tiles */
   root.querySelectorAll('.row .dot').forEach(function(d){if(d.dataset.gv)return;d.dataset.gv='1';
-    var row=d.closest('.row'),sm=row&&row.querySelector('.r-main small'),txt=sm?sm.textContent:'',cat=txt.split('·')[0].replace(/^\s*(For [A-Za-z]+\.?\s*)/,'').trim();
-    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':gvCatIcon(cat);if(k==='dots'){var bt=row&&row.querySelector('.r-main b');k=gvCatIcon(bt?bt.textContent:'')}
+    var cc=d.dataset.cat&&C(d.dataset.cat),row=d.closest('.row'),sm=row&&row.querySelector('.r-main small'),txt=sm?sm.textContent:'',cat=txt.split('·')[0].replace(/^\s*(For [A-Za-z]+\.?\s*)/,'').trim();
+    var am=row&&row.querySelector('.amt'),k=am&&am.classList.contains('transfer')?'move':cc?ciIcon(cc):gvOldIcon(cat);if(k==='dots'){var bt=row&&row.querySelector('.r-main b');k=gvOldIcon(bt?bt.textContent:'')}
     d.className='gv-ico';d.style.setProperty('--c',d.style.background||'var(--muted)');d.style.background='';d.innerHTML=gvSvg(k,18)})}
 
 
@@ -4496,7 +4509,7 @@ function gvLabelIcon(t){t=String(t||'').toLowerCase();
   if(/person|who|name of|^name|friend/.test(t))return /^name/.test(t)?'tag':'user';
   if(/date|pay back by|when/.test(t))return 'cal';
   if(/quantity|units/.test(t))return 'grid';
-  if(/logo|photo|picture/.test(t))return 'image';
+  if(/logo|photo|picture|^icon$/.test(t))return 'image';
   if(/receipt|proof/.test(t))return 'camera';
   if(/repeat/.test(t))return 'repeat';
   if(/description|what was|where did|note|what for/.test(t))return 'pen';
@@ -4522,7 +4535,7 @@ function gvForm(sh){
 function gvSheet(){var sh=document.getElementById('sheet');if(!sh)return;
   var kind=sh.querySelector('[data-act=form-kind][aria-pressed=true]');
   if(kind){sh.classList.add('gv-entry');sh.setAttribute('data-gvm',kind.dataset.v)}else{sh.classList.remove('gv-entry');sh.removeAttribute('data-gvm')}
-  sh.querySelectorAll('.chip[data-act=pick-cat]').forEach(function(c){if(c.querySelector('.gv-ci'))return;var nm=(c.textContent||'').trim();if(nm.length>11&&nm.indexOf(' ')<0)c.classList.add('long');var i=document.createElement('span');i.className='gv-ci';i.innerHTML=gvSvg(gvCatIcon(nm),20);c.insertBefore(i,c.firstChild);c.classList.add('gv-cat')});
+  sh.querySelectorAll('.chip[data-act=pick-cat]').forEach(function(c){if(c.querySelector('.gv-ci'))return;var nm=(c.textContent||'').trim();if(nm.length>11&&nm.indexOf(' ')<0)c.classList.add('long');var i=document.createElement('span');i.className='gv-ci';i.innerHTML=gvSvg(gvCatIcon(nm,c.dataset.id),20);c.insertBefore(i,c.firstChild);c.classList.add('gv-cat')});
   var cats=sh.querySelector('.chip[data-act=pick-cat]');if(cats&&cats.parentNode)cats.parentNode.classList.add('gv-cats');
   var amt=sh.querySelector('#f-amount');if(amt){var f=amt.closest('.field');if(f)f.classList.add('gv-amt')}
   try{gvForm(sh)}catch(e){}
@@ -4751,7 +4764,392 @@ var GV_NAME={'other':'more','miscellaneous':'more','essentials':'checklist','clo
  'rent':'house','utilities':'bolt','fuel':'fuel','taxi & rides':'taxi','salik & parking':'parking','car service':'wrench','maintenance':'wrench',
  'books & supplies':'book','courses':'course','exam fees':'exam','tuition':'cap','electronics':'phone','gifts':'gift',
  'sadaqah':'sadaqah','zakat':'zakat','donations':'donate','events':'party','family support':'people',
- 'doctor':'stetho','pharmacy':'pill','insurance':'medshield','gym':'dumbbell','other income':'walletplus','profit on sale':'coinsup'};
+ 'doctor':'stetho','pharmacy':'pill','insurance':'medshield','gym':'dumbbell','other income':'walletplus','profit on sale':'coinsup',
+ /* v179: the main categories keep the icon they always had */
+ 'housing':'house','food':'food','transport':'car','education':'cap','family':'people','shopping':'bag','entertainment':'game','charity':'give',
+ 'salary':'brief','bonus':'gift','allowance':'coins','freelance':'laptop','investment income':'trend','dividends':'trend'};
+/* v179: icons to choose from for categories. The icons with names starting l_ come from Lucide (lucide.dev), (c) Lucide Icons and Contributors, ISC License; full text in brand/LUCIDE-LICENSE.txt. l_tea is our own. */
+Object.assign(GV_IC,{
+  l_tea:'<path d="M4.5 9.5h11.5v4.8a5.2 5.2 0 0 1-5.2 5.2H9.7a5.2 5.2 0 0 1-5.2-5.2z"/><path d="M16 11h1.4a2.6 2.6 0 0 1 0 5.2H15.6"/><path d="M3.5 21.5h13"/><path d="M10.2 9.5v2.6"/><path d="M8.7 13.4l1.5-1.3 1.5 1.3v2.8h-3z"/><path d="M10.2 3c-1 1.1 1 2.1 0 3.4"/>',
+  l_cooking_pot:'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
+  l_bowl_chopsticks:'<path d="m14 12 4-9"/><path d="m22 5-4 7"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M5 11.95a3.5 3.5 0 1 1 5 0"/><path d="M7 21h10"/>',
+  l_soup:'<path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/>',
+  l_hamburger:'<path d="M12 16H4a2 2 0 1 1 0-4h16a2 2 0 1 1 0 4h-4.25"/><path d="M5 12a2 2 0 0 1-2-2 9 7 0 0 1 18 0 2 2 0 0 1-2 2"/><path d="M5 16a2 2 0 0 0-2 2 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 2 2 0 0 0-2-2"/><path d="m6.67 12 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2"/>',
+  l_pizza:'<path d="m12 14-1 1"/><path d="m13.75 18.25-1.25 1.42"/><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"/><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"/><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"/>',
+  l_sandwich:'<path d="m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777"/><path d="M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25"/><path d="M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9"/><path d="m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2"/><rect width="20" height="4" x="2" y="11" rx="1"/>',
+  l_drumstick:'<path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/>',
+  l_beef:'<path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3"/><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/><circle cx="12.5" cy="8.5" r="2.5"/>',
+  l_fish:'<path d="M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>',
+  l_egg_fried:'<circle cx="11.5" cy="12.5" r="3.5"/><path d="M3 8c0-3.5 2.5-6 6.5-6 5 0 4.83 3 7.5 5s5 2 5 6c0 4.5-2.5 6.5-7 6.5-2.5 0-2.5 2.5-6 2.5s-7-2-7-5.5c0-3 1.5-3 1.5-5C3.5 10 3 9 3 8"/>',
+  l_croissant:'<path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/>',
+  l_salad:'<path d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M7 21h10"/><path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12"/>',
+  l_apple:'<path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>',
+  l_carrot:'<path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3"/><path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7"/><path d="m8 15-2.58-2.58"/>',
+  l_milk:'<path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/>',
+  l_cup_soda:'<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/>',
+  l_glass_water:'<path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/>',
+  l_ice_cream_cone:'<path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11"/><path d="M17 7A5 5 0 0 0 7 7"/><path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/>',
+  l_cake_slice:'<path d="M16 13H3"/><path d="M16 17H3"/><path d="m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6"/><circle cx="9" cy="7" r="2"/>',
+  l_cookie:'<path d="M11 17h.01"/><path d="M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2"/><path d="M12 12h.01"/><path d="M16 16h.01"/><path d="M16 3h.01"/><path d="M21 4h.01"/><path d="M21 8h.01"/><path d="M7 14h.01"/><path d="M9 8h.01"/>',
+  l_candy:'<path d="M10 7v10.9"/><path d="M14 6.1V17"/><path d="M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4"/><path d="M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07"/><path d="M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4"/>',
+  l_droplet:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/>',
+  l_flame:'<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+  l_bed_double:'<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+  l_sofa:'<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/>',
+  l_lamp:'<path d="M12 12v6"/><path d="M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z"/><path d="M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"/>',
+  l_bath:'<path d="M10 4 8 6"/><path d="M17 19v2"/><path d="M2 12h20"/><path d="M7 19v2"/><path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+  l_washing_machine:'<path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/>',
+  l_refrigerator:'<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10h14"/><path d="M15 7v6"/>',
+  l_air_vent:'<path d="M18 17.5a2.5 2.5 0 1 1-4 2.03V12"/><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 8h12"/><path d="M6.6 15.572A2 2 0 1 0 10 17v-5"/>',
+  l_utensils_crossed:'<path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>',
+  l_brush_cleaning:'<path d="m16 22-1-4"/><path d="M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1"/><path d="M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z"/><path d="m8 22 1-4"/>',
+  l_paint_roller:'<rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/>',
+  l_hammer:'<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+  l_plant_pot:'<path d="M14 8.536V6a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V4a4 4 0 0 1-4 4 4 4 0 0 0-4 4 5 5 0 0 1-8-4 5 5 0 0 1 8 4c0 2 1 3 1 5"/><path d="m18 17-1.085 3.58A2 2 0 0 1 15 22H9.002a2 2 0 0 1-1.913-1.418L6 17"/><path d="M5 17h14"/>',
+  l_trash_2:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  l_bus:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  l_train_front:'<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+  l_motorbike:'<path d="m18 14-1-3"/><path d="m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81"/><path d="M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5"/><circle cx="19" cy="17" r="3"/><circle cx="5" cy="17" r="3"/>',
+  l_bike:'<path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/>',
+  l_car_front:'<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/>',
+  l_truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  l_ship:'<path d="M12 2v2"/><path d="M12 9.189V13"/><path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  l_footprints:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+  l_luggage:'<path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>',
+  l_hotel:'<path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/>',
+  l_palmtree:'<path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/>',
+  l_tent:'<path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/>',
+  l_mountain:'<path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"/>',
+  l_map_pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  l_globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  l_book_user:'<path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/>',
+  l_camera:'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  l_ferris_wheel:'<circle cx="12" cy="12" r="2"/><path d="M12 2v4"/><path d="m6.8 15-3.5 2"/><path d="m20.7 7-3.5 2"/><path d="M6.8 9 3.3 7"/><path d="m20.7 17-3.5-2"/><path d="m9 22 3-8 3 8"/><path d="M8 22h8"/><path d="M18 18.7a9 9 0 1 0-12 0"/>',
+  l_jacket:'<path d="M11 2a3 3 0 0 0-3 3c0 2.6 4 4.4 4 7 0-2.6 4-4.4 4-7a3 3 0 0 0-3-3"/><path d="M12 12v10"/><path d="M18 10v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10"/><path d="M18 17h-2"/><path d="M18 20h3a1 1 0 0 0 1-1V9a7 7 0 0 0-7-7H9a7 7 0 0 0-7 7v10a1 1 0 0 0 1 1h3"/><path d="M6 17h2"/>',
+  l_sport_shoe:'<path d="m15 10.42 4.8-5.07"/><path d="M19 18h3"/><path d="M9.5 22 21.414 9.415A2 2 0 0 0 21.2 6.4l-5.61-4.208A1 1 0 0 0 14 3v2a2 2 0 0 1-1.394 1.906L8.677 8.053A1 1 0 0 0 8 9c-.155 6.393-2.082 9-4 9a2 2 0 0 0 0 4h14"/>',
+  l_watch:'<path d="M12 10v2.2l1.6 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/><circle cx="12" cy="12" r="6"/>',
+  l_glasses:'<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/>',
+  l_gem:'<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  l_handbag:'<path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/>',
+  l_package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+  l_percent:'<line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  l_scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  l_perfume_bottle:'<path d="M5 22h6.072"/><path d="M15 5c8-1 8.328 7.676 5 9.536"/><path d="M15.802 10.308C14.776 9.465 14 8.496 14 7"/><path d="M2 2h.01"/><path d="M2 7h.01"/><path d="M5 4.5h.01"/><path d="M8.127 22A8 8 0 0 1 4 15a3 3 0 0 1 .879-2.121C6.879 10.879 10 10 10 7"/><circle cx="18" cy="18" r="4"/><rect x="9" y="2" width="6" height="5" rx="1"/>',
+  l_toothbrush:'<path d="M15 11c-2 2-4 2-6 4l-7 7"/><path d="m22 4-7.414 7.414-2-2A2 2 0 0 1 14 6c0-.512.196-1.024.586-1.414A2 2 0 0 1 16 4a2 2 0 0 1 3.262-1.552l2.152 2.138"/>',
+  l_sparkles:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  l_shower_head:'<path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/>',
+  l_hospital:'<path d="M12 7v4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M14 9h-4"/><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/>',
+  l_syringe:'<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
+  l_eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  l_brain:'<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+  l_person_running:'<path d="M14 21v-3.599a2 2 0 0 0-.857-1.64l-1.886-1.314a2 2 0 0 1-.74-2.317L12 8"/><path d="M19 11h-2.173a1 1 0 0 1-.835-.45L14.904 8.9a2 2 0 0 0-1.67-.9H9.597a2 2 0 0 0-1.485.66L6 11"/><path d="M4 19h2.354a2 2 0 0 0 1.725-.988l.58-.988"/><circle cx="13" cy="4" r="1" fill="currentColor"/>',
+  l_person_swimming:'<path d="m11 10-4 5"/><path d="M2 15q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 20q2.5 2 5 0t5 0 5 0 5 0"/><path d="M6 4s.17 4.706 5 6c.978.262 2.092.617 2.745 1C16.315 12.507 17 15 17 15"/><circle cx="14.914" cy="6.414" r="1" fill="currentColor"/>',
+  l_volleyball:'<path d="M11 7a16 16 20 0 1 10.98 4.362"/><path d="M12 12a13 13 0 0 1-8.66 5"/><path d="M16.83 13.634a16 16 0 0 1-9.267 7.328"/><path d="M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10"/><path d="M8.17 15.366a16 16 0 0 1-1.713-11.69"/><circle cx="12" cy="12" r="10"/>',
+  l_trophy:'<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+  l_backpack:'<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+  l_pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  l_printer:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  l_library:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+  l_languages:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  l_calculator:'<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+  l_microscope:'<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+  l_card_sim:'<path d="M12 14v4"/><path d="M14.172 2a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 20 7.828V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M8 14h8"/><rect x="8" y="10" width="8" height="8" rx="2"/>',
+  l_monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  l_headphones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+  l_plug:'<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
+  l_tv:'<path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/>',
+  l_bot:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  l_film:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+  l_music:'<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>',
+  l_popcorn:'<path d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4"/><path d="M10 22 9 8"/><path d="m14 22 1-14"/><path d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z"/>',
+  l_party_popper:'<path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/>',
+  l_cake:'<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/>',
+  l_dices:'<rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>',
+  l_cigarette:'<path d="M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14"/><path d="M18 8c0-2.5-2-2.5-2-5"/><path d="M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M22 8c0-2.5-2-2.5-2-5"/><path d="M7 12v4"/>',
+  l_users_round:'<path d="M14 21a6 6 0 0 0-12 0"/><path d="M22 17a6 6 0 0 0-6-6 4 4 0 1 0-3.2-6.4"/><circle cx="8" cy="11" r="4"/>',
+  l_baby:'<path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M15 12h.01"/><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/><path d="M9 12h.01"/>',
+  l_toy_brick:'<rect width="18" height="12" x="3" y="8" rx="1"/><path d="M10 8V5c0-.6-.4-1-1-1H6a1 1 0 0 0-1 1v3"/><path d="M19 8V5c0-.6-.4-1-1-1h-3a1 1 0 0 0-1 1v3"/>',
+  l_handshake:'<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+  l_cat:'<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17z"/>',
+  l_dog:'<path d="M11.25 16.25h1.5L12 17z"/><path d="M16 14v.5"/><path d="M4.42 11.247A13.2 13.2 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.7 11.7 0 0 0-.493-3.309"/><path d="M8 14v.5"/><path d="M8.5 8.5c-.384 1.05-1.083 2.028-2.344 2.5-1.931.722-3.576-.297-3.656-1-.113-.994 1.177-6.53 4-7 1.923-.321 3.651.845 3.651 2.235A7.5 7.5 0 0 1 14 5.277c0-1.39 1.844-2.598 3.767-2.277 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>',
+  l_paw_print:'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z"/>',
+  l_mosque:'<path d="M12.268 2a2 2 0 0 0 3.465 2"/><path d="M14 5v3"/><path d="M16 22v-3a2 2 0 0 0-4 0v3"/><path d="M21 13c-.662-1.497-1.666-2.753-2.9-3.63C16.825 8.47 15.422 8 14 8s-2.826.47-4.1 1.37C8.668 10.248 7.663 11.504 7 13z"/><path d="M3 9h4"/><path d="M7 22V6a5 5 0 0 0-2-4 5 5 0 0 0-2 4v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>',
+  l_moon_star:'<path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  l_hand_heart:'<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>',
+  l_piggy_bank:'<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/>',
+  l_credit_card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/><path d="M6 14h2"/>',
+  l_scale:'<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
+  l_chart_pie:'<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>',
+  l_hand_coins:'<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+  l_send:'<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/>',
+  l_building_2:'<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
+  l_store:'<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+  l_clipboard_list:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  l_id_card_lanyard:'<path d="M13.5 8h-3"/><path d="m15 2-1 2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/><path d="M16 22a4 4 0 0 0-8 0"/><path d="m9 2 3 6"/><circle cx="12" cy="15" r="3"/>',
+  l_award:'<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  l_app_window:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v4"/><path d="M18 4v4"/><path d="M2 8h20"/>',
+  l_star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>',
+  l_flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+  l_clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  l_umbrella:'<path d="M12 13v7a2 2 0 0 0 4 0"/><path d="M12 2v2"/><path d="M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z"/>',
+  l_sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  l_snowflake:'<path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/>',
+  l_flower:'<circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/><path d="M12 7.5V9"/><path d="M7.5 12H9"/><path d="M16.5 12H15"/><path d="M12 16.5V15"/><path d="m8 8 1.88 1.88"/><path d="M14.12 9.88 16 8"/><path d="m8 16 1.88-1.88"/><path d="M14.12 14.12 16 16"/>',
+  l_leaf:'<path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/>',
+  l_circle_question_mark:'<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>'
+});
+/* group, then "icon|name|other words for it". The words are used by Search and by the automatic choice */
+var CI_G=[
+ ['Food and drinks',[
+  'l_tea|Tea|chai,karak,green tea,tea time',
+  'coffee|Coffee|cafe,espresso,latte,cappuccino,nescafe,starbucks',
+  'food|Restaurant|dining,eating out,meals',
+  'basket|Groceries|grocery,supermarket,carrefour,lulu',
+  'l_cooking_pot|Home cooking|cooking,rice,biryani,curry,stew',
+  'l_bowl_chopsticks|Noodles|noodle,ramen,sushi,chinese food,asian food',
+  'l_soup|Soup|breakfast bowl,porridge,oats',
+  'l_hamburger|Burger|fast food,mcdonalds,kfc,burgers,junk food',
+  'l_pizza|Pizza|italian',
+  'l_sandwich|Sandwich|shawarma,wrap,sandwiches,roll',
+  'l_drumstick|Chicken|broast,grill,bbq',
+  'l_beef|Meat|steak,mutton,lamb,butcher,kebab,qurbani,aqiqah',
+  'l_fish|Fish|seafood,prawns',
+  'l_egg_fried|Breakfast|eggs,egg,brunch,paratha',
+  'l_croissant|Bakery|bread,croissant,naan,roti,pastry',
+  'l_salad|Salad|diet,healthy food',
+  'l_apple|Fruit|fruits,apple',
+  'l_carrot|Vegetables|vegetable,sabzi',
+  'l_milk|Milk|dairy,yogurt,laban',
+  'l_cup_soda|Juice and soda|juice,soda,cola,pepsi,soft drink,drinks,smoothie,milkshake',
+  'l_glass_water|Water|drinking water,bottled water',
+  'l_ice_cream_cone|Ice cream|gelato,kulfi',
+  'l_cake_slice|Dessert|cake,sweets,mithai,sweet',
+  'l_cookie|Snacks|snack,biscuits,cookies,chips',
+  'l_candy|Candy|chocolate,chocolates,toffee',
+  'scooter|Delivery|talabat,careem food,deliveroo,noon food']],
+ ['Home',[
+  'house|House|home,rent house',
+  'bolt|Electricity|power,electric,dewa,sewa',
+  'l_droplet|Water bill|water supply',
+  'l_flame|Gas|cylinder,cooking gas',
+  'wifi|Internet|wifi,broadband,router',
+  'l_bed_double|Bedroom|bed,hostel,mattress,bedding,room',
+  'l_sofa|Furniture|sofa,ikea,couch',
+  'l_lamp|Lamp|lights,decor,decoration',
+  'l_bath|Bathroom|bath,toilet',
+  'l_washing_machine|Laundry|washing,dry clean,dry cleaning,ironing',
+  'l_refrigerator|Fridge|appliances,refrigerator,freezer',
+  'l_air_vent|Air conditioner|cooling,ac repair,heating',
+  'l_utensils_crossed|Kitchen|kitchen items,utensils,dishes',
+  'l_brush_cleaning|Cleaning|cleaner,maid,detergent',
+  'l_paint_roller|Painting|paint,renovation',
+  'l_hammer|Repairs|tools,hardware,carpenter,plumber',
+  'wrench|Wrench|fixing,mechanic',
+  'l_plant_pot|Plants|garden,gardening,plant',
+  'l_trash_2|Rubbish|trash,garbage',
+  'key|Keys|key,deposit',
+  'lock|Security|safe,lock']],
+ ['Transport',[
+  'car|Car|vehicle,car rent,rent a car',
+  'taxi|Taxi|uber,careem,cab,bolt ride,indrive',
+  'l_bus|Bus|bus fare,coach',
+  'l_train_front|Metro and train|metro,train,nol,nol card,railway',
+  'l_motorbike|Motorbike|bike fuel,motorcycle',
+  'l_bike|Bicycle|bicycle,cycling,cycle',
+  'fuel|Fuel|petrol,diesel,adnoc,enoc',
+  'parking|Parking|salik,toll',
+  'l_car_front|Car care|car wash,car parts,tyres,tires',
+  'l_truck|Truck|movers,moving,cargo,shipping',
+  'l_ship|Boat|ferry,ship,cruise,abra',
+  'l_footprints|Walking|walk']],
+ ['Travel',[
+  'plane|Flight|flights,ticket home,air ticket,airline',
+  'l_luggage|Luggage|suitcase,baggage',
+  'l_hotel|Hotel|hotels,airbnb',
+  'l_palmtree|Holiday|vacation,holidays,beach',
+  'l_tent|Camping|camp,desert',
+  'l_mountain|Mountains|hiking,trek,swat',
+  'l_map_pin|Places|place,sightseeing,tour',
+  'l_globe|World|abroad,visa,visa fee,roaming',
+  'l_book_user|Passport|passport,emirates id,id card,nadra',
+  'l_camera|Photos|camera,photography,photo',
+  'l_ferris_wheel|Theme park|amusement park,global village']],
+ ['Shopping',[
+  'bag|Shopping bag|shopping mall,mall',
+  'cart|Cart|online shopping,amazon,noon,daraz,temu,shein',
+  'tshirt|Clothes|clothes,shirt,shirts,dress,uniform',
+  'l_jacket|Jacket|coat,winter clothes,suit',
+  'l_sport_shoe|Shoes|shoe,sneakers,sandals,footwear',
+  'l_watch|Watch|watches',
+  'l_glasses|Glasses|sunglasses,lenses,spectacles',
+  'l_gem|Jewellery|jewelry,gold,diamond',
+  'l_handbag|Handbag|purse,bags',
+  'gift|Gift|gifts,present,presents',
+  'l_package|Parcel|package,post,courier',
+  'tag|Price tag|sale,discount',
+  'l_percent|Offers|offer,commission,percentage']],
+ ['Personal care',[
+  'soap|Soap|toiletries,shampoo,body wash',
+  'l_scissors|Haircut|barber,hair,salon,hairdresser',
+  'l_perfume_bottle|Perfume|oud,attar,fragrance,cologne',
+  'l_toothbrush|Dentist|teeth,tooth,dental,toothpaste',
+  'l_sparkles|Beauty|makeup,cosmetics,skincare,skin care,spa',
+  'l_shower_head|Shower|hammam,bathing']],
+ ['Health and sport',[
+  'stetho|Doctor|clinic,checkup',
+  'l_hospital|Hospital|surgery,emergency',
+  'pill|Medicine|medicines,tablets,vitamins,supplements',
+  'l_syringe|Injection|vaccine,vaccination,blood test',
+  'medcross|Health|medical,first aid',
+  'medshield|Insurance|health insurance,car insurance',
+  'heart|Heart|love,care',
+  'l_eye|Eyes|eye,optician,eye test',
+  'l_brain|Mind|therapy,mental',
+  'dumbbell|Gym|fitness,workout,protein',
+  'l_person_running|Running|run,marathon',
+  'l_person_swimming|Swimming|swim,pool',
+  'l_volleyball|Ball games|volleyball,football,soccer,basketball',
+  'l_trophy|Sports|sport,cricket,match,tournament']],
+ ['Study',[
+  'cap|University|college,degree,graduation,semester',
+  'book|Book|books,novel,reading',
+  'l_backpack|School|school bag,backpack',
+  'exam|Exam|exams,ielts,test fee',
+  'course|Online course|udemy,coursera,class,classes,training',
+  'l_pencil|Stationery|pens,pencil,supplies,notebook',
+  'l_printer|Printing|print,photocopy,printouts',
+  'l_library|Library|library fee',
+  'l_languages|Languages|language,translation',
+  'l_calculator|Calculator|math,maths,accounting',
+  'l_microscope|Science|lab,research']],
+ ['Phone and tech',[
+  'phone|Phone|mobile phone,iphone,smartphone',
+  'l_card_sim|SIM and data|sim,sim card,mobile data,recharge,top up,topup,credit recharge,du,etisalat,jazz,zong,telenor',
+  'laptop|Laptop|computer,macbook',
+  'l_monitor|Screen|monitor,pc',
+  'l_headphones|Headphones|airpods,earphones,headset',
+  'l_plug|Charger|chargers,cable,adapter',
+  'cloud|Cloud storage|icloud,storage,google one,backup',
+  'repeat|Subscription|membership,monthly plan,renewal',
+  'l_tv|TV|television,netflix,shahid',
+  'l_bot|AI tools|ai,chatgpt,claude,gemini']],
+ ['Fun',[
+  'game|Video games|gaming,playstation,xbox,pubg,games',
+  'l_film|Cinema|movie,movies,vox,films',
+  'ticket|Ticket|tickets,entry fee',
+  'l_music|Music|spotify,anghami,songs',
+  'palette|Hobby|art,drawing',
+  'l_popcorn|Popcorn|movie night',
+  'l_party_popper|Party|celebration,wedding,shaadi',
+  'l_cake|Birthday|birthdays,anniversary',
+  'party|Event|events,occasion',
+  'l_dices|Board games|ludo,cards,carrom',
+  'l_cigarette|Smoking|cigarettes,vape,shisha']],
+ ['Family and people',[
+  'people|Family|parents,relatives',
+  'user|Person|friend,me,personal',
+  'l_users_round|Friends|friends,group,roommates',
+  'l_baby|Baby|babies,newborn,niece,nephew,diapers,milk powder',
+  'l_toy_brick|Toys|toy,kids,children',
+  'l_handshake|Helping friends|handshake,deal',
+  'l_cat|Cat|cats,cat food',
+  'l_dog|Dog|dogs',
+  'l_paw_print|Pets|pet,vet']],
+ ['Faith and charity',[
+  'l_mosque|Mosque|masjid,madrasa,islamic',
+  'l_moon_star|Ramadan|eid,iftar,suhoor,eidi',
+  'sadaqah|Sadaqah|sadqa,sadaqa',
+  'zakat|Zakat|fitra,fitrana',
+  'donate|Donation|donations,charity box',
+  'l_hand_heart|Charity|kindness,fund raising']],
+ ['Money',[
+  'cash|Cash|banknote,atm',
+  'coins|Coins|pocket money,change,savings',
+  'l_piggy_bank|Savings|saving,save',
+  'bank|Bank|bank fee,bank charges',
+  'l_credit_card|Card|credit card,debit card',
+  'receipt|Fees|fee,charges,fine,fines',
+  'l_scale|Taxes and law|tax,vat,lawyer,legal,court',
+  'trend|Investment|stocks,shares,crypto',
+  'l_chart_pie|Budget|chart,plan',
+  'walletplus|Extra income|extra,refund,cashback',
+  'coinsup|Profit|profits',
+  'l_hand_coins|Loan|loans,debt,lend,qarz',
+  'l_send|Money sent|remittance,sent home,money transfer']],
+ ['Work',[
+  'brief|Salary|job,office,stipend',
+  'l_building_2|Company|business,building',
+  'l_store|Shop|my shop,sales',
+  'l_clipboard_list|Documents|document,typing,attestation,paperwork',
+  'l_id_card_lanyard|Internship|scholarship',
+  'l_award|Bonus|award,reward,prize',
+  'l_app_window|Website|domain,hosting']],
+ ['Other',[
+  'checklist|Checklist|essentials,needs',
+  'l_star|Star|favourite,special',
+  'l_flag|Flag|goal,target',
+  'cal|Calendar|monthly,yearly',
+  'l_clock|Clock|time,late',
+  'l_umbrella|Umbrella|rainy day,emergency fund',
+  'l_sun|Sun|summer',
+  'l_snowflake|Snowflake|winter',
+  'l_flower|Flower|flowers,roses',
+  'l_leaf|Leaf|nature,organic',
+  'bell|Bell|reminder,reminders',
+  'l_circle_question_mark|Unknown|question,not sure',
+  'layers|Layers|misc,mixed',
+  'more|Three dots|others']]
+];
+/* v179: choose the icon of a category or of an item inside it (Settings, Categories). The choice is kept with your settings
+   (allowance map, key "_ci": category id -> icon), so no database step. Without a choice the app guesses from the name. */
+function ciMap(){var m=allowMap()._ci;return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}
+var CI_W=null;
+function ciList(){if(CI_W)return CI_W;CI_W=[];CI_G.forEach(function(g){g[1].forEach(function(r){var p=r.split('|');CI_W.push({k:p[0],name:p[1],group:g[0],words:[p[1]].concat((p[2]||'').split(',')).map(cpClean).filter(Boolean)})})});return CI_W}
+function ciName(k){var x=ciList().find(function(i){return i.k===k});return x?x.name:''}
+/* the longest known word (or words) inside the name wins: "Karak tea" -> tea, "Car wash" -> car care */
+function ciWord(n){var t=' '+cpClean(n)+' ',best='',len=0;ciList().forEach(function(i){i.words.forEach(function(w){if(w.length>len&&(t.indexOf(' '+w+' ')>=0||t.indexOf(' '+w+'s ')>=0)){best=i.k;len=w.length}})});return best}
+function ciAuto(name,par){var n=String(name||'').toLowerCase().trim(),k;if(n){if(GV_NAME[n])return GV_NAME[n];k=ciWord(n);if(k)return k;k=gvOldIcon(n);if(k!=='dots')return k}
+  if(par){k=ciIcon(par);if(k!=='dots'&&k!=='more')return k}return 'dots'}
+function ciIcon(c){var k=ciMap()[c.id];if(k&&GV_IC[k])return k;return ciAuto(c.name,c.parent_id&&C(c.parent_id))}
+function gvCatIcon(name,id){var c=id&&C(id);return c?ciIcon(c):gvOldIcon(name)}
+function ciTile(k){return '<span class="cp-ic">'+gvSvg(k,18)+'</span>'}
+
+/* the Icon button on the three forms: 'edit' (a category that exists), 'sub' (add inside), 'new' (add a category) */
+function ciSlot(s,id){var v=function(q){var e=$(q);return e?e.value:null},o={slot:s,id:id||''};
+  if(s==='edit'){var c=C(id);o.name=v('#kc-name');if(o.name===null)o.name=c?c.name:'';o.par=c&&c.parent_id&&C(c.parent_id);o.val=ciMap()[id]||''}
+  else if(s==='sub'){o.name=v('#kc-sub')||'';o.par=C(id);o.val=(S.ciNew||{}).sub||''}
+  else{o.name=v('#k-name')||'';o.par=C(v('#k-parent')||'');o.val=(S.ciNew||{})['new']||''}
+  if(o.val&&!GV_IC[o.val])o.val='';o.auto=ciAuto(o.name,o.par);return o}
+function ciInner(o){return ciTile(o.val||o.auto)+'<span class="r-main"><b>'+(o.val?esc(ciName(o.val)||'Icon'):'Automatic')+'</b><small>'+(o.val?'Chosen by you':'The app picks it from the name')+'</small></span><span class="chev" aria-hidden="true">›</span>'}
+function ciField(s,id){return '<div class="field"><div class="lbl">Icon</div><button type="button" class="ci-btn" id="ci-'+s+'" data-act="ci-open" data-v="'+s+'" data-id="'+esc(id||'')+'" aria-label="Choose an icon">'+ciInner(ciSlot(s,id))+'</button></div>'}
+function ciPaint(){['edit','sub','new'].forEach(function(s){var b=document.getElementById('ci-'+s);if(b)b.innerHTML=ciInner(ciSlot(s,b.dataset.id))})}
+document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i==='kc-name'||i==='kc-sub'||i==='k-name')ciPaint();else if(i==='ci-q'&&CI){var l=document.getElementById('ci-list');l.innerHTML=ciGrid(e.target.value);l.scrollTop=0}});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='k-parent')ciPaint()});
+
+/* the list of icons */
+var CI=null;
+function ciGrid(q){var words=cpClean(q).split(' ').filter(Boolean),last='',out='',n=0;
+  if(!words.length)out='<button type="button" class="row cp-row" data-act="ci-pick" data-v="" aria-pressed="'+!CI.val+'">'+ciTile(CI.auto)+'<span class="r-main"><b>Automatic</b><small>The app picks it from the name</small></span>'+(CI.val?'':'<span class="cp-on" aria-label="Chosen">✓</span>')+'</button>';
+  ciList().forEach(function(i){var hay=' '+i.words.join(' ')+' '+cpClean(i.group);if(!words.every(function(w){return hay.indexOf(' '+w)>=0}))return;n++;
+    if(i.group!==last){out+=(last?'</div>':'')+'<div class="dayhead">'+esc(i.group)+'</div><div class="ci-grid">';last=i.group}
+    out+='<button type="button" class="ci-t" data-act="ci-pick" data-v="'+i.k+'" aria-pressed="'+(i.k===CI.val)+'"><span class="ci-i">'+gvSvg(i.k,22)+'</span><span>'+esc(i.name)+'</span></button>'});
+  return n?out+'</div>':'<p class="muted" style="padding:14px 2px">No icon matches "'+esc(q.trim())+'". Try another word.</p>'}
+function ciOpen(s,id){ciClose();CI=ciSlot(s,id);var d=document.createElement('div');d.className='scrim cp-scrim';d.id='cipick';
+  d.innerHTML='<div class="sheet cp-sheet" role="dialog" aria-modal="true" aria-label="Choose an icon"><h2>Choose an icon</h2><input type="search" id="ci-q" placeholder="Search, e.g. tea" aria-label="Search icons" autocomplete="off" autocorrect="off" enterkeyhint="search"><div class="list cp-list" id="ci-list">'+ciGrid('')+'</div><div class="actions"><button type="button" class="btn" data-act="ci-close">Cancel</button></div></div>';
+  document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d)ciClose()});
+  var l=document.getElementById('ci-list'),on=l.querySelector('.ci-t[aria-pressed=true]');if(on)l.scrollTop=Math.max(0,on.offsetTop-l.offsetTop-l.clientHeight/2+40);
+  try{if(window.matchMedia('(pointer:fine)').matches)document.getElementById('ci-q').focus()}catch(e){}cpFit()}
+function ciClose(){var d=document.getElementById('cipick');if(d)d.remove();CI=null}
+async function ciPick(k){var c=CI;if(!c)return;ciClose();
+  if(c.slot!=='edit'){S.ciNew=S.ciNew||{};S.ciNew[c.slot]=k;ciPaint();return}
+  if((ciMap()[c.id]||'')===k)return;
+  try{var p={};p[c.id]=k;await ciSave(p);ciPaint();render();toast(k?'Icon saved':'Icon is automatic again')}catch(e){toast(friendly(e))}}
+/* p: category id -> icon, or '' to go back to automatic */
+async function ciSave(p){var mp=Object.assign({},allowMap()),m=Object.assign({},ciMap());Object.keys(p).forEach(function(id){if(p[id])m[id]=p[id];else delete m[id]});mp._ci=m;await saveSettings({allowance:mp})}
+async function ciAdded(row,slot){var k=(S.ciNew||{})[slot];S.ciNew={};if(!k||!row){toast('Added');return}var p={};p[row.id]=k;try{await ciSave(p);toast('Added')}catch(e){toast('Added, but its icon was not saved. Tap it to choose the icon again.')}}
+async function ciDrop(ids){var m=ciMap(),p={},n=0;ids.forEach(function(i){if(m[i]){p[i]='';n++}});if(n)await ciSave(p)}
+async function ciRestore(old,ids){var p={},n=0;ids.forEach(function(i){if(old&&GV_IC[old[i]]){p[i]=old[i];n++}});if(n)await ciSave(p)}
+document.addEventListener('keydown',function(e){if(CI&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();ciClose()}},true);
 /* v113: the gold wallet on Home. Cash in hand sits on the front pocket; one card per account sits in the tray.
    Card designs are pictures the user uploads to the Card library (table card_designs, database/15-wallet-cards.sql)
    and puts on an account (accounts.card_design, accounts.card_last4). Without the setup script the wallet still
@@ -5791,7 +6189,7 @@ function cpRowsHtml(q){var words=cpClean(q).split(' ').filter(Boolean),last=null
   CP.items.forEach(function(it,i){var hay=' '+cpClean(it.label+(it.group?' '+it.group:''));if(words.length&&!words.every(function(w){return hay.indexOf(w)>=0}))return;n++;
     if(it.group&&it.group!==last){last=it.group;out+='<div class="dayhead">'+esc(it.group)+'</div>'}
     var p=it.label.split(' › '),sub=p.length>1,on=it.v===CP.val;
-    out+='<button type="button" class="row cp-row'+(sub&&!words.length?' sub':'')+'" data-act="cp-pick" data-i="'+i+'" aria-pressed="'+on+'"><span class="cp-ic">'+gvSvg(gvCatIcon(it.label),18)+'</span><span class="r-main"><b>'+esc(p[p.length-1])+'</b>'+(sub&&words.length?'<small>'+esc(p[0])+'</small>':'')+'</span>'+(on?'<span class="cp-on" aria-label="Chosen">✓</span>':'')+'</button>'});
+    out+='<button type="button" class="row cp-row'+(sub&&!words.length?' sub':'')+'" data-act="cp-pick" data-i="'+i+'" aria-pressed="'+on+'"><span class="cp-ic">'+gvSvg(gvCatIcon(it.label,it.v),18)+'</span><span class="r-main"><b>'+esc(p[p.length-1])+'</b>'+(sub&&words.length?'<small>'+esc(p[0])+'</small>':'')+'</span>'+(on?'<span class="cp-on" aria-label="Chosen">✓</span>':'')+'</button>'});
   return n?out:'<p class="muted" style="padding:14px 2px">No category matches "'+esc(q.trim())+'".</p>'}
 function cpShow(items,val,done){cpClose();CP={items:items,val:val,done:done};var d=document.createElement('div');d.className='scrim cp-scrim';d.id='cpick';
   d.innerHTML='<div class="sheet cp-sheet" role="dialog" aria-modal="true" aria-label="Choose a category"><h2>Choose a category</h2><input type="search" id="cp-q" placeholder="Search" aria-label="Search categories" autocomplete="off" autocorrect="off" enterkeyhint="search"><div class="list" id="cp-list">'+cpRowsHtml('')+'</div><div class="actions"><button type="button" class="btn" data-act="cp-close">Cancel</button></div></div>';
@@ -5799,7 +6197,7 @@ function cpShow(items,val,done){cpClose();CP={items:items,val:val,done:done};var
   var l=document.getElementById('cp-list'),on=l.querySelector('[aria-pressed=true]');if(on)l.scrollTop=Math.max(0,on.offsetTop-l.offsetTop-l.clientHeight/2+24);
   try{if(window.matchMedia('(pointer:fine)').matches)document.getElementById('cp-q').focus()}catch(e){}cpFit()}
 /* the keyboard covers the bottom of the list: leave room so the last ones can still be scrolled into view */
-function cpFit(){var l=document.getElementById('cp-list'),v=window.visualViewport;if(l)l.style.paddingBottom=(v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0)+'px'}
+function cpFit(){var l=document.getElementById('cp-list')||document.getElementById('ci-list'),v=window.visualViewport;if(l)l.style.paddingBottom=(v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0)+'px'}
 try{window.visualViewport.addEventListener('resize',cpFit)}catch(e){}
 function cpClose(){var d=document.getElementById('cpick');if(d)d.remove();CP=null}
 function cpOpen(t){var s=t.parentNode.querySelector('select');if(!s||s.disabled)return;var id=s.id,it=[];
@@ -5813,7 +6211,7 @@ document.addEventListener('keydown',function(e){if(!CP)return;var q=document.get
   if(e.key==='Escape'){e.preventDefault();cpClose()}
   else if(e.key==='Enter'&&e.target===q){e.preventDefault();if(q.value.trim()&&r[0])r[0].click();else q.blur()}
   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=e.key==='ArrowDown'?(i<0?r[0]:r[i+1]):(i>0?r[i-1]:q);if(n)n.focus()}},true);
-Object.assign(ACT,{'cp-open':function(t){cpOpen(t)},'cp-form':function(){cpForm()},'cp-close':function(){cpClose()},'cp-pick':function(t){var c=CP;if(!c)return;var v=c.items[+t.dataset.i].v;cpClose();c.done(v)}});
+Object.assign(ACT,{'ci-open':function(t){ciOpen(t.dataset.v,t.dataset.id)},'ci-pick':function(t){ciPick(t.dataset.v)},'ci-close':function(){ciClose()},'cp-open':function(t){cpOpen(t)},'cp-form':function(){cpForm()},'cp-close':function(){cpClose()},'cp-pick':function(t){var c=CP;if(!c)return;var v=c.items[+t.dataset.i].v;cpClose();c.done(v)}});
 /* v167: the cash card. A small card on the iPhone (the Scriptable app) where cash payments are typed, with or without internet.
    It writes "time | amount | what for | Cash PKR" into payments.txt, the same file the other Shortcuts use, so each one comes to To review.
    On/off and the card's key are kept with your settings (allowance map, key "_cash"). The card asks the database function cash_card
