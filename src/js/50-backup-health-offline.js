@@ -6,7 +6,7 @@ function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function daysSince(d){if(!d)return null;return Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/86400000)}
 function niceDate(d){var p=d.slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
-function backupText(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;if(s.budget_app){s.budget_app=Object.assign({},s.budget_app);delete s.budget_app.code}
+function backupText(){var s=Object.assign({},S.settings);delete s.pin_hash;delete s.pin_salt;delete s.widget;delete s.widget_seen;if(s.budget_app){s.budget_app=Object.assign({},s.budget_app);delete s.budget_app.code}
   return JSON.stringify({app:'aeksion',exported_at:new Date().toISOString(),settings:s,accounts:S.accounts,categories:S.cats,transactions:S.tx,investments:S.invs,other_assets:S.assets,debts:S.debts,net_worth_history:S.snaps,funds:S.funds,fund_moves:S.fmoves,budgets:S.budgets,salary_split:S.splits,loans:S.loans,loan_payments:S.lpay,loan_extras:S.lex,loan_receipts:S.lrc,recurring:S.recs},null,2)}
 function b64e(u){var s='';for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function b64d(s){var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}

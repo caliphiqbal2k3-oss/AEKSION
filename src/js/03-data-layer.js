@@ -17,5 +17,5 @@ async function loadAll(){
   if(res[3].error)throw res[3].error;S.settings=res[3].data&&res[3].data[0]||null;S.invs=res[4];S.assets=res[5];S.debts=res[6];S.snaps=res[7];S.funds=res[8];S.fmoves=res[9];S.budgets=res[10];S.splits=res[11];S.loansOk=res[12]!==null&&res[13]!==null;S.loans=res[12]||[];S.pkOk=S.loans.length?Object.prototype.hasOwnProperty.call(S.loans[0],'currency'):S.pkOk;if(!S.loans.length&&S.pkOk==null)setTimeout(function(){pkCheck().then(function(){if(S.pkOk===false)render()})},0);S.lpay=res[13]||[];S.recsOk=res[14]!==null;S.recs=res[14]||[];S.xOk=res[15]!==null&&res[16]!==null&&S.loansOk;S.lex=res[15]||[];S.lrc=res[16]||[];S.purchOk=res[17]!==null&&res[17]!==undefined;S.purch=res[17]||[];S.daysOk=res[18]!==null&&res[18]!==undefined;S.nwDays=res[18]||[];S.logoOk=res[19]===true;
   /* an amana shows as "Amana from …", not "Borrowed from …" */
   try{S.tx.forEach(function(t){if(t.loan_id&&/^Borrowed from /.test(t.description||'')){var l=S.loans.find(function(x){return x.id===t.loan_id});if(l&&isAmana(l))t.description=t.description.replace(/^Borrowed from /,'Amana from ')}})}catch(e){}
-  await wlLoad()}
+  await wlLoad();S.loadedAt=Date.now()}
 

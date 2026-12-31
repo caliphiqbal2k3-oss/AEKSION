@@ -127,6 +127,7 @@ var FF=[
  ['Payments to review','apple pay captured review shortcut','Settings → Captured payments',['cap-open']],
  ['Shortcut and import','shortcut iphone setup code capture wallet','Settings → Captured payments',['cap-setup']],
  ['Cash card','cash card pay notes rupees dirhams back tap triple scriptable lock screen','Settings → Captured payments → Cash card',['cc-open']],
+ ['Allowance widget','widget allowance gold glass orb iphone home screen scriptable today view','Settings → Allowance widget',['wg-open']],
  ['Read bank texts with AI','gemini ai key bank texts unclear pkr','Settings → Captured payments → Read with AI',['ai-set']],
  ['Import payments file','payments.txt import file shortcut','Settings → Captured payments → Shortcut and import',['cap-setup']],
  ['Reminders','reminders notifications push alerts bills','Settings → Reminders',['reminders']],
