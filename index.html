@@ -1426,7 +1426,10 @@ html[data-theme] body.gv .shelf .sh-top b{display:block;font-family:var(--gv-ser
 .shelf .mnav{display:flex;justify-content:space-between;margin-top:12px}
 .shelf .sh-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin-top:18px}
 html[data-theme] body.gv .shelf .sh-m{display:block;min-width:0;padding:0 0 4px;margin:0;background:none;border:0;box-shadow:none;border-radius:12px;text-align:center;color:var(--ink)}
-.shelf .sh-g{display:block;position:relative;aspect-ratio:370/364;overflow:hidden;margin-bottom:17px}
+.shelf .sh-g{display:block;position:relative;aspect-ratio:370/364;overflow:hidden;margin-bottom:26px}
+/* v183: the glasses stand on a faint line a little above the gold one, with a soft shadow */
+.shelf .sh-g:has(img)::before{content:'';position:absolute;left:0;right:0;bottom:-6px;height:12px;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}html[data-theme=light] .shelf .sh-g:has(img)::before{background:radial-gradient(closest-side,rgba(12,28,52,.3),transparent)}
+.shelf .sh-m>b::after{content:'';position:absolute;left:0;right:0;top:-26px;height:1px;background:rgba(255,255,255,.2)}html[data-theme=light] .shelf .sh-m>b::after{background:rgba(12,28,52,.16)}
 .shelf .sh-g img{position:absolute;width:137.84%;max-width:none;left:-18.92%;top:-5.5%;height:auto;clip-path:circle(35.1% at 50% 40.4%)}
 .shelf .sh-g i{position:absolute;left:15%;width:70%;bottom:0;aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--muted);opacity:.42}
 .shelf .sh-m>b{display:block;font-size:14px;font-weight:600;line-height:1.35;position:relative}.shelf .sh-m>b::before{content:'';position:absolute;left:0;right:0;top:-18px;height:7px;background:linear-gradient(180deg,#F7E2A3,#DDAA42 40%,#8A5F1B)}
@@ -1461,7 +1464,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-31.182';
+var APP_VERSION='2026-12-31.183';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
