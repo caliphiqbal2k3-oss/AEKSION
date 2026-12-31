@@ -141,6 +141,7 @@ var FF=[
  ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],
  ['Bills and salary','bills recurring subscriptions salary repeating','Plan → Bills',['goplan','bills']],
  ['Salary split','salary split percent allocate','Plan → Split',['goplan','split']],
+ ['Your months','shelf months year glass glasses allowance over left history','Reports → History',['go','history']],
  ['Monthly allowance','allowance monthly limit new month','Home, top card',['go','home']],
  ['Savings rate','savings rate kept percent','Home → Savings rate',['go','home']],
  ['Net worth','net worth assets debts','Wealth → Net worth',['wtab','networth']],

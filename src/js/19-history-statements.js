@@ -32,7 +32,7 @@ function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c
 function vHistory(){
   var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});
   var months=Object.keys(ms).sort().reverse(),years=[];months.forEach(function(m){if(years.indexOf(m.slice(0,4))<0)years.push(m.slice(0,4))});
-  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+histTags();
+  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+(months.length?shelfCard():'')+histTags();
   if(!months.length)return h+'<div class="card"><p class="muted">Nothing recorded yet.</p></div>';
   years.forEach(function(y){var mm=months.filter(function(m){return m.slice(0,4)===y}),inc=0,sp=0,cat={};
     var stats=mm.map(function(m){var s=monthStats(m);inc+=s.income;sp+=s.spent;s.cats.forEach(function(c){cat[c.id]=(cat[c.id]||0)+c.amount});return {m:m,s:s,n:stData(m).n}});

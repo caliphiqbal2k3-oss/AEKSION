@@ -1418,6 +1418,24 @@ html[data-theme=light] body.gv .sheet .amn-b input:checked+.btn{color:#7A5510;bo
 .wg-pic.over b,.wg-pic.over small{color:#FF8A80}
 #wg-link{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:14px}#wg-err:empty{display:none}
 .wg-pic.ivory{color:#2A2118}.wg-pic.ivory small{color:#7C7060}.wg-pic.ivory.over b,.wg-pic.ivory.over small{color:#B3261E}
+
+/* v182: the shelf of months in History, and the usual amount in the allowance form */
+html[data-theme] body.gv .shelf .sh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;background:none;border:0;box-shadow:none;text-align:left;color:var(--ink)}
+html[data-theme] body.gv .shelf .sh-top b{display:block;font-family:var(--gv-serif);font-size:19px;font-weight:500;line-height:1.3}.shelf .sh-top small{display:block;font-size:14px;color:var(--muted);line-height:1.4;font-weight:400}
+.shelf .sh-top>i{flex:none;width:9px;height:9px;margin:0 6px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-25%) rotate(45deg)}.shelf .sh-top[aria-expanded=true]>i{transform:translateY(25%) rotate(-135deg)}
+.shelf .mnav{display:flex;justify-content:space-between;margin-top:12px}
+.shelf .sh-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin-top:18px}
+html[data-theme] body.gv .shelf .sh-m{display:block;min-width:0;padding:0 0 4px;margin:0;background:none;border:0;box-shadow:none;border-radius:12px;text-align:center;color:var(--ink)}
+.shelf .sh-g{display:block;position:relative;aspect-ratio:370/364;overflow:hidden;margin-bottom:17px}
+.shelf .sh-g img{position:absolute;width:137.84%;max-width:none;left:-18.92%;top:-5.5%;height:auto;clip-path:circle(35.1% at 50% 40.4%)}
+.shelf .sh-g i{position:absolute;left:15%;width:70%;bottom:0;aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--muted);opacity:.42}
+.shelf .sh-m>b{display:block;font-size:14px;font-weight:600;line-height:1.35;position:relative}.shelf .sh-m>b::before{content:'';position:absolute;left:0;right:0;top:-18px;height:7px;background:linear-gradient(180deg,#F7E2A3,#DDAA42 40%,#8A5F1B)}
+.shelf .sh-m:first-child>b::before{border-radius:4px 0 0 4px}.shelf .sh-m:last-child>b::before{border-radius:0 4px 4px 0}
+.shelf .sh-m>small{display:block;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap}.shelf .sh-m>small.ov{color:#F08A80}html[data-theme=light] .shelf .sh-m>small.ov{color:#B3261E}
+.shelf .sh-m.no>b{color:var(--muted);font-weight:500}.shelf .sh-m.now>b{color:var(--gold)}html[data-theme=light] .shelf .sh-m.now>b{color:#9C6F22}
+.shelf>p{margin:12px 0 0}
+.al-usual{align-items:center}.al-usual small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.al-usual .btn{flex:none;width:auto;white-space:nowrap}
+.al-new>p{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -1443,7 +1461,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-31.181';
+var APP_VERSION='2026-12-31.182';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1756,7 +1774,8 @@ VIC.sw=VIC.sw.replace('<svg ','<svg class="sw" preserveAspectRatio="xMaxYMin sli
 var SICO={all:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',expense:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 9v8H9"/></svg>',income:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',transfer:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>',networth:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>',accounts:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM2 9.5V6.5a2 2 0 0 1 2-2h12"/><circle cx="16.5" cy="14" r=".8" fill="currentColor"/></svg>',investments:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 3 8-8M15 6h6v6"/></svg>',loans:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/><circle cx="12" cy="12" r="1.3"/></svg>',funds:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>',budgets:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>',bills:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',split:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9l7 4M12 12l-7 4"/><circle cx="12" cy="12" r="9"/></svg>'};
 function si(k){return '<span class="si2">'+(SICO[k]||'')+'</span>'}
 function homeAllowance(){var m=today().slice(0,7),a=allowFor(m),last=lastAllow(),C=alCur(),pkl=locPk()?' (Pakistan, PKR)':'';
-  if(!a)return '<div class="card"><h2>Monthly allowance \u00B7 '+esc(monthName(m))+esc(pkl)+'</h2><p class="sm muted">'+(last>0?'New month. Set the most you allow yourself to spend in '+esc(fmtMonth(m))+'. Last time it was '+money(last,C,0)+'.':(locPk()?'The most you allow yourself to spend in PKR this month while you are in Pakistan.':'The most you allow yourself to spend this month. You set it once a month, and it starts fresh every month.'))+'</p><div class="actions">'+(last>0?'<button class="btn primary" data-act="allow-same">Use '+money(last,C,0)+' again</button><button class="btn" data-act="allow-open">Set a new amount</button>':'<button class="btn primary" data-act="allow-open">Set my allowance</button>')+'</div></div>';
+  var us=a?null:usualSpend();
+  if(!a)return '<div class="card al-new"><h2>Monthly allowance \u00B7 '+esc(monthName(m))+esc(pkl)+'</h2><p class="sm muted">'+(last>0?'New month. Set the most you allow yourself to spend in '+esc(fmtMonth(m))+'. Last time it was '+money(last,C,0)+'.'+(us?' '+usualLine(us):''):(locPk()?'The most you allow yourself to spend in PKR this month while you are in Pakistan.':'The most you allow yourself to spend this month. You set it once a month, and it starts fresh every month.'))+'</p><div class="actions">'+(last>0?'<button class="btn primary" data-act="allow-same">Use '+money(last,C,0)+' again</button><button class="btn" data-act="allow-open">Set a new amount</button>':'<button class="btn primary" data-act="allow-open">Set my allowance</button>')+'</div></div>';
   var sp=monthStats(m).spent,left=r2(a-sp),pc=a>0?sp/a*100:0,over=left<0,st=over?'bad':pc>=80?'warn':'ok';
   var dim=lastDayOf(+m.slice(0,4),+m.slice(5,7)),dn=+today().slice(8,10),dl=Math.max(1,dim-dn+1),mp=Math.min(100,dn/dim*100),msg;
   if(over)msg='You\u2019ve exceeded your monthly allowance by '+money(-left,C,0)+'.';
@@ -1770,7 +1789,7 @@ function cashNote(){var fm=freeMoney();if(fm>=0)return '';var any=activeFunds().
   return '<div class="note bad"><span><b>Cash in hand is below zero ('+money(fm,base(),0)+').</b> Your funds say more is set aside than you really have.'+(any?' Take the difference out of a fund to fix it.':' No fund has money to take, so add income or check your balances.')+'</span>'+(any?'<button class="btn primary" data-act="cover-open">Cover from a fund</button>':'')+'</div>'}
 function openAllow(){var m=today().slice(0,7);if(!allowReady()){openAllowSetup();return}
   var cur=allowFor(m)||lastAllow()||'';S.form={allow:true};
-  showSheet('<h2>Monthly allowance</h2><p class="sm muted">The most you want to spend in '+esc(fmtMonth(m))+'. It is a plan, not money. When the month ends it starts fresh and you set a new one.</p><div class="field"><label for="al-amt">Amount ('+esc(alCur())+')</label><input type="text" id="al-amt" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(cur)+'"></div><div class="err" id="al-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="allow-save">Save</button></div>')}
+  showSheet('<h2>Monthly allowance</h2><p class="sm muted">The most you want to spend in '+esc(fmtMonth(m))+'. It is a plan, not money. When the month ends it starts fresh and you set a new one.</p><div class="field"><label for="al-amt">Amount ('+esc(alCur())+')</label><input type="text" id="al-amt" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(cur)+'"></div>'+usualHtml()+'<div class="err" id="al-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="allow-save">Save</button></div>')}
 async function saveAllow(amt){var m=today().slice(0,7),err=$('#al-err');
   if(!(amt>0&&amt<1e9)){if(err)err.textContent='Enter an amount above zero.';return}
   try{var mp=Object.assign({},allowMap());mp[alKey(m)]=r2(amt);await saveSettings({allowance:mp});closeSheet();render();toast('Allowance saved')}catch(e){if(err)err.textContent=friendly(e);else toast(friendly(e))}}
@@ -3006,7 +3025,7 @@ function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c
 function vHistory(){
   var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});
   var months=Object.keys(ms).sort().reverse(),years=[];months.forEach(function(m){if(years.indexOf(m.slice(0,4))<0)years.push(m.slice(0,4))});
-  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+histTags();
+  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+(months.length?shelfCard():'')+histTags();
   if(!months.length)return h+'<div class="card"><p class="muted">Nothing recorded yet.</p></div>';
   years.forEach(function(y){var mm=months.filter(function(m){return m.slice(0,4)===y}),inc=0,sp=0,cat={};
     var stats=mm.map(function(m){var s=monthStats(m);inc+=s.income;sp+=s.spent;s.cats.forEach(function(c){cat[c.id]=(cat[c.id]||0)+c.amount});return {m:m,s:s,n:stData(m).n}});
@@ -4703,6 +4722,7 @@ var FF=[
  ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],
  ['Bills and salary','bills recurring subscriptions salary repeating','Plan → Bills',['goplan','bills']],
  ['Salary split','salary split percent allocate','Plan → Split',['goplan','split']],
+ ['Your months','shelf months year glass glasses allowance over left history','Reports → History',['go','history']],
  ['Monthly allowance','allowance monthly limit new month','Home, top card',['go','home']],
  ['Savings rate','savings rate kept percent','Home → Savings rate',['go','home']],
  ['Net worth','net worth assets debts','Wealth → Net worth',['wtab','networth']],
@@ -6430,7 +6450,7 @@ function wgHtml(){var on=wgOn(),seen=wgSeen(),rdy=wgReady()&&!!wgLink(),L='<ol c
    (rdy?'<p class="cc-stat'+(seen?' ok':'')+'" role="status"><span aria-hidden="true">'+(seen?'✓':'')+'</span>'+(seen?'<b>Connected</b> · last updated '+esc(seen):'<b>Not connected yet</b>')+'</p>'+
     '<h2>1. The widget file</h2>'+L+'<li>Tap <b>Copy widget code</b>.</li><li>In Scriptable tap <b>+</b>, paste, and name it exactly <b>AEKSION Allowance</b>. For an update, open the old one, select all and paste over it.</li></ol><div class="actions"><button class="btn" data-act="wg-copy">Copy widget code</button></div>'+
     '<h2>2. Connect it</h2><p class="sm muted">It opens Scriptable, connects and downloads the pictures. Do this with internet. Needed once.</p><a class="btn'+(seen?'':' primary')+'" id="wg-link" href="'+esc(wgLink())+'">'+(seen?'Connect again':'Connect the widget')+'</a>'+
-    '<h2>3. Put it on your screen</h2>'+L+'<li>Swipe right on the Home Screen. Hold an empty place, tap <b>Edit</b>, then <b>Add Widget</b>.</li><li>Choose <b>Scriptable</b>, the small size, and add it.</li><li>Hold the new widget, tap <b>Edit Widget</b>, and choose Script: <b>AEKSION Allowance</b>.</li><li>The colour changes every day, green then ivory. To keep one, type <b>emerald</b> or <b>ivory</b> in Parameter.</li></ol>'+
+    '<h2>3. Put it on your screen</h2>'+L+'<li>Swipe right on the Home Screen. Hold an empty place, tap <b>Edit</b>, then <b>Add Widget</b>.</li><li>Choose <b>Scriptable</b>, the small size, and add it.</li><li>Hold the new widget, tap <b>Edit Widget</b>, and choose Script: <b>AEKSION Allowance</b>. Set When Interacting to <b>Run Script</b>, so a tap updates it.</li><li>The colour changes every day, green then ivory. To keep one, type <b>emerald</b> or <b>ivory</b> in Parameter.</li></ol>'+
     '<div class="note"><span><b>Who can see it.</b> That page can open on a locked iPhone. To stop it: iPhone Settings, Face ID & Passcode, turn off <b>Today View and Search</b>.</span></div>'+
     '<p class="sm muted">iPhone decides when a widget updates, usually every 15 minutes or more. Tap the widget to update it now. Payments still in To review are not counted until you accept them.</p>':'')+
    '<div class="actions"><button class="btn" data-act="close">Close</button></div>'}
@@ -6443,6 +6463,40 @@ Object.assign(BACT,{'wg-open':function(){if(S.offline){toast('You are offline. T
  'wg-retry':async function(){await wgLoad();if(!wgShown())return;if(wgReady()&&wgMap().key){showSheet(wgHtml());render();toast('Ready. Now copy the widget code.')}else $('#wg-err').textContent='Not ready yet. Check that the script ran without a red error, wait a few seconds and try again.'},
  'wg-set':async function(t){var on=t.dataset.v==='on';if(on===wgOn())return;t.disabled=true;try{await saveSettings({widget:Object.assign({},wgMap(),on?wgNow():{m:'',a:0,left:0},{on:on})});if(wgShown())showSheet(wgHtml());render();toast(on?'The widget is on.':'The widget is off.')}catch(e){t.disabled=false;var er=$('#wg-err');if(er)er.textContent=friendly(e)}},
  'wg-copy':function(){if(S.wgFile)capCopy(S.wgFile,'Widget code copied');else toast('Could not get the widget code. Check your internet and open this again.')}});
+/* v182: the shelf of months. At the top of History every month of a year is a glass, the same one as in the allowance widget
+   (wgBall picks the picture): gold = plenty left, silver = 20% or less left, red = over, and the more over the more red. */
+function shSet(m){return allowFor(m)>0}
+/* the years to show: from the first month with an allowance to this year */
+function shYears(){var pre=locPk()?'PKR:':'',map=allowMap(),cur=today().slice(0,4),y=Object.keys(map).filter(function(k){return +map[k]>0&&(pre?k.indexOf(pre)===0:/^\d{4}-\d{2}$/.test(k))}).map(function(k){return k.replace(pre,'').slice(0,4)}).filter(function(x){return x<=cur}).sort();return y.length?{a:y[0],b:cur,last:y[y.length-1]}:null}
+/* in the first year, rows of months before the first allowance are left out */
+function shAmt(v){v=Math.abs(v);return v>=1e5?plain(Math.round(v/1e3),0,true)+'k':plain(v,v>0&&v<1?2:0,true)}
+function shOpen(){try{return localStorage.getItem('fcc-shelf')!=='0'}catch(e){return true}}
+function shelfCard(){var r=shYears();if(!r)return '';
+  /* a new year starts empty: last year stays until the first allowance is set */
+  var y=S.shY&&S.shY>=r.a&&S.shY<=r.b?S.shY:r.last,now=today().slice(0,7),op=shOpen(),n=0,fine=0,ms=[];
+  for(var i=1;i<=12;i++){var m=y+'-'+String(i).padStart(2,'0'),x={m:m,n:monthName(m).slice(0,3)};if(m<=now&&shSet(m)){x.a=allowFor(m);x.left=r2(x.a-monthStats(m).spent);if(m<now){n++;if(x.left>=0)fine++}}ms.push(x)}
+  var any=ms.some(function(x){return x.a}),sum=n?fine+' of '+n+' finished month'+(n===1?'':'s')+' within your allowance.':any?'This month is still going.':'No allowance was set in '+y+'.';
+  var glass=function(x){var txt=x.a?shAmt(x.left)+(x.left<0?' over':' left'):'';
+    var in_='<span class="sh-g" aria-hidden="true">'+(x.a?'<img src="widget/v1/'+wgBall(x)+'.png" alt="">':'<i></i>')+'</span><b>'+esc(x.n)+'</b><small'+(x.left<0?' class="ov"':'')+'>'+(txt||'&nbsp;')+'</small>',c='sh-m'+(x.m===now?' now':'');
+    return x.m>now?'<div class="'+c+' no">'+in_+'</div>':'<button class="'+c+'" data-act="sm-open" data-m="'+x.m+'" aria-label="'+esc(fmtMonth(x.m)+', '+(txt||'no allowance set'))+'">'+in_+'</button>'};
+  return '<div class="card shelf"><button class="sh-top" data-act="sh-fold" aria-expanded="'+op+'"><span><b>Your months</b><small>'+esc(sum)+'</small></span><i aria-hidden="true"></i></button>'+
+    (op?(r.a<r.b?'<div class="mnav"><button class="icon-btn" data-act="sh-y" data-y="'+(+y-1)+'" aria-label="Previous year"'+(y<=r.a?' disabled':'')+'>‹</button><span>'+y+'</span><button class="icon-btn" data-act="sh-y" data-y="'+(+y+1)+'" aria-label="Next year"'+(y>=r.b?' disabled':'')+'>›</button></div>':'')+
+     [0,4,8].filter(function(i){return y>r.a||ms.slice(0,i+4).some(function(x){return x.a})||i===8}).map(function(i){return '<div class="sh-row">'+ms.slice(i,i+4).map(glass).join('')+'</div>'}).join('')+
+     (any?'<p class="sm muted">Amounts in '+esc(alCur())+'. Tap a glass to open that month.</p>':''):'')+'</div>'}
+function shKeep(f){var y=window.scrollY;f();render();window.scrollTo(0,y)}
+Object.assign(BACT,{'sh-y':function(t){shKeep(function(){S.shY=t.dataset.y})},
+ 'sh-fold':function(){shKeep(function(){try{localStorage.setItem('fcc-shelf',shOpen()?'0':'1')}catch(e){}})}});
+
+/* v182: what is usually spent, to help choose a new allowance: the last three finished months. The middle one is used,
+   so one unusual month does not move it. The very first month is skipped when the records began in the middle of it. */
+function usualSpend(){var cur=today().slice(0,7),first='';liveTx().forEach(function(t){if(!t.is_adjustment&&(!first||t.date<first))first=t.date});if(!first)return null;
+  var l=[];for(var i=3;i>=1;i--){var m=shiftMonth(cur,-i);if(m<first.slice(0,7)||(m===first.slice(0,7)&&+first.slice(8)>5))continue;var s=monthStats(m).spent;if(s>0)l.push({m:m,v:s})}
+  if(!l.length)return null;var v=l.map(function(x){return x.v}).sort(function(a,b){return a-b}),mid=v.length===2?(v[0]+v[1])/2:v[Math.floor(v.length/2)],pk=alCur()==='PKR',st=pk?(mid<20000?500:1000):(mid<500?10:50);
+  return {v:Math.ceil(mid/st)*st,l:l}}
+function usualLine(u){return u.l.length===1?'In '+monthName(u.l[0].m)+' you spent about '+money(u.v,alCur(),0)+'.':'You usually spend'+' about '+money(u.v,alCur(),0)+' a month.'}
+function usualHtml(){var u=usualSpend();if(!u)return '';
+  return '<div class="note al-usual"><span><b>'+usualLine(u)+'</b><small>'+u.l.map(function(x){return esc(monthName(x.m).slice(0,3))+' '+plain(x.v,0,true)}).join(' · ')+'</small></span><button class="btn" data-act="allow-use" data-v="'+u.v+'">Use '+plain(u.v,0,true)+'</button></div>'}
+Object.assign(BACT,{'allow-use':function(t){var i=$('#al-amt');if(!i)return;i.value=t.dataset.v;var e=$('#al-err');if(e)e.textContent=''}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}
