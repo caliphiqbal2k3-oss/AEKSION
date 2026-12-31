@@ -1,0 +1,3 @@
+cd /home/claude/art; X="w=640 h=537 spp=${1:-16} s2=.6 key=1.4 top=.25"
+r(){ [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $1 " && return; python3 tix.py out/tix/$1.png $X what=$1 "${@:2}" 2>&1 | grep -E "Error|line [0-9]+, in <module>" ; }
+r laser tz=.95 cz=2.6 cx=.3 tx=-.1 lens=88; r home tz=1.25 cz=4.4 cx=-5 lens=98; r health tz=1.4 cz=2.6 cx=-3 lens=105; r phone tz=1.55 cz=2.6 lens=98; r gym tz=.75 cz=5 cx=-2 lens=112; r beauty tz=1.45 cz=2.4 lens=98; r party tz=1.75 cz=2.6 lens=82; r wedding tz=1.3 cz=2.8 lens=84; r baby tz=1.35 cz=3.2 cx=-4 lens=105; r work tz=1.15 cz=3.4 lens=115; r charity tz=1.45 cz=5 cx=-3.5 lens=95; r hills tz=1.6 cz=2.6 lens=78 tx=.4; r beach tz=1.3 cz=3 lens=80

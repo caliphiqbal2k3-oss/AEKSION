@@ -131,6 +131,9 @@ else:
     for c,z in(((0,.0,t_/2+.10),(2*W,2*D2,t_)),((0,0,Hs+.10-t_/2),(2*W,2*D2,t_)),((-W+t_/2,0,Hs/2+.10),(t_,2*D2,Hs)),((W-t_/2,0,Hs/2+.10),(t_,2*D2,Hs)),((0,D2-t_/2,Hs/2+.10),(2*W,t_,Hs))):box(c,z,.055,steel)
     if op:
         for c,z in(((0,.1,.10+t_+.03),(2*W-2*t_,1.6,.05)),((0,D2-t_-.03,Hs/2+.1),(2*W-2*t_,.05,Hs-2*t_)),((-W+t_+.03,.1,Hs/2+.1),(.05,1.6,Hs-2*t_)),((W-t_-.03,.1,Hs/2+.1),(.05,1.6,Hs-2*t_)),((0,.1,Hs+.1-t_-.03),(2*W-2*t_,1.6,.05))):box(c,z,0,vel)
+    if op and K.get('shelf'):
+        sz=g('shelf',1.27);box((0,.1,sz-.035),(2*W-2*t_,1.6,.07),.008,steel2);box((0,.1,sz+.012),(2*W-2*t_-.02,1.58,.03),0,vel);box((0,-.71,sz-.02),(2*W-2*t_,.035,.10),.010,brass)
+        Lq=bpy.data.lights.new('in2','AREA');Lq.size=1.2;Lq.energy=11;Lq.color=(1,.90,.76);lq=bpy.data.objects.new('in2',Lq);C.objects.link(lq);lq.location=(0,-.25,sz-.12)
     if op and K.get('cash'):
         note=mat('note',**{'Base Color':(.13,.30,.22,1),'Roughness':.6});paper=mat('paper',**{'Base Color':(.62,.66,.56,1),'Roughness':.8})
         silv=silver;fl=.10+t_+.055
@@ -187,10 +190,10 @@ else:
         if it=='C':pile(-.50,-.06,sm(*iv))
         if it=='N':sheet(-.42,-.60,fl+.012,-5,.030,TL)
         if it=='g':coins(.02,-.12,iv[0],gold,3)
-        for k in range(3):
-            if it=='s' and iv[0]>3*k:coins(*[(.40,-.64),(.66,-.58),(.91,-.64)][k],min(3,iv[0]-3*k),silv,6+k)
-            if it=='G' and iv[0]>3*k:coins(*[(-.60,.28),(-.06,.34),(.48,.28)][k],min(3,iv[0]-3*k),gold,3+k)
-            if it=='S' and iv[0]>3*k:coins(*[(-.34,-.44),(.20,-.38),(.74,-.44)][k],min(3,iv[0]-3*k),silv,6+k)
+        for k in range(4):
+            if it=='s' and iv[0]>3*k:coins(*[(.40,-.64),(.66,-.58),(.91,-.64),(.17,-.52)][k],min(3,iv[0]-3*k),silv,6+k)
+            if it=='G' and iv[0]>3*k:coins(*[(-.60,.28),(-.06,.34),(.48,.28),(0,0)][k],min(3,iv[0]-3*k),gold,3+k)
+            if it=='S' and iv[0]>3*k:coins(*[(-.34,-.44),(.20,-.38),(.74,-.44),(0,0)][k],min(3,iv[0]-3*k),silv,6+k)
         ITEMS=[o for o in bpy.data.objects if o not in PRE];orb_=None
         for loc,e_ in(((0,-.2,Hs-.35),26),):
             Ld=bpy.data.lights.new('in','AREA');Ld.size=1.4;Ld.energy=e_;Ld.color=(1,.90,.76);lo=bpy.data.objects.new('in',Ld);C.objects.link(lo);lo.location=loc

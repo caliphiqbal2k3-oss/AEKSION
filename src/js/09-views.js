@@ -130,10 +130,12 @@ function searchTx(q){var w=q.toLowerCase().split(/\s+/).filter(Boolean),cl={},al
 var SQ_STEP=60;
 function searchHtml(q){var all=pbHide(searchTx(q)),max=S.qMax||SQ_STEP,rows=all.slice(0,max);
   if(!all.length)return '<p class="muted" style="padding:10px 0">Nothing matches "'+esc(q)+'" in any month'+(S.kind==='all'?'':', looking only at '+({expense:'expenses',income:'income',transfer:'transfers'})[S.kind])+'.</p>';
-  var past=all.filter(function(t){return t.date<=today()}),cs=tagCurs(past),ms={},ord=[];
+  var past=all.filter(function(t){return t.date<=today()}),cs=tagCurs(past),ms={},ord=[],by={},tot={};
+  /* v188: what was spent in each month, over the whole month even when only a part of it is listed yet */
+  past.forEach(function(t){var m=t.date.slice(0,7);(by[m]=by[m]||[]).push(t)});Object.keys(by).forEach(function(m){if(tagCurs(by[m]).length)tot[m]='Spent '+tagAmt(by[m])});
   rows.forEach(function(t){var m=t.date.slice(0,7);if(!ms[m]){ms[m]=[];ord.push(m)}ms[m].push(t)});
   return '<div class="sq-sum" role="status"><b>'+all.length+(all.length===1?' entry':' entries')+' in all months</b>'+(cs.length?'<span>Spent '+esc(tagAmt(past))+'</span>':'')+'</div>'+
-    ord.map(function(m){return '<h3 class="sq-m">'+esc(fmtMonth(m))+'</h3>'+dayList(ms[m])}).join('')+(all.length>max?'<button class="btn" data-act="sq-more">Show more ('+(all.length-max)+' left)</button>':'')}
+    ord.map(function(m){return '<h3 class="sq-m"><span>'+esc(fmtMonth(m))+'</span>'+(tot[m]?'<small>'+esc(tot[m])+'</small>':'')+'</h3>'+dayList(ms[m])}).join('')+(all.length>max?'<button class="btn" data-act="sq-more">Show more ('+(all.length-max)+' left)</button>':'')}
 function txListHtml(){var q=S.q.trim();if(q)return searchHtml(q);
   var rows=pbHide(filteredTx());return rows.length?dayList(rows):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
 function vActivity(){

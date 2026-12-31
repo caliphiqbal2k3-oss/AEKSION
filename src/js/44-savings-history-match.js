@@ -117,6 +117,7 @@ var FF=[
  ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
  ['Tags','tags tag label ticket tickets','Activity → # Tags',['tags']],
  ['Trips','trip trips boarding pass travel ticket pakistan budget','Activity → # Tags → New trip',['tags']],
+ ['Worth in AED on a ticket','dirham value rupees rate inflation ticket trip tag worth','Activity → # Tags → a ticket in another currency',['tags']],
  ['Search every month','search find old entry last time when paid every month','Activity → Search',['go','activity']],
  ['Categories','categories category add rename hide essential','Settings → Your data',['cats']],
  ['Back up now','backup save export file password','Settings → Backup',['export-json']],

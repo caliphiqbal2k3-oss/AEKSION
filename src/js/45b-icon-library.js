@@ -223,7 +223,7 @@ var CI_G=[
   'l_scissors|Haircut|barber,hair,salon,hairdresser',
   'l_perfume_bottle|Perfume|oud,attar,fragrance,cologne',
   'l_toothbrush|Dentist|teeth,tooth,dental,toothpaste',
-  'l_sparkles|Beauty|makeup,cosmetics,skincare,skin care,spa',
+  'l_sparkles|Beauty|makeup,cosmetics,skincare,skin care,spa,laser,hair removal,waxing,facial',
   'l_shower_head|Shower|hammam,bathing']],
  ['Health and sport',[
   'stetho|Doctor|clinic,checkup',

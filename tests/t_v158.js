@@ -15,7 +15,7 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-31.187','version');
+ok(await E('APP_VERSION')==='2026-12-31.188','version');
 
 const T=()=>p.evaluate(()=>document.getElementById('sheet').innerText),W=ms=>p.waitForTimeout(ms||600),st=id=>p.evaluate(i=>{const r=window.__db.captured_payments.find(x=>x.id===i);return r.status+'/'+r.hint},id);
 const shot=async n=>{if(SHOT){await W(500);await p.screenshot({path:SHOT+'/'+LOOK+'-'+n+'.png'})}};

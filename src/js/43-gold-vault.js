@@ -57,35 +57,36 @@ var GV_IC={
 };
 function gvSvg(k,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(GV_IC[k]||GV_IC.dots)+'</svg>'}
 /* v179: gvCatIcon is the icon of a category (45c: the one he chose, else a guess); gvOldIcon guesses from a plain text */
+/* v190: a word counts only from its start, never from inside another one ("eat" in "treatment") */
 function gvOldIcon(name){var n=String(name||'').toLowerCase(),last=n.split('›').pop().trim();
   if(GV_NAME&&GV_NAME[last])return GV_NAME[last];/* exact subcategory icons (45-icons) */
-  if(/netflix|spotify|youtube|prime|osn|shahid|subscr/.test(n))return 'repeat';
-  if(/gym|fitness|insur|clinic|dent/.test(n))return 'heart';
-  if(/tuition|exam|supplies|stationer/.test(n))return 'cap';
-  if(/salik|parking|toll|service|repair/.test(n))return 'car';
-  if(/maint|furnit|water|dewa|etisalat|\bdu\b/.test(n))return 'house';
-  if(/electronic|gadget|personal care|beauty|salon|barber/.test(n))return 'bag';
-  if(/hobb|outing|cinema|concert|event|party|wedding/.test(n))return 'game';
-  if(/support|parents|mother|father|brother|sister/.test(n))return 'people';
-  if(/misc|other/.test(n))return 'layers';
-  if(/food|grocer|restaur|cafe|coffee|eat|lunch|dinner/.test(n))return 'food';
-  if(/health|medic|doctor|pharm/.test(n))return 'heart';
-  if(/transport|taxi|ride|\bcar\b|fuel|petrol|metro|\bbus/.test(n))return 'car';
-  if(/hous|rent|home|hostel/.test(n))return 'house';
-  if(/educat|school|univ|course|book/.test(n))return 'cap';
-  if(/family|kid|child/.test(n))return 'people';
-  if(/shop|cloth/.test(n))return 'bag';
-  if(/entertain|fun|game|movie/.test(n))return 'game';
-  if(/charity|zakat|sadaq|donat/.test(n))return 'give';
-  if(/salary|stipend|wage/.test(n))return 'brief';
-  if(/bonus/.test(n))return 'gift';
-  if(/allowance|pocket/.test(n))return 'coins';
-  if(/freelance|side job|gig/.test(n))return 'laptop';
-  if(/gift/.test(n))return 'gift';
-  if(/dividend|invest|profit|interest/.test(n))return 'trend';
-  if(/bill|utilit|phone|internet|electric|subscr/.test(n))return 'bolt';
-  if(/travel|flight|trip/.test(n))return 'plane';
-  if(/fee|charge/.test(n))return 'bolt';
+  if(/\b(?:netflix|spotify|youtube|prime|osn\b|shahid|subscr)/.test(n))return 'repeat';
+  if(/\b(?:gym\b|fitness|insur|clinic|dent)/.test(n))return 'heart';
+  if(/\b(?:tuition|exam|supplies|stationer)/.test(n))return 'cap';
+  if(/\b(?:salik|parking|tolls?\b|service|repair)/.test(n))return 'car';
+  if(/\b(?:maint|furnit|water|dewa|etisalat|du\b)/.test(n))return 'house';
+  if(/\b(?:electronic|gadget|personal care|beauty|salon|barber)/.test(n))return 'bag';
+  if(/\b(?:hobb|outing|cinema|concert|event|party|wedding)/.test(n))return 'game';
+  if(/\b(?:support|parents|mother|father|brother|sister)/.test(n))return 'people';
+  if(/\b(?:misc|other)/.test(n))return 'layers';
+  if(/\b(?:food|grocer|restaur|cafe|coffee|eat(?:s|ing)?\b|lunch|dinner)/.test(n))return 'food';
+  if(/\b(?:health|medic|doctor|pharm)/.test(n))return 'heart';
+  if(/\b(?:transport|taxi|rides?\b|car\b|fuel|petrol|metro|bus)/.test(n))return 'car';
+  if(/\b(?:hous|rent(?:al|s)?\b|home\b|hostel)/.test(n))return 'house';
+  if(/\b(?:educat|school|univ|course|book)/.test(n))return 'cap';
+  if(/\b(?:family|kids?\b|child)/.test(n))return 'people';
+  if(/\b(?:shop|cloth)/.test(n))return 'bag';
+  if(/\b(?:entertain|fun\b|game|movie)/.test(n))return 'game';
+  if(/\b(?:charity|zakat|sadaq|donat)/.test(n))return 'give';
+  if(/\b(?:salary|stipend|wage)/.test(n))return 'brief';
+  if(/\b(?:bonus)/.test(n))return 'gift';
+  if(/\b(?:allowance|pocket)/.test(n))return 'coins';
+  if(/\b(?:freelance|side job|gigs?\b)/.test(n))return 'laptop';
+  if(/\b(?:gift)/.test(n))return 'gift';
+  if(/\b(?:dividend|invest|profit|interest)/.test(n))return 'trend';
+  if(/\b(?:bills?\b|utilit|phone|internet|electric|subscr)/.test(n))return 'bolt';
+  if(/\b(?:travel|flight|trip)/.test(n))return 'plane';
+  if(/\b(?:fee|charge)/.test(n))return 'bolt';
   return 'dots'}
 function gvGreet(){var h=new Date().getHours();return h<5?'Good evening':h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
 function gvFirst(){var n='';try{n=(typeof profName==='function'&&profName())||''}catch(e){}n=String(n).trim().split(/\s+/)[0]||'';return n}
@@ -132,7 +133,7 @@ var GV_SUB={'New entry':'Record money you spent, received or moved.','Edit entry
 function gvLabelIcon(t){t=String(t||'').toLowerCase();
   if(/card design/.test(t))return 'cards';if(/last 4|last digits/.test(t))return 'tag';
   if(/person|who|name of|^name|friend/.test(t))return /^name/.test(t)?'tag':'user';
-  if(/^where to/.test(t))return 'plane';if(/^currency there|^trip budget/.test(t))return 'coins';
+  if(/^take it out of/.test(t))return 'wallet';if(/^where to/.test(t))return 'plane';if(/^currency there|^trip budget|^amount in /.test(t))return 'coins';
   if(/date|pay back by|when|^first day|^last day/.test(t))return 'cal';
   if(/quantity|units/.test(t))return 'grid';
   if(/logo|photo|picture|^icon$/.test(t))return 'image';

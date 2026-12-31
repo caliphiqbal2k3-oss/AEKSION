@@ -31,7 +31,7 @@ def clear(n,al,metal):
     m=bpy.data.materials.new(n);m.use_nodes=True;t=m.node_tree;t.nodes.clear();N=t.nodes.new
     tr=N('ShaderNodeBsdfTransparent');mx=N('ShaderNodeMixShader');mx.inputs[0].default_value=al;o=N('ShaderNodeOutputMaterial')
     if metal:
-        ad=N('ShaderNodeAddShader');b=N('ShaderNodeBsdfGlossy');b.inputs[0].default_value=(.95,.97,1,1);b.inputs['Roughness'].default_value=.22;e=N('ShaderNodeEmission');e.inputs[0].default_value=(.42,.52,.66,1);e.inputs[1].default_value=g('edge',.55);t.links.new(b.outputs[0],ad.inputs[0]);t.links.new(e.outputs[0],ad.inputs[1]);src=ad
+        ad=N('ShaderNodeAddShader');b=N('ShaderNodeBsdfGlossy');b.inputs[0].default_value=(.95,.97,1,1);b.inputs['Roughness'].default_value=.22;e=N('ShaderNodeEmission');e.inputs[0].default_value=(.20,.28,.40,1) if mode=='tall' else (.42,.52,.66,1);e.inputs[1].default_value=g('edge',.55);t.links.new(b.outputs[0],ad.inputs[0]);t.links.new(e.outputs[0],ad.inputs[1]);src=ad
     else:
         src=N('ShaderNodeEmission');src.inputs[0].default_value=(.52,.63,.78,1);src.inputs[1].default_value=.8
     t.links.new(tr.outputs[0],mx.inputs[1]);t.links.new(src.outputs[0],mx.inputs[2]);t.links.new(mx.outputs[0],o.inputs[0]);return m
@@ -63,6 +63,32 @@ if mode=='glass':
         b=q.modifiers.new('b','BOOLEAN');b.operation='INTERSECT';b.object=c;b.solver='EXACT'
         dg=bpy.context.evaluated_depsgraph_get();me2=bpy.data.meshes.new_from_object(q.evaluated_get(dg));q.modifiers.clear();q.data=me2;me2.materials.clear();me2.materials.append(liq);print('liq verts',len(me2.vertices))
         me2.set_sharp_from_angle(angle=math.radians(40))
+elif mode=='tall':
+    nq=liq.node_tree;b_=nq.nodes['Principled BSDF'];b_.inputs['Roughness'].default_value=.13;n_=nq.nodes.new('ShaderNodeTexNoise');n_.inputs['Scale'].default_value=.95;n_.inputs['Detail'].default_value=1;u_=nq.nodes.new('ShaderNodeBump');u_.inputs['Strength'].default_value=g('wave',.35);u_.inputs['Distance'].default_value=.5;nq.links.new(n_.outputs[0],u_.inputs['Height']);nq.links.new(u_.outputs[0],b_.inputs['Normal'])
+    # a standing glass block: thick clear walls, slate edges, liquid metal inside
+    X,Y,Z,wl=.55,.55,3.0,.05;rot=math.radians(g('rot',33))
+    def blk(n,x,y,z0,z1,bev,m,flip=False):
+        bm=bmesh.new();v=[bm.verts.new((sx*x,sy*y,z)) for z in(z0,z1) for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1))]
+        for f in((3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)):bm.faces.new([v[i] for i in f])
+        bmesh.ops.bevel(bm,geom=bm.edges[:]+bm.verts[:],offset=bev,segments=5,profile=.5,affect='EDGES',clamp_overlap=True)
+        if flip:bmesh.ops.reverse_faces(bm,faces=bm.faces[:])
+        me=bpy.data.meshes.new(n);bm.to_mesh(me);bm.free();o=bpy.data.objects.new(n,me);C.objects.link(o);me.materials.append(m);o.rotation_euler[2]=rot
+        for p in me.polygons:p.use_smooth=True
+        me.set_sharp_from_angle(angle=math.radians(40));return o
+    o=blk('shell',X+.004,Y+.004,-.004,Z+.004,.05,clear('face',.05,False));o.data.materials.append(clear('edge',g('ea',.9),True))
+    big=set(p.index for p in sorted(o.data.polygons,key=lambda p:-p.area)[:6])
+    for p in o.data.polygons:p.material_index=0 if p.index in big else 1
+    o.visible_shadow=False;o.visible_glossy=False;o.visible_transmission=False
+    q=blk('in',X-wl,Y-wl,wl*1.4,Z-wl,.022,clear('face2',.04,False));q.data.materials.append(clear('edge2',.42,True));big=set(p.index for p in sorted(q.data.polygons,key=lambda p:-p.area)[:6])
+    for p in q.data.polygons:p.material_index=0 if p.index in big else 1
+    q.visible_shadow=False;q.visible_glossy=False
+    if lev>0:
+        z0=wl*1.4+.004;z1=z0+(Z-wl-z0)*lev;N=40;r=X-wl-.004;P=np.linspace(-r,r,N);V=[(x,y,z1+.018*math.sin(3.2*x+2*y)+.012*math.sin(5*y-2*x)) for y in P for x in P];F=[(j*N+i,j*N+i+1,(j+1)*N+i+1,(j+1)*N+i) for j in range(N-1) for i in range(N-1)]
+        ring=[i for i in range(N)]+[j*N+N-1 for j in range(1,N)]+[(N-1)*N+i for i in range(N-2,-1,-1)]+[j*N for j in range(N-2,0,-1)];b0=len(V);V+=[(V[k][0],V[k][1],z0) for k in ring];m_=len(ring)
+        F+=[(ring[k],b0+k,b0+(k+1)%m_,ring[(k+1)%m_]) for k in range(m_)]+[tuple(b0+k for k in range(m_))[::-1]]
+        me=bpy.data.meshes.new('lq');me.from_pydata(V,[],F);me.update();o=bpy.data.objects.new('lq',me);C.objects.link(o);me.materials.append(liq);o.rotation_euler[2]=rot
+        for p in me.polygons:p.use_smooth=True
+        me.set_sharp_from_angle(angle=math.radians(40))
 elif mode=='bar':solid(0,0,0)
 else:
     # pile seen from the short side fan: rows of 3,2,1 along depth
@@ -79,7 +105,11 @@ def tilt(o,d):o.rotation_euler.rotate_axis('Z',math.radians(d))
 def strip(x,y,z,w,h,rad,ang,col=(1,.94,.84)):
     panel((x,y,z),w,h,rad,col,(x,0,z));tilt(bpy.context.object,ang)
 fz=g('fz',1.0)
-strip(-1.5,-5,fz,.9,7,g('s1',2.0),-24);strip(-.35,-5,fz,.18,7,g('s1',2.0)*.8,-24);strip(2.3,-5,fz,1.5,7,g('s1',2.0)*.33,-24)
+if mode=='tall':
+    n1=Vector((-math.sin(math.radians(90-g('rot',33))),-math.sin(math.radians(g('rot',33))),0));n2=Vector((math.sin(math.radians(g('rot',33))),-math.cos(math.radians(g('rot',33))),0));v=Vector((0,-1,.08))
+    for nn,w,b,off in((n1,.75,1.15,-.35),(n1,.16,1.7,.45),(n2,1.05,1.25,-.75),(n2,.2,2.1,.25),(n2,.5,.45,1.0)):
+        d=(2*nn.dot(v)*nn-v).normalized();c0=Vector((0,0,1.4))+d*6;side=Vector((-d.y,d.x,0)).normalized();panel(c0+side*off,w,9,b,(1,.94,.84),(0,0,1.4));bpy.context.object.rotation_euler.rotate_axis('Z',math.radians(g('slant',24)))
+else:strip(-1.5,-5,fz,.9,7,g('s1',2.0),-24);strip(-.35,-5,fz,.18,7,g('s1',2.0)*.8,-24);strip(2.3,-5,fz,1.5,7,g('s1',2.0)*.33,-24)
 if g('s2',2.2)>.1:strip(1.0,6,2.6,1.6,8,g('s2',2.2),28);strip(-1.9,6,2.6,.5,8,g('s2',2.2)*.8,28)
 w_,h_=1024,512;az=((np.arange(w_)+.5)/w_-.5)*2*np.pi;el=((np.arange(h_)+.5)/h_-.5)*np.pi;AZ,EL=np.meshgrid(az,el)
 dx=np.cos(EL)*np.sin(AZ);dy=np.cos(EL)*np.cos(AZ);dz=np.sin(EL);sst=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))

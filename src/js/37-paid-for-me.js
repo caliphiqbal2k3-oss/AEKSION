@@ -29,9 +29,14 @@ function openPfm(name,cur){cur=cur||base();S.form={pfm:true,pfmName:name||'',pfm
    '<div class="field"><label for="pf-amt">Amount ('+esc(cur)+')</label><input type="text" id="pf-amt" class="bigamt" inputmode="decimal"></div>'+
    '<div class="field"><label for="pf-date">Date</label><input type="date" id="pf-date" value="'+today()+'"></div>'+
    '<div class="field"><label for="pf-cat">Category</label>'+catBox('<select id="pf-cat">'+pfmCats('')+'</select>')+'</div>'+
-   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+
+   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+pfmTag()+
    '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div><div id="cntb" data-w="pfm" hidden></div>'+
    '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev();cntLive(true)}
+/* v189: the same tag box as on an entry */
+function pfmTag(){return tagField({kind:'expense',tag:''}).replace(/data-act="pick-tag"/g,'data-act="pfm-tag"').replace('id="f-tag"','id="pf-tag"')}
+function pfmTagShow(){var v=tagClean(($('#pf-tag')||{}).value).toLowerCase();document.querySelectorAll('[data-act="pfm-tag"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v.toLowerCase()===v))})}
+Object.assign(BACT,{'pfm-tag':function(t){var i=$('#pf-tag');if(!i)return;i.value=tagClean(i.value).toLowerCase()===t.dataset.v.toLowerCase()?'':t.dataset.v;pfmTagShow()}});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='pf-tag')pfmTagShow()});
 function pfmPrev(){blBoxTick();var el=$('#pf-prev');if(!el||!S.form||!S.form.pfm)return;var nm=nameClean(($('#pf-person')||{}).value||''),amt=num(($('#pf-amt')||{}).value)||0;if(!nm||!(amt>0)){el.textContent='';return}
   var b=(S.form.pfmCur||base()),owed=r2(pfmOwed(nm,b).reduce(function(t,l){return t+loanLeft(l)},0));
   el.textContent=owed<=0.004?'You will owe '+nm+' '+money(amt,b,2)+'. Your cash does not change.':(amt<=owed+0.004?'This takes '+money(amt,b,2)+' off what '+nm+' owes you. They will owe you '+money(r2(owed-amt),b,2)+'. Your cash does not change.':'This clears the '+money(owed,b,2)+' '+nm+' owes you, and you will owe them the other '+money(r2(amt-owed),b,2)+'. Your cash does not change.')}
@@ -42,7 +47,7 @@ async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){err.textContent='Choose the date.';return}if(!cat){err.textContent='Choose a category so this shows up in the right place.';return}
   var tpo=top(cat);if(tpo&&tpo.name==='Other'&&!note){err.textContent='Write what it was for, so Other never hides anything.';return}
   if(!a){err.textContent='Choose an account to record it in.';return}var cur=f.pfmCur||base();if(a.currency!==cur){err.textContent='Choose an account in '+cur+'.';return}
-  var prow={kind:'expense',account_id:acct,amount:amt,rate:txRate(acct,1),date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat};if(!cntApply(cntX('pfm'),prow)){err.textContent=cntErr(cur);return}
+  var prow={kind:'expense',account_id:acct,amount:amt,rate:txRate(acct,1),date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat},tg=canonTag(($('#pf-tag')||{}).value);if(tg)prow.tag=tg;if(!cntApply(cntX('pfm'),prow)){err.textContent=cntErr(cur);return}
   var owedL=pfmOwed(person,cur),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
   var desc='Paid on my behalf'+(note?': '+note:''),btn=document.querySelector('[data-act="pfm-save"]'),made={tx:[],pay:[],loan:null};btn.disabled=true;
   try{
