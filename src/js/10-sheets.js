@@ -25,17 +25,19 @@ function quickChips(){
   liveTx().sort(txSort).forEach(function(t){if(t.date<c||t.kind==='transfer'||t.is_adjustment||!t.description)return;var k=t.description.toLowerCase()+'|'+t.kind+'|'+t.account_id;if(!g[k])g[k]={n:0,t:t};g[k].n++});
   return Object.keys(g).map(function(k){return g[k]}).filter(function(x){return x.n>=2}).sort(function(a,b){return b.n-a.n}).slice(0,4).map(function(x){return x.t})}
 function txHtml(){
-  var f=S.form,ed=!!f.id,kind=f.kind,tr=kind==='transfer',a=acc(f.account_id),cur=a?a.currency:base(),b=base();
+  var f=S.form,ed=!!f.id,kind=f.kind,tr=kind==='transfer',a=acc(f.account_id),wr=trpWrite(f),cur=wr?wr.c:a?a.currency:base(),b=base();
   var accOpts=function(sel,exclude){return activeAccounts().concat(S.accounts.filter(function(x){return x.archived&&x.id===sel})).filter(function(x){return x.id!==exclude}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+' ('+esc(x.currency)+')</option>'}).join('')};
   var h='<h2>'+(ed?'Edit entry':'New entry')+'</h2>';
   if(!f.adjustment)h+='<div class="seg" role="group" aria-label="Type">'+[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(function(k){return '<button data-act="form-kind" data-v="'+k[0]+'" aria-pressed="'+(kind===k[0])+'">'+si(k[0])+k[1]+'</button>'}).join('')+'</div>';
+  h+=trpSeg(f);
   if(!ed&&!tr){var q=quickChips();if(q.length)h+='<div><div class="lbl" style="margin-bottom:6px">Repeat</div><div class="chips">'+q.map(function(t,i){return '<button class="chip quick" data-act="quick" data-id="'+esc(t.id)+'">'+esc(t.description)+' · '+num(t.amount)+'</button>'}).join('')+'</div></div>'}
   h+='<div class="field"><label for="f-amount">Amount ('+esc(cur)+')</label><input type="text" id="f-amount" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(f.amount)+'" autocomplete="off"></div>';
   var pbn=ed&&pbMap().by[f.id];if(pbn)h+='<p class="sm muted">'+esc(pbn)+' paid this for you, so no cash left your account. It is also in Wealth, Loans. If you change the amount or delete it here, change it there too.</p>';
-  if(cur!==b&&isSepCur(cur)&&!cntShows(f)&&!tr)h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
+  if(wr){}
+  else if(cur!==b&&isSepCur(cur)&&!cntShows(f)&&!tr)h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
   else if(cur!==b&&!isSepCur(cur)){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
-  h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(f.capId&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(f.account_id)+'</select></div>';
-  if(!tr)h+=cntBlock(f,'f');
+  h+='<div class="field"><label for="f-acct">'+(tr?'From account':trpCanWrite(f)?'Paid from':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(trpCanWrite(f)?'<option value="@trip"'+(wr?' selected':'')+'>No account, only write it down ('+esc(trpCanWrite(f).c)+')</option>':'')+(f.capId&&!wr&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(wr?'':f.account_id)+'</select></div>'+trpNote(f);
+  if(!tr&&!wr)h+=cntBlock(f,'f');
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
     if(trFx(f))h+=trField(f,ta.currency);
@@ -43,16 +45,17 @@ function txHtml(){
     h+=trFeeField(f)}
   else{
     if(kind==='income'&&!f.adjustment)h+='<div class="seg" role="group" aria-label="Income type">'+[[false,'Money received'],[true,'Refund']].map(function(k){return '<button data-act="form-refund" data-v="'+k[0]+'" aria-pressed="'+(f.refund===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>';
-    if(!f.adjustment){
+    if(!f.adjustment&&!wr){
       var ck=(kind==='expense'||f.refund)?'expense':'income',freq=catFreq();
       var tops=S.cats.filter(function(c){return !c.parent_id&&c.kind===ck&&!c.archived}).sort(function(x,y){return (freq[y.id]||0)-(freq[x.id]||0)||x.sort-y.sort});
       var sel=top(f.category_id),subs=sel?S.cats.filter(function(c){return c.parent_id===sel.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}):[];
       h+='<div><div class="cp-lab"><div class="lbl">Category'+(f.refund?' (what was refunded)':'')+'</div><button type="button" class="linkbtn" data-act="cp-form" aria-label="Search categories">Search</button></div><div class="chips">'+tops.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(sel&&sel.id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>';
       if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips subchips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
   h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
-  if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
+  if(wr){}
+  else if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
-  h+=fmField(f);h+=tagField(f);
+  if(!wr){h+=fmField(f);h+=tagField(f)}
   if(mxOn(f))h+=mxHtml(f);
   if(ed)h+='<div class="actions sm2">'+(S.histOk?'<button class="btn" data-act="tx-hist">History</button>':'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
@@ -74,11 +77,12 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   liveTx().forEach(function(t){if(!t.description||t.is_adjustment||t.kind!==(f.kind==='income'&&f.refund?'income':f.kind))return;var x=top(t.category_id);if((tp?(x&&x.id===tp.id):!x)){m[t.description]=(m[t.description]||0)+1}});
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
-  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;if((v=g('f-fee'))!=null)f.fee=v;if((v=g('f-feecat'))!=null)f.feeCat=v;
+  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null){var hw=document.querySelector('#f-acct option[value="@trip"]');if(hw)f.trW=v==='@trip';if(v!=='@trip')f.account_id=v}if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;if((v=g('f-fee'))!=null)f.fee=v;if((v=g('f-feecat'))!=null)f.feeCat=v;
   if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v;(f.extra||[]).forEach(function(r,i){if((v=g('f-xa'+i))!=null)r.amount=v;if((v=g('f-xc'+i))!=null)r.cat=v;if((v=g('f-xd'+i))!=null)r.desc=v})}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
   readForm();var f=S.form,err=$('#f-err'),btn=$('#f-save'),a=acc(f.account_id);
+  var wr=trpWrite(f);if(wr){await trpSave(f,wr,btn,err);return}var tch=trpChoice(f),tok=true;
   var amt=num(f.amount);if(!(amt>0)){err.textContent='Enter an amount greater than zero.';return}
   if(amt>10000000){err.textContent='That amount looks too big. The most you can enter is 10,000,000. Check for an extra zero.';return}
   if(!a){err.textContent='Choose an account.';return}
@@ -101,12 +105,12 @@ async function saveTx(){
   try{
     var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,txMonth(row)):0}
     var saved;
-    if(f.id){saved=await updateRow('transactions',f.id,row);S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t})}
+    if(f.id){saved=await updateRow('transactions',f.id,row);S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t});tok=await trpApply(tch,[saved])}
     else{
       var keep=Object.assign({},f),tmp=Object.assign({id:'tmp-'+Date.now(),amount_base:r2(row.amount*row.rate),created_at:new Date().toISOString(),deleted_at:null},row);
       S.tx.push(tmp);closeSheet();render();toast('Saved');
-      try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t});if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
-      catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});if(!keep.capId&&(isNetErr(e2)||/^You are offline/.test((e2&&e2.message)||''))){try{await oqAdd(row,tmp);await oqApply();toast('Saved on this phone. It uploads when you are online.')}catch(e3){S.form=keep;render();showSheet(txHtml());var er3=$('#f-err');if(er3)er3.textContent='Could not save on this phone.'}return}S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
+      try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t});tok=await trpApply(tch,[saved]);if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+      catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});if(!keep.capId&&(isNetErr(e2)||/^You are offline/.test((e2&&e2.message)||''))){try{await oqAdd(tch?Object.assign({_trp:tch},row):row,tmp);await oqApply();toast('Saved on this phone. It uploads when you are online.')}catch(e3){S.form=keep;render();showSheet(txHtml());var er3=$('#f-err');if(er3)er3.textContent='Could not save on this phone.'}return}S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
     if(a.currency!==base()&&!isSepCur(a.currency)&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
     if(f.id)closeSheet();render();
     var bn=isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id?budgetNote(row,pre):'';
@@ -114,7 +118,7 @@ async function saveTx(){
     if(ow){var anyF=activeFunds().some(function(f){return fundBal(f.id)>0});if(anyF&&freeBefore>=0){if(bn)toast(bn);setTimeout(function(){openCover(-fa)},350)}else toast(bn?ow+' '+bn:ow,anyF?'Cover from a fund':undefined,function(){openCover(-fa)})}
     else if(bn)toast(bn);
     else if(isNew&&row.kind==='income'&&!row.is_refund&&!row.is_adjustment&&!row.budget_only&&activeRules().length&&activeFunds().length)toast('Saved','Split salary',function(){openApply(r2(row.amount*row.rate))});
-    else toast('Saved')}
+    else toast('Saved');if(!tok)trpFail()}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Save'}}
 async function softDelete(id){
   var o=S.tx.find(function(t){return t.id===id}),fee=o&&o.kind==='transfer'&&liveTx().find(function(t){return /^Transfer fee/.test(t.description||'')&&t.account_id===o.account_id&&t.date===o.date});/* v175: the fee is its own entry */

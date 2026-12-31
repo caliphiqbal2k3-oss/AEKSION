@@ -1,5 +1,5 @@
 /* v81: add several expenses at once from the + form. Each extra entry has its own amount, category and description; account, date and tag are shared. */
-function mxOn(f){return !!f&&!f.id&&f.kind==='expense'&&!f.adjustment&&!f.capId}
+function mxOn(f){return !!f&&!f.id&&f.kind==='expense'&&!f.adjustment&&!f.capId&&!trpWrite(f)}
 function mxCatOpts(sel){var freq=catFreq(),tops=S.cats.filter(function(c){return !c.parent_id&&c.kind==='expense'&&!c.archived}).sort(function(x,y){return (freq[y.id]||0)-(freq[x.id]||0)||x.sort-y.sort}),o='';
   tops.forEach(function(t){o+='<option value="'+esc(t.id)+'"'+(sel===t.id?' selected':'')+'>'+esc(t.name)+'</option>';S.cats.filter(function(c){return c.parent_id===t.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}).forEach(function(c){o+='<option value="'+esc(c.id)+'"'+(sel===c.id?' selected':'')+'>'+esc(t.name+' › '+c.name)+'</option>'})});return o}
 function mxHtml(f){var x=f.extra||[],h='';
@@ -23,12 +23,12 @@ function mxRows(f,row,err){var rows=[row],tot=row.amount;
     var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});if(inBase(row))cntApply(f,o,null,rows.slice());rows.push(o);tot=r2(tot+o.amount)}
   if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(isSepCur(accCur(row.account_id))?0:tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
   return rows}
-async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),n=rows.length,a=acc(rows[0].account_id);
+async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),tch=trpChoice(f),n=rows.length,a=acc(rows[0].account_id);
   try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
-    var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);
+    var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);var tok=await trpApply(tch,saved);
     if(a&&!isSepCur(a.currency)&&a.currency!==base()&&!rateFor(a.currency)){var o={};o[a.currency]=rows[0].rate;await saveSettings({rates:Object.assign({},S.settings.rates,o)})}
-    S.form=null;closeSheet();render();toast(f.kind==='transfer'?'Transfer and fee saved':'Saved '+n+' entries');if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
-  catch(e){if(!keep.capId&&(isNetErr(e)||/^You are offline/.test((e&&e.message)||''))){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
+    S.form=null;closeSheet();render();toast(f.kind==='transfer'?'Transfer and fee saved':'Saved '+n+' entries');if(!tok)trpFail();if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+  catch(e){if(!keep.capId&&(isNetErr(e)||/^You are offline/.test((e&&e.message)||''))){try{for(var i=0;i<rows.length;i++)await oqAdd(tch?Object.assign({_trp:tch},rows[i]):rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
     S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+(f.kind==='transfer'?' Nothing was saved.':' None of the entries were saved.')}}
 document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-amount'||/^f-xa\d+$/.test(id))mxTotalShow()});
 Object.assign(BACT,{'mx-add':function(){readForm();var f=S.form;f.extra=f.extra||[];if(f.extra.length>=15){toast('That is the most at once. Save these first.');return}f.extra.push({amount:'',cat:'',desc:''});redrawForm();var e=document.getElementById('f-xa'+(f.extra.length-1));if(e){e.focus();try{e.scrollIntoView({block:'center'})}catch(x){}}},

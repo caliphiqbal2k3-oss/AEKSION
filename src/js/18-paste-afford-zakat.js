@@ -160,7 +160,7 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
 var XACT={
   statement:function(){openStatement()},'stm-read':function(){stmRead()},'stm-go':function(){stmGo()},
   'stm-kind':function(t){stmRead2();var r=S.stm.rows[+t.dataset.i];r.kind=r.kind==='income'?'expense':'income';r.cat='';var s=$('#sheet').scrollTop;stmReview();$('#sheet').scrollTop=s},
-  afford:function(){openAfford()},'afford-add':function(){var v=$('#af-amt').value;closeSheet();if(!activeAccounts().length){toast('Add an account first');return}openTx(null);var el=$('#f-amount');if(el&&num(v)>0)el.value=String(num(v))},
+  afford:function(){openAfford()},'afford-add':function(){var v=$('#af-amt').value;closeSheet();if(!activeAccounts().length){toast('Add an account first');return}openTx(null);if(trpWrite(S.form)){S.form.trW=false;showSheet(txHtml())}var el=$('#f-amount');if(el&&num(v)>0)el.value=String(num(v))},
   zakat:function(){openZakat()},'zakat-copy':function(){zakatCopy()},
   'restore-backup':function(){openRestore()},'rst-go':function(){rstGo()}
 };

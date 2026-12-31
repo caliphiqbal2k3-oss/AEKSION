@@ -29,7 +29,7 @@ function openPfm(name,cur){cur=cur||base();S.form={pfm:true,pfmName:name||'',pfm
    '<div class="field"><label for="pf-amt">Amount ('+esc(cur)+')</label><input type="text" id="pf-amt" class="bigamt" inputmode="decimal"></div>'+
    '<div class="field"><label for="pf-date">Date</label><input type="date" id="pf-date" value="'+today()+'"></div>'+
    '<div class="field"><label for="pf-cat">Category</label>'+catBox('<select id="pf-cat">'+pfmCats('')+'</select>')+'</div>'+
-   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+pfmTag()+
+   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+trpSeg(S.form)+pfmTag()+
    '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div><div id="cntb" data-w="pfm" hidden></div>'+
    '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev();cntLive(true)}
 /* v189: the same tag box as on an entry */
@@ -48,14 +48,14 @@ async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
   var tpo=top(cat);if(tpo&&tpo.name==='Other'&&!note){err.textContent='Write what it was for, so Other never hides anything.';return}
   if(!a){err.textContent='Choose an account to record it in.';return}var cur=f.pfmCur||base();if(a.currency!==cur){err.textContent='Choose an account in '+cur+'.';return}
   var prow={kind:'expense',account_id:acct,amount:amt,rate:txRate(acct,1),date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat},tg=canonTag(($('#pf-tag')||{}).value);if(tg)prow.tag=tg;if(!cntApply(cntX('pfm'),prow)){err.textContent=cntErr(cur);return}
-  var owedL=pfmOwed(person,cur),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
+  var tch=trpChoice(f),owedL=pfmOwed(person,cur),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
   var desc='Paid on my behalf'+(note?': '+note:''),btn=document.querySelector('[data-act="pfm-save"]'),made={tx:[],pay:[],loan:null};btn.disabled=true;
   try{
     var t=(await insertRows('transactions',[prow]))[0];S.tx.push(t);made.tx.push(t.id);
     for(var i=0;i<parts.length;i++){var p=await payOne(parts[i].l,parts[i].part,date,acct,'cash');made.pay.push(p.id);if(p.transaction_id){made.tx.push(p.transaction_id);var u=await updateRow('transactions',p.transaction_id,{description:desc.slice(0,120)});S.tx=S.tx.map(function(x){return x.id===u.id?u:x})}}
     if(rem>0.004){var row={person:person,amount:r2(rem),date:date,due_date:null,note:desc.slice(0,200),direction:'borrowed'};if(cur!==base())row.currency=cur;var n=(await insertRows('loans',[row]))[0];made.loan=n.id;S.loans=S.loans.concat(n);
       var it=await insertRows('transactions',[{kind:'income',account_id:acct,amount:r2(rem),rate:txRate(acct,1),date:date,description:'Borrowed from '+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(it);made.tx.push(it[0].id)}
-    await blMark(made.pay.concat(made.loan||[]));closeSheet();render();toast('Saved')}
+    await blMark(made.pay.concat(made.loan||[]));var tok=await trpApply(tch,[t]);closeSheet();render();toast('Saved');if(!tok)trpFail()}
   catch(e){try{for(var k=made.pay.length-1;k>=0;k--)await deleteRow('loan_payments',made.pay[k]);if(made.loan)await deleteRow('loans',made.loan);for(var j=made.tx.length-1;j>=0;j--)await deleteRow('transactions',made.tx[j])}catch(e2){}
     try{await loadAll()}catch(e3){}render();showSheet('<h2>Not saved</h2><p class="sm">'+esc(friendly(e))+' Nothing was changed.</p><button class="btn" data-act="close">Close</button>')}}
 Object.assign(ACT,{pfm:function(t){openPfm(t.dataset.name||'',t.dataset.cur||'')},'pfm-pick':function(t){var i=$('#pf-person');if(i){i.value=t.dataset.name;pfmPrev()}},'pfm-save':function(){savePfm()}});

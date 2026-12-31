@@ -73,11 +73,11 @@ function tagTicket(g,col,act){var cs=tagCurs(g.items),c=cs[0]||base(),ds=g.items
 function trList(){var l=allowMap()._trips;return Array.isArray(l)?l.filter(function(t){return t&&t.i&&/^\d{4}-\d{2}-\d{2}$/.test(t.s||'')}):[]}
 function trGet(i){return trList().find(function(t){return t.i===i})}
 function trSorted(){return trList().sort(function(a,b){return a.s<b.s?1:a.s>b.s?-1:0})}
-function trDone(t){return !!t.e&&t.e<=today()}
+function trDone(t){return !!t.e&&(t.e<today()||(t.e===today()&&!!t.f))}/* f = he finished it himself; else its last day still counts as running */
 function trSoon(t){return t.s>today()}
 function trLast(t){var d=today();return t.e&&t.e<d?t.e:d}
 /* the trip you are on now, in this currency */
-function trNow(c){return trList().find(function(t){return t.c===c&&!trSoon(t)&&(!t.e||t.e>today())})}
+function trNow(c){return trList().find(function(t){return t.c===c&&!trSoon(t)&&!trDone(t)})}
 async function trSave(l){var mp=Object.assign({},allowMap());if(l.length)mp._trips=l;else delete mp._trips;await saveSettings({allowance:mp})}
 async function trPut(t){var l=trList(),i=l.findIndex(function(x){return x.i===t.i});if(i<0)l.push(t);else l[i]=t;await trSave(l)}
 /* what counts: in = in the trip, more = other spending on those days, out = taken out by hand */
@@ -95,17 +95,17 @@ function trCountry(n){n=String(n||'').toLowerCase().normalize('NFD').replace(/[\
 function trCode(n){var c=trCountry(n);return c?c.a3:n}
 /* expenses only written down on the trip ("r": [{i:id, d:day, n:what, a:amount in the trip's currency}]): no account, allowance or report knows them.
    "w" = the one AED expense that was made for them at the end, if any */
-function trRecs(t){return Array.isArray(t.r)?t.r.filter(function(x){return x&&+x.a>0}):[]}
+function trRecs(t){return (Array.isArray(t.r)?t.r.filter(function(x){return x&&+x.a>0}):[]).concat((S.oqR||[]).filter(function(q){return q.t===t.i&&!(t.r||[]).some(function(y){return y.i===q.r.i})}).map(function(q){return Object.assign({q:1},q.r)}))}
 function trRecSum(t){return r2(trRecs(t).reduce(function(s,x){return s+(+x.a)},0))}
 function trTotal(t,d){return r2(tagSum(d.in,t.c)+trRecSum(t))}
 function trTx(t){return t.w?S.tx.find(function(e){return e.id===t.w}):null}
 function trRecRows(t){return trRecs(t).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i<b.i?1:-1)}).map(function(x){return '<button class="row" data-act="tr-rec" data-id="'+esc(t.i)+'" data-r="'+esc(x.i)+'"><span class="r-main"><b>'+esc(x.n)+'</b><small>'+esc(tkDay(x.d,true))+'</small></span><span class="amt">'+money(+x.a,t.c)+'</span></button>'}).join('')}
-function openTripRec(id,rid){var t=trGet(id);if(!t)return;var x=trRecs(t).find(function(y){return y.i===rid}),d=x?x.d:(today()<t.s?t.s:trLast(t));S.form={trRec:id,rid:x?x.i:null};
+function openTripRec(id,rid){var t=trGet(id);if(!t)return;var x=trRecs(t).find(function(y){return y.i===rid}),d=x?x.d:(today()<t.s?t.s:trLast(t));if(x&&x.q){toast('Waiting to upload. You can change it after it uploads.');return}S.form={trRec:id,rid:x?x.i:null};
   showSheet('<h2>'+(x?'Edit expense':'Write down an expense')+'</h2><p class="sm muted">Only for your trip to '+esc(t.n)+'. No account, budget or allowance changes.</p><div class="field"><label for="tr-ra">Amount in '+esc(t.c)+'</label><input type="text" id="tr-ra" inputmode="decimal" value="'+(x?+x.a:'')+'" placeholder="0"></div><div class="field"><label for="tr-rn">What for</label><input type="text" id="tr-rn" maxlength="60" value="'+esc(x?x.n:'')+'" placeholder="e.g. Hotel" autocomplete="off"></div><div class="field"><label for="tr-rd">Date</label><input type="date" id="tr-rd" value="'+esc(d)+'"></div>'+
    '<div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="tr-open" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="tr-rec-ok">Save</button></div>'+(x?'<button class="btn danger" data-act="tr-rec-del">Delete</button>':''))}
-async function trRecSave(b,del){var f=S.form,t=f&&trGet(f.trRec),er=$('#tr-err');if(!t)return;er.textContent='';var l=trRecs(t).filter(function(y){return y.i!==f.rid});
-  if(!del){var a=num($('#tr-ra').value),n=$('#tr-rn').value.replace(/\s+/g,' ').trim(),d=$('#tr-rd').value;if(!(a>0&&a<1e12)){er.textContent='Write an amount more than zero.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){er.textContent='Choose the date.';return}l.push({i:f.rid||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:d,n:n||'Expense',a:r2(a)})}
-  b.disabled=true;try{await trPut(Object.assign({},t,{r:l}));render();if(S.form===f)openTrip(t.i);toast(del?'Deleted':'Written down')}catch(e){b.disabled=false;er.textContent=friendly(e)}}
+async function trRecSave(b,del){var f=S.form,t=f&&trGet(f.trRec),er=$('#tr-err');if(!t)return;er.textContent='';var l=(t.r||[]).filter(function(y){return y.i!==f.rid}),nw=null;
+  if(!del){var a=num($('#tr-ra').value),n=$('#tr-rn').value.replace(/\s+/g,' ').trim(),d=$('#tr-rd').value;if(!(a>0&&a<1e12)){er.textContent='Write an amount more than zero.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){er.textContent='Choose the date.';return}nw=trpRec(d,n,a);if(f.rid)nw.i=f.rid;l.push(nw)}
+  b.disabled=true;try{var w='';if(nw&&!f.rid)w=await trpAddRec(t.i,nw);else await trPut(Object.assign({},t,{r:l}));render();if(S.form===f)openTrip(t.i);toast(del?'Deleted':w==='wait'?'Written down on this phone. It uploads when you are online.':'Written down')}catch(e){b.disabled=false;er.textContent=friendly(e)}}
 function trTicket(t,act){var d=trParts(t),sp=trTotal(t,d),done=trDone(t),soon=trSoon(t),left=r2((+t.b||0)-sp),oth=tagCurs(d.in).filter(function(c){return c!==t.c}).map(function(c){return '+ '+c+' '+plain(tagSum(d.in,c),0)}).join(' ');
   var f=[['Dates',t.e?tkDates(t.s,t.e):(soon?'From ':'Since ')+tkDay(t.s,t.s.slice(0,4)!==today().slice(0,4))]];if(+t.b>0)f.push(['Budget',plain(+t.b,0)]);else if(t.c===base()||tvVal('t:'+t.i,t.c,sp)===null)f.push(['Entries',String(d.in.length+trRecs(t).length)]);
   var wv=t.c===base()?null:tvVal('t:'+t.i,t.c,sp);if(wv!==null)f.push(['Worth '+base(),plain(wv,0)]);
@@ -125,7 +125,7 @@ async function trFormSave(b){var f=S.form,er=$('#tr-err');if(!f||f.trip===undefi
   if(bv!==''&&!(bn>0&&bn<1e10)){er.textContent='The budget must be more than zero, or leave it empty.';return}
   var hit=trList().find(function(x){return x.i!==f.trip&&x.c===c&&s<=(x.e||'9999-12-31')&&(e||'9999-12-31')>=x.s});var old=f.trip&&trGet(f.trip);if(old&&old.c!==c&&trRecs(old).length){er.textContent='You wrote down expenses in '+old.c+' on this trip. Delete them first, or keep '+old.c+'.';return}
   if(hit){er.textContent='These days overlap with your trip to '+hit.n+' ('+(hit.e?tkDates(hit.s,hit.e):'since '+tkDay(hit.s,true)+', not finished')+'), so entries would count twice.';return}
-  var o=f.trip?trGet(f.trip):null,t=Object.assign({},o||{i:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},{n:n,c:c,s:s,e:e,b:r2(bn)});b.disabled=true;
+  var o=f.trip?trGet(f.trip):null,t=Object.assign({},o||{i:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},{n:n,c:c,s:s,e:e,b:r2(bn)});if(t.f&&(!o||o.e!==e))delete t.f;b.disabled=true;
   try{await trPut(t);render();if(f.trAsk){closeSheet();toast('Trip started. Open it with Tags in Activity.')}else{openTrip(t.i);toast(o?'Trip saved':'Trip added')}}catch(x){b.disabled=false;er.textContent=friendly(x)}}
 function trRow(e,btn){return '<div class="row"><span class="r-main"><b>'+esc(e.description||catLabel(e.category_id)||'Entry')+'</b><small>'+esc(tkDay(e.date,true))+(e.description&&e.category_id?' · '+esc(catLabel(e.category_id)):'')+(e.tag?' · #'+esc(e.tag):'')+'</small></span><span class="amt">'+money((e.kind==='income'?-1:1)*curVal(e),cntCur(e),0)+'</span>'+btn+'</div>'}
 function openTrip(id){var t=trGet(id);if(!t){openTags();return}S.form=null;var d=trParts(t),rs=trRecSum(t),sp=trTotal(t,d),days=trDays(t),done=trDone(t),soon=trSoon(t),b=+t.b||0,left=r2(b-sp),cat={},tg={},tn=[],oth=tagCurs(d.in).filter(function(c){return c!==t.c});
@@ -161,7 +161,7 @@ async function trMove(e,into,b){var f=S.form,t=f&&f.trPick&&trGet(f.trPick);if(!
 function openTripEnd(id,back){var t=trGet(id);if(!t)return;S.form={trEnd:id,trBack:!!back};var d=trParts(t);
   showSheet('<h2>Trip finished?</h2>'+trTicket(t)+'<p class="sm muted">'+(back?'You are back in the UAE, so your allowance is in AED again. ':'')+'The boarding pass to '+esc(t.n)+' gets its stamp and stays with your tickets. '+(function(n){return n?'It has '+n+(n===1?' entry':' entries')+'.':'Nothing was counted yet.'})(d.in.length+trRecs(t).length)+' You can still change it later.</p><div class="field"><label for="tr-ed">Last day</label><input type="date" id="tr-ed" value="'+today()+'" min="'+esc(t.s)+'" max="'+today()+'"></div><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="'+(back?'close':'tr-open" data-id="'+esc(id))+'">Not yet</button><button class="btn primary" data-act="tr-end-do">Finish trip</button></div>')}
 async function trEndDo(b){var f=S.form,t=f&&trGet(f.trEnd),er=$('#tr-err');if(!t)return;var e=$('#tr-ed').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(e)||e<t.s){er.textContent='The last day is before the first day ('+tkDay(t.s,true)+').';return}if(e>today()){er.textContent='The last day cannot be in the future.';return}
-  b.disabled=true;try{await trPut(Object.assign({},t,{e:e}));render();var n=trGet(t.i),tot=trTotal(n,trParts(n));if(n.c!==base()&&tot>0&&trRecs(n).length&&tvVal('t:'+n.i,n.c,tot)===null){openTvForm('t:'+n.i,n.c,tot,true)}else openTrip(t.i);toast('Trip finished')}catch(x){b.disabled=false;er.textContent=friendly(x)}}
+  b.disabled=true;try{await trPut(Object.assign({},t,{e:e,f:1}));render();var n=trGet(t.i),tot=trTotal(n,trParts(n));if(n.c!==base()&&tot>0&&trRecs(n).length&&tvVal('t:'+n.i,n.c,tot)===null){openTvForm('t:'+n.i,n.c,tot,true)}else openTrip(t.i);toast('Trip finished')}catch(x){b.disabled=false;er.textContent=friendly(x)}}
 function openTripDel(id){var t=trGet(id);if(!t)return;showSheet('<h2>Delete trip?</h2><p class="sm muted">The boarding pass to <b>'+esc(t.n)+'</b> goes away'+(trRecs(t).length?', with the '+trRecs(t).length+(trRecs(t).length===1?' expense':' expenses')+' you wrote down on it':'')+'. Your entries in Activity stay exactly as they are.</p><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="tr-open" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="tr-del-do" data-id="'+esc(id)+'">Delete trip</button></div>')}
 /* after switching the place in Settings or on Home */
 /* true = it asks something, so no message on top of it */

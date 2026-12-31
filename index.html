@@ -1486,6 +1486,8 @@ html[data-theme] body.gv .tk{position:relative;display:flex;width:100%;min-heigh
 .sf-z{position:absolute;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;touch-action:none}.sf.open .sf-z{display:none}/* the wheel turns; from everywhere else the page still scrolls */
 .sf-h{font-size:13px;color:var(--muted);margin:-12% 0 8px}/* under the safe; the open door hangs lower, beside it */
 .tv .row{border-bottom:0}.tv .btn{margin-top:12px}
+/* v189: Trip or General on the forms */
+.seg.trp button{min-width:0}.seg.trp span{min-width:0;overflow:hidden;text-overflow:ellipsis}.seg.trp svg{flex:none}
 </style>
 </head>
 <body>
@@ -1511,7 +1513,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-31.188';
+var APP_VERSION='2026-12-31.189';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1855,7 +1857,7 @@ function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
   var h='<div class="pagehead hm"><div class="hm-brand">'+LOGO(40)+'<div class="hm-name"><b>AEKSION</b><span>THE ART OF MANAGING WEALTH</span></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div><div class="hm-ov"><h2>Overview</h2><p>'+ic('cal',16)+'<span>'+fmtMonth(today().slice(0,7))+'</span></p></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
-  h+=oqBanner()+capBanner()+pkBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
+  h+=oqBanner()+trpBanner()+capBanner()+pkBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
   h+=cashNote()+homeAllowance();
   /* v138: in Pakistan mode the whole card is in PKR (PKR accounts minus PKR amana); your AED cash shows in a small line */
   var pkm=locPk(),pc=pkCash(),cV=pkm?pc.safe:safe,cC=pkm?'PKR':base(),aV=pkm?pc.accounts:tb.sum,hV=pkm?pc.held:held;
@@ -1967,17 +1969,19 @@ function quickChips(){
   liveTx().sort(txSort).forEach(function(t){if(t.date<c||t.kind==='transfer'||t.is_adjustment||!t.description)return;var k=t.description.toLowerCase()+'|'+t.kind+'|'+t.account_id;if(!g[k])g[k]={n:0,t:t};g[k].n++});
   return Object.keys(g).map(function(k){return g[k]}).filter(function(x){return x.n>=2}).sort(function(a,b){return b.n-a.n}).slice(0,4).map(function(x){return x.t})}
 function txHtml(){
-  var f=S.form,ed=!!f.id,kind=f.kind,tr=kind==='transfer',a=acc(f.account_id),cur=a?a.currency:base(),b=base();
+  var f=S.form,ed=!!f.id,kind=f.kind,tr=kind==='transfer',a=acc(f.account_id),wr=trpWrite(f),cur=wr?wr.c:a?a.currency:base(),b=base();
   var accOpts=function(sel,exclude){return activeAccounts().concat(S.accounts.filter(function(x){return x.archived&&x.id===sel})).filter(function(x){return x.id!==exclude}).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+' ('+esc(x.currency)+')</option>'}).join('')};
   var h='<h2>'+(ed?'Edit entry':'New entry')+'</h2>';
   if(!f.adjustment)h+='<div class="seg" role="group" aria-label="Type">'+[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(function(k){return '<button data-act="form-kind" data-v="'+k[0]+'" aria-pressed="'+(kind===k[0])+'">'+si(k[0])+k[1]+'</button>'}).join('')+'</div>';
+  h+=trpSeg(f);
   if(!ed&&!tr){var q=quickChips();if(q.length)h+='<div><div class="lbl" style="margin-bottom:6px">Repeat</div><div class="chips">'+q.map(function(t,i){return '<button class="chip quick" data-act="quick" data-id="'+esc(t.id)+'">'+esc(t.description)+' · '+num(t.amount)+'</button>'}).join('')+'</div></div>'}
   h+='<div class="field"><label for="f-amount">Amount ('+esc(cur)+')</label><input type="text" id="f-amount" class="bigamt" inputmode="decimal" placeholder="0" value="'+esc(f.amount)+'" autocomplete="off"></div>';
   var pbn=ed&&pbMap().by[f.id];if(pbn)h+='<p class="sm muted">'+esc(pbn)+' paid this for you, so no cash left your account. It is also in Wealth, Loans. If you change the amount or delete it here, change it there too.</p>';
-  if(cur!==b&&isSepCur(cur)&&!cntShows(f)&&!tr)h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
+  if(wr){}
+  else if(cur!==b&&isSepCur(cur)&&!cntShows(f)&&!tr)h+='<p class="sm muted">'+esc(cur)+' is kept separate. It is not converted and does not count in your '+esc(b)+' totals.</p>';
   else if(cur!==b&&!isSepCur(cur)){var rt=num(f.rate),am=num(f.amount);h+='<div class="two"><div class="field"><label for="f-rate">Rate (1 '+esc(cur)+' = ? '+esc(b)+')</label><input type="text" id="f-rate" inputmode="decimal" value="'+esc(f.rate)+'" data-chg="form-rate"></div><div class="field"><label>In '+esc(b)+'</label><div id="f-base" style="min-height:46px;display:flex;align-items:center;font-weight:500">'+(rt>0&&am>0?money(am*rt,b):'—')+'</div></div></div>'}
-  h+='<div class="field"><label for="f-acct">'+(tr?'From account':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(f.capId&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(f.account_id)+'</select></div>';
-  if(!tr)h+=cntBlock(f,'f');
+  h+='<div class="field"><label for="f-acct">'+(tr?'From account':trpCanWrite(f)?'Paid from':'Account')+'</label><select id="f-acct" data-chg="form-acct">'+(trpCanWrite(f)?'<option value="@trip"'+(wr?' selected':'')+'>No account, only write it down ('+esc(trpCanWrite(f).c)+')</option>':'')+(f.capId&&!wr&&!acc(f.account_id)?'<option value="" selected>Choose account</option>':'')+accOpts(wr?'':f.account_id)+'</select></div>'+trpNote(f);
+  if(!tr&&!wr)h+=cntBlock(f,'f');
   if(tr){var ta=acc(f.to_account_id),dif=ta&&ta.currency!==cur;
     h+='<div class="field"><label for="f-to">To account</label><select id="f-to" data-chg="form-to"><option value="">Choose…</option>'+accOpts(f.to_account_id,f.account_id)+'</select></div>';
     if(trFx(f))h+=trField(f,ta.currency);
@@ -1985,16 +1989,17 @@ function txHtml(){
     h+=trFeeField(f)}
   else{
     if(kind==='income'&&!f.adjustment)h+='<div class="seg" role="group" aria-label="Income type">'+[[false,'Money received'],[true,'Refund']].map(function(k){return '<button data-act="form-refund" data-v="'+k[0]+'" aria-pressed="'+(f.refund===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>';
-    if(!f.adjustment){
+    if(!f.adjustment&&!wr){
       var ck=(kind==='expense'||f.refund)?'expense':'income',freq=catFreq();
       var tops=S.cats.filter(function(c){return !c.parent_id&&c.kind===ck&&!c.archived}).sort(function(x,y){return (freq[y.id]||0)-(freq[x.id]||0)||x.sort-y.sort});
       var sel=top(f.category_id),subs=sel?S.cats.filter(function(c){return c.parent_id===sel.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}):[];
       h+='<div><div class="cp-lab"><div class="lbl">Category'+(f.refund?' (what was refunded)':'')+'</div><button type="button" class="linkbtn" data-act="cp-form" aria-label="Search categories">Search</button></div><div class="chips">'+tops.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(sel&&sel.id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>';
       if(subs.length)h+='<div><div class="lbl" style="margin-bottom:6px">'+esc(sel.name)+' type (optional)</div><div class="chips subchips">'+subs.map(function(c){return '<button class="chip" data-act="pick-cat" data-id="'+esc(c.id)+'" aria-pressed="'+(f.category_id===c.id)+'">'+esc(c.name)+'</button>'}).join('')+'</div></div>'}}
   h+='<div class="field"><label for="f-desc">'+esc(descLabel(f)[0])+'</label><input type="text" id="f-desc" maxlength="120" value="'+esc(f.desc)+'" data-chg="form-desc" autocomplete="off" placeholder="'+esc(descLabel(f)[1])+'" list="f-desc-list"><datalist id="f-desc-list">'+descSuggest(f)+'</datalist></div><div class="field"><label for="f-date">Date</label><input type="date" id="f-date" value="'+esc(f.date)+'"></div>';
-  if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
+  if(wr){}
+  else if(f.kind!=='transfer'&&!f.notes&&!f.showNote)h+='<button type="button" class="btn linkbtn" data-act="show-note">+ Add a longer note</button>';
   else if(f.kind!=='transfer')h+='<div class="field"><label for="f-notes">Longer note (optional)</label><input type="text" id="f-notes" maxlength="300" value="'+esc(f.notes)+'"></div>';
-  h+=fmField(f);h+=tagField(f);
+  if(!wr){h+=fmField(f);h+=tagField(f)}
   if(mxOn(f))h+=mxHtml(f);
   if(ed)h+='<div class="actions sm2">'+(S.histOk?'<button class="btn" data-act="tx-hist">History</button>':'')+'<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del-tx">Delete</button></div>';
   h+='<div class="err" id="f-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-tx" id="f-save">Save</button></div></div>';
@@ -2016,11 +2021,12 @@ function descSuggest(f){if(f.kind==='transfer')return '';var tp=top(f.category_i
   liveTx().forEach(function(t){if(!t.description||t.is_adjustment||t.kind!==(f.kind==='income'&&f.refund?'income':f.kind))return;var x=top(t.category_id);if((tp?(x&&x.id===tp.id):!x)){m[t.description]=(m[t.description]||0)+1}});
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,12).map(function(d){return '<option value="'+esc(d)+'"></option>'}).join('')}
 function readForm(){var f=S.form,g=function(i){var e=document.getElementById(i);return e?e.value:null},v;
-  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null)f.account_id=v;if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;if((v=g('f-fee'))!=null)f.fee=v;if((v=g('f-feecat'))!=null)f.feeCat=v;
+  if((v=g('f-amount'))!=null)f.amount=v;if((v=g('f-rate'))!=null)f.rate=v;if((v=g('f-acct'))!=null){var hw=document.querySelector('#f-acct option[value="@trip"]');if(hw)f.trW=v==='@trip';if(v!=='@trip')f.account_id=v}if((v=g('f-to'))!=null)f.to_account_id=v;if((v=g('f-toamt'))!=null)f.to_amount=v;if((v=g('f-fee'))!=null)f.fee=v;if((v=g('f-feecat'))!=null)f.feeCat=v;
   if((v=g('f-desc'))!=null)f.desc=v;if((v=g('f-date'))!=null)f.date=v;if((v=g('f-notes'))!=null)f.notes=v;if((v=g('f-tag'))!=null)f.tag=v;(f.extra||[]).forEach(function(r,i){if((v=g('f-xa'+i))!=null)r.amount=v;if((v=g('f-xc'+i))!=null)r.cat=v;if((v=g('f-xd'+i))!=null)r.desc=v})}
 function redrawForm(){readForm();var s=$('#sheet').scrollTop;showSheet(txHtml());$('#sheet').scrollTop=s}
 async function saveTx(){
   readForm();var f=S.form,err=$('#f-err'),btn=$('#f-save'),a=acc(f.account_id);
+  var wr=trpWrite(f);if(wr){await trpSave(f,wr,btn,err);return}var tch=trpChoice(f),tok=true;
   var amt=num(f.amount);if(!(amt>0)){err.textContent='Enter an amount greater than zero.';return}
   if(amt>10000000){err.textContent='That amount looks too big. The most you can enter is 10,000,000. Check for an extra zero.';return}
   if(!a){err.textContent='Choose an account.';return}
@@ -2043,12 +2049,12 @@ async function saveTx(){
   try{
     var isNew=!f.id,pre=0,freeBefore=freeMoney();if(isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id){var tp0=top(row.category_id);pre=tp0?spentIn(tp0.id,txMonth(row)):0}
     var saved;
-    if(f.id){saved=await updateRow('transactions',f.id,row);S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t})}
+    if(f.id){saved=await updateRow('transactions',f.id,row);S.tx=S.tx.map(function(t){return t.id===saved.id?saved:t});tok=await trpApply(tch,[saved])}
     else{
       var keep=Object.assign({},f),tmp=Object.assign({id:'tmp-'+Date.now(),amount_base:r2(row.amount*row.rate),created_at:new Date().toISOString(),deleted_at:null},row);
       S.tx.push(tmp);closeSheet();render();toast('Saved');
-      try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t});if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
-      catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});if(!keep.capId&&(isNetErr(e2)||/^You are offline/.test((e2&&e2.message)||''))){try{await oqAdd(row,tmp);await oqApply();toast('Saved on this phone. It uploads when you are online.')}catch(e3){S.form=keep;render();showSheet(txHtml());var er3=$('#f-err');if(er3)er3.textContent='Could not save on this phone.'}return}S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
+      try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');saved=(await insertRows('transactions',[row]))[0];S.tx=S.tx.map(function(t){return t.id===tmp.id?saved:t});tok=await trpApply(tch,[saved]);if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+      catch(e2){S.tx=S.tx.filter(function(t){return t.id!==tmp.id});if(!keep.capId&&(isNetErr(e2)||/^You are offline/.test((e2&&e2.message)||''))){try{await oqAdd(tch?Object.assign({_trp:tch},row):row,tmp);await oqApply();toast('Saved on this phone. It uploads when you are online.')}catch(e3){S.form=keep;render();showSheet(txHtml());var er3=$('#f-err');if(er3)er3.textContent='Could not save on this phone.'}return}S.form=keep;render();showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e2)+' Your entry was not saved.';return}}
     if(a.currency!==base()&&!isSepCur(a.currency)&&!rateFor(a.currency)){await saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[a.currency]=rate;return o})({}))});}
     if(f.id)closeSheet();render();
     var bn=isNew&&row.kind==='expense'&&!row.is_adjustment&&row.category_id?budgetNote(row,pre):'';
@@ -2056,7 +2062,7 @@ async function saveTx(){
     if(ow){var anyF=activeFunds().some(function(f){return fundBal(f.id)>0});if(anyF&&freeBefore>=0){if(bn)toast(bn);setTimeout(function(){openCover(-fa)},350)}else toast(bn?ow+' '+bn:ow,anyF?'Cover from a fund':undefined,function(){openCover(-fa)})}
     else if(bn)toast(bn);
     else if(isNew&&row.kind==='income'&&!row.is_refund&&!row.is_adjustment&&!row.budget_only&&activeRules().length&&activeFunds().length)toast('Saved','Split salary',function(){openApply(r2(row.amount*row.rate))});
-    else toast('Saved')}
+    else toast('Saved');if(!tok)trpFail()}
   catch(e){err.textContent=friendly(e);btn.disabled=false;btn.textContent='Save'}}
 async function softDelete(id){
   var o=S.tx.find(function(t){return t.id===id}),fee=o&&o.kind==='transfer'&&liveTx().find(function(t){return /^Transfer fee/.test(t.description||'')&&t.account_id===o.account_id&&t.date===o.date});/* v175: the fee is its own entry */
@@ -3046,7 +3052,7 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
 var XACT={
   statement:function(){openStatement()},'stm-read':function(){stmRead()},'stm-go':function(){stmGo()},
   'stm-kind':function(t){stmRead2();var r=S.stm.rows[+t.dataset.i];r.kind=r.kind==='income'?'expense':'income';r.cat='';var s=$('#sheet').scrollTop;stmReview();$('#sheet').scrollTop=s},
-  afford:function(){openAfford()},'afford-add':function(){var v=$('#af-amt').value;closeSheet();if(!activeAccounts().length){toast('Add an account first');return}openTx(null);var el=$('#f-amount');if(el&&num(v)>0)el.value=String(num(v))},
+  afford:function(){openAfford()},'afford-add':function(){var v=$('#af-amt').value;closeSheet();if(!activeAccounts().length){toast('Add an account first');return}openTx(null);if(trpWrite(S.form)){S.form.trW=false;showSheet(txHtml())}var el=$('#f-amount');if(el&&num(v)>0)el.value=String(num(v))},
   zakat:function(){openZakat()},'zakat-copy':function(){zakatCopy()},
   'restore-backup':function(){openRestore()},'rst-go':function(){rstGo()}
 };
@@ -3165,7 +3171,7 @@ var ACT={
   'home-tab':function(t){S.homeTab=t.dataset.v;render()},
   'show-note':function(){readForm();S.form.showNote=true;redrawForm();var e=document.getElementById('f-notes');if(e)e.focus()},
   'pick-cat':function(t){readForm();S.form.category_id=S.form.category_id===t.dataset.id?'':t.dataset.id;redrawForm()},
-  quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;delete f.cnt;delete f.cr;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
+  quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.trW=false;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;delete f.cnt;delete f.cr;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
   'save-tx':function(){saveTx()},
   'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=bmHit(bmTxPairs(S.tx.find(function(x){return x.id===S.form.id})))?'Bank-matched month. Tap again to delete':'Tap again to delete';return}softDelete(S.form.id)},
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},
@@ -3966,7 +3972,7 @@ async function capDecline(id,t){if(t)t.disabled=true;var ok=await capMark(id,'de
 function capSplitHtml(){var sp=S.form.capSplit,c=capGet(sp.id);if(!c)return '';
   var names=capNames();
   return '<h2>Split this payment</h2><p class="sm muted"><b>'+esc(c.merchant||'Unknown shop')+'</b> · '+money(+c.amount,capCurOf(c))+'. Type how much goes where: several categories, a friend\'s share, or both. Empty parts are skipped.</p>'+
-   '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+(!acc(sp.acct)?'<option value="" selected>Choose account</option>':'')+accOptions(sp.acct,null,capCurOf(c))+'</select></div>'+cntBlock(cntX('split'),'split')+
+   '<div class="field"><label for="cs-acct">Paid from</label><select id="cs-acct">'+(!acc(sp.acct)?'<option value="" selected>Choose account</option>':'')+accOptions(sp.acct,null,capCurOf(c))+'</select></div>'+trpSeg(sp)+cntBlock(cntX('split'),'split')+
    sp.spends.map(function(r,i){var sx=i?String(i):'';return '<div class="card" style="box-shadow:none;padding:12px"><h2 style="margin-top:0">My spending'+(sp.spends.length>1?' '+(i+1):'')+'</h2><div class="two"><div class="field"><label for="cs-spend'+sx+'">Amount</label><input type="text" id="cs-spend'+sx+'" inputmode="decimal" value="'+esc(r.amount)+'" placeholder="0"></div>'+
    '<div class="field"><label for="cs-cat'+sx+'">Category</label>'+catBox('<select id="cs-cat'+sx+'">'+pfmCats(r.cat).replace('Choose a category','Choose')+'</select>')+'</div></div>'+
    '<div class="field"><label for="cs-note'+sx+'">What was it</label><input type="text" id="cs-note'+sx+'" maxlength="120" value="'+esc(r.note)+'"></div>'+(i?'<div class="actions" style="margin-top:10px"><button class="btn" data-act="cs-delspend" data-i="'+i+'">Remove this part</button></div>':'')+'</div>'}).join('')+
@@ -3995,13 +4001,13 @@ async function capSplitSave(){capSplitRead();capBlShow();var sp=S.form.capSplit,
   if(spends.length&&!cntApply(cntX('split'),{amount:1})){er.textContent=cntErr(lcu);return}
   if(tot>+c.amount+0.004){er.textContent='The parts add up to '+money(tot,capCurOf(c))+', more than the payment ('+money(+c.amount,capCurOf(c))+').';return}
   var left=r2(+c.amount-tot);if(left>0.004&&!sp.leftOk){sp.leftOk=true;er.textContent=money(left,capCurOf(c))+' will not be recorded anywhere, so this account will be higher than your bank by that much. Tap Save split again to continue.';return}
-  var cxs=cntX('split'),btn=$('#cs-save');btn.disabled=true;btn.textContent='Saving…';var date=capDate(c),madeTx=[],madeLoans=[];
+  var cxs=cntX('split'),btn=$('#cs-save'),tch=trpChoice(sp),spd=[];btn.disabled=true;btn.textContent='Saving…';var date=capDate(c),madeTx=[],madeLoans=[];
   try{
-    for(var q=0;q<spends.length;q++){var P=spends[q],t1r={kind:'expense',account_id:a.id,amount:P.amount,rate:txRate(a.id,1),date:date,description:(P.note||c.merchant||'').trim().slice(0,120),notes:(capCashCur(c)?'From the cash card':'From Apple Pay capture')+(spends.length>1?' (part '+(q+1)+' of '+spends.length+')':''),is_refund:false,is_adjustment:false,category_id:P.cat};cntApply(cxs,t1r,null,madeTx.slice());var t1=(await insertRows('transactions',[t1r]))[0];madeTx.push(t1)}
+    for(var q=0;q<spends.length;q++){var P=spends[q],t1r={kind:'expense',account_id:a.id,amount:P.amount,rate:txRate(a.id,1),date:date,description:(P.note||c.merchant||'').trim().slice(0,120),notes:(capCashCur(c)?'From the cash card':'From Apple Pay capture')+(spends.length>1?' (part '+(q+1)+' of '+spends.length+')':''),is_refund:false,is_adjustment:false,category_id:P.cat};cntApply(cxs,t1r,null,madeTx.slice());var t1=(await insertRows('transactions',[t1r]))[0];madeTx.push(t1);spd.push(t1)}
     for(var k=0;k<loans.length;k++){var L=loans[k],ln=(await insertRows('loans',[Object.assign({person:L.person,amount:L.amount,date:date,due_date:null,note:L.note||(capCashCur(c)?'From a cash payment'+(c.merchant?': '+c.merchant:''):'From a card payment'+(c.merchant?' at '+c.merchant:'')),direction:'lent'},lcu!==base()?{currency:lcu}:{})]))[0];madeLoans.push(ln);
       var tl=(await insertRows('transactions',[{kind:'expense',account_id:a.id,amount:L.amount,rate:txRate(a.id,1),date:date,description:'Lent to '+L.person,is_adjustment:true,loan_id:ln.id}]))[0];madeTx.push(tl)}
     var ok=await capMark(c.id,'accepted');if(!ok)throw new Error('Could not mark the payment as done.');
-    S.tx=S.tx.concat(madeTx);S.loans=S.loans.concat(madeLoans);var sk=madeLoans.filter(function(x,n){return loans[n].skip}).map(function(x){return x.id});if(sk.length)await blSkip(sk,true);S.form=null;closeSheet();render();toast('Saved. '+(madeLoans.length?'Loan'+(madeLoans.length>1?'s':'')+' added.':'')) ;if((S.cap||[]).length)setTimeout(openCap,400)}
+    S.tx=S.tx.concat(madeTx);S.loans=S.loans.concat(madeLoans);if(!(await trpApply(tch,spd)))trpFail();var sk=madeLoans.filter(function(x,n){return loans[n].skip}).map(function(x){return x.id});if(sk.length)await blSkip(sk,true);S.form=null;closeSheet();render();toast('Saved. '+(madeLoans.length?'Loan'+(madeLoans.length>1?'s':'')+' added.':'')) ;if((S.cap||[]).length)setTimeout(openCap,400)}
   catch(e){for(var z=madeTx.length-1;z>=0;z--){try{await deleteRow('transactions',madeTx[z].id)}catch(x){}}for(var y=madeLoans.length-1;y>=0;y--){try{await deleteRow('loans',madeLoans[y].id)}catch(x){}}
     btn.disabled=false;btn.textContent='Save split';er.textContent=friendly(e)+' Nothing was saved.'}}
 /* ---- setup, code, import ---- */
@@ -4114,16 +4120,18 @@ Object.assign(BACT,{'cs-pick':function(t){var i=t.dataset.i,inp=document.getElem
 /* v66: entries added with no internet are kept on the phone and uploaded when the internet is back. */
 async function oqGet(){try{return (await idbGet('oq'))||[]}catch(e){return []}}
 async function oqSet(a){try{await idbSet('oq',a)}catch(e){}S.oqN=a.length}
-function oqStrip(r){var o=Object.assign({},r);delete o._tid;delete o._at;return o}
+function oqStrip(r){var o=Object.assign({},r);delete o._tid;delete o._at;delete o._trp;return o}
 async function oqAdd(row,tmp){var q=await oqGet();var r=Object.assign({},row,{_tid:'tmp-q-'+Date.now()+'-'+q.length,_at:new Date().toISOString()});q.push(r);await oqSet(q);return r._tid}
 async function oqApply(force){var q=await oqGet();S.oqN=q.length;var had=S.tx.some(function(t){return String(t.id).indexOf('tmp-q-')===0});
   S.tx=S.tx.filter(function(t){return String(t.id).indexOf('tmp-q-')!==0});
-  q.forEach(function(r){S.tx.push(Object.assign({id:r._tid,amount_base:r2(r.amount*r.rate),created_at:r._at,deleted_at:null},oqStrip(r)))});
+  S.oqR=q.filter(function(r){return r._rec}).map(function(r){return r._rec});/* v189: written down on a trip, not an entry */
+  q.forEach(function(r){if(r._rec)return;S.tx.push(Object.assign({id:r._tid,amount_base:r2(r.amount*r.rate),created_at:r._at,deleted_at:null},oqStrip(r)))});
   if((force||had||q.length)&&S.ready&&!S.form&&$('#scrim').hidden)render()}
 var oqBusy=false;
 async function oqFlush(){if(oqBusy||S.offline||navigator.onLine===false||!S.session||!sb)return;var q=await oqGet();if(!q.length){S.oqN=0;return}oqBusy=true;var done=0;
   try{for(var i=0;i<q.length;i++){var r=q[i];
-    try{await insertRows('transactions',[oqStrip(r)])}catch(e){break}
+    try{if(r._rec){var tg=trGet(r._rec.t);if(tg&&!(tg.r||[]).some(function(y){return y.i===r._rec.r.i}))await trPut(Object.assign({},tg,{r:(tg.r||[]).concat(r._rec.r)}))}
+      else{var ins=await insertRows('transactions',[oqStrip(r)]);if(r._trp)await trpApply(r._trp,ins)}}catch(e){break}
     done++;var cur=await oqGet();await oqSet(cur.filter(function(x){return x._tid!==r._tid}))}
     if(done){try{await loadAll()}catch(e){}toast(done+' entr'+(done>1?'ies':'y')+' uploaded')}
     await oqApply(done>0)}finally{oqBusy=false}}
@@ -4191,7 +4199,7 @@ function openPfm(name,cur){cur=cur||base();S.form={pfm:true,pfmName:name||'',pfm
    '<div class="field"><label for="pf-amt">Amount ('+esc(cur)+')</label><input type="text" id="pf-amt" class="bigamt" inputmode="decimal"></div>'+
    '<div class="field"><label for="pf-date">Date</label><input type="date" id="pf-date" value="'+today()+'"></div>'+
    '<div class="field"><label for="pf-cat">Category</label>'+catBox('<select id="pf-cat">'+pfmCats('')+'</select>')+'</div>'+
-   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+pfmTag()+
+   '<div class="field"><label for="pf-note">What was it for?</label><input type="text" id="pf-note" maxlength="80" placeholder="e.g. lunch"></div>'+trpSeg(S.form)+pfmTag()+
    '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div><div id="cntb" data-w="pfm" hidden></div>'+
    '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev();cntLive(true)}
 /* v189: the same tag box as on an entry */
@@ -4210,14 +4218,14 @@ async function savePfm(){var f=S.form,err=$('#pf-err');if(!f||!f.pfm)return;
   var tpo=top(cat);if(tpo&&tpo.name==='Other'&&!note){err.textContent='Write what it was for, so Other never hides anything.';return}
   if(!a){err.textContent='Choose an account to record it in.';return}var cur=f.pfmCur||base();if(a.currency!==cur){err.textContent='Choose an account in '+cur+'.';return}
   var prow={kind:'expense',account_id:acct,amount:amt,rate:txRate(acct,1),date:date,description:(note||('Paid by '+person)).slice(0,120),notes:('Paid by '+person+' on my behalf, no cash from me').slice(0,300),is_refund:false,is_adjustment:false,category_id:cat},tg=canonTag(($('#pf-tag')||{}).value);if(tg)prow.tag=tg;if(!cntApply(cntX('pfm'),prow)){err.textContent=cntErr(cur);return}
-  var owedL=pfmOwed(person,cur),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
+  var tch=trpChoice(f),owedL=pfmOwed(person,cur),rem=amt,parts=[];owedL.forEach(function(l){if(rem<=0.004)return;var p=Math.min(rem,loanLeft(l));parts.push({l:l,part:r2(p)});rem=r2(rem-p)});
   var desc='Paid on my behalf'+(note?': '+note:''),btn=document.querySelector('[data-act="pfm-save"]'),made={tx:[],pay:[],loan:null};btn.disabled=true;
   try{
     var t=(await insertRows('transactions',[prow]))[0];S.tx.push(t);made.tx.push(t.id);
     for(var i=0;i<parts.length;i++){var p=await payOne(parts[i].l,parts[i].part,date,acct,'cash');made.pay.push(p.id);if(p.transaction_id){made.tx.push(p.transaction_id);var u=await updateRow('transactions',p.transaction_id,{description:desc.slice(0,120)});S.tx=S.tx.map(function(x){return x.id===u.id?u:x})}}
     if(rem>0.004){var row={person:person,amount:r2(rem),date:date,due_date:null,note:desc.slice(0,200),direction:'borrowed'};if(cur!==base())row.currency=cur;var n=(await insertRows('loans',[row]))[0];made.loan=n.id;S.loans=S.loans.concat(n);
       var it=await insertRows('transactions',[{kind:'income',account_id:acct,amount:r2(rem),rate:txRate(acct,1),date:date,description:'Borrowed from '+person,is_adjustment:true,loan_id:n.id}]);S.tx=S.tx.concat(it);made.tx.push(it[0].id)}
-    await blMark(made.pay.concat(made.loan||[]));closeSheet();render();toast('Saved')}
+    await blMark(made.pay.concat(made.loan||[]));var tok=await trpApply(tch,[t]);closeSheet();render();toast('Saved');if(!tok)trpFail()}
   catch(e){try{for(var k=made.pay.length-1;k>=0;k--)await deleteRow('loan_payments',made.pay[k]);if(made.loan)await deleteRow('loans',made.loan);for(var j=made.tx.length-1;j>=0;j--)await deleteRow('transactions',made.tx[j])}catch(e2){}
     try{await loadAll()}catch(e3){}render();showSheet('<h2>Not saved</h2><p class="sm">'+esc(friendly(e))+' Nothing was changed.</p><button class="btn" data-act="close">Close</button>')}}
 Object.assign(ACT,{pfm:function(t){openPfm(t.dataset.name||'',t.dataset.cur||'')},'pfm-pick':function(t){var i=$('#pf-person');if(i){i.value=t.dataset.name;pfmPrev()}},'pfm-save':function(){savePfm()}});
@@ -4242,7 +4250,7 @@ Object.assign(ACT,{'pf-photo-clear':function(){savePhoto('')},'pf-photo-setup':f
   'pf-photo-copy':function(){var er=$('#pf-err');(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(AVA_SQL):Promise.reject()).then(function(){toast('Copied')},function(){if(er)er.textContent='Could not copy. Select the script and copy it by hand.'})},
   'pf-photo-retry':async function(){var er=$('#pf-err');try{await loadAll();if(!avaOk())throw new Error('no');closeSheet();render();openProfile();toast('Photo is ready')}catch(e){if(er)er.textContent='Not ready yet. Run the script, wait a few seconds, then tap I did it again.'}}});
 /* v81: add several expenses at once from the + form. Each extra entry has its own amount, category and description; account, date and tag are shared. */
-function mxOn(f){return !!f&&!f.id&&f.kind==='expense'&&!f.adjustment&&!f.capId}
+function mxOn(f){return !!f&&!f.id&&f.kind==='expense'&&!f.adjustment&&!f.capId&&!trpWrite(f)}
 function mxCatOpts(sel){var freq=catFreq(),tops=S.cats.filter(function(c){return !c.parent_id&&c.kind==='expense'&&!c.archived}).sort(function(x,y){return (freq[y.id]||0)-(freq[x.id]||0)||x.sort-y.sort}),o='';
   tops.forEach(function(t){o+='<option value="'+esc(t.id)+'"'+(sel===t.id?' selected':'')+'>'+esc(t.name)+'</option>';S.cats.filter(function(c){return c.parent_id===t.id&&!c.archived}).sort(function(x,y){return x.sort-y.sort}).forEach(function(c){o+='<option value="'+esc(c.id)+'"'+(sel===c.id?' selected':'')+'>'+esc(t.name+' › '+c.name)+'</option>'})});return o}
 function mxHtml(f){var x=f.extra||[],h='';
@@ -4266,12 +4274,12 @@ function mxRows(f,row,err){var rows=[row],tot=row.amount;
     var o=Object.assign({},row,{amount:r2(am),category_id:r.cat,description:d.slice(0,120),notes:''});if(inBase(row))cntApply(f,o,null,rows.slice());rows.push(o);tot=r2(tot+o.amount)}
   if(rows.length>1&&amanaHeld()>0&&!f.amnOk2){var aft=r2(totalBase(balances()).sum-r2(isSepCur(accCur(row.account_id))?0:tot*row.rate));if(aft<amanaHeld()){f.amnOk2=true;err.textContent='These entries would use money you hold for others ('+money(amanaHeld(),base(),0)+'). Tap Save again only if you really want to.';return null}}
   return rows}
-async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),n=rows.length,a=acc(rows[0].account_id);
+async function mxSave(f,rows,btn,err){btn.disabled=true;btn.textContent='Saving…';var keep=Object.assign({},f),tch=trpChoice(f),n=rows.length,a=acc(rows[0].account_id);
   try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');
-    var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);
+    var saved=await insertRows('transactions',rows);S.tx=S.tx.concat(saved);var tok=await trpApply(tch,saved);
     if(a&&!isSepCur(a.currency)&&a.currency!==base()&&!rateFor(a.currency)){var o={};o[a.currency]=rows[0].rate;await saveSettings({rates:Object.assign({},S.settings.rates,o)})}
-    S.form=null;closeSheet();render();toast(f.kind==='transfer'?'Transfer and fee saved':'Saved '+n+' entries');if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
-  catch(e){if(!keep.capId&&(isNetErr(e)||/^You are offline/.test((e&&e.message)||''))){try{for(var i=0;i<rows.length;i++)await oqAdd(rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
+    S.form=null;closeSheet();render();toast(f.kind==='transfer'?'Transfer and fee saved':'Saved '+n+' entries');if(!tok)trpFail();if(keep.capId)capMark(keep.capId,'accepted').then(function(){if($('#scrim').hidden)render()})}
+  catch(e){if(!keep.capId&&(isNetErr(e)||/^You are offline/.test((e&&e.message)||''))){try{for(var i=0;i<rows.length;i++)await oqAdd(tch?Object.assign({_trp:tch},rows[i]):rows[i]);S.form=null;closeSheet();await oqApply(true);toast('Saved '+n+' entries on this phone. They upload when you are online.');return}catch(e3){}}
     S.form=keep;showSheet(txHtml());var er=$('#f-err');if(er)er.textContent=friendly(e)+(f.kind==='transfer'?' Nothing was saved.':' None of the entries were saved.')}}
 document.addEventListener('input',function(e){var id=e.target&&e.target.id||'';if(id==='f-amount'||/^f-xa\d+$/.test(id))mxTotalShow()});
 Object.assign(BACT,{'mx-add':function(){readForm();var f=S.form;f.extra=f.extra||[];if(f.extra.length>=15){toast('That is the most at once. Save these first.');return}f.extra.push({amount:'',cat:'',desc:''});redrawForm();var e=document.getElementById('f-xa'+(f.extra.length-1));if(e){e.focus();try{e.scrollIntoView({block:'center'})}catch(x){}}},
@@ -6653,11 +6661,11 @@ function tagTicket(g,col,act){var cs=tagCurs(g.items),c=cs[0]||base(),ds=g.items
 function trList(){var l=allowMap()._trips;return Array.isArray(l)?l.filter(function(t){return t&&t.i&&/^\d{4}-\d{2}-\d{2}$/.test(t.s||'')}):[]}
 function trGet(i){return trList().find(function(t){return t.i===i})}
 function trSorted(){return trList().sort(function(a,b){return a.s<b.s?1:a.s>b.s?-1:0})}
-function trDone(t){return !!t.e&&t.e<=today()}
+function trDone(t){return !!t.e&&(t.e<today()||(t.e===today()&&!!t.f))}/* f = he finished it himself; else its last day still counts as running */
 function trSoon(t){return t.s>today()}
 function trLast(t){var d=today();return t.e&&t.e<d?t.e:d}
 /* the trip you are on now, in this currency */
-function trNow(c){return trList().find(function(t){return t.c===c&&!trSoon(t)&&(!t.e||t.e>today())})}
+function trNow(c){return trList().find(function(t){return t.c===c&&!trSoon(t)&&!trDone(t)})}
 async function trSave(l){var mp=Object.assign({},allowMap());if(l.length)mp._trips=l;else delete mp._trips;await saveSettings({allowance:mp})}
 async function trPut(t){var l=trList(),i=l.findIndex(function(x){return x.i===t.i});if(i<0)l.push(t);else l[i]=t;await trSave(l)}
 /* what counts: in = in the trip, more = other spending on those days, out = taken out by hand */
@@ -6675,17 +6683,17 @@ function trCountry(n){n=String(n||'').toLowerCase().normalize('NFD').replace(/[\
 function trCode(n){var c=trCountry(n);return c?c.a3:n}
 /* expenses only written down on the trip ("r": [{i:id, d:day, n:what, a:amount in the trip's currency}]): no account, allowance or report knows them.
    "w" = the one AED expense that was made for them at the end, if any */
-function trRecs(t){return Array.isArray(t.r)?t.r.filter(function(x){return x&&+x.a>0}):[]}
+function trRecs(t){return (Array.isArray(t.r)?t.r.filter(function(x){return x&&+x.a>0}):[]).concat((S.oqR||[]).filter(function(q){return q.t===t.i&&!(t.r||[]).some(function(y){return y.i===q.r.i})}).map(function(q){return Object.assign({q:1},q.r)}))}
 function trRecSum(t){return r2(trRecs(t).reduce(function(s,x){return s+(+x.a)},0))}
 function trTotal(t,d){return r2(tagSum(d.in,t.c)+trRecSum(t))}
 function trTx(t){return t.w?S.tx.find(function(e){return e.id===t.w}):null}
 function trRecRows(t){return trRecs(t).slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i<b.i?1:-1)}).map(function(x){return '<button class="row" data-act="tr-rec" data-id="'+esc(t.i)+'" data-r="'+esc(x.i)+'"><span class="r-main"><b>'+esc(x.n)+'</b><small>'+esc(tkDay(x.d,true))+'</small></span><span class="amt">'+money(+x.a,t.c)+'</span></button>'}).join('')}
-function openTripRec(id,rid){var t=trGet(id);if(!t)return;var x=trRecs(t).find(function(y){return y.i===rid}),d=x?x.d:(today()<t.s?t.s:trLast(t));S.form={trRec:id,rid:x?x.i:null};
+function openTripRec(id,rid){var t=trGet(id);if(!t)return;var x=trRecs(t).find(function(y){return y.i===rid}),d=x?x.d:(today()<t.s?t.s:trLast(t));if(x&&x.q){toast('Waiting to upload. You can change it after it uploads.');return}S.form={trRec:id,rid:x?x.i:null};
   showSheet('<h2>'+(x?'Edit expense':'Write down an expense')+'</h2><p class="sm muted">Only for your trip to '+esc(t.n)+'. No account, budget or allowance changes.</p><div class="field"><label for="tr-ra">Amount in '+esc(t.c)+'</label><input type="text" id="tr-ra" inputmode="decimal" value="'+(x?+x.a:'')+'" placeholder="0"></div><div class="field"><label for="tr-rn">What for</label><input type="text" id="tr-rn" maxlength="60" value="'+esc(x?x.n:'')+'" placeholder="e.g. Hotel" autocomplete="off"></div><div class="field"><label for="tr-rd">Date</label><input type="date" id="tr-rd" value="'+esc(d)+'"></div>'+
    '<div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="tr-open" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="tr-rec-ok">Save</button></div>'+(x?'<button class="btn danger" data-act="tr-rec-del">Delete</button>':''))}
-async function trRecSave(b,del){var f=S.form,t=f&&trGet(f.trRec),er=$('#tr-err');if(!t)return;er.textContent='';var l=trRecs(t).filter(function(y){return y.i!==f.rid});
-  if(!del){var a=num($('#tr-ra').value),n=$('#tr-rn').value.replace(/\s+/g,' ').trim(),d=$('#tr-rd').value;if(!(a>0&&a<1e12)){er.textContent='Write an amount more than zero.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){er.textContent='Choose the date.';return}l.push({i:f.rid||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:d,n:n||'Expense',a:r2(a)})}
-  b.disabled=true;try{await trPut(Object.assign({},t,{r:l}));render();if(S.form===f)openTrip(t.i);toast(del?'Deleted':'Written down')}catch(e){b.disabled=false;er.textContent=friendly(e)}}
+async function trRecSave(b,del){var f=S.form,t=f&&trGet(f.trRec),er=$('#tr-err');if(!t)return;er.textContent='';var l=(t.r||[]).filter(function(y){return y.i!==f.rid}),nw=null;
+  if(!del){var a=num($('#tr-ra').value),n=$('#tr-rn').value.replace(/\s+/g,' ').trim(),d=$('#tr-rd').value;if(!(a>0&&a<1e12)){er.textContent='Write an amount more than zero.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){er.textContent='Choose the date.';return}nw=trpRec(d,n,a);if(f.rid)nw.i=f.rid;l.push(nw)}
+  b.disabled=true;try{var w='';if(nw&&!f.rid)w=await trpAddRec(t.i,nw);else await trPut(Object.assign({},t,{r:l}));render();if(S.form===f)openTrip(t.i);toast(del?'Deleted':w==='wait'?'Written down on this phone. It uploads when you are online.':'Written down')}catch(e){b.disabled=false;er.textContent=friendly(e)}}
 function trTicket(t,act){var d=trParts(t),sp=trTotal(t,d),done=trDone(t),soon=trSoon(t),left=r2((+t.b||0)-sp),oth=tagCurs(d.in).filter(function(c){return c!==t.c}).map(function(c){return '+ '+c+' '+plain(tagSum(d.in,c),0)}).join(' ');
   var f=[['Dates',t.e?tkDates(t.s,t.e):(soon?'From ':'Since ')+tkDay(t.s,t.s.slice(0,4)!==today().slice(0,4))]];if(+t.b>0)f.push(['Budget',plain(+t.b,0)]);else if(t.c===base()||tvVal('t:'+t.i,t.c,sp)===null)f.push(['Entries',String(d.in.length+trRecs(t).length)]);
   var wv=t.c===base()?null:tvVal('t:'+t.i,t.c,sp);if(wv!==null)f.push(['Worth '+base(),plain(wv,0)]);
@@ -6705,7 +6713,7 @@ async function trFormSave(b){var f=S.form,er=$('#tr-err');if(!f||f.trip===undefi
   if(bv!==''&&!(bn>0&&bn<1e10)){er.textContent='The budget must be more than zero, or leave it empty.';return}
   var hit=trList().find(function(x){return x.i!==f.trip&&x.c===c&&s<=(x.e||'9999-12-31')&&(e||'9999-12-31')>=x.s});var old=f.trip&&trGet(f.trip);if(old&&old.c!==c&&trRecs(old).length){er.textContent='You wrote down expenses in '+old.c+' on this trip. Delete them first, or keep '+old.c+'.';return}
   if(hit){er.textContent='These days overlap with your trip to '+hit.n+' ('+(hit.e?tkDates(hit.s,hit.e):'since '+tkDay(hit.s,true)+', not finished')+'), so entries would count twice.';return}
-  var o=f.trip?trGet(f.trip):null,t=Object.assign({},o||{i:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},{n:n,c:c,s:s,e:e,b:r2(bn)});b.disabled=true;
+  var o=f.trip?trGet(f.trip):null,t=Object.assign({},o||{i:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},{n:n,c:c,s:s,e:e,b:r2(bn)});if(t.f&&(!o||o.e!==e))delete t.f;b.disabled=true;
   try{await trPut(t);render();if(f.trAsk){closeSheet();toast('Trip started. Open it with Tags in Activity.')}else{openTrip(t.i);toast(o?'Trip saved':'Trip added')}}catch(x){b.disabled=false;er.textContent=friendly(x)}}
 function trRow(e,btn){return '<div class="row"><span class="r-main"><b>'+esc(e.description||catLabel(e.category_id)||'Entry')+'</b><small>'+esc(tkDay(e.date,true))+(e.description&&e.category_id?' · '+esc(catLabel(e.category_id)):'')+(e.tag?' · #'+esc(e.tag):'')+'</small></span><span class="amt">'+money((e.kind==='income'?-1:1)*curVal(e),cntCur(e),0)+'</span>'+btn+'</div>'}
 function openTrip(id){var t=trGet(id);if(!t){openTags();return}S.form=null;var d=trParts(t),rs=trRecSum(t),sp=trTotal(t,d),days=trDays(t),done=trDone(t),soon=trSoon(t),b=+t.b||0,left=r2(b-sp),cat={},tg={},tn=[],oth=tagCurs(d.in).filter(function(c){return c!==t.c});
@@ -6741,7 +6749,7 @@ async function trMove(e,into,b){var f=S.form,t=f&&f.trPick&&trGet(f.trPick);if(!
 function openTripEnd(id,back){var t=trGet(id);if(!t)return;S.form={trEnd:id,trBack:!!back};var d=trParts(t);
   showSheet('<h2>Trip finished?</h2>'+trTicket(t)+'<p class="sm muted">'+(back?'You are back in the UAE, so your allowance is in AED again. ':'')+'The boarding pass to '+esc(t.n)+' gets its stamp and stays with your tickets. '+(function(n){return n?'It has '+n+(n===1?' entry':' entries')+'.':'Nothing was counted yet.'})(d.in.length+trRecs(t).length)+' You can still change it later.</p><div class="field"><label for="tr-ed">Last day</label><input type="date" id="tr-ed" value="'+today()+'" min="'+esc(t.s)+'" max="'+today()+'"></div><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="'+(back?'close':'tr-open" data-id="'+esc(id))+'">Not yet</button><button class="btn primary" data-act="tr-end-do">Finish trip</button></div>')}
 async function trEndDo(b){var f=S.form,t=f&&trGet(f.trEnd),er=$('#tr-err');if(!t)return;var e=$('#tr-ed').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(e)||e<t.s){er.textContent='The last day is before the first day ('+tkDay(t.s,true)+').';return}if(e>today()){er.textContent='The last day cannot be in the future.';return}
-  b.disabled=true;try{await trPut(Object.assign({},t,{e:e}));render();var n=trGet(t.i),tot=trTotal(n,trParts(n));if(n.c!==base()&&tot>0&&trRecs(n).length&&tvVal('t:'+n.i,n.c,tot)===null){openTvForm('t:'+n.i,n.c,tot,true)}else openTrip(t.i);toast('Trip finished')}catch(x){b.disabled=false;er.textContent=friendly(x)}}
+  b.disabled=true;try{await trPut(Object.assign({},t,{e:e,f:1}));render();var n=trGet(t.i),tot=trTotal(n,trParts(n));if(n.c!==base()&&tot>0&&trRecs(n).length&&tvVal('t:'+n.i,n.c,tot)===null){openTvForm('t:'+n.i,n.c,tot,true)}else openTrip(t.i);toast('Trip finished')}catch(x){b.disabled=false;er.textContent=friendly(x)}}
 function openTripDel(id){var t=trGet(id);if(!t)return;showSheet('<h2>Delete trip?</h2><p class="sm muted">The boarding pass to <b>'+esc(t.n)+'</b> goes away'+(trRecs(t).length?', with the '+trRecs(t).length+(trRecs(t).length===1?' expense':' expenses')+' you wrote down on it':'')+'. Your entries in Activity stay exactly as they are.</p><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="tr-open" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="tr-del-do" data-id="'+esc(id)+'">Delete trip</button></div>')}
 /* after switching the place in Settings or on Home */
 /* true = it asks something, so no message on top of it */
@@ -6844,6 +6852,48 @@ async function sfShut(el){if(el.dataset.st!=='open')return;el.dataset.st='busy';
   /* turning the wheel must not scroll the page under the finger */
   document.addEventListener('touchmove',function(e){if(SF&&SF.near&&e.cancelable)e.preventDefault()},{passive:false});
   document.addEventListener('keydown',function(e){var b=e.target&&e.target.classList&&e.target.classList.contains('sf-b')?e.target.parentNode:null;if(!b||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.st==='shut')sfOpen(b);else sfShut(b)},true)})();
+/* v189: while a trip is running, every form that adds spending shows two buttons: the trip, or General.
+   x = the open form: x.trp = the chosen trip's id, '' = General, undefined = not touched yet (then the trip is chosen by itself).
+   Paid in the trip's own currency without an account ("written down") = x.trW; it only goes on the trip (its "r" list). */
+function trpRunning(){return trList().filter(function(t){return !trSoon(t)&&!trDone(t)}).sort(function(a,b){return a.s<b.s?1:-1})}
+function trpHas(t,id){var e=S.tx.find(function(y){return y.id===id});return !!e&&trParts(t).in.some(function(y){return y.id===id})}
+function trpDays(t,d){return d>=t.s&&(!t.e||d<=t.e)}
+/* the running trips this form can go to. An old entry only shows them when it is from those days, or already on the trip */
+function trpList(x){if(!x||x.adjustment||x.budgetOnly||!(x.pfm||x.capSplit||x.spends||x.kind==='expense'||(x.kind==='income'&&x.refund)))return [];
+  var l=trpRunning();return x.id&&!x.spends?l.filter(function(t){return trpHas(t,x.id)||trpDays(t,(S.tx.find(function(e){return e.id===x.id})||{}).date||'')}):l}
+function trpPick(x){var l=trpList(x);if(!l.length)return null;if(x.trp!==undefined)return l.find(function(t){return t.i===x.trp})||null;
+  if(x.id&&!x.spends)return l.find(function(t){return trpHas(t,x.id)})||null;
+  var c=x.capId||x.spends?capGet(x.capId||x.id):null,d=c?capDate(c):today(),k=c?capCurOf(c):typeof alCur==='function'?alCur():base();l=l.filter(function(t){return trpDays(t,d)});return l.find(function(t){return t.c===k})||l[0]||null}
+/* can it be only written down? Only in a currency you have no account in */
+function trpCanWrite(x){var t=trpPick(x);return t&&!x.id&&x.kind==='expense'&&!(x.extra&&x.extra.length)&&!activeAccounts().some(function(a){return a.currency===t.c})&&(!x.capId||capCurOf(capGet(x.capId))===t.c)?t:null}
+function trpWrite(x){var t=trpCanWrite(x);return t&&x.trW!==false?t:null}
+function trpSeg(x){var l=trpList(x);if(!l.length)return '';var p=trpPick(x);
+  return '<div id="f-trp"><div class="lbl" style="margin-bottom:6px">Goes to</div><div class="seg trp" role="group" aria-label="Goes to">'+l.map(function(t){return [t.i,(l.length>1?'':'Trip to ')+t.n,1]}).concat([['','General']]).map(function(k){return '<button type="button" data-act="trp-set" data-v="'+esc(k[0])+'" aria-pressed="'+((p?p.i:'')===k[0])+'">'+(k[2]&&l.length<2?gvSvg('plane',17):'')+'<span>'+esc(k[1])+'</span></button>'}).join('')+'</div></div>'}
+function trpNote(x){var t=trpWrite(x);return t?'<p class="sm muted">Only written down on your trip to '+esc(t.n)+'. No account, budget or allowance changes.</p>':''}
+function trpNow(){var f=S.form;return f?f.capSplit||f:null}
+/* after saving: put these entries on the chosen trip, or keep them out of every running one. ch = {t:trip id or '',l:[trips that were on the form]} */
+function trpChoice(x){var l=trpList(x);if(!l.length)return null;var p=trpPick(x);return {t:p?p.i:'',l:l.map(function(t){return t.i})}}
+async function trpApply(ch,rows){if(!ch||!rows.length)return true;var was=JSON.stringify(trList()),l=JSON.parse(was);
+  l.forEach(function(t){if(ch.l.indexOf(t.i)<0)return;var a=t.a||[],x=t.x||[];rows.forEach(function(e){a=a.filter(function(i){return i!==e.id});x=x.filter(function(i){return i!==e.id});var on=trpDays(t,e.date);
+      if(t.i===ch.t){if(!on||cntCur(e)!==t.c)a.push(e.id)}else if(on)x.push(e.id)});if(a.length||t.a)t.a=a;if(x.length||t.x)t.x=x});
+  if(JSON.stringify(l)===was)return true;
+  try{await trSave(l);return true}catch(e){return false}}
+function trpFail(){setTimeout(function(){toast('The entry is saved, but not its trip choice. Open the trip, then What counts.')},900)}
+/* only written down. No internet: it waits on this phone like any other entry */
+async function trpAddRec(id,r){try{if(S.offline||navigator.onLine===false)throw new Error('You are offline');var t=trGet(id);if(!t)throw new Error('This trip was deleted.');
+    if(!(t.r||[]).some(function(y){return y.i===r.i}))await trPut(Object.assign({},t,{r:(t.r||[]).concat(r)}));return 'ok'}
+  catch(e){if(isNetErr(e)||/^You are offline/.test((e&&e.message)||'')){await oqAdd({_rec:{t:id,r:r}});await oqApply();return 'wait'}throw e}}
+function trpRec(d,n,a){return {i:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:d,n:n||'Expense',a:r2(a)}}
+async function trpSave(f,t,btn,err){var a=num(f.amount);if(!(a>0&&a<1e12)){err.textContent='Enter an amount greater than zero.';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')){err.textContent='Choose a date.';return}
+  btn.disabled=true;btn.textContent='Saving…';
+  try{var w=await trpAddRec(t.i,trpRec(f.date,String(f.desc||'').replace(/\s+/g,' ').trim().slice(0,60),a));if(f.capId)await capMark(f.capId,'accepted');if(S.form===f)closeSheet();render();toast(w==='wait'?'Written down on this phone. It uploads when you are online.':'Written down on your trip to '+t.n)}
+  catch(e){btn.disabled=false;btn.textContent='Save';err.textContent=friendly(e)+' Nothing was saved.'}}
+/* Home, on the last day of a trip */
+function trpBanner(){var t=trpRunning().find(function(y){return y.e===today()});if(!t)return '';
+  return '<div class="note info"><span><b>Is your trip to '+esc(t.n)+' finished?</b> Today is its last day. From tomorrow, new expenses do not go to it.</span><div class="actions"><button class="btn" style="white-space:nowrap" data-act="tr-edit" data-id="'+esc(t.i)+'">Not yet</button><button class="btn" style="white-space:nowrap" data-act="tr-end" data-id="'+esc(t.i)+'">Finish trip</button></div></div>'}
+Object.assign(BACT,{'trp-set':function(b){var x=trpNow();if(!x)return;var f=S.form;
+  if(f.capSplit)capSplitRead();else if(!f.pfm)readForm();x.trp=b.dataset.v;
+  if(f.pfm||f.capSplit)b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-pressed',String(q===b))});else redrawForm()}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}

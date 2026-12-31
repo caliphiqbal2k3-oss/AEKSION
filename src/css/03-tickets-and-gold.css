@@ -45,3 +45,5 @@ html[data-theme] body.gv .tk{position:relative;display:flex;width:100%;min-heigh
 .sf-z{position:absolute;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;touch-action:none}.sf.open .sf-z{display:none}/* the wheel turns; from everywhere else the page still scrolls */
 .sf-h{font-size:13px;color:var(--muted);margin:-12% 0 8px}/* under the safe; the open door hangs lower, beside it */
 .tv .row{border-bottom:0}.tv .btn{margin-top:12px}
+/* v189: Trip or General on the forms */
+.seg.trp button{min-width:0}.seg.trp span{min-width:0;overflow:hidden;text-overflow:ellipsis}.seg.trp svg{flex:none}

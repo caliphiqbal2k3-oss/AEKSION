@@ -11,7 +11,7 @@ var ACT={
   'home-tab':function(t){S.homeTab=t.dataset.v;render()},
   'show-note':function(){readForm();S.form.showNote=true;redrawForm();var e=document.getElementById('f-notes');if(e)e.focus()},
   'pick-cat':function(t){readForm();S.form.category_id=S.form.category_id===t.dataset.id?'':t.dataset.id;redrawForm()},
-  quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;delete f.cnt;delete f.cr;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
+  quick:function(t){var o=S.tx.find(function(x){return x.id===t.dataset.id});if(!o)return;readForm();var f=S.form;f.trW=false;f.kind=o.kind;f.amount=String(o.amount);f.account_id=o.account_id;f.category_id=o.category_id||'';f.desc=o.description||'';f.refund=!!o.is_refund;delete f.cnt;delete f.cr;var a=acc(o.account_id);f.rate=a&&a.currency!==base()?String(rateFor(a.currency)||o.rate):'1';redrawForm()},
   'save-tx':function(){saveTx()},
   'del-tx':function(t){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=bmHit(bmTxPairs(S.tx.find(function(x){return x.id===S.form.id})))?'Bank-matched month. Tap again to delete':'Tap again to delete';return}softDelete(S.form.id)},
   'add-account':function(){openAccount(null)},acc:function(t){openAccount(t.dataset.id)},'save-acc':function(){saveAccount()},

@@ -93,7 +93,7 @@ function vHome(){
   var b=balances(),tb=totalBase(b),ms=monthStats(today().slice(0,7));
   var h='<div class="pagehead hm"><div class="hm-brand">'+LOGO(40)+'<div class="hm-name"><b>AEKSION</b><span>THE ART OF MANAGING WEALTH</span></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div><div class="hm-ov"><h2>Overview</h2><p>'+ic('cal',16)+'<span>'+fmtMonth(today().slice(0,7))+'</span></p></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
-  h+=oqBanner()+capBanner()+pkBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
+  h+=oqBanner()+trpBanner()+capBanner()+pkBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
   h+=cashNote()+homeAllowance();
   /* v138: in Pakistan mode the whole card is in PKR (PKR accounts minus PKR amana); your AED cash shows in a small line */
   var pkm=locPk(),pc=pkCash(),cV=pkm?pc.safe:safe,cC=pkm?'PKR':base(),aV=pkm?pc.accounts:tb.sum,hV=pkm?pc.held:held;
