@@ -15,11 +15,12 @@ function emergency(){var fs=activeFunds().filter(function(f){return f.kind==='em
   if(tgt>0&&avg>0)return {bal:bal,avg:avg,months:bal/avg,goal:Math.round(tgt/avg*10)/10,needed:tgt,fromFund:true};
   return {bal:bal,avg:avg,months:avg>0?bal/avg:null,goal:goal,needed:r2(avg*goal)}}
 function monthsUntil(d){var p=d.split('-').map(Number),n=today().split('-').map(Number);return (p[0]-n[0])*12+(p[1]-n[1])}
-function fundCard(f){var b=fundBal(f.id),t=+f.target_amount||0,p=t>0?Math.min(100,Math.max(0,b/t*100)):0,line='';
+function fundCard(f,big){big=big===true;/* .map() passes a number here */var b=fundBal(f.id),t=+f.target_amount||0,g=gbOf(f),line='';
   if(t>0){line=money(b,base(),0)+' of '+money(t,base(),0);
-    if(f.target_date){var m=monthsUntil(f.target_date);if(b>=t)line+=' · reached';else if(m<0)line+=' · deadline passed';else{var need=(t-b)/Math.max(1,m);line+=' · needs '+money(need,base(),0)+' a month'}}}
-  else line='No target';
-  return '<button class="card fcard" data-act="fund" data-id="'+esc(f.id)+'"><span class="fc-top"><b>'+esc(f.name)+'</b><span class="pill">'+esc(KINDS[f.kind]||f.kind)+'</span></span><span class="fc-num num">'+money(b,base())+'</span>'+(t>0?'<div class="bar"><i style="width:'+p.toFixed(0)+'%"></i></div>':'')+'<small class="muted">'+esc(line)+(f.target_date&&t>0&&b<t?' · by '+esc(fmtMonth(f.target_date.slice(0,7))):'')+'</small></button>'}
+    if(b>=t)line+=' · reached';else if(f.target_date){var m=monthsUntil(f.target_date);if(m<0)line+=' · deadline passed';else{var need=(t-b)/Math.max(1,m);line+=' · needs '+money(need,base(),0)+' a month'}}}
+  else line=g.line;
+  var num='<span class="fc-num num">'+money(b,base())+'</span>';
+  return '<button class="card fcard" data-act="fund" data-id="'+esc(f.id)+'"><span class="fc-top"><b>'+esc(f.name)+'</b><span class="pill">'+esc(KINDS[f.kind]||f.kind)+'</span></span>'+(big?gbPic(f,g,true)+num:'<span class="gb">'+num+gbPic(f,g)+'</span>')+'<small class="muted">'+esc(line)+(f.target_date&&t>0&&b<t?' · by '+esc(fmtMonth(f.target_date.slice(0,7))):'')+'</small></button>'}
 function amanaFundCard(){var held=S.loansOk?amanaHeld():0;if(!(held>0))return '';var gs=openGroups('amana').filter(function(x){return x.show.some(function(p){return p.cur===base()})}),g=gs[0],act=gs.length===1?personAct(g):'data-act="wtab" data-v="loans"';
   return '<button class="card fcard" '+act+'><span class="fc-top"><b>Amana fund</b><span class="pill">Amana</span></span><span class="fc-num num">'+money(held,base())+'</span><small class="muted">Held for '+(gs.length===1?esc(g.name):gs.length+' people')+' · not your money</small></button>'}
 function emergencyCard(){var e=emergency();if(!e)return '';
@@ -38,7 +39,7 @@ function fundsBody(){var fs=activeFunds(),tot=fundsTotal(),h='';
   h+='<div class="actions"><button class="btn primary" data-act="fund-add">New fund</button>'+(fs.length>1?'<button class="btn" data-act="xfer-open">Move between funds</button>':'')+'</div>';return h}
 function fundHist(id){return S.fmoves.filter(function(m){return m.fund_id===id}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)}).slice(0,40)}
 function openFund(id){var f=fnd(id);if(!f)return;S.form={fundId:id};var b=fundBal(id),hist=fundHist(id);
-  showSheet('<h2>'+esc(f.name)+'</h2>'+fundCard(f).replace('data-act="fund"','data-act="noop"')+
+  showSheet('<h2>'+esc(f.name)+'</h2>'+fundCard(f,true).replace('data-act="fund"','data-act="noop"')+
    '<div class="actions"><button class="btn primary" data-act="fm" data-v="in">Add money</button><button class="btn" data-act="fm" data-v="out">Take out</button>'+(activeFunds().length>1?'<button class="btn" data-act="fm" data-v="move">Move</button>':'')+'</div>'+
    '<div class="card" style="box-shadow:none"><h2>History</h2><div class="list">'+(hist.length?hist.map(function(m){return '<div class="row"><span class="r-main"><b>'+esc(m.note||(m.kind==='in'?'Added':'Taken out'))+'</b><small>'+esc(fmtDay(m.date))+'</small></span><span class="amt '+(m.kind==='in'?'income':'')+'">'+(m.kind==='in'?'+':'−')+money(m.amount,base())+'</span><button class="icon-btn" data-act="fmove-del" data-id="'+esc(m.id)+'" aria-label="Delete this entry">✕</button></div>'}).join(''):'<p class="muted sm">No movements yet.</p>')+'</div></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn" data-act="fund-edit" data-id="'+esc(id)+'">Edit fund</button></div>')}

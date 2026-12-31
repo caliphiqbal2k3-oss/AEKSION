@@ -56,7 +56,7 @@ await addEntry(p,10,'');tg=await tags(p);ok(tg.filter(x=>x===null).length>=1,'em
 // 4. Tags screen
 await goTags(p);await p.waitForTimeout(300);
 sh=await p.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' '));
-ok(/Global Village/.test(sh)&&/3 entries/.test(sh)&&/AED 100/.test(sh),'Tags screen: Global Village, 3 entries, AED 100 -> '+sh);
+ok(/Global Village/.test(sh)&&/ENTRIES 3/i.test(sh.replace(/\s+/g," "))&&/AED 100/.test(sh),'Tags screen: Global Village, 3 entries, AED 100 -> '+sh);
 await p.click('#sheet [data-act=tag-open]');await p.waitForTimeout(300);
 sh=await p.evaluate(()=>document.querySelector('#sheet').innerText.replace(/\s+/g,' '));
 ok(/Total/i.test(sh)&&/100\.00/.test(sh)&&/By category/i.test(sh)&&/#Global Village/.test(sh),'tag detail: total, by category, entries show #tag -> '+sh.slice(0,200));

@@ -121,17 +121,27 @@ function vHome(){
   h+='<div class="card"><h2>Accounts<button class="linkbtn" data-act="wtab" data-v="accounts">Manage</button></h2><div class="list">'+activeAccounts().map(function(a){return '<div class="row trow"><span class="tic t-b">'+ico('wallet',20)+'</span><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+(a.currency!==base()&&rateFor(a.currency)?'<small>'+money(b[a.id]*rateFor(a.currency),base())+'</small>':'')+'</span></div>'}).join('')+'</div></div>';
   return h}
 var txSort=function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)};
-function filteredTx(){var q=S.q.trim().toLowerCase();return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)&&(!q||((t.description||'')+' '+catLabel(t.category_id)+' '+(t.notes||'')+' '+(t.tag||'')+' '+(+t.amount).toFixed(2)+' '+String(+t.amount)).toLowerCase().indexOf(q)>=0)}).sort(txSort)}
-function txListHtml(){
-  var rows=pbHide(filteredTx());if(!rows.length)return '<p class="muted" style="padding:10px 0">'+(S.q.trim()?'No entries match "'+esc(S.q.trim())+'" this month.':'Nothing here. Tap + to add an entry.')+'</p>';
-  var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
-  return order.map(function(d){return '<div class="dayhead">'+fmtDay(d)+'</div><div class="list">'+days[d].map(txRow).join('')+'</div>'}).join('')}
+function filteredTx(){return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)}).sort(txSort)}
+/* v184: searching looks through every month. Every word must be somewhere in the entry: description, category, note, tag, account or amount */
+function searchTx(q){var w=q.toLowerCase().split(/\s+/).filter(Boolean),cl={},al={},lab=function(m,id,fn){return id in m?m[id]:(m[id]=String(fn(id)||'').toLowerCase())};
+  return liveTx().filter(function(t){if(S.kind!=='all'&&t.kind!==S.kind)return false;
+    var a=+t.amount||0,h=((t.description||'')+' '+(t.notes||'')+' '+(t.tag||'')).toLowerCase()+' '+lab(cl,t.category_id||'',catLabel)+' '+lab(al,t.account_id||'',function(i){var x=acc(i);return x?x.name:''})+' '+a.toFixed(2)+' '+a+' '+plain(a,2);
+    return w.every(function(x){return h.indexOf(x)>=0})}).sort(txSort)}
+var SQ_STEP=60;
+function searchHtml(q){var all=pbHide(searchTx(q)),max=S.qMax||SQ_STEP,rows=all.slice(0,max);
+  if(!all.length)return '<p class="muted" style="padding:10px 0">Nothing matches "'+esc(q)+'" in any month'+(S.kind==='all'?'':', looking only at '+({expense:'expenses',income:'income',transfer:'transfers'})[S.kind])+'.</p>';
+  var past=all.filter(function(t){return t.date<=today()}),cs=tagCurs(past),ms={},ord=[];
+  rows.forEach(function(t){var m=t.date.slice(0,7);if(!ms[m]){ms[m]=[];ord.push(m)}ms[m].push(t)});
+  return '<div class="sq-sum" role="status"><b>'+all.length+(all.length===1?' entry':' entries')+' in all months</b>'+(cs.length?'<span>Spent '+esc(tagAmt(past))+'</span>':'')+'</div>'+
+    ord.map(function(m){return '<h3 class="sq-m">'+esc(fmtMonth(m))+'</h3>'+dayList(ms[m])}).join('')+(all.length>max?'<button class="btn" data-act="sq-more">Show more ('+(all.length-max)+' left)</button>':'')}
+function txListHtml(){var q=S.q.trim();if(q)return searchHtml(q);
+  var rows=pbHide(filteredTx());return rows.length?dayList(rows):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
 function vActivity(){
   var ms=monthStats(S.month),cu=alCur();/* v140: the boxes follow where you are (PKR in Pakistan mode) and say their currency */
   return '<div class="pagehead"><div><h1>Activity</h1></div><div class="mrow">'+monthNav()+'<button class="mtag" data-act="tags" aria-label="Tags"><span aria-hidden="true" style="opacity:.7">#</span>Tags</button></div></div>'+
    '<div class="three"><div class="kpi"><span>Income · '+esc(cu)+'</span><b>'+plain(ms.income,2)+'</b></div><div class="kpi"><span>Spent · '+esc(cu)+'</span><b>'+plain(ms.spent,2)+'</b></div><div class="kpi"><span>Saved · '+esc(cu)+'</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,2)+'</b></div></div>'+
    '<div class="seg" role="group" aria-label="Type">'+[['all','All'],['expense','Expenses'],['income','Income'],['transfer','Transfers']].map(function(k){return '<button data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(S.kind===k[0])+'">'+si(k[0]==='expense'||k[0]==='income'||k[0]==='transfer'||k[0]==='all'?k[0]:'all')+k[1]+'</button>'}).join('')+'</div>'+
-   '<input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'" aria-label="Search">'+
+   '<input type="search" id="q" placeholder="Search every month" value="'+esc(S.q)+'" aria-label="Search every month" autocomplete="off" enterkeyhint="search">'+
    '<div class="card" id="txlist">'+txListHtml()+'</div>'}
 function accountsBody(){
   var b=balances(),tb=totalBase(b),arch=S.accounts.filter(function(a){return a.archived});

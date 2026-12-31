@@ -206,7 +206,7 @@ document.addEventListener('change',function(e){var t=e.target.closest('[data-chg
   else if(k==='form-to'){readForm();S.form.trv=null;trCapFix(S.form);redrawForm()}
   else if(k==='form-desc'){readForm();var f=S.form;if(!f.category_id&&f.kind!=='transfer'&&f.desc.trim()){var d=f.desc.trim().toLowerCase(),m=liveTx().sort(txSort).find(function(x){return x.kind===f.kind&&(x.description||'').toLowerCase()===d&&x.category_id});if(m){f.category_id=m.category_id;redrawForm()}}}});
 document.addEventListener('input',function(e){var t=e.target;
-  if(t.id==='q'){S.q=t.value;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}
+  if(t.id==='q'){S.q=t.value;S.qMax=0;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}
   else if(t.id==='f-amount'||t.id==='f-rate'){var r=num((document.getElementById('f-rate')||{}).value),a=num((document.getElementById('f-amount')||{}).value),el=$('#f-base');if(el)el.textContent=r>0&&a>0?money(a*r,base()):'—'}
   else if(t.id==='sp-amt')splitCalc();
   else if(t.dataset&&t.dataset.chg==='rec')recCalc(t.dataset.id);

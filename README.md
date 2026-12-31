@@ -17,6 +17,7 @@ In the app: photo, Settings, Check, Update to get a new version.
 | `database/` | SQL to set up Supabase, run in number order (01 to 32) in the SQL Editor. Each is safe to run twice. `budget-app/` is for the budget app's own Supabase project. |
 | `cash-card/` | The cash card for the iPhone (Scriptable app). Edit `page.html` (the look) and `script.js` (the work), then `node cash-card/build.js` makes `AEKSION-Cash.js`, which the app offers with Copy card code. |
 | `widget/` | The allowance widget for the iPhone (Scriptable app). `script.js` is the work; `node widget/build.js` makes `AEKSION-Allowance.js`, which the app offers with Copy widget code. `v1/` holds the pictures (made with Blender from `widget/art/`). |
+| `pics/` | The pictures for gold bars (funds), the scale (loans) and the safe (amana), one set for both looks. `pics/art/` has the Blender scripts; `python3 pics/art/make_webp.py <folder with the PNGs>` cuts them and writes their places into `49l` and `49m`. |
 | `supabase/functions/send-reminders` | The reminder / backup-push Edge Function. |
 | `sw.js`, `manifest.webmanifest`, icons | Offline support and "Add to Home Screen". |
 
@@ -35,3 +36,5 @@ In the app: photo, Settings, Check, Update to get a new version.
 - Functions are hoisted: two functions with the same name silently override each other. `tools/check.js` catches this.
 - Change a function where it is written. Do not wrap it from a newer file (`var _x=fn;fn=function(){…}`); `tools/check.js` refuses that, so each part of the app is written once, in one place.
 - `src/js` files are joined in name order. Each file is one area of the app (e.g. `33-capture.js` = bank texts and To review, `46-wallet.js` = wallet and Card library, `47-money-in.js` = money in and moves, `48-card-balance.js` = balance on the cards).
+- Trips are saved in `settings.allowance._trips`, the icons chosen for tickets in `_ti` (no Supabase step). A trip only looks at entries, it never changes a balance or the allowance.
+- The coins on the scale only give a feeling (`scLev`); the money in the safe is the exact amount (`sfParts`: AED bundles 1,000 / 500 / 100, note 50, gold 10, silver 1; PKR ten times that).

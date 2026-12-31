@@ -15,12 +15,13 @@ function ciTile(k){return '<span class="cp-ic">'+gvSvg(k,18)+'</span>'}
 /* the Icon button on the three forms: 'edit' (a category that exists), 'sub' (add inside), 'new' (add a category) */
 function ciSlot(s,id){var v=function(q){var e=$(q);return e?e.value:null},o={slot:s,id:id||''};
   if(s==='edit'){var c=C(id);o.name=v('#kc-name');if(o.name===null)o.name=c?c.name:'';o.par=c&&c.parent_id&&C(c.parent_id);o.val=ciMap()[id]||''}
+  else if(s==='tag'){var g=tagGet(id);o.name=g?g.name:'';o.val=tiMap()[id]||'';if(!GV_IC[o.val])o.val='';o.auto=tagAutoIcon(o.name);return o}
   else if(s==='sub'){o.name=v('#kc-sub')||'';o.par=C(id);o.val=(S.ciNew||{}).sub||''}
   else{o.name=v('#k-name')||'';o.par=C(v('#k-parent')||'');o.val=(S.ciNew||{})['new']||''}
   if(o.val&&!GV_IC[o.val])o.val='';o.auto=ciAuto(o.name,o.par);return o}
 function ciInner(o){return ciTile(o.val||o.auto)+'<span class="r-main"><b>'+(o.val?esc(ciName(o.val)||'Icon'):'Automatic')+'</b><small>'+(o.val?'Chosen by you':'The app picks it from the name')+'</small></span><span class="chev" aria-hidden="true">›</span>'}
 function ciField(s,id){return '<div class="field"><div class="lbl">Icon</div><button type="button" class="ci-btn" id="ci-'+s+'" data-act="ci-open" data-v="'+s+'" data-id="'+esc(id||'')+'" aria-label="Choose an icon">'+ciInner(ciSlot(s,id))+'</button></div>'}
-function ciPaint(){['edit','sub','new'].forEach(function(s){var b=document.getElementById('ci-'+s);if(b)b.innerHTML=ciInner(ciSlot(s,b.dataset.id))})}
+function ciPaint(){['edit','sub','new','tag'].forEach(function(s){var b=document.getElementById('ci-'+s);if(b)b.innerHTML=ciInner(ciSlot(s,b.dataset.id))})}
 document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i==='kc-name'||i==='kc-sub'||i==='k-name')ciPaint();else if(i==='ci-q'&&CI){var l=document.getElementById('ci-list');l.innerHTML=ciGrid(e.target.value);l.scrollTop=0}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='k-parent')ciPaint()});
 
@@ -39,6 +40,7 @@ function ciOpen(s,id){ciClose();CI=ciSlot(s,id);var d=document.createElement('di
   try{if(window.matchMedia('(pointer:fine)').matches)document.getElementById('ci-q').focus()}catch(e){}cpFit()}
 function ciClose(){var d=document.getElementById('cipick');if(d)d.remove();CI=null}
 async function ciPick(k){var c=CI;if(!c)return;ciClose();
+  if(c.slot==='tag'){if((tiMap()[c.id]||'')===k)return;try{await tiSave(c.id,k);ciPaint();render();toast(k?'Icon saved':'Icon is automatic again')}catch(e){toast(friendly(e))}return}
   if(c.slot!=='edit'){S.ciNew=S.ciNew||{};S.ciNew[c.slot]=k;ciPaint();return}
   if((ciMap()[c.id]||'')===k)return;
   try{var p={};p[c.id]=k;await ciSave(p);ciPaint();render();toast(k?'Icon saved':'Icon is automatic again')}catch(e){toast(friendly(e))}}

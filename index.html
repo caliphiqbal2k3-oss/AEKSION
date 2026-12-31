@@ -1439,6 +1439,45 @@ html[data-theme] body.gv .shelf .sh-m{display:block;min-width:0;padding:0 0 4px;
 .shelf>p{margin:12px 0 0}
 .al-usual{align-items:center}.al-usual small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.al-usual .btn{flex:none;width:auto;white-space:nowrap}
 .al-new>p{margin-bottom:14px}
+/* v184: search through every month */
+.sq-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 0 8px;font-size:14px;border-bottom:1px solid var(--line)}.sq-sum b{font-weight:600}.sq-sum span{color:var(--muted)}
+html[data-theme] body.gv .sq-m{font-family:var(--gv-serif);font-size:18px;font-weight:500;margin:18px 0 0;color:var(--gold)}html[data-theme=light] body.gv .sq-m{color:#9C6F22}
+/* v185: tickets for tags and trips. The colours are the same in the Navy and White looks, like the cards */
+.tks{display:flex;flex-direction:column;gap:14px}
+html[data-theme] body.gv .tk{position:relative;display:flex;width:100%;min-height:148px;flex:none;padding:0;margin:0;border:0;background:none;box-shadow:none;border-radius:16px;text-align:left;color:#F3E3B5;font-family:inherit;filter:drop-shadow(0 8px 8px rgba(0,0,0,.34))}html[data-theme=light] body.gv .tk{filter:drop-shadow(0 7px 7px rgba(12,28,52,.24))}
+.tk-m,.tk-s{position:relative;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(118deg,rgba(255,255,255,.13),transparent 32%,rgba(255,255,255,.05) 55%,transparent 70%),var(--a)}
+.tk-m{flex:1;min-width:0;padding:15px 14px 15px 17px;border-radius:16px 0 0 16px;-webkit-mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tk-s{flex:none;width:106px;margin-left:-.5px;padding:17px 10px 16px 12px;border-radius:0 16px 16px 0;align-items:center;justify-content:space-between;text-align:center;-webkit-mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.tk-s::before{content:'';position:absolute;left:0;top:14px;bottom:14px;border-left:2px dashed rgba(243,227,181,.5)}
+.tk-m::after,.tk-s::after{content:'';position:absolute;pointer-events:none;border:1px solid rgba(232,196,104,.38)}.tk-m::after{inset:6px 0 6px 6px;border-right:0;border-radius:11px 0 0 11px}.tk-s::after{inset:6px 6px 6px 0;border-left:0;border-radius:0 11px 11px 0}
+.tk-w{position:absolute;right:-4px;top:16px;opacity:.10}.tk-w svg{width:118px;height:118px;stroke-width:1.2}
+.tk-k{display:block;font-size:9.5px;line-height:1.35;letter-spacing:.15em;font-weight:600;color:#D9BC74;text-transform:uppercase;white-space:nowrap}
+.tk-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--gv-serif);font-size:25px;line-height:1.15;color:#F8E7B4;margin:3px 0 10px;overflow-wrap:anywhere;position:relative}.tk-n.lg{font-size:21px}.tk-n.xl{font-size:17px}
+.tk-r{display:flex;align-items:center;gap:9px;font-size:30px}.tk-r.lg{font-size:22px}.tk-r.xl{font-size:18px}.tk-r em{font-style:normal;flex:none}.tk-r svg{flex:none;color:#EBCB7B}.tk-r>span{min-width:0}
+.tk-f{display:flex;gap:18px;margin-top:auto;position:relative}.tk-f>span{min-width:0}.tk-f b{display:block;font-size:13px;font-weight:600;color:#FBF3DC;margin-top:2px;white-space:nowrap}
+.tk-i svg{width:26px;height:26px;color:#EBCB7B}.tk-t{display:block;max-width:100%}.tk-t b{display:block;font-size:17px;font-weight:700;color:#FBF3DC;white-space:nowrap;margin-top:1px}.tk-t b.t2{font-size:14.5px}.tk-t b.t3{font-size:12px}.tk-t small{display:block;font-size:11px;color:#E6D6AC;line-height:1.3;margin-top:2px}
+.tk-b{display:block;width:70px;height:17px;opacity:.75;background:repeating-linear-gradient(90deg,#EBD59A 0 2px,transparent 2px 3px,#EBD59A 3px 4px,transparent 4px 7px,#EBD59A 7px 10px,transparent 10px 12px)}
+.tk-st{display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;margin:-3px 0 2px;border:2.5px solid #E6B24A;border-radius:50%;outline:1px solid rgba(230,178,74,.6);outline-offset:-7px;transform:rotate(-13deg);font-size:7.8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#F0C15C;line-height:1.5;white-space:nowrap}
+@media(max-width:360px){.tk-s{width:92px;padding-left:9px;padding-right:9px}.tk-m{padding-left:14px;padding-right:9px}.tk-f{gap:11px}.tk-f b{font-size:12px}.tk-n{font-size:21px}.tk-r{font-size:25px;gap:6px}.tk-k{letter-spacing:.1em}.tk-w{opacity:.07}}
+/* v187: gold bars for funds */
+.gb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;width:100%}.gb .fc-num{flex:none}
+.gb-p{position:relative;display:block;flex:1 1 auto;min-width:0;margin-left:auto;container-type:inline-size;filter:drop-shadow(0 7px 6px rgba(0,0,0,.38))}html[data-theme=light] .gb-p{filter:drop-shadow(0 6px 5px rgba(12,28,52,.26))}
+.gb-p img{display:block;width:100%;height:auto}.gb-p.two{display:flex;align-items:flex-end;gap:3%}.gb-p.two img{flex:0 1 auto;min-width:0}.gb-p.big{margin:12px auto 14px;flex:none;max-width:100%}
+.gb-p em{position:absolute;left:0;top:-8px;font-style:normal;font-size:12px;font-weight:700;padding:2px 7px;border-radius:9px;background:#0A1D3B;color:#F5DE9A;border:1px solid rgba(232,196,104,.6)}
+.gb-st{position:absolute;left:9%;right:9%;bottom:8%;height:58%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--gv-serif);color:#6B430A;text-shadow:0 1px 0 rgba(255,236,170,.75),0 -1px 0 rgba(70,40,0,.35);line-height:1.15}
+.gb-st b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.gb-st.lg b{font-size:11.5px;letter-spacing:.05em}.gb-st.xl b{font-size:8.5px;letter-spacing:.02em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.gb-st i{font-style:normal;font-size:8.5px;letter-spacing:.13em;font-weight:700;text-transform:uppercase;font-family:var(--gv-sans,inherit)}
+.big .gb-st b{font-size:25px}.big .gb-st.lg b{font-size:20px}.big .gb-st.xl b{font-size:15px}.big .gb-st i{font-size:12px;margin-top:3px}
+.gb-st b{font-size:8.9cqw}.gb-st.lg b{font-size:6.8cqw}.gb-st.xl b{font-size:5.1cqw}.gb-st i{font-size:4.9cqw}.big .gb-st b{font-size:8.4cqw}.big .gb-st.lg b{font-size:6.7cqw}.big .gb-st.xl b{font-size:5cqw}.big .gb-st i{font-size:4cqw}
+/* v187: the scale and the safe */
+.scl{flex:none;width:214px;max-width:214px;margin:-2px auto 0;text-align:center}.scl img{display:block;width:100%;height:auto;aspect-ratio:800/607;filter:drop-shadow(0 7px 6px rgba(0,0,0,.35))}html[data-theme=light] .scl img{filter:drop-shadow(0 6px 5px rgba(12,28,52,.22))}.scl img.flip{transform:scaleX(-1)}
+.scl-n{display:flex;justify-content:space-between;margin:2px -14px 0;font-size:13px;font-weight:600}.scl-n span{width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scl-t{flex:none;text-align:center;font-size:14px;color:var(--muted);line-height:1.5}.scl-t b{color:var(--ink);font-weight:600}
+.sf{flex:none;text-align:center}.sf{max-width:100%}.sf-b{position:relative;width:100%;max-width:392px;container-type:inline-size;aspect-ratio:946/616;margin:0 auto;overflow:visible;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 9px 8px rgba(0,0,0,.42));border-radius:16px}html[data-theme=light] .sf-b{filter:drop-shadow(0 8px 7px rgba(12,28,52,.28))}
+.sf-b img{position:absolute;height:auto;pointer-events:none;-webkit-user-drag:none}
+.sf-nm{position:absolute;left:37.8%;width:25.2%;top:19.5%;height:9.7%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:var(--gv-serif);font-size:14px;font-size:3.7cqw;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4E3006;text-shadow:0 1px 0 rgba(255,228,150,.75);transition:opacity .12s}.sf-nm.lg{font-size:10px;font-size:2.65cqw;letter-spacing:.02em}.sf.open .sf-nm{opacity:0}
+.sf-c{position:absolute;left:50%;top:-1%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;background:#0A1D3B;color:#F5DE9A;border:1px solid rgba(232,196,104,.6);opacity:0;transition:opacity .2s}.sf.open .sf-c{opacity:1}
+.sf-z{position:absolute;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;touch-action:none}.sf.open .sf-z{display:none}/* the wheel turns; from everywhere else the page still scrolls */
+.sf-h{font-size:13px;color:var(--muted);margin:-12% 0 8px}/* under the safe; the open door hangs lower, beside it */
 </style>
 </head>
 <body>
@@ -1464,7 +1503,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-31.183';
+var APP_VERSION='2026-12-31.187';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1836,17 +1875,27 @@ function vHome(){
   h+='<div class="card"><h2>Accounts<button class="linkbtn" data-act="wtab" data-v="accounts">Manage</button></h2><div class="list">'+activeAccounts().map(function(a){return '<div class="row trow"><span class="tic t-b">'+ico('wallet',20)+'</span><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+(a.currency!==base()&&rateFor(a.currency)?'<small>'+money(b[a.id]*rateFor(a.currency),base())+'</small>':'')+'</span></div>'}).join('')+'</div></div>';
   return h}
 var txSort=function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)};
-function filteredTx(){var q=S.q.trim().toLowerCase();return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)&&(!q||((t.description||'')+' '+catLabel(t.category_id)+' '+(t.notes||'')+' '+(t.tag||'')+' '+(+t.amount).toFixed(2)+' '+String(+t.amount)).toLowerCase().indexOf(q)>=0)}).sort(txSort)}
-function txListHtml(){
-  var rows=pbHide(filteredTx());if(!rows.length)return '<p class="muted" style="padding:10px 0">'+(S.q.trim()?'No entries match "'+esc(S.q.trim())+'" this month.':'Nothing here. Tap + to add an entry.')+'</p>';
-  var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
-  return order.map(function(d){return '<div class="dayhead">'+fmtDay(d)+'</div><div class="list">'+days[d].map(txRow).join('')+'</div>'}).join('')}
+function filteredTx(){return liveTx().filter(function(t){return txMonth(t)===S.month&&(S.kind==='all'||t.kind===S.kind)}).sort(txSort)}
+/* v184: searching looks through every month. Every word must be somewhere in the entry: description, category, note, tag, account or amount */
+function searchTx(q){var w=q.toLowerCase().split(/\s+/).filter(Boolean),cl={},al={},lab=function(m,id,fn){return id in m?m[id]:(m[id]=String(fn(id)||'').toLowerCase())};
+  return liveTx().filter(function(t){if(S.kind!=='all'&&t.kind!==S.kind)return false;
+    var a=+t.amount||0,h=((t.description||'')+' '+(t.notes||'')+' '+(t.tag||'')).toLowerCase()+' '+lab(cl,t.category_id||'',catLabel)+' '+lab(al,t.account_id||'',function(i){var x=acc(i);return x?x.name:''})+' '+a.toFixed(2)+' '+a+' '+plain(a,2);
+    return w.every(function(x){return h.indexOf(x)>=0})}).sort(txSort)}
+var SQ_STEP=60;
+function searchHtml(q){var all=pbHide(searchTx(q)),max=S.qMax||SQ_STEP,rows=all.slice(0,max);
+  if(!all.length)return '<p class="muted" style="padding:10px 0">Nothing matches "'+esc(q)+'" in any month'+(S.kind==='all'?'':', looking only at '+({expense:'expenses',income:'income',transfer:'transfers'})[S.kind])+'.</p>';
+  var past=all.filter(function(t){return t.date<=today()}),cs=tagCurs(past),ms={},ord=[];
+  rows.forEach(function(t){var m=t.date.slice(0,7);if(!ms[m]){ms[m]=[];ord.push(m)}ms[m].push(t)});
+  return '<div class="sq-sum" role="status"><b>'+all.length+(all.length===1?' entry':' entries')+' in all months</b>'+(cs.length?'<span>Spent '+esc(tagAmt(past))+'</span>':'')+'</div>'+
+    ord.map(function(m){return '<h3 class="sq-m">'+esc(fmtMonth(m))+'</h3>'+dayList(ms[m])}).join('')+(all.length>max?'<button class="btn" data-act="sq-more">Show more ('+(all.length-max)+' left)</button>':'')}
+function txListHtml(){var q=S.q.trim();if(q)return searchHtml(q);
+  var rows=pbHide(filteredTx());return rows.length?dayList(rows):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
 function vActivity(){
   var ms=monthStats(S.month),cu=alCur();/* v140: the boxes follow where you are (PKR in Pakistan mode) and say their currency */
   return '<div class="pagehead"><div><h1>Activity</h1></div><div class="mrow">'+monthNav()+'<button class="mtag" data-act="tags" aria-label="Tags"><span aria-hidden="true" style="opacity:.7">#</span>Tags</button></div></div>'+
    '<div class="three"><div class="kpi"><span>Income · '+esc(cu)+'</span><b>'+plain(ms.income,2)+'</b></div><div class="kpi"><span>Spent · '+esc(cu)+'</span><b>'+plain(ms.spent,2)+'</b></div><div class="kpi"><span>Saved · '+esc(cu)+'</span><b class="'+(ms.net<0?'neg':'pos')+'">'+plain(ms.net,2)+'</b></div></div>'+
    '<div class="seg" role="group" aria-label="Type">'+[['all','All'],['expense','Expenses'],['income','Income'],['transfer','Transfers']].map(function(k){return '<button data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(S.kind===k[0])+'">'+si(k[0]==='expense'||k[0]==='income'||k[0]==='transfer'||k[0]==='all'?k[0]:'all')+k[1]+'</button>'}).join('')+'</div>'+
-   '<input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'" aria-label="Search">'+
+   '<input type="search" id="q" placeholder="Search every month" value="'+esc(S.q)+'" aria-label="Search every month" autocomplete="off" enterkeyhint="search">'+
    '<div class="card" id="txlist">'+txListHtml()+'</div>'}
 function accountsBody(){
   var b=balances(),tb=totalBase(b),arch=S.accounts.filter(function(a){return a.archived});
@@ -2361,11 +2410,12 @@ function emergency(){var fs=activeFunds().filter(function(f){return f.kind==='em
   if(tgt>0&&avg>0)return {bal:bal,avg:avg,months:bal/avg,goal:Math.round(tgt/avg*10)/10,needed:tgt,fromFund:true};
   return {bal:bal,avg:avg,months:avg>0?bal/avg:null,goal:goal,needed:r2(avg*goal)}}
 function monthsUntil(d){var p=d.split('-').map(Number),n=today().split('-').map(Number);return (p[0]-n[0])*12+(p[1]-n[1])}
-function fundCard(f){var b=fundBal(f.id),t=+f.target_amount||0,p=t>0?Math.min(100,Math.max(0,b/t*100)):0,line='';
+function fundCard(f,big){big=big===true;/* .map() passes a number here */var b=fundBal(f.id),t=+f.target_amount||0,g=gbOf(f),line='';
   if(t>0){line=money(b,base(),0)+' of '+money(t,base(),0);
-    if(f.target_date){var m=monthsUntil(f.target_date);if(b>=t)line+=' · reached';else if(m<0)line+=' · deadline passed';else{var need=(t-b)/Math.max(1,m);line+=' · needs '+money(need,base(),0)+' a month'}}}
-  else line='No target';
-  return '<button class="card fcard" data-act="fund" data-id="'+esc(f.id)+'"><span class="fc-top"><b>'+esc(f.name)+'</b><span class="pill">'+esc(KINDS[f.kind]||f.kind)+'</span></span><span class="fc-num num">'+money(b,base())+'</span>'+(t>0?'<div class="bar"><i style="width:'+p.toFixed(0)+'%"></i></div>':'')+'<small class="muted">'+esc(line)+(f.target_date&&t>0&&b<t?' · by '+esc(fmtMonth(f.target_date.slice(0,7))):'')+'</small></button>'}
+    if(b>=t)line+=' · reached';else if(f.target_date){var m=monthsUntil(f.target_date);if(m<0)line+=' · deadline passed';else{var need=(t-b)/Math.max(1,m);line+=' · needs '+money(need,base(),0)+' a month'}}}
+  else line=g.line;
+  var num='<span class="fc-num num">'+money(b,base())+'</span>';
+  return '<button class="card fcard" data-act="fund" data-id="'+esc(f.id)+'"><span class="fc-top"><b>'+esc(f.name)+'</b><span class="pill">'+esc(KINDS[f.kind]||f.kind)+'</span></span>'+(big?gbPic(f,g,true)+num:'<span class="gb">'+num+gbPic(f,g)+'</span>')+'<small class="muted">'+esc(line)+(f.target_date&&t>0&&b<t?' · by '+esc(fmtMonth(f.target_date.slice(0,7))):'')+'</small></button>'}
 function amanaFundCard(){var held=S.loansOk?amanaHeld():0;if(!(held>0))return '';var gs=openGroups('amana').filter(function(x){return x.show.some(function(p){return p.cur===base()})}),g=gs[0],act=gs.length===1?personAct(g):'data-act="wtab" data-v="loans"';
   return '<button class="card fcard" '+act+'><span class="fc-top"><b>Amana fund</b><span class="pill">Amana</span></span><span class="fc-num num">'+money(held,base())+'</span><small class="muted">Held for '+(gs.length===1?esc(g.name):gs.length+' people')+' · not your money</small></button>'}
 function emergencyCard(){var e=emergency();if(!e)return '';
@@ -2384,7 +2434,7 @@ function fundsBody(){var fs=activeFunds(),tot=fundsTotal(),h='';
   h+='<div class="actions"><button class="btn primary" data-act="fund-add">New fund</button>'+(fs.length>1?'<button class="btn" data-act="xfer-open">Move between funds</button>':'')+'</div>';return h}
 function fundHist(id){return S.fmoves.filter(function(m){return m.fund_id===id}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.created_at<b.created_at?1:-1)}).slice(0,40)}
 function openFund(id){var f=fnd(id);if(!f)return;S.form={fundId:id};var b=fundBal(id),hist=fundHist(id);
-  showSheet('<h2>'+esc(f.name)+'</h2>'+fundCard(f).replace('data-act="fund"','data-act="noop"')+
+  showSheet('<h2>'+esc(f.name)+'</h2>'+fundCard(f,true).replace('data-act="fund"','data-act="noop"')+
    '<div class="actions"><button class="btn primary" data-act="fm" data-v="in">Add money</button><button class="btn" data-act="fm" data-v="out">Take out</button>'+(activeFunds().length>1?'<button class="btn" data-act="fm" data-v="move">Move</button>':'')+'</div>'+
    '<div class="card" style="box-shadow:none"><h2>History</h2><div class="list">'+(hist.length?hist.map(function(m){return '<div class="row"><span class="r-main"><b>'+esc(m.note||(m.kind==='in'?'Added':'Taken out'))+'</b><small>'+esc(fmtDay(m.date))+'</small></span><span class="amt '+(m.kind==='in'?'income':'')+'">'+(m.kind==='in'?'+':'−')+money(m.amount,base())+'</span><button class="icon-btn" data-act="fmove-del" data-id="'+esc(m.id)+'" aria-label="Delete this entry">✕</button></div>'}).join(''):'<p class="muted sm">No movements yet.</p>')+'</div></div>'+
    '<div class="actions"><button class="btn" data-act="close">Close</button><button class="btn" data-act="fund-edit" data-id="'+esc(id)+'">Edit fund</button></div>')}
@@ -2582,7 +2632,7 @@ async function saveLoan(){var f=S.form,id=f.loanEdit,err=$('#l-err'),person=cano
       catch(e4){try{var tx0=S.tx.filter(function(x){return x.loan_id===n.id});for(var z=0;z<tx0.length;z++)await deleteRow('transactions',tx0[z].id);S.tx=S.tx.filter(function(x){return x.loan_id!==n.id});await deleteRow('loans',n.id)}catch(e5){}throw e4}}
     S.loans=S.loans.concat(n);await blMark([n.id]);var up=await rcpUploadPending('loan',n.id,n.id);closeSheet();render();toast(up.fail?'Saved, but the photo was not added. Open the loan and tap Receipts to try again.':'Saved')}catch(e){err.textContent=friendly(e)}}
 function openLoan(id){var l=S.loans.find(function(x){return x.id===id});if(!l)return;S.form={loanId:id};var left=loanLeft(l),pays=S.lpay.filter(function(p){return p.loan_id===id}).sort(function(a,b){return a.date!==b.date?(a.date<b.date?1:-1):((a.created_at||'')<(b.created_at||'')?1:-1)}),lent=l.direction==='lent',am=isAmana(l),di=dueInfo(l);
-  showSheet('<h2>'+esc(l.person)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':(am?'You still hold for them':'You still owe'))+'</span><div class="hero-num" style="font-size:36px">'+money(left,lcur(l))+'</div><p>'+(lent?'You lent ':(am?'They gave you ':'You borrowed '))+money(l.amount,lcur(l))+' on '+esc(fmtDay(l.date))+(left>0?(am?'':' · '+esc(di.txt)):(am?' · all given back':' · fully paid'))+'</p></div>'+
+  showSheet('<h2>'+esc(l.person)+'</h2>'+(am?sfHtml(l.person,left,lcur(l)):scHtml(nameClean(l.person),lcur(l),left))+'<div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':(am?'You still hold for them':'You still owe'))+'</span><div class="hero-num" style="font-size:36px">'+money(left,lcur(l))+'</div><p>'+(lent?'You lent ':(am?'They gave you ':'You borrowed '))+money(l.amount,lcur(l))+' on '+esc(fmtDay(l.date))+(left>0?(am?'':' · '+esc(di.txt)):(am?' · all given back':' · fully paid'))+'</p></div>'+
    '<div class="bar"><i style="width:'+Math.min(100,loanPaid(id)/loanTotal(l)*100).toFixed(0)+'%"></i></div>'+(loanExtra(id)>0?'<p class="sm muted">Includes extra charges of '+money(loanExtra(id),lcur(l))+'.</p>':'')+(lnote(l)?'<p class="sm muted">'+esc(lnote(l))+'</p>':'')+(lent&&loanTakenText(l)?'<p class="sm muted">'+esc(loanTakenText(l))+'</p>':'')+(lent&&left<0.005&&loanOpenBack(id).total>0?'<p class="sm" style="color:var(--warn)">Funds still short because you sent repayments elsewhere: '+Object.keys(loanOpenBack(id).by).map(function(k){return esc(fnd(k).name)+' '+money(loanOpenBack(id).by[k],base(),0)}).join(', ')+'.</p>':'')+
    '<div class="actions">'+(left>0?'<button class="btn primary" data-act="loan-pay">'+(lent?'They paid me':(am?'I gave it back':'I paid them'))+'</button>':'')+'<button class="btn" data-act="loan-edit" data-id="'+esc(id)+'">Edit</button></div>'+(am?(S.xOk?'<div class="actions" style="margin:0 0 10px">'+rcpBtn('loan',id,true).replace('Receipts for the money you sent','Receipts for the money received')+'</div>':''):extrasBlock(l))+(am?'':blCard(l.person,lcur(l)))+
    '<div class="card" style="box-shadow:none"><h2>'+(am?'Given back':'Payments')+'</h2><div class="list">'+(pays.length?pays.map(function(p){return '<div class="row"><span class="r-main"><b>'+money(p.amount,lcur(l))+'</b><small>'+esc(fmtDay(p.date))+(payNote(p)?' · '+esc(payNote(p)):'')+'</small></span>'+rcpBtn('payment',p.id)+'<button class="icon-btn" data-act="pay-del" data-id="'+esc(p.id)+'" aria-label="Delete this payment">✕</button></div>'}).join(''):'<p class="muted sm">'+(am?'Nothing given back yet.':'No payments yet.')+'</p>')+'</div></div>'+
@@ -2979,7 +3029,7 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
     await step('salary_split','salary_split',[]);
     if(S.loansOk)await step('loan_payments','loan_payments',[]);if(S.xOk){await step('loan_extras','loan_extras',[]);await step('loan_receipts','loan_receipts',[])}
     var months={};S.snaps.forEach(function(s){months[s.month]=1});var sn=(d.net_worth_history||[]).filter(function(s){return !months[s.month]}).map(clean);if(sn.length)await insertChunks('net_worth_snapshots',sn);
-    try{await ciRestore(((d.settings||{}).allowance||{})._ci,newCats)}catch(x){}/* v179: icons he had chosen for the categories that came back */
+    try{await ciRestore(((d.settings||{}).allowance||{})._ci,newCats)}catch(x){}try{await trRestore((d.settings||{}).allowance,map)}catch(x){}/* v179: icons he had chosen for the categories that came back */
     S.rst=null;closeSheet();await startApp();S.view='settings';render();toast('Backup restored')}
   catch(e){err.textContent=friendly(e)+' Nothing was deleted. You can run the restore again.';btn.disabled=false;btn.textContent='Try again'}}
 
@@ -3091,7 +3141,7 @@ var YACT={
 
 
 function histTags(){if(typeof tagsReady!=='function')return '';if(!tagsReady())return '<div class="card"><h2><span>Tags</span><button class="linkbtn" data-act="tags">Set up</button></h2><p class="sm muted">Group entries from different categories for a trip or an event, and see their total here.</p></div>';var gs=tagGroups();if(!gs.length)return '<div class="card"><h2>Tags</h2><p class="sm muted">No tags yet. Add a tag when you save an entry (for a trip or an event), and it shows here with its total.</p></div>';
-  var top=gs.slice(0,5);return '<div class="card"><h2><span>Tags</span>'+'<button class="linkbtn" data-act="tags">'+(gs.length>5?'All '+gs.length+' tags':'All tags')+'</button>'+'</h2><div class="list">'+top.map(function(g){return '<button class="row" data-act="tag-open" data-k="'+esc(g.k)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.items.length+(g.items.length===1?' entry':' entries')+'</small></span><span class="amt">'+tagAmt(g.items)+'</span></button>'}).join('')+'</div></div>'}
+  var top=gs.slice(0,5);return '<div class="card"><h2><span>Tags</span>'+'<button class="linkbtn" data-act="tags">'+(gs.length>5?'All '+gs.length+' tags':'All tickets')+'</button>'+'</h2><div class="list">'+top.map(function(g){return '<button class="row" data-act="tag-open" data-k="'+esc(g.k)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.items.length+(g.items.length===1?' entry':' entries')+'</small></span><span class="amt">'+tagAmt(g.items)+'</span></button>'}).join('')+'</div></div>'}
 /* ---------- events ---------- */
 function go(v){S.view=v;window.scrollTo(0,0);render()}
 var ACT={
@@ -3238,8 +3288,11 @@ function tagField(f){
    '<div class="field" style="margin:0"><input type="text" id="f-tag" maxlength="40" value="'+esc(f.tag||'')+'" placeholder="'+(rec.length?'Or type a new tag':'e.g. Global Village, Trip to Pakistan')+'" aria-label="Tag" autocomplete="off"></div></div>'}
 function openTags(){
   if(!tagsReady()){openTagSetup();return}
-  var gs=tagGroups();S.form=null;
-  showSheet('<h2>Tags</h2><p class="sm muted">A tag groups entries from different categories, for a trip or an event. Add one when you save an entry.</p>'+(gs.length?'<div class="list">'+gs.map(function(g){return '<button class="row" data-act="tag-open" data-k="'+esc(g.k)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.items.length+(g.items.length===1?' entry':' entries')+' · last '+esc(fmtDay(g.last))+'</small></span><span class="amt">'+tagAmt(g.items)+'</span></button>'}).join('')+'</div>':'<p class="muted sm">No tags yet. When you add an entry, type a tag in the Tag box.</p>')+'<div class="actions"><button class="btn" data-act="close">Close</button></div>')}
+  var gs=tagGroups(),cols=tagCols(gs),ts=trSorted(),two=gs.length&&ts.length;S.form=null;
+  showSheet('<h2>Tags and trips</h2><p class="sm muted">'+(gs.length||ts.length?'Every tag and every trip has its ticket. Tap one to see what is in it.':'A tag groups entries from different categories, for a trip or an event. Add one when you save an entry.')+'</p>'+
+   (two?'<div class="dayhead">Trips</div>':'')+(ts.length?'<div class="tks">'+ts.map(function(x){return trTicket(x,true)}).join('')+'</div>':'')+(two?'<div class="dayhead">Tags</div>':'')+
+   (gs.length?'<div class="tks">'+gs.map(function(g){return tagTicket(g,cols[g.k],true)}).join('')+'</div>':'<p class="muted sm">No tags yet. When you add an entry, type a tag in the Tag box.</p>')+
+   '<div class="actions"><button class="btn" data-act="tr-new">New trip</button><button class="btn" data-act="close">Close</button></div>')}
 function openTagSetup(){showSheet('<h2>One small step</h2><p class="sm muted">Tags need one small change in your database. Tap <b>Copy setup script</b>. Open Supabase, then SQL Editor, then New query, paste it and tap Run. Then come back here and tap <b>I did it</b>.</p><div class="err" id="tg-err" role="alert"></div><div class="actions"><button class="btn primary" data-act="tag-copy">Copy setup script</button><button class="btn" data-act="tag-retry">I did it</button><button class="btn" data-act="close">Close</button></div>')}
 function tagCopy(){var done=function(){toast('Copied. Now paste it in Supabase.')},fb=function(){showSheet('<h2>Setup script</h2><p class="sm muted">Press and hold inside the box, choose Select All, then Copy.</p><textarea id="sqlbox" readonly rows="4" style="width:100%;font-size:12px;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--surface);color:var(--ink)">'+esc(TAG_SQL)+'</textarea><button class="btn" data-act="tags">Back</button>')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(TAG_SQL).then(done,fb);else fb()}
@@ -3251,17 +3304,17 @@ function openTag(k){var g=tagGet(k);if(!g){openTags();return}
   var cs=Object.keys(cat).map(function(id){return {id:id,v:r2(cat[id])}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v}),first=items[items.length-1].date;
   showSheet('<h2>'+esc(g.name)+'</h2><p class="muted">'+esc(fmtDay(first))+(items[0].date!==first?' to '+esc(fmtDay(items[0].date)):'')+'</p><div class="three"><div class="kpi k-out"><span>Total · '+esc(mc)+'</span><b>'+plain(tot,2)+'</b></div><div class="kpi"><span>Entries</span><b>'+items.length+'</b></div><div class="kpi"><span>Average · '+esc(mc)+'</span><b>'+plain(spentN?tot/spentN:0,2)+'</b></div></div>'+oth.map(function(c){return '<p class="sm muted">Also spent in '+esc(c)+': <b>'+esc(money(tagSum(items,c),c,0))+'</b>. Kept separate, not in the '+esc(mc)+' total.</p>'}).join('')+
    (cs.length?'<div class="card"><h2>By category</h2><div class="list">'+cs.map(function(x){var c=x.id==='none'?null:C(x.id);return '<div class="row"><span class="r-main"><b>'+esc(c?c.name:'No category')+'</b><small>'+(tot>0?Math.round(x.v/tot*100):0)+'% of the total</small></span><span class="amt">'+plain(x.v,2)+'</span></div>'}).join('')+'</div></div>':'')+
-   '<div class="list">'+items.map(txRow).join('')+'</div><div class="actions"><button class="btn" data-act="tag-rename" data-k="'+esc(k)+'">Rename</button><button class="btn danger" data-act="tag-remove" data-k="'+esc(k)+'">Remove tag</button></div><div class="actions"><button class="btn" data-act="tags">All tags</button><button class="btn" data-act="close">Close</button></div>')}
+   '<div class="list">'+items.map(txRow).join('')+'</div>'+(allowReady()?ciField('tag',k):'')+'<div class="actions"><button class="btn" data-act="tag-rename" data-k="'+esc(k)+'">Rename</button><button class="btn danger" data-act="tag-remove" data-k="'+esc(k)+'">Remove tag</button></div><div class="actions"><button class="btn" data-act="tags">All tickets</button><button class="btn" data-act="close">Close</button></div>')}
 function openTagRename(k,msg,val){var g=tagGet(k);if(!g)return;showSheet('<h2>Rename tag</h2><p class="sm muted">All '+g.items.length+(g.items.length===1?' entry':' entries')+' with this tag will use the new name.</p><div class="field"><label for="tg-name">New name</label><input type="text" id="tg-name" maxlength="40" value="'+esc(val!=null?val:g.name)+'" autocomplete="off"></div><div class="err" id="tg-err" role="alert">'+esc(msg||'')+'</div><div class="actions"><button class="btn" data-act="tag-open" data-k="'+esc(k)+'">Back</button><button class="btn primary" data-act="tag-rename-save" data-k="'+esc(k)+'">Save</button></div>')}
 async function tagRenameSave(k,t){var g=tagGet(k);if(!g)return;var merge=!!t.dataset.merge,n=merge?S.tgNew:tagClean(($('#tg-name')||{}).value),er=$('#tg-err');
   if(!n){if(er)er.textContent='Type a name.';return}
   var nk=n.toLowerCase(),other=nk!==k?tagGet(nk):null,final=other?other.name:n;
   if(other&&!merge){S.tgNew=n;showSheet('<h2>Merge tags?</h2><p class="sm muted">A tag called <b>'+esc(other.name)+'</b> already exists with '+other.items.length+(other.items.length===1?' entry':' entries')+'. Merging puts all '+g.items.length+' entries of <b>'+esc(g.name)+'</b> under it. This can\u2019t be split again.</p><div class="actions"><button class="btn" data-act="tag-rename" data-k="'+esc(k)+'">Back</button><button class="btn primary" data-act="tag-rename-save" data-k="'+esc(k)+'" data-merge="1">Merge</button></div>');return}
   try{for(var i=0;i<g.names.length;i++){var r=await sb.from('transactions').update({tag:final}).eq('tag',g.names[i]);if(r.error)throw r.error}
-    S.tx=S.tx.map(function(x){return x.tag&&x.tag.toLowerCase()===k?Object.assign({},x,{tag:final}):x});render();openTag(final.toLowerCase());toast(other?'Tags merged':'Tag renamed')}catch(e){openTagRename(k,friendly(e),n)}}
+    S.tx=S.tx.map(function(x){return x.tag&&x.tag.toLowerCase()===k?Object.assign({},x,{tag:final}):x});await tiMove(k,final.toLowerCase());render();openTag(final.toLowerCase());toast(other?'Tags merged':'Tag renamed')}catch(e){openTagRename(k,friendly(e),n)}}
 function openTagRemove(k){var g=tagGet(k);if(!g)return;showSheet('<h2>Remove tag?</h2><p class="sm muted">The tag <b>'+esc(g.name)+'</b> is taken off its '+g.items.length+(g.items.length===1?' entry':' entries')+'. The entries themselves stay exactly as they are.</p><div class="err" id="tg-err" role="alert"></div><div class="actions"><button class="btn" data-act="tag-open" data-k="'+esc(k)+'">Keep it</button><button class="btn danger" data-act="tag-remove-do" data-k="'+esc(k)+'">Remove tag</button></div>')}
 async function tagRemoveDo(k){var g=tagGet(k);if(!g)return;try{for(var i=0;i<g.names.length;i++){var r=await sb.from('transactions').update({tag:null}).eq('tag',g.names[i]);if(r.error)throw r.error}
-    S.tx=S.tx.map(function(x){return x.tag&&x.tag.toLowerCase()===k?Object.assign({},x,{tag:null}):x});render();openTags();toast('Tag removed')}catch(e){var er=$('#tg-err');if(er)er.textContent=friendly(e)}}
+    S.tx=S.tx.map(function(x){return x.tag&&x.tag.toLowerCase()===k?Object.assign({},x,{tag:null}):x});await tiMove(k,'');render();openTags();toast('Tag removed')}catch(e){var er=$('#tg-err');if(er)er.textContent=friendly(e)}}
 Object.assign(ACT,{'tags':function(){openTags()},'tag-open':function(t){openTag(t.dataset.k)},'tag-copy':function(){tagCopy()},'tag-retry':function(){tagRetry()},
   'pick-tag':function(t){readForm();var f=S.form,v=t.dataset.v;f.tag=tagClean(f.tag).toLowerCase()===v.toLowerCase()?'':v;var box=$('#f-tag');if(box)box.value=f.tag;redrawForm()},
   'tag-rename':function(t){openTagRename(t.dataset.k)},'tag-rename-save':function(t){tagRenameSave(t.dataset.k,t)},'tag-remove':function(t){openTagRemove(t.dataset.k)},'tag-remove-do':function(t){tagRemoveDo(t.dataset.k)}});
@@ -3379,10 +3432,10 @@ function personPart(g,many){var dir=g.dir,lent=dir==='lent',am=dir==='amana',at=
     pay='<button class="btn primary" data-act="person-pay"'+at+'>'+(lent?'Record payment from '+esc(g.name):(am?'Give back to '+esc(g.name):'Record payment to '+esc(g.name)))+(many?' in '+esc(g.cur):'')+'</button>',
     add='<button class="btn" data-act="person-add"'+at+'>'+(am?'Add more':'Add another loan')+'</button>',pfm=am?'':'<button class="btn" data-act="pfm" data-name="'+esc(g.name)+'" data-cur="'+esc(g.cur||base())+'">'+(many?'Paid on my behalf':esc(g.name)+' paid on my behalf')+'</button>';
   if(!many)return card+'<div class="card" style="box-shadow:none"><h2>'+(am?'Money received':'Loans')+'</h2><div class="list">'+rows+'</div></div>'+pays+pay+'<div class="actions">'+add+'<button class="btn" data-act="person-rename"'+at+'>Rename person</button></div>'+pfm;
-  return '<section class="p-part" data-part="'+esc(g.cur)+'"><h2>In '+esc(g.cur)+'<span class="num">'+(g.open?money(g.left,g.cur):(am?'All given back':'All paid back'))+'</span></h2><p class="sm p-sums">'+sums+'</p>'+card+'<div class="card" style="box-shadow:none"><div class="list">'+rows+'</div></div>'+pays+(g.open?pay:'')+'<div class="actions">'+add+pfm+'</div></section>'}
+  return '<section class="p-part" data-part="'+esc(g.cur)+'"><h2>In '+esc(g.cur)+'<span class="num">'+(g.open?money(g.left,g.cur):(am?'All given back':'All paid back'))+'</span></h2>'+(am?(g.open?sfHtml(g.name,g.left,g.cur):''):scHtml(g.name,g.cur,g.left))+'<p class="sm p-sums">'+sums+'</p>'+card+'<div class="card" style="box-shadow:none"><div class="list">'+rows+'</div></div>'+pays+(g.open?pay:'')+'<div class="actions">'+add+pfm+'</div></section>'}
 function openPerson(dir,key){var p=personOf(dir,key);if(!p){closeSheet();return}var many=p.parts.length>1,one=p.parts[0],lent=dir==='lent',am=dir==='amana',n=p.loans.length;S.form={pdir:dir,pkey:many?p.key:one.key};
   var cnt=n+(am?' deposit':' loan')+(n===1?'':'s');
-  showSheet('<h2>'+esc(p.name)+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':(am?'You still hold for them':'You still owe'))+'</span><div class="hero-num" style="font-size:'+(many?28:36)+'px">'+(many?perCur(p,function(g){return money(g.left,g.cur)}):money(one.left,one.cur))+'</div><p>'+cnt+(many?' · each currency is kept separate':(am?' · received ':' · '+(lent?'lent ':'borrowed '))+money(one.total,one.cur)+' in total · '+(am?'given back ':'paid back ')+money(one.paid,one.cur))+'</p></div>'+
+  showSheet('<h2>'+esc(p.name)+'</h2>'+(many?'':am?sfHtml(p.name,one.left,one.cur):scHtml(p.name,one.cur,one.left))+'<div class="hero" style="padding:16px"><span class="eyebrow">'+(lent?'Still owes you':(am?'You still hold for them':'You still owe'))+'</span><div class="hero-num" style="font-size:'+(many?28:36)+'px">'+(many?perCur(p,function(g){return money(g.left,g.cur)}):money(one.left,one.cur))+'</div><p>'+cnt+(many?' · each currency is kept separate':(am?' · received ':' · '+(lent?'lent ':'borrowed '))+money(one.total,one.cur)+' in total · '+(am?'given back ':'paid back ')+money(one.paid,one.cur))+'</p></div>'+
    p.parts.map(function(g){return personPart(g,many)}).join('')+(many?'<button class="btn" data-act="person-rename" data-dir="'+dir+'" data-key="'+esc(p.key)+'">Rename person</button>':'')+
    '<button class="btn" data-act="person-stmt" data-key="'+esc(p.key)+'" data-dir="'+dir+'">Send statement (PDF)</button><button class="btn" data-act="close">Close</button>');
   /* coming back from a payment in one currency: show that part */
@@ -4539,7 +4592,8 @@ var GV_SUB={'New entry':'Record money you spent, received or moved.','Edit entry
 function gvLabelIcon(t){t=String(t||'').toLowerCase();
   if(/card design/.test(t))return 'cards';if(/last 4|last digits/.test(t))return 'tag';
   if(/person|who|name of|^name|friend/.test(t))return /^name/.test(t)?'tag':'user';
-  if(/date|pay back by|when/.test(t))return 'cal';
+  if(/^where to/.test(t))return 'plane';if(/^currency there|^trip budget/.test(t))return 'coins';
+  if(/date|pay back by|when|^first day|^last day/.test(t))return 'cal';
   if(/quantity|units/.test(t))return 'grid';
   if(/logo|photo|picture|^icon$/.test(t))return 'image';
   if(/receipt|proof/.test(t))return 'camera';
@@ -4699,7 +4753,9 @@ var FF=[
  ['Can I afford something?','afford buy purchase can i','Home, under Cash in hand',['afford']],
  ['This month\'s statement','statement month pdf share report','Home → Spending and income',['sm-open']],
  ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
- ['Tags','tags tag trip label','Activity → # Tags',['tags']],
+ ['Tags','tags tag label ticket tickets','Activity → # Tags',['tags']],
+ ['Trips','trip trips boarding pass travel ticket pakistan budget','Activity → # Tags → New trip',['tags']],
+ ['Search every month','search find old entry last time when paid every month','Activity → Search',['go','activity']],
  ['Categories','categories category add rename hide essential','Settings → Your data',['cats']],
  ['Back up now','backup save export file password','Settings → Backup',['export-json']],
  ['Restore from backup','restore backup import file','Settings → Your data',['restore-backup']],
@@ -4730,6 +4786,9 @@ var FF=[
  ['Savings rate','savings rate kept percent','Home → Savings rate',['go','home']],
  ['Net worth','net worth assets debts','Wealth → Net worth',['wtab','networth']],
  ['Investments','investments stocks funds buy more dividends','Wealth → Investments',['wtab','investments']],
+ ['Safe for amana','safe wheel cash inside amana spin open','Wealth → Loans → a person whose money you hold',['wtab','loans']],
+ ['Scale','scale balance coins friend owes you owe','Wealth → Loans → a person',['wtab','loans']],
+ ['Gold bars','gold silver bars glass fund savings','Plan → Funds',['goplan','funds']],
  ['Loans and people','loans lent borrowed owed friend person statement pdf','Wealth → Loans',['wtab','loans']],
  ['Amana (held for others)','amana held for others trust safekeeping','Wealth → Loans',['wtab','loans']],
  ['He paid on my behalf','paid on my behalf friend paid for me','Wealth → Loans → a person',['wtab','loans']],
@@ -5151,12 +5210,13 @@ function ciTile(k){return '<span class="cp-ic">'+gvSvg(k,18)+'</span>'}
 /* the Icon button on the three forms: 'edit' (a category that exists), 'sub' (add inside), 'new' (add a category) */
 function ciSlot(s,id){var v=function(q){var e=$(q);return e?e.value:null},o={slot:s,id:id||''};
   if(s==='edit'){var c=C(id);o.name=v('#kc-name');if(o.name===null)o.name=c?c.name:'';o.par=c&&c.parent_id&&C(c.parent_id);o.val=ciMap()[id]||''}
+  else if(s==='tag'){var g=tagGet(id);o.name=g?g.name:'';o.val=tiMap()[id]||'';if(!GV_IC[o.val])o.val='';o.auto=tagAutoIcon(o.name);return o}
   else if(s==='sub'){o.name=v('#kc-sub')||'';o.par=C(id);o.val=(S.ciNew||{}).sub||''}
   else{o.name=v('#k-name')||'';o.par=C(v('#k-parent')||'');o.val=(S.ciNew||{})['new']||''}
   if(o.val&&!GV_IC[o.val])o.val='';o.auto=ciAuto(o.name,o.par);return o}
 function ciInner(o){return ciTile(o.val||o.auto)+'<span class="r-main"><b>'+(o.val?esc(ciName(o.val)||'Icon'):'Automatic')+'</b><small>'+(o.val?'Chosen by you':'The app picks it from the name')+'</small></span><span class="chev" aria-hidden="true">›</span>'}
 function ciField(s,id){return '<div class="field"><div class="lbl">Icon</div><button type="button" class="ci-btn" id="ci-'+s+'" data-act="ci-open" data-v="'+s+'" data-id="'+esc(id||'')+'" aria-label="Choose an icon">'+ciInner(ciSlot(s,id))+'</button></div>'}
-function ciPaint(){['edit','sub','new'].forEach(function(s){var b=document.getElementById('ci-'+s);if(b)b.innerHTML=ciInner(ciSlot(s,b.dataset.id))})}
+function ciPaint(){['edit','sub','new','tag'].forEach(function(s){var b=document.getElementById('ci-'+s);if(b)b.innerHTML=ciInner(ciSlot(s,b.dataset.id))})}
 document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i==='kc-name'||i==='kc-sub'||i==='k-name')ciPaint();else if(i==='ci-q'&&CI){var l=document.getElementById('ci-list');l.innerHTML=ciGrid(e.target.value);l.scrollTop=0}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='k-parent')ciPaint()});
 
@@ -5175,6 +5235,7 @@ function ciOpen(s,id){ciClose();CI=ciSlot(s,id);var d=document.createElement('di
   try{if(window.matchMedia('(pointer:fine)').matches)document.getElementById('ci-q').focus()}catch(e){}cpFit()}
 function ciClose(){var d=document.getElementById('cipick');if(d)d.remove();CI=null}
 async function ciPick(k){var c=CI;if(!c)return;ciClose();
+  if(c.slot==='tag'){if((tiMap()[c.id]||'')===k)return;try{await tiSave(c.id,k);ciPaint();render();toast(k?'Icon saved':'Icon is automatic again')}catch(e){toast(friendly(e))}return}
   if(c.slot!=='edit'){S.ciNew=S.ciNew||{};S.ciNew[c.slot]=k;ciPaint();return}
   if((ciMap()[c.id]||'')===k)return;
   try{var p={};p[c.id]=k;await ciSave(p);ciPaint();render();toast(k?'Icon saved':'Icon is automatic again')}catch(e){toast(friendly(e))}}
@@ -5826,10 +5887,10 @@ function pkWorthLine(){return sepCurs().map(function(c){var w=sepWorth(c),bits=[
 /* Settings: Where are you? */
 function locCard(){if(!allowReady())return '';var pk=locPk();
   return '<div class="card stackf" id="loccard"><h2>Where are you?</h2><p class="sm muted">In Pakistan, your Monthly allowance and "Spent today" switch to PKR and count only PKR spending. Back in the UAE, they are in AED again, and spending from a PKR account counts in AED too, at the rate of your transfer. You can change it on each entry. Each currency keeps its own allowance.</p>'+
-    '<div class="seg" role="group" aria-label="Where are you?"><button data-act="loc-set" data-v="ae" aria-pressed="'+!pk+'">UAE · AED</button><button data-act="loc-set" data-v="pk" aria-pressed="'+pk+'">Pakistan · PKR</button></div>'+
+    '<div class="seg" role="group" aria-label="Where are you?"><button data-act="loc-set" data-v="ae" aria-pressed="'+!pk+'">UAE · AED</button><button data-act="loc-set" data-v="pk" aria-pressed="'+pk+'">Pakistan · PKR</button></div>'+'<button class="linkbtn" data-act="tags">Your trips ›</button>'+
     (!pkReady()?'<div class="note"><span><b>One update is waiting for PKR.</b> It keeps PKR entries out of your AED totals and lets loans and amana be in PKR. Tap Copy setup script, then in Supabase open SQL Editor, New query, paste and Run. Then tap I did it.</span></div><div class="actions"><button class="btn" data-act="pk-copy">Copy setup script</button><button class="btn" data-act="pk-retry">I did it</button></div>':'')+'</div>'}
 async function locSet(v){var mp=Object.assign({},allowMap());if(v==='pk')mp._loc='pk';else delete mp._loc;
-  try{await saveSettings({allowance:mp});render();toast(v==='pk'?'Pakistan. Your allowance and spending are in PKR now.':'UAE. Your allowance and spending are in AED again.')}catch(e){toast(friendly(e))}}
+  try{await saveSettings({allowance:mp});render();if(!trLocAsk(v==='pk'))toast(v==='pk'?'Pakistan. Your allowance and spending are in PKR now.':'UAE. Your allowance and spending are in AED again.')}catch(e){toast(friendly(e))}}
 /* Home: spent in PKR while set to UAE */
 /* v175: paper rupees spent today that counted in AED. Cards are used from the UAE too, cash is not, so only cash asks */
 function pkCashInBase(){return liveTx().reduce(function(s,t){var a=acc(t.account_id);return s+(t.kind==='expense'&&t.date===today()&&inBase(t)&&a.kind==='cash'&&a.currency==='PKR'?+t.amount:0)},0)}
@@ -6500,6 +6561,194 @@ function usualLine(u){return u.l.length===1?'In '+monthName(u.l[0].m)+' you spen
 function usualHtml(){var u=usualSpend();if(!u)return '';
   return '<div class="note al-usual"><span><b>'+usualLine(u)+'</b><small>'+u.l.map(function(x){return esc(monthName(x.m).slice(0,3))+' '+plain(x.v,0,true)}).join(' · ')+'</small></span><button class="btn" data-act="allow-use" data-v="'+u.v+'">Use '+plain(u.v,0,true)+'</button></div>'}
 Object.assign(BACT,{'allow-use':function(t){var i=$('#al-amt');if(!i)return;i.value=t.dataset.v;var e=$('#al-err');if(e)e.textContent=''}});
+/* v185: every tag is a ticket, and v186: trips with a boarding pass (Tags button in Activity, and History).
+   A ticket fills itself in: the icon comes from the tag's name (or is chosen, kept in the allowance map under "_ti"), the colour is the next one
+   from a small set, the rest comes from the entries. Trips are kept under "_trips": {i:id, n:where, c:currency, s:start, e:end or null, b:budget,
+   a:[entries added by hand], x:[entries taken out]}. A trip goes by its dates: spending in its currency on those days counts by itself, also when
+   it has a tag; spending in another currency waits until it is added. Balances, allowance and reports never change because of a ticket. */
+var TK_C=['#5E1524,#310811','#0E4A3A,#06281F','#43205C,#210E30','#5A3A14,#2C1B08','#2F3036,#131317','#0F4752,#07262D'],TK_TRIP='#163A6B,#0A1D3B';
+function tiMap(){var m=allowMap()._ti;return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}
+function tagIcon(g){var k=tiMap()[g.k];return k&&GV_IC[k]?k:tagAutoIcon(g.name)}
+async function tiSave(k,v){var mp=Object.assign({},allowMap()),m=Object.assign({},tiMap());if(v)m[k]=v;else delete m[k];if(Object.keys(m).length)mp._ti=m;else delete mp._ti;await saveSettings({allowance:mp})}
+/* the chosen icon goes along when a tag is renamed (a tag it is joined with keeps its own); not being able to save it never stops the rename */
+async function tiMove(k,to){var v=tiMap()[k];if(!v||k===to)return;try{var mp=Object.assign({},allowMap()),m=Object.assign({},tiMap());delete m[k];if(to&&!m[to])m[to]=v;mp._ti=m;await saveSettings({allowance:mp})}catch(e){}}
+function tagAutoIcon(n){var k=ciAuto(n);return k==='dots'?'ticket':k}
+/* the colour goes by the order the tags were first used, so it stays the same */
+function tagCols(gs){var f=gs.map(function(g){return {k:g.k,s:g.items.reduce(function(m,t){var c=(t.created_at||t.date)+'';return !m||c<m?c:m},'')}}).sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:a.k<b.k?-1:1}),o={};f.forEach(function(x,i){o[x.k]=TK_C[i%TK_C.length]});return o}
+function tkDay(d,y){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'}).replace('Sept','Sep')}
+function tkDates(a,b){if(!b||a===b)return tkDay(a,true);var ya=a.slice(0,4),yb=b.slice(0,4);if(ya!==yb)return tkDay(a)+' '+ya.slice(2)+' – '+tkDay(b)+' '+yb.slice(2);
+  return (a.slice(0,7)===b.slice(0,7)?String(+a.slice(8)):tkDay(a))+' – '+tkDay(b)+(yb===today().slice(0,4)?'':' '+yb)}
+/* o: act, col, kind, name or route, icon, f:[[label,value]], sl/sv = the stub's label and value, sx = small extra line, stamp:[line,line], say = what a screen reader hears */
+function tkHtml(o){var ic=gvSvg(o.icon,24),n=String(o.name||''),sv=String(o.sv),cls=n.length>22?' xl':n.length>13?' lg':'';
+  return (o.act?'<button type="button" class="tk" '+o.act+' aria-label="'+esc(o.say)+'"':'<div class="tk" role="img" aria-label="'+esc(o.say)+'"')+' style="--a:linear-gradient(140deg,'+o.col+')"><span class="tk-m"><i class="tk-w" aria-hidden="true">'+ic+'</i><span class="tk-k">'+esc(o.kind)+'</span>'+
+    (o.route?'<span class="tk-n tk-r'+cls+'"><em>UAE</em>'+gvSvg('plane',22)+' <span>'+esc(n)+'</span></span>':'<span class="tk-n'+cls+'">'+esc(n)+'</span>')+
+    '<span class="tk-f">'+o.f.map(function(x){return '<span><span class="tk-k">'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></span>'}).join('')+'</span></span>'+
+    '<span class="tk-s">'+(o.stamp?'<span class="tk-st"><span>'+esc(o.stamp[0])+'</span><span>'+esc(o.stamp[1])+'</span></span>':'<span class="tk-i" aria-hidden="true">'+ic+'</span>')+
+    '<span class="tk-t"><span class="tk-k">'+esc(o.sl)+'</span><b class="'+(sv.length>11?'t3':sv.length>8?'t2':'')+'">'+esc(sv)+'</b>'+(o.sx?'<small>'+esc(o.sx)+'</small>':'')+'</span>'+(o.stamp||o.sx?'':'<i class="tk-b" aria-hidden="true"></i>')+'</span>'+(o.act?'</button>':'</div>')}
+function tagTicket(g,col,act){var cs=tagCurs(g.items),c=cs[0]||base(),ds=g.items.map(function(t){return t.date}).sort(),n=g.items.length,oth=cs.slice(1).map(function(x){return '+ '+x+' '+plain(tagSum(g.items,x),0)}).join(' '),v=plain(tagSum(g.items,c),0);
+  return tkHtml({act:act?'data-act="tag-open" data-k="'+esc(g.k)+'"':'',col:col,kind:'Tag',name:g.name,icon:tagIcon(g),f:[['Dates',tkDates(ds[0],ds[n-1])],['Entries',String(n)]],sl:'Total · '+c,sv:v,sx:oth,say:'Tag '+g.name+', '+n+(n===1?' entry':' entries')+', total '+c+' '+v+(oth?' '+oth:'')})}
+
+/* ---------- trips ---------- */
+function trList(){var l=allowMap()._trips;return Array.isArray(l)?l.filter(function(t){return t&&t.i&&/^\d{4}-\d{2}-\d{2}$/.test(t.s||'')}):[]}
+function trGet(i){return trList().find(function(t){return t.i===i})}
+function trSorted(){return trList().sort(function(a,b){return a.s<b.s?1:a.s>b.s?-1:0})}
+function trDone(t){return !!t.e&&t.e<=today()}
+function trSoon(t){return t.s>today()}
+function trLast(t){var d=today();return t.e&&t.e<d?t.e:d}
+/* the trip you are on now, in this currency */
+function trNow(c){return trList().find(function(t){return t.c===c&&!trSoon(t)&&(!t.e||t.e>today())})}
+async function trSave(l){var mp=Object.assign({},allowMap());if(l.length)mp._trips=l;else delete mp._trips;await saveSettings({allowance:mp})}
+async function trPut(t){var l=trList(),i=l.findIndex(function(x){return x.i===t.i});if(i<0)l.push(t);else l[i]=t;await trSave(l)}
+/* what counts: in = in the trip, more = other spending on those days, out = taken out by hand */
+function trParts(t){var a=t.a||[],x=t.x||[],last=trLast(t),d={in:[],more:[],out:[]};
+  liveTx().forEach(function(e){if(!tagIsSpend(e)||e.date>today())return;var on=e.date>=t.s&&e.date<=last&&!trSoon(t);
+    if(x.indexOf(e.id)>=0){if(on||a.indexOf(e.id)>=0)d.out.push(e);return}
+    if(a.indexOf(e.id)>=0||(on&&cntCur(e)===t.c))d.in.push(e);else if(on)d.more.push(e)});
+  ['in','more','out'].forEach(function(k){d[k].sort(txSort)});return d}
+function trDays(t){if(trSoon(t))return 0;var a=t.s.split('-').map(Number),b=trLast(t).split('-').map(Number);return Math.max(1,Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5)+1)}
+function trCode(n){return /^pakistan$/i.test(n.trim())?'PAK':n}
+function trTicket(t,act){var d=trParts(t),sp=tagSum(d.in,t.c),done=trDone(t),soon=trSoon(t),left=r2((+t.b||0)-sp),oth=tagCurs(d.in).filter(function(c){return c!==t.c}).map(function(c){return '+ '+c+' '+plain(tagSum(d.in,c),0)}).join(' ');
+  var f=[['Dates',t.e?tkDates(t.s,t.e):(soon?'From ':'Since ')+tkDay(t.s,t.s.slice(0,4)!==today().slice(0,4))]];if(+t.b>0)f.push(['Budget',plain(+t.b,0)]);else f.push(['Entries',String(d.in.length)]);
+  var lab=done||!(+t.b>0)||soon?'Spent':left<0?'Over':'Left',val=lab==='Spent'?sp:Math.abs(left);
+  return tkHtml({act:act?'data-act="tr-open" data-id="'+esc(t.i)+'"':'',col:TK_TRIP,kind:'Boarding pass',route:true,name:trCode(t.n),icon:'plane',f:f,sl:lab+' · '+t.c,sv:plain(val,0),sx:oth,stamp:done?['Completed',tkDay(t.e,true)]:null,
+    say:'Trip to '+t.n+', '+f[0][1]+', '+lab.toLowerCase()+' '+t.c+' '+plain(val,0)+(done?', completed':'')})}
+function trCurOpts(sel){return uniqCurs([base(),'PKR'].concat(sepCurs(),sel?[sel]:[])).sort(function(a,b){return a===base()?-1:b===base()?1:curSort(a,b)}).map(function(c){return '<option value="'+esc(c)+'"'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join('')}
+/* o: a new trip's first values; ask = opened because you switched to Pakistan */
+function openTripForm(id,o){if(!allowReady()){openAllowSetup();return}var t=id?trGet(id):null,v=t||Object.assign({n:'',c:locPk()?'PKR':base(),s:today(),e:null,b:0},o||{}),ask=!!(o&&o.ask);S.form={trip:id||null,trAsk:ask};
+  showSheet('<h2>'+(t?'Edit trip':ask?'Start a trip?':'New trip')+'</h2><p class="sm muted">'+(ask?'You are in Pakistan now, so your allowance and spending are in PKR. A trip also collects what you spend there on one boarding pass.':'A trip collects what you spend between two dates. It can also be an old trip: the entries you already have go in by themselves.')+'</p>'+
+   '<div class="field"><label for="tr-n">Where to</label><input type="text" id="tr-n" maxlength="24" value="'+esc(v.n)+'" placeholder="e.g. Pakistan, Oman" autocomplete="off"></div>'+
+   '<div class="two"><div class="field"><label for="tr-s">First day</label><input type="date" id="tr-s" value="'+esc(v.s)+'"></div><div class="field"><label for="tr-e">Last day'+(ask?' (later)':' (optional)')+'</label><input type="date" id="tr-e" value="'+esc(v.e||'')+'"></div></div>'+
+   '<div class="two"><div class="field"><label for="tr-c">Currency there</label><select id="tr-c">'+trCurOpts(v.c)+'</select></div><div class="field"><label for="tr-b">Trip budget (optional)</label><input type="text" id="tr-b" inputmode="decimal" value="'+(+v.b>0?esc(+v.b):'')+'" placeholder="0"></div></div>'+
+   '<p class="sm muted">Spending in this currency on those days counts by itself. Anything else you can add yourself. The budget is only for the trip.</p>'+
+   '<div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="'+(t?'tr-open" data-id="'+esc(id):'close')+'">'+(ask?'Not now':'Cancel')+'</button><button class="btn primary" data-act="tr-ok">'+(t?'Save':ask?'Start trip':'Add trip')+'</button></div>')}
+async function trFormSave(b){var f=S.form,er=$('#tr-err');if(!f||f.trip===undefined)return;var n=$('#tr-n').value.replace(/\s+/g,' ').trim(),s=$('#tr-s').value,e=$('#tr-e').value||null,c=$('#tr-c').value,bv=$('#tr-b').value.trim(),bn=bv===''?0:num(bv),dt=/^\d{4}-\d{2}-\d{2}$/;er.textContent='';
+  if(!n){er.textContent='Write where the trip is to.';return}if(!dt.test(s)){er.textContent='Choose the first day.';return}if(e&&(!dt.test(e)||e<s)){er.textContent='The last day is before the first day.';return}
+  if(bv!==''&&!(bn>0&&bn<1e10)){er.textContent='The budget must be more than zero, or leave it empty.';return}
+  var hit=trList().find(function(x){return x.i!==f.trip&&x.c===c&&s<=(x.e||'9999-12-31')&&(e||'9999-12-31')>=x.s});if(hit){er.textContent='These days overlap with your trip to '+hit.n+' ('+(hit.e?tkDates(hit.s,hit.e):'since '+tkDay(hit.s,true)+', not finished')+'), so entries would count twice.';return}
+  var o=f.trip?trGet(f.trip):null,t=Object.assign({},o||{i:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},{n:n,c:c,s:s,e:e,b:r2(bn)});b.disabled=true;
+  try{await trPut(t);render();if(f.trAsk){closeSheet();toast('Trip started. Open it with Tags in Activity.')}else{openTrip(t.i);toast(o?'Trip saved':'Trip added')}}catch(x){b.disabled=false;er.textContent=friendly(x)}}
+function trRow(e,btn){return '<div class="row"><span class="r-main"><b>'+esc(e.description||catLabel(e.category_id)||'Entry')+'</b><small>'+esc(tkDay(e.date,true))+(e.description&&e.category_id?' · '+esc(catLabel(e.category_id)):'')+(e.tag?' · #'+esc(e.tag):'')+'</small></span><span class="amt">'+money((e.kind==='income'?-1:1)*curVal(e),cntCur(e),0)+'</span>'+btn+'</div>'}
+function openTrip(id){var t=trGet(id);if(!t){openTags();return}S.form=null;var d=trParts(t),sp=tagSum(d.in,t.c),days=trDays(t),done=trDone(t),soon=trSoon(t),b=+t.b||0,left=r2(b-sp),cat={},tg={},tn=[],oth=tagCurs(d.in).filter(function(c){return c!==t.c});
+  d.in.forEach(function(e){var v=tagVal(e,t.c);if(v!==null){var tp=top(e.category_id),k=tp?tp.id:'none';cat[k]=(cat[k]||0)+(e.kind==='income'?-v:v)}if(e.tag){var q=e.tag.toLowerCase();if(!tg[q]){tg[q]={n:e.tag,l:[]};tn.push(q)}tg[q].l.push(e)}});
+  var cs=Object.keys(cat).map(function(k){return {id:k,v:r2(cat[k])}}).filter(function(x){return x.v>0}).sort(function(x,y){return y.v-x.v}),bt=' data-id="'+esc(id)+'"';
+  showSheet('<h2>Trip to '+esc(t.n)+'</h2>'+trTicket(t)+
+   (soon?'<p class="sm muted">This trip starts on '+esc(fmtDay(t.s))+'.</p>':'<div class="three'+kLong([sp,sp/days],2)+'"><div class="kpi k-out"><span>Total · '+esc(t.c)+'</span><b>'+plain(sp,2)+'</b></div><div class="kpi"><span>A day · '+esc(t.c)+'</span><b>'+plain(r2(sp/days),2)+'</b></div><div class="kpi"><span>Days</span><b>'+days+'</b></div></div>')+
+   (b>0&&!soon?'<div class="card stackf" style="box-shadow:none"><h2>Trip budget</h2><div class="bar"><i class="'+(left<0?'bad':sp>=b*.8?'warn':'')+'" style="width:'+Math.min(100,Math.max(0,sp/b*100)).toFixed(0)+'%"></i></div><p class="sm muted">'+(left<0?money(-left,t.c,0)+' over your budget of '+money(b,t.c,0):money(left,t.c,0)+' left of '+money(b,t.c,0))+'.</p></div>':'')+
+   oth.map(function(c){return '<p class="sm muted">You also added spending in '+esc(c)+': <b>'+esc(money(tagSum(d.in,c),c,0))+'</b>. Kept separate, not in the '+esc(t.c)+' total.</p>'}).join('')+
+   (d.more.length?'<div class="note info"><span><b>'+d.more.length+(d.more.length===1?' other expense':' other expenses')+' during these days</b> ('+esc(tagAmt(d.more))+') '+(d.more.length===1?'is':'are')+' not counted.</span><button class="btn" data-act="tr-pick"'+bt+'>Look</button></div>':'')+
+   (cs.length?'<div class="card" style="box-shadow:none"><h2>By category</h2><div class="list">'+cs.map(function(x){var c=x.id==='none'?null:C(x.id);return '<div class="row"><span class="r-main"><b>'+esc(c?c.name:'No category')+'</b><small>'+(sp>0?Math.round(x.v/sp*100):0)+'% of the total</small></span><span class="amt">'+plain(x.v,2)+'</span></div>'}).join('')+'</div></div>':'')+
+   (tn.length?'<div class="card" style="box-shadow:none"><h2>Tags on this trip</h2><div class="list">'+tn.map(function(q){return '<button class="row" data-act="tag-open" data-k="'+esc(q)+'"><span class="r-main"><b>'+esc(tg[q].n)+'</b><small>'+tg[q].l.length+(tg[q].l.length===1?' entry':' entries')+'</small></span><span class="amt">'+tagAmt(tg[q].l)+'</span></button>'}).join('')+'</div></div>':'')+
+   (d.in.length?'<h2>Entries</h2>'+dayList(d.in):soon?'':'<p class="muted sm">Nothing counted yet. Spending in '+esc(t.c)+' on these days shows here by itself.</p>')+
+   (done||soon?'':'<button class="btn primary" data-act="tr-end"'+bt+'>Finish trip</button>')+
+   '<div class="actions"><button class="btn" data-act="tr-pick"'+bt+'>What counts</button><button class="btn" data-act="tr-edit"'+bt+'>Edit trip</button></div><div class="actions"><button class="btn danger" data-act="tr-del"'+bt+'>Delete trip</button><button class="btn" data-act="tags">All tickets</button></div><button class="btn" data-act="close">Close</button>')}
+/* what counts: add or take out single entries */
+function trFind(t,q){var d=trParts(t),has={};d.in.concat(d.more,d.out).forEach(function(e){has[e.id]=1});q=q.trim();if(!q)return '<p class="muted sm">For example a flight ticket paid weeks before. Type a word or an amount.</p>';
+  var k=S.kind;S.kind='all';var l;try{l=searchTx(q)}finally{S.kind=k}l=l.filter(function(e){return tagIsSpend(e)&&!has[e.id]&&e.date<=today()&&String(e.id).indexOf('tmp-')!==0});
+  return l.length?'<div class="list">'+l.slice(0,15).map(function(e){return trRow(e,trBtn('tr-in',e,'+','Add to the trip'))}).join('')+'</div>'+(l.length>15?'<p class="sm muted">Showing the newest 15. Type more to narrow it down.</p>':''):'<p class="muted sm">Nothing else matches.</p>'}
+function trBtn(a,e,s,l){return '<button class="icon-btn" data-act="'+a+'" data-e="'+esc(e.id)+'" aria-label="'+l+'">'+s+'</button>'}
+function openTripPick(id,q,y){var t=trGet(id);if(!t){openTags();return}var d=trParts(t);S.form={trPick:id};
+  showSheet('<h2>What counts</h2><p class="sm muted">Trip to '+esc(t.n)+', '+esc(t.e?tkDates(t.s,t.e):'since '+tkDay(t.s,true))+'. Changing this never changes the entry itself.</p>'+
+   (d.more.length?'<div class="card" style="box-shadow:none"><h2>Also during these days</h2><p class="sm muted">In another currency, so not counted. Tap + to add.</p><div class="list">'+d.more.map(function(e){return trRow(e,trBtn('tr-in',e,'+','Add to the trip'))}).join('')+'</div></div>':'')+
+   '<div class="card" style="box-shadow:none"><h2>Add something paid before</h2><input type="search" id="tr-q" placeholder="Search your entries" aria-label="Search your entries" autocomplete="off" value="'+esc(q||'')+'"><div id="tr-res">'+trFind(t,q||'')+'</div></div>'+
+   '<div class="card" style="box-shadow:none"><h2>Counted</h2>'+(d.in.length?'<div class="list">'+d.in.map(function(e){return trRow(e,trBtn('tr-out',e,'✕','Take out of the trip'))}).join('')+'</div>':'<p class="muted sm">Nothing yet.</p>')+'</div>'+
+   (d.out.length?'<div class="card" style="box-shadow:none"><h2>Taken out</h2><div class="list">'+d.out.map(function(e){return trRow(e,trBtn('tr-in',e,'+','Put back'))}).join('')+'</div></div>':'')+
+   '<div class="actions"><button class="btn primary" data-act="tr-open" data-id="'+esc(id)+'">Done</button></div>');if(y)$('#sheet').scrollTop=y}
+async function trMove(e,into,b){var f=S.form,t=f&&f.trPick&&trGet(f.trPick);if(!t)return;var tx=S.tx.find(function(x){return x.id===e});if(!tx)return;if(String(e).indexOf('tmp-')===0){toast('Still saving, one moment');return}
+  var a=(t.a||[]).filter(function(x){return x!==e}),x=(t.x||[]).filter(function(y){return y!==e}),auto=tx.date>=t.s&&tx.date<=trLast(t)&&cntCur(tx)===t.c;if(into){if(!auto)a.push(e)}else if(auto)x.push(e);
+  var q=($('#tr-q')||{}).value||'',y=$('#sheet').scrollTop;if(b)b.disabled=true;try{await trPut(Object.assign({},t,{a:a,x:x}));if(S.form&&S.form.trPick===t.i)openTripPick(t.i,q,y);toast(into?'Added to the trip':'Taken out of the trip')}catch(er){if(b)b.disabled=false;toast(friendly(er))}}
+function openTripEnd(id,back){var t=trGet(id);if(!t)return;S.form={trEnd:id,trBack:!!back};var d=trParts(t);
+  showSheet('<h2>Trip finished?</h2>'+trTicket(t)+'<p class="sm muted">'+(back?'You are back in the UAE, so your allowance is in AED again. ':'')+'The boarding pass to '+esc(t.n)+' gets its stamp and stays with your tickets. '+(d.in.length?'It has '+d.in.length+(d.in.length===1?' entry':' entries')+'.':'Nothing was counted yet.')+' You can still change it later.</p><div class="field"><label for="tr-ed">Last day</label><input type="date" id="tr-ed" value="'+today()+'" min="'+esc(t.s)+'" max="'+today()+'"></div><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="'+(back?'close':'tr-open" data-id="'+esc(id))+'">Not yet</button><button class="btn primary" data-act="tr-end-do">Finish trip</button></div>')}
+async function trEndDo(b){var f=S.form,t=f&&trGet(f.trEnd),er=$('#tr-err');if(!t)return;var e=$('#tr-ed').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(e)||e<t.s){er.textContent='The last day is before the first day ('+tkDay(t.s,true)+').';return}if(e>today()){er.textContent='The last day cannot be in the future.';return}
+  b.disabled=true;try{await trPut(Object.assign({},t,{e:e}));render();openTrip(t.i);toast('Trip finished')}catch(x){b.disabled=false;er.textContent=friendly(x)}}
+function openTripDel(id){var t=trGet(id);if(!t)return;showSheet('<h2>Delete trip?</h2><p class="sm muted">The boarding pass to <b>'+esc(t.n)+'</b> goes away. Your entries stay exactly as they are.</p><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="tr-open" data-id="'+esc(id)+'">Keep it</button><button class="btn danger" data-act="tr-del-do" data-id="'+esc(id)+'">Delete trip</button></div>')}
+/* after switching the place in Settings or on Home */
+/* true = it asks something, so no message on top of it */
+function trLocAsk(pk){if(pk){if(trNow('PKR'))return false;var p=trList().find(function(t){return t.c==='PKR'&&trSoon(t)});
+    if(p){S.form={trSoon:p.i};showSheet('<h2>Start your trip today?</h2>'+trTicket(p)+'<p class="sm muted">Your trip to '+esc(p.n)+' is planned from '+esc(fmtDay(p.s))+'. If it starts today, today’s rupees count too.</p><div class="err" id="tr-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Keep the date</button><button class="btn primary" data-act="tr-today" data-id="'+esc(p.i)+'">Start today</button></div>');return true}
+    var had=trList().some(function(t){return t.c==='PKR'&&t.e===today()});if(had)return false;openTripForm(null,{n:'Pakistan',c:'PKR',ask:true});return true}
+  var t=trNow('PKR');if(!t)return false;openTripEnd(t.i,true);return true}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='tr-q'){var t=S.form&&trGet(S.form.trPick),r=$('#tr-res');if(t&&r)r.innerHTML=trFind(t,e.target.value)}});
+Object.assign(BACT,{'tr-open':function(t){openTrip(t.dataset.id)},'tr-new':function(){openTripForm()},'tr-edit':function(t){openTripForm(t.dataset.id)},'tr-ok':function(t){trFormSave(t)},'tr-pick':function(t){openTripPick(t.dataset.id)},
+ 'tr-in':function(t){trMove(t.dataset.e,true,t)},'tr-out':function(t){trMove(t.dataset.e,false,t)},'tr-end':function(t){openTripEnd(t.dataset.id)},'tr-end-do':function(t){trEndDo(t)},'tr-del':function(t){openTripDel(t.dataset.id)},
+ 'tr-del-do':async function(t){t.disabled=true;try{await trSave(trList().filter(function(x){return x.i!==t.dataset.id}));render();openTags();toast('Trip deleted')}catch(e){t.disabled=false;var er=$('#tr-err');if(er)er.textContent=friendly(e)}},
+ 'tr-today':async function(t){var p=trGet(t.dataset.id);if(!p)return;t.disabled=true;try{await trPut(Object.assign({},p,{s:today()}));closeSheet();render();toast('Trip started')}catch(e){t.disabled=false;var er=$('#tr-err');if(er)er.textContent=friendly(e)}}});
+/* v184: the button under a long search */
+Object.assign(BACT,{'sq-more':function(){S.qMax=(S.qMax||SQ_STEP)+SQ_STEP;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}});
+/* a restored backup brings back the trips and the chosen ticket icons that are missing (map: old entry id -> id now) */
+async function trRestore(al,map){if(!al||!allowReady())return;var l=trList(),n=0,ids=function(x){return (Array.isArray(x)?x:[]).map(function(i){return map[i]||i})};
+  (Array.isArray(al._trips)?al._trips:[]).forEach(function(t){if(!t||!t.i||l.some(function(x){return x.i===t.i}))return;l.push(Object.assign({},t,{a:ids(t.a),x:ids(t.x)}));n++});
+  var m=Object.assign({},tiMap()),o=al._ti&&typeof al._ti==='object'?al._ti:{};Object.keys(o).forEach(function(k){if(!m[k]&&GV_IC[o[k]]){m[k]=o[k];n++}});if(!n)return;
+  var mp=Object.assign({},allowMap());if(l.length)mp._trips=l;if(Object.keys(m).length)mp._ti=m;await saveSettings({allowance:mp})}
+/* v187: gold bars in Plan, Funds. The pictures are in pics/bars (made with Blender, see pics/art).
+   A fund with a target is a glass bar that fills with gold; when the target is reached it is a solid bar with the fund's name and the month.
+   A fund without a target collects bars: every 500 is a silver bar, 1,000 turns it into a gold one; the glass beside it shows the next one filling. */
+var GB_PW={"p1":30,"p2":56,"p3":85,"p4":85,"p5":85,"p6":85,"p7":112,"p8":112,"p9":112,"p10":112,"q1":30,"q2":56,"q3":85,"q4":85,"q5":85,"q6":85,"q7":112,"q8":112,"q9":112,"q10":112}/*GBW*/;
+function gbLev(p){return p<=0?0:Math.min(95,Math.max(5,Math.round(p*20)*5))}
+function gbGlass(k,p){var l=gbLev(p);return l?k+('0'+l).slice(-2):'e'}
+function gbNum(v){v=r2(v);return plain(v,v%1?2:0,true)}
+/* the month the balance last came up to the target */
+function gbWhen(f){var t=+f.target_amount||0,s=0,w='';S.fmoves.filter(function(m){return m.fund_id===f.id}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}).forEach(function(m){var o=s;s=r2(s+(m.kind==='in'?1:-1)*(+m.amount||0));if(o<t&&s>=t)w=m.date});return w?tkDay(w,true).replace(/^\d+ /,''):''}
+function gbOf(f){var b=fundBal(f.id),t=+f.target_amount||0;
+  if(t>0)return b>=t?{bar:true,when:gbWhen(f)}:{glass:gbGlass('g',b/t)};
+  if(b<0)return {glass:'e',line:'No target'};
+  var k=Math.floor(b/1000+1e-9),r=r2(b-k*1000),sv=r>=500,n=k+(sv?1:0),next=sv?r2(1000-r):r2(500-r),G=k+(k===1?' gold bar':' gold bars');
+  return {n:Math.min(10,n),pile:n?(sv&&k<10?'q':'p')+Math.min(10,n):'',more:k>10?k:0,glass:sv?gbGlass('g',(r-500)/500):gbGlass('s',r/500),
+    line:sv?(k?G+' and 1 silver · '+gbNum(next)+' more turns the silver into gold':'1 silver bar · '+gbNum(next)+' more turns it into gold'):k?G+' · '+gbNum(next)+' more for a silver bar':gbNum(next)+' more for the first silver bar'}}
+function gbImg(n,w){return '<img src="pics/bars/'+n+'.webp" alt="" decoding="async"'+(w?' style="width:'+w.toFixed(1)+'%"':'')+'>'}
+/* in the list the picture gets a little smaller when the amount needs the room */
+function gbW(w,big){return big?'width:'+w+'px':'flex-basis:'+Math.min(110,w)+'px;max-width:'+w+'px'}
+function gbPic(f,g,big){var z=big?1.55:1,h;
+  if(g.bar||!('pile' in g)){var nm=String(f.name||'');h=gbImg(g.bar?'bar':g.glass)+(g.bar?'<span class="gb-st'+(nm.length>16?' xl':nm.length>9?' lg':'')+'"><b>'+esc(nm)+'</b>'+(g.when?'<i>'+esc(g.when)+'</i>':'')+'</span>':'');return '<span class="gb-p'+(big?' big':'')+'" style="'+gbW(big?300:168,big)+'" aria-hidden="true">'+h+'</span>'}
+  var pw=g.pile?(GB_PW[g.pile]||60):0,gw=88,gap=g.pile?7:0,all=pw+gap+gw;
+  return '<span class="gb-p two'+(big?' big':'')+'" style="'+gbW(Math.round(all*z),big)+'" aria-hidden="true">'+(g.pile?gbImg(g.pile,pw/all*100):'')+gbImg(g.glass,gw/all*100)+(g.more?'<em>× '+plain(g.more,0,true)+'</em>':'')+'</span>'}
+/* v187: the scale on a person's loan page, and the safe for amana. Pictures in pics/scale and pics/safe (made with Blender, see pics/art). */
+/* ---------- the scale: your side is what you owe, their side is what they owe you, in one currency ----------
+   The coins only give a feeling: a small loan is silver, a bigger one silver and gold. It tips to the side that owes more. */
+var SC_LIM={AED:[500,2000],PKR:[25000,100000],USD:[150,550]};
+function scSum(dir,name,cur){var k=personKey(name),s=0;S.loans.forEach(function(l){if(ldir(l)===dir&&lcur(l)===cur&&personKey(l.person)===k)s+=loanLeft(l)});return r2(s)}
+function scLev(v,cur){var l=SC_LIM[cur]||SC_LIM.AED;return v<=0.004?0:v<l[0]?1:v<l[1]?2:3}
+/* the picture for what you owe and what they owe; the pictures tip to the right, flip = the same one the other way round */
+function scPic(me,they,cur){var a=scLev(me,cur),b=scLev(they,cur),d=r2(they-me);if(Math.abs(d)<0.005)return {f:''+a+a};if(a===b)return {f:'t'+a,flip:d<0};return a<b?{f:''+a+b}:{f:''+b+a,flip:true}}
+/* here = the amount this page already shows: when the two people have more loans than that, the line under the scale says the whole */
+function scHtml(name,cur,here){var they=scSum('lent',name,cur),me=scSum('borrowed',name,cur),p=scPic(me,they,cur),d=r2(they-me),n=esc(name),
+    t=they>0.004&&me>0.004?n+' owes you <b>'+money(they,cur,0)+'</b> · You owe <b>'+money(me,cur,0)+'</b><br>'+(Math.abs(d)<0.005?'You are even.':d>0?n+' owes '+money(d,cur,0)+' more.':'You owe '+money(-d,cur,0)+' more.'):they<=0.004&&me<=0.004?'You are even.':Math.abs(they+me-here)>0.005?(they>0.004?n+' owes you '+money(they,cur,0):'You owe '+n+' '+money(me,cur,0))+' in all.':'';
+  return '<div class="scl" role="img" aria-label="'+(they>0.004?n+' owes you '+esc(cur+' '+plain(they,0)):n+' owes you nothing')+', '+(me>0.004?'you owe '+esc(cur+' '+plain(me,0)):'you owe nothing')+'"><img src="pics/scale/'+p.f+'.webp" alt=""'+(p.flip?' class="flip"':'')+'><div class="scl-n" aria-hidden="true"><span>You</span><span>'+n+'</span></div></div>'+(t?'<div class="scl-t">'+t+'</div>':'')}
+
+/* ---------- the safe: spin the wheel, the door opens, and the money inside is the exact amount ---------- */
+var SF_P={"w0":[24.21,-0.16,51.69],"box":[24.21,-0.16,51.69],"wheel":[50.53,49.76,12.37],"w1":[38.58,28.08,24.1],"w2":[38.58,28.08,24.21],"w3":[38.58,28.08,24.31],"w4":[38.58,28.08,24.31],"w5":[38.27,28.08,24.52],"w6":[38.16,28.08,24.21],"w7":[38.27,28.08,24.0],"d0":[24.21,11.04,49.37],"d1":[24.21,11.2,49.58],"d2":[24.21,11.36,49.05],"d3":[24.21,11.36,45.24],"d4":[24.21,11.69,35.41],"d5":[24.21,11.85,20.93],"d6":[20.08,11.85,9.73],"d7":[11.84,11.85,17.02],"d8":[4.12,11.85,24.42],"d9":[-0.11,11.85,28.44],"G-1":[29.49,13.47,41.65],"G-2":[29.49,13.47,41.65],"G-3":[29.49,13.47,41.65],"G-4":[29.49,13.47,41.65],"G-5":[29.49,13.47,41.65],"G-6":[29.49,13.47,41.65],"G-7":[29.49,13.47,41.65],"G-8":[29.49,13.47,41.65],"G-9":[29.49,13.47,41.65],"S-1":[29.49,13.47,41.65],"S-2":[29.49,13.47,41.65],"S-3":[29.49,13.47,41.65],"S-4":[29.49,13.47,41.65],"S-5":[29.49,13.47,41.65],"S-6":[29.49,13.47,41.65],"S-7":[29.49,13.47,41.65],"S-8":[29.49,13.47,41.65],"S-9":[29.49,13.47,41.65],"aed-A1":[29.49,13.47,41.65],"aed-A2":[29.49,13.47,41.65],"aed-A3":[29.49,13.47,41.65],"aed-A4":[29.49,13.47,41.65],"aed-A5":[29.49,13.47,41.65],"aed-A6":[29.49,13.47,41.65],"aed-B1":[29.49,13.47,41.65],"aed-B2":[29.49,13.47,41.65],"aed-B3":[29.49,13.47,41.65],"aed-B4":[29.49,13.47,41.65],"aed-B5":[29.49,13.47,41.65],"aed-B6":[29.49,13.47,41.65],"aed-C01":[29.49,13.47,41.65],"aed-C02":[29.49,13.47,41.65],"aed-C03":[29.49,13.47,41.65],"aed-C04":[29.49,13.47,41.65],"aed-C10":[29.49,13.47,41.65],"aed-C11":[29.49,13.47,41.65],"aed-C12":[29.49,13.47,41.65],"aed-C13":[29.49,13.47,41.65],"aed-C14":[29.49,13.47,41.65],"aed-N":[29.49,13.47,41.65],"aed-R01":[29.49,13.47,41.65],"aed-R02":[29.49,13.47,41.65],"aed-R03":[29.49,13.47,41.65],"aed-R04":[29.49,13.47,41.65],"aed-R10":[29.49,13.47,41.65],"aed-R11":[29.49,13.47,41.65],"aed-R12":[29.49,13.47,41.65],"aed-R13":[29.49,13.47,41.65],"aed-R14":[29.49,13.47,41.65],"g1":[29.49,13.47,41.65],"g2":[29.49,13.47,41.65],"g3":[29.49,13.47,41.65],"g4":[29.49,13.47,41.65],"pkr-A1":[29.49,13.47,41.65],"pkr-A2":[29.49,13.47,41.65],"pkr-A3":[29.49,13.47,41.65],"pkr-A4":[29.49,13.47,41.65],"pkr-A5":[29.49,13.47,41.65],"pkr-A6":[29.49,13.47,41.65],"pkr-B1":[29.49,13.47,41.65],"pkr-B2":[29.49,13.47,41.65],"pkr-B3":[29.49,13.47,41.65],"pkr-B4":[29.49,13.47,41.65],"pkr-B5":[29.49,13.47,41.65],"pkr-B6":[29.49,13.47,41.65],"pkr-C01":[29.49,13.47,41.65],"pkr-C02":[29.49,13.47,41.65],"pkr-C03":[29.49,13.47,41.65],"pkr-C04":[29.49,13.47,41.65],"pkr-C10":[29.49,13.47,41.65],"pkr-C11":[29.49,13.47,41.65],"pkr-C12":[29.49,13.47,41.65],"pkr-C13":[29.49,13.47,41.65],"pkr-C14":[29.49,13.47,41.65],"pkr-N":[29.49,13.47,41.65],"pkr-R01":[29.49,13.47,41.65],"pkr-R02":[29.49,13.47,41.65],"pkr-R03":[29.49,13.47,41.65],"pkr-R04":[29.49,13.47,41.65],"pkr-R10":[29.49,13.47,41.65],"pkr-R11":[29.49,13.47,41.65],"pkr-R12":[29.49,13.47,41.65],"pkr-R13":[29.49,13.47,41.65],"pkr-R14":[29.49,13.47,41.65],"s-1":[29.49,13.47,41.65],"s-2":[29.49,13.47,41.65],"s-3":[29.49,13.47,41.65],"s-4":[29.49,13.47,41.65],"s-5":[29.49,13.47,41.65],"s-6":[29.49,13.47,41.65],"s-7":[29.49,13.47,41.65],"s-8":[29.49,13.47,41.65],"s-9":[29.49,13.47,41.65]}/*SFP*/;
+/* AED: bundles of 1,000 (50s), 500 (20s) and 100 (10s), one loose 50, gold coins of 10, silver coins of 1. Under 100 only coins. PKR is the same, ten times bigger */
+function sfParts(v,cur){var u=Math.floor((cur==='PKR'?v/10:v)+1e-6),o={u:u};if(u<100){o.coins=true;o.g=Math.floor(u/10);o.s=u%10;return o}
+  o.n1=Math.floor(u/1000);u%=1000;o.n2=u>=500?1:0;u%=500;o.n3=Math.floor(u/100);u%=100;o.nl=u>=50?1:0;u%=50;o.g=Math.floor(u/10);o.s=u%10;return o}
+function sfItems(v,cur){var o=sfParts(v,cur),c=cur==='PKR'?'pkr':'aed',l=[],sm=o.n2||o.n3?''+(o.n2||0)+(o.n3||0):'';
+  if(o.coins){if(o.g)l.push('G-'+o.g);if(o.s)l.push('S-'+o.s);return l}
+  if(o.n1>5){l.push(c+'-A6',c+'-B'+Math.min(6,Math.max(0,o.n1-6)));if(sm)l.push(c+'-C'+sm)}else{if(o.n1)l.push(c+'-A'+o.n1);if(sm)l.push(c+'-R'+sm)}
+  if(o.nl)l.push(c+'-N');if(o.g)l.push('g'+o.g);if(o.s)l.push('s-'+o.s);return l.filter(function(x){return !/B0$/.test(x)})}
+function sfImg(n,cls,hide){var r=SF_P[n];return r?'<img class="'+cls+'" data-n="'+n+'" '+(hide?'data-src':'src')+'="pics/safe/'+n+'.webp" alt="" draggable="false" style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%'+(hide?';visibility:hidden':'')+'">':''}
+/* a long name is shortened to fit the gold plate: Muhammad Abdullah -> Muhammad A. */
+function sfPlate(n){if(n.length<=14)return n;var w=n.split(' '),f=w[0].slice(0,11);return w.length>1?f+' '+w[w.length-1].charAt(0)+'.':n.slice(0,12)+'…'}
+function sfHtml(name,v,cur){var o=sfParts(v,cur),n=nameClean(name),pn=sfPlate(n),wz=SF_P.wheel||[50,50,20],w='',d='',i;for(i=1;i<8;i++)w+=sfImg('w'+i,'sf-w',true);for(i=0;i<10;i++)d+=sfImg('d'+i,'sf-d',true);
+  return '<div class="sf" data-st="shut"><div class="sf-b" role="button" tabindex="0" aria-label="Safe of '+esc(n)+'. Open it to see '+esc(cur+' '+plain(v,0))+'">'+sfImg('w0','sf-0')+w+'<span class="sf-o">'+sfImg('box','sf-x',true)+sfItems(v,cur).map(function(x){return sfImg(x,'sf-m',true)}).join('')+d+'</span><i class="sf-z" style="left:'+(wz[0]-wz[2]*1.3)+'%;width:'+wz[2]*2.6+'%;top:'+wz[1]+'%"></i><b class="sf-nm'+(pn.length>8?' lg':'')+'">'+esc(pn)+'</b>'+(o.n1>12?'<em class="sf-c">'+plain(o.n1,0,true)+' bundles</em>':'')+'</div><div class="sf-h" aria-live="polite">Spin the wheel to open</div></div>'}
+var SF=null;
+function sfLoad(el){if(el._l)return el._l;var l=[].slice.call(el.querySelectorAll('img[data-src]')).map(function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');return i.decode?i.decode().catch(function(){}):new Promise(function(r){i.onload=i.onerror=r})});return el._l=Promise.race([Promise.all(l),new Promise(function(r){setTimeout(r,6000)})])}
+function sfVis(i,v){if(i)i.style.visibility=v?'visible':'hidden'}
+/* the wheel has five equal arms, so eight pictures of 9 degrees go all the way round */
+function sfWheel(el,deg){var k=((Math.round(deg/9)%8)+8)%8;if(el._k===k)return;el._k=k;el.querySelectorAll('.sf-w').forEach(function(i){sfVis(i,i.dataset.n==='w'+k)})}
+function sfDoor(el,k){/* -1 = shut */var o=k>=0;sfVis(el.querySelector('.sf-0'),!o);if(o)el.querySelectorAll('.sf-w').forEach(function(i){sfVis(i,false)});sfVis(el.querySelector('.sf-x'),o);el.querySelectorAll('.sf-m').forEach(function(i){sfVis(i,o)});el.querySelectorAll('.sf-d').forEach(function(i){sfVis(i,i.dataset.n==='d'+k)});if(!o)el._k=-1,sfWheel(el,0);el.classList.toggle('open',o)}
+function sfCalm(){try{return window.matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
+function sfRun(ms,f){return new Promise(function(done){if(sfCalm()){f(1);done();return}var t0=0;requestAnimationFrame(function go(t){if(!t0)t0=t;var u=Math.min(1,(t-t0)/ms);f(u*u*(3-2*u));if(u<1)requestAnimationFrame(go);else done()})})}
+async function sfOpen(el,from){if(el.dataset.st!=='shut')return;el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
+  var a=from||0,to=(a<0?-1:1)*(Math.ceil(Math.abs(a)/72)*72+(from?0:216));if(to!==a)await sfRun(from?250:900,function(u){sfWheel(el,a+(to-a)*u)});
+  await sfRun(800,function(u){sfDoor(el,Math.min(9,Math.floor(u*9.99)))});el.dataset.st='open';h.textContent='Tap the door to close'}
+async function sfShut(el){if(el.dataset.st!=='open')return;el.dataset.st='busy';await sfRun(650,function(u){sfDoor(el,9-Math.min(9,Math.floor(u*9.99)))});sfDoor(el,-1);el.dataset.st='shut';el.querySelector('.sf-h').textContent='Spin the wheel to open'}
+(function(){var ang=function(e,r){return Math.atan2(e.clientY-r.cy,e.clientX-r.cx)*180/Math.PI};
+  document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.sf-b');if(!b||SF)return;var el=b.parentNode;sfLoad(el);var q=b.getBoundingClientRect(),w=SF_P.wheel||[50,50,20],r={cx:q.left+q.width*w[0]/100,cy:q.top+q.height*w[1]/100,rad:q.width*w[2]/100};
+    var near=Math.hypot(e.clientX-r.cx,e.clientY-r.cy)<r.rad*1.35;SF={el:el,r:r,id:e.pointerId,last:ang(e,r),sum:0,near:near&&el.dataset.st==='shut',x:e.clientX,y:e.clientY,moved:false}});
+  document.addEventListener('pointermove',function(e){if(!SF||e.pointerId!==SF.id)return;if(Math.hypot(e.clientX-SF.x,e.clientY-SF.y)>8)SF.moved=true;if(!SF.near||SF.el.dataset.st!=='shut')return;var a=ang(e,SF.r),d=a-SF.last;if(d>180)d-=360;if(d<-180)d+=360;SF.last=a;SF.sum+=d;sfWheel(SF.el,SF.sum);if(Math.abs(SF.sum)>=150){var s=SF;SF=null;sfOpen(s.el,s.sum)}});
+  var up=function(e){if(!SF||e.pointerId!==SF.id)return;var s=SF;SF=null;if(!s.moved&&e.type==='pointerup'){if(s.el.dataset.st==='shut')sfOpen(s.el);else sfShut(s.el)}else if(s.near&&s.el.dataset.st==='shut'&&s.sum)sfRun(300,function(u){if(s.el.dataset.st==='shut')sfWheel(s.el,s.sum*(1-u))})};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  /* turning the wheel must not scroll the page under the finger */
+  document.addEventListener('touchmove',function(e){if(SF&&SF.near&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('keydown',function(e){var b=e.target&&e.target.classList&&e.target.classList.contains('sf-b')?e.target.parentNode:null;if(!b||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.st==='shut')sfOpen(b);else sfShut(b)},true)})();
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}
@@ -6708,7 +6957,7 @@ document.addEventListener('change',function(e){var t=e.target.closest('[data-chg
   else if(k==='form-to'){readForm();S.form.trv=null;trCapFix(S.form);redrawForm()}
   else if(k==='form-desc'){readForm();var f=S.form;if(!f.category_id&&f.kind!=='transfer'&&f.desc.trim()){var d=f.desc.trim().toLowerCase(),m=liveTx().sort(txSort).find(function(x){return x.kind===f.kind&&(x.description||'').toLowerCase()===d&&x.category_id});if(m){f.category_id=m.category_id;redrawForm()}}}});
 document.addEventListener('input',function(e){var t=e.target;
-  if(t.id==='q'){S.q=t.value;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}
+  if(t.id==='q'){S.q=t.value;S.qMax=0;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}
   else if(t.id==='f-amount'||t.id==='f-rate'){var r=num((document.getElementById('f-rate')||{}).value),a=num((document.getElementById('f-amount')||{}).value),el=$('#f-base');if(el)el.textContent=r>0&&a>0?money(a*r,base()):'—'}
   else if(t.id==='sp-amt')splitCalc();
   else if(t.dataset&&t.dataset.chg==='rec')recCalc(t.dataset.id);

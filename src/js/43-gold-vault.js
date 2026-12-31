@@ -132,7 +132,8 @@ var GV_SUB={'New entry':'Record money you spent, received or moved.','Edit entry
 function gvLabelIcon(t){t=String(t||'').toLowerCase();
   if(/card design/.test(t))return 'cards';if(/last 4|last digits/.test(t))return 'tag';
   if(/person|who|name of|^name|friend/.test(t))return /^name/.test(t)?'tag':'user';
-  if(/date|pay back by|when/.test(t))return 'cal';
+  if(/^where to/.test(t))return 'plane';if(/^currency there|^trip budget/.test(t))return 'coins';
+  if(/date|pay back by|when|^first day|^last day/.test(t))return 'cal';
   if(/quantity|units/.test(t))return 'grid';
   if(/logo|photo|picture|^icon$/.test(t))return 'image';
   if(/receipt|proof/.test(t))return 'camera';

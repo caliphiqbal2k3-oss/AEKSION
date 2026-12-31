@@ -69,10 +69,10 @@ function pkWorthLine(){return sepCurs().map(function(c){var w=sepWorth(c),bits=[
 /* Settings: Where are you? */
 function locCard(){if(!allowReady())return '';var pk=locPk();
   return '<div class="card stackf" id="loccard"><h2>Where are you?</h2><p class="sm muted">In Pakistan, your Monthly allowance and "Spent today" switch to PKR and count only PKR spending. Back in the UAE, they are in AED again, and spending from a PKR account counts in AED too, at the rate of your transfer. You can change it on each entry. Each currency keeps its own allowance.</p>'+
-    '<div class="seg" role="group" aria-label="Where are you?"><button data-act="loc-set" data-v="ae" aria-pressed="'+!pk+'">UAE · AED</button><button data-act="loc-set" data-v="pk" aria-pressed="'+pk+'">Pakistan · PKR</button></div>'+
+    '<div class="seg" role="group" aria-label="Where are you?"><button data-act="loc-set" data-v="ae" aria-pressed="'+!pk+'">UAE · AED</button><button data-act="loc-set" data-v="pk" aria-pressed="'+pk+'">Pakistan · PKR</button></div>'+'<button class="linkbtn" data-act="tags">Your trips ›</button>'+
     (!pkReady()?'<div class="note"><span><b>One update is waiting for PKR.</b> It keeps PKR entries out of your AED totals and lets loans and amana be in PKR. Tap Copy setup script, then in Supabase open SQL Editor, New query, paste and Run. Then tap I did it.</span></div><div class="actions"><button class="btn" data-act="pk-copy">Copy setup script</button><button class="btn" data-act="pk-retry">I did it</button></div>':'')+'</div>'}
 async function locSet(v){var mp=Object.assign({},allowMap());if(v==='pk')mp._loc='pk';else delete mp._loc;
-  try{await saveSettings({allowance:mp});render();toast(v==='pk'?'Pakistan. Your allowance and spending are in PKR now.':'UAE. Your allowance and spending are in AED again.')}catch(e){toast(friendly(e))}}
+  try{await saveSettings({allowance:mp});render();if(!trLocAsk(v==='pk'))toast(v==='pk'?'Pakistan. Your allowance and spending are in PKR now.':'UAE. Your allowance and spending are in AED again.')}catch(e){toast(friendly(e))}}
 /* Home: spent in PKR while set to UAE */
 /* v175: paper rupees spent today that counted in AED. Cards are used from the UAE too, cash is not, so only cash asks */
 function pkCashInBase(){return liveTx().reduce(function(s,t){var a=acc(t.account_id);return s+(t.kind==='expense'&&t.date===today()&&inBase(t)&&a.kind==='cash'&&a.currency==='PKR'?+t.amount:0)},0)}

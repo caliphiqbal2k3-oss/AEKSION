@@ -7,8 +7,8 @@ await p.route(/cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/,r=>r.abort()
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');
 await p.fill('#o-name','e& money');await p.fill('#o-open','300');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2026-12-31.183','version');
-ok(await E('APP_VERSION')==='2026-12-31.183','version');
+ok(await E('APP_VERSION')==='2026-12-31.187','version');
+ok(await E('APP_VERSION')==='2026-12-31.187','version');
 await p.evaluate(()=>{window.__db.settings[0].allowance={'2026-12':1500,'PKR:2026-12':40000}});
 await E(`(async function(){await insertRows('accounts',[{name:'UBL',kind:'bank',currency:'PKR',opening_balance:100000,sort:2}]);await loadAll();S.pkOk=true;render()})()`);await p.waitForTimeout(300);
 const ubl=await E("S.accounts.find(a=>a.name==='UBL').id"),ae=await E("S.accounts.find(a=>a.name==='e& money').id");
@@ -21,7 +21,7 @@ await E(`(async function(){await insertRows('transactions',[
  await insertRows('recurring',[{kind:'expense',account_id:'${ubl}',amount:2000,description:'PK internet',frequency:'monthly',next_date:'2026-12-28',active:true},{kind:'expense',account_id:'${ae}',amount:50,description:'UAE phone',frequency:'monthly',next_date:'2026-12-29',active:true}]);
  await loadAll();render()})()`);await p.waitForTimeout(300);
 const tagsIn=async()=>{await E("openTags()");await p.waitForTimeout(250);const t=await p.textContent('#sheet');await E("closeSheet()");return t};
-let t1=await tagsIn();ok(/Driving licence[^]*AED\s?500/.test(t1)&&/Trip[^]*AED\s?12(\.00)?\s*·\s*PKR\s?4,000/.test(t1),'UAE: tags show each currency '+t1.replace(/\s+/g,' ').slice(0,200));
+let t1=await tagsIn();ok(/Driving licence[^]*AED\s*500/i.test(t1)&&/Trip[^]*PKR\s*4,000(\.00)?\s*\+\s*AED\s?12/i.test(t1),'UAE: tags show each currency '+t1.replace(/\s+/g,' ').slice(0,200));
 let hc=await p.textContent('#app');ok(/Bills still due in Pakistan[^]*PKR\s?2,000/.test(hc)&&/Bills still due this month[^]*AED\s?50/.test(hc),'UAE: cash card shows AED bills and the Pakistan bill');
 let fc=await E("fcCard()");ok(/Also due in Pakistan/.test(fc)&&/PK internet/.test(fc),'UAE: forecast lists the Pakistan bill');
 await E("closeSheet();S.view='settings';render()");await p.waitForSelector('#loccard');await p.click('[data-act=loc-set][data-v=pk]');await p.waitForTimeout(400);
