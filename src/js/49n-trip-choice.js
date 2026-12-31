@@ -6,7 +6,8 @@ function trpHas(t,id){var e=S.tx.find(function(y){return y.id===id});return !!e&
 function trpDays(t,d){return d>=t.s&&(!t.e||d<=t.e)}
 /* the running trips this form can go to. An old entry only shows them when it is from those days, or already on the trip */
 function trpList(x){if(!x||x.adjustment||x.budgetOnly||!(x.pfm||x.capSplit||x.spends||x.kind==='expense'||(x.kind==='income'&&x.refund)))return [];
-  var l=trpRunning();return x.id&&!x.spends?l.filter(function(t){return trpHas(t,x.id)||trpDays(t,(S.tx.find(function(e){return e.id===x.id})||{}).date||'')}):l}
+  var cx=x.capId||x.spends?capGet(x.capId||x.id):null,cd=cx?capDate(cx):'',l=cx?trList().filter(function(t){return !trSoon(t)&&(!trDone(t)||trpDays(t,cd))}).sort(function(a,b){return a.s<b.s?1:-1}):trpRunning();/* a payment accepted after the trip ended can still go to it */
+  return x.id&&!x.spends?l.filter(function(t){return trpHas(t,x.id)||trpDays(t,(S.tx.find(function(e){return e.id===x.id})||{}).date||'')}):l}
 function trpPick(x){var l=trpList(x);if(!l.length)return null;if(x.trp!==undefined)return l.find(function(t){return t.i===x.trp})||null;
   if(x.id&&!x.spends)return l.find(function(t){return trpHas(t,x.id)})||null;
   var c=x.capId||x.spends?capGet(x.capId||x.id):null,d=c?capDate(c):today(),k=c?capCurOf(c):typeof alCur==='function'?alCur():base();l=l.filter(function(t){return trpDays(t,d)});return l.find(function(t){return t.c===k})||l[0]||null}
@@ -15,7 +16,11 @@ function trpCanWrite(x){var t=trpPick(x);return t&&!x.id&&x.kind==='expense'&&!(
 function trpWrite(x){var t=trpCanWrite(x);return t&&x.trW!==false?t:null}
 function trpSeg(x){var l=trpList(x);if(!l.length)return '';var p=trpPick(x);
   return '<div id="f-trp"><div class="lbl" style="margin-bottom:6px">Goes to</div><div class="seg trp" role="group" aria-label="Goes to">'+l.map(function(t){return [t.i,(l.length>1?'':'Trip to ')+t.n,1]}).concat([['','General']]).map(function(k){return '<button type="button" data-act="trp-set" data-v="'+esc(k[0])+'" aria-pressed="'+((p?p.i:'')===k[0])+'">'+(k[2]&&l.length<2?gvSvg('plane',17):'')+'<span>'+esc(k[1])+'</span></button>'}).join('')+'</div></div>'}
-function trpNote(x){var t=trpWrite(x);return t?'<p class="sm muted">Only written down on your trip to '+esc(t.n)+'. No account, budget or allowance changes.</p>':''}
+function trpNote(x){var t=trpWrite(x);return t?'<p class="sm muted">Only written down on your trip to '+esc(t.n)+'. No account, budget or allowance changes.</p>':trpLost(x)}
+/* typed on the cash card in a currency with no trip and no account */
+function trpLost(x){var c=x.capId&&capGet(x.capId),k=c?capCashCur(c):'',a=acc(x.account_id);return k&&(!a||a.currency!==k)&&!activeAccounts().some(function(y){return y.currency===k})?'<p class="sm muted">You typed '+esc(money(+c.amount,k))+' on the cash card. If you pay it from an account, change the amount to what it was in that currency.</p>':''}
+/* a cash card payment that will only be written down on a trip */
+function trpCap(c){return capCashCur(c)&&!capMatch(c)?trpWrite({kind:'expense',capId:c.id}):null}
 function trpNow(){var f=S.form;return f?f.capSplit||f:null}
 /* after saving: put these entries on the chosen trip, or keep them out of every running one. ch = {t:trip id or '',l:[trips that were on the form]} */
 function trpChoice(x){var l=trpList(x);if(!l.length)return null;var p=trpPick(x);return {t:p?p.i:'',l:l.map(function(t){return t.i})}}

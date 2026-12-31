@@ -1,6 +1,6 @@
-// AEKSION Cash (version 3: follows your phone's light and dark mode). Made from cash-card/ in the AEKSION repo: do not edit this copy.
+// AEKSION Cash (version 4: a button for the trip you are on). Made from cash-card/ in the AEKSION repo: do not edit this copy.
 // Shows the cash card and writes each payment into payments.txt (iCloud Drive, Shortcuts folder).
-// Without internet everything still works. With internet it only asks AEKSION two things: is the card on, and Pakistan or the UAE.
+// Without internet everything still works. With internet it only asks AEKSION: is the card on, Pakistan or the UAE, your own words, and the trips you have now or next.
 const page = [
 @@PAGE@@
 ].join("");
@@ -95,7 +95,7 @@ function flush() {
 // A word shows after 2 uses and leaves when it was not used for 30 days. An old use counts less: half after 30 days.
 function learn(line) {
   const p = line.split(" | "), cur = (p[3] || "").replace("Cash ", ""), word = (p[2] || "").trim(), key = word.toLowerCase();
-  if (!/^(PKR|AED)$/.test(cur) || !word || word.length > 24 || key === "cash") { return; }
+  if (!/^[A-Z]{3}$/.test(cur) || !word || word.length > 24 || key === "cash") { return; }
   const all = readJson(wordFile, {}), mine = all[cur] || {}, now = Date.now(), old = Object.prototype.hasOwnProperty.call(mine, key) ? mine[key] : { n: 0, s: 0, t: now };
   mine[key] = { w: word, n: old.n + 1, s: fade(old, now) + 1, t: now };
   const names = Object.keys(mine).sort((a, b) => fade(mine[b], now) - fade(mine[a], now)).slice(0, 80);
@@ -105,7 +105,8 @@ function learn(line) {
 }
 function fade(x, now) { return (Number(x.s) || 0) * Math.pow(0.5, Math.max(0, now - x.t) / 2592000000); }
 function topWords() {
-  const out = { PKR: [], AED: [] };
+  const out = { PKR: [], AED: [] }, on = tripNow();
+  if (on) { out[on.c] = []; }
   try {
     const all = readJson(wordFile, {}), now = Date.now();
     Object.keys(out).forEach((cur) => {
@@ -133,10 +134,16 @@ let joined = false;
 if (/^[0-9a-f]{48}$/.test(q.key || "")) {
   const name = String(q.name || "").slice(0, 28);
   joined = link.key !== q.key;
-  link = { key: q.key, name: name, on: joined ? true : link.on, pk: joined ? undefined : link.pk, words: joined ? undefined : link.words };
+  link = { key: q.key, name: name, on: joined ? true : link.on, pk: joined ? undefined : link.pk, words: joined ? undefined : link.words, trips: joined ? undefined : link.trips };
   try { own.writeString(linkFile, JSON.stringify(link)); } catch (e) { }
 }
-function state() { return { on: link.on !== false, pk: link.pk, name: link.name || "", words: topWords() }; }
+function state() { return { on: link.on !== false, pk: link.pk, name: link.name || "", trip: tripNow(), words: topWords() }; }
+// The trip you are on today. The card keeps the dates, so a planned trip starts by itself, also without internet.
+function tripNow() {
+  const d = new Date(), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const l = (Array.isArray(link.trips) ? link.trips : []).filter((x) => x.s <= t && (!x.e || x.e >= t));
+  return l.length ? { n: l[l.length - 1].n, c: l[l.length - 1].c } : null;
+}
 async function ask() {
   if (!link.key) { return false; }
   const r = new Request(askUrl);
@@ -146,6 +153,7 @@ async function ask() {
   const a = await r.loadJSON();
   if (!a || typeof a.on !== "boolean" || typeof a.pk !== "boolean") { return false; }
   link.on = a.on; link.pk = a.pk;
+  link.trips = (Array.isArray(a.trips) ? a.trips : []).filter((x) => x && typeof x.n === "string" && x.n.trim() && /^[A-Z]{3}$/.test(x.c) && !/^(PKR|AED)$/.test(x.c) && /^\d{4}-\d\d-\d\d$/.test(x.s)).slice(0, 5).map((x) => ({ n: x.n.trim().slice(0, 24), c: x.c, s: x.s, e: /^\d{4}-\d\d-\d\d$/.test(x.e || "") ? x.e : null }));
   if (a.words && typeof a.words === "object") {
     link.words = {};
     ["PKR", "AED"].forEach((c) => {
