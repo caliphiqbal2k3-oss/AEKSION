@@ -144,8 +144,8 @@ else:
         def tex(fn,sat=1,val=.86,rough=.62):
             m=bpy.data.materials.new(fn);m.use_nodes=True;t=m.node_tree;b=t.nodes['Principled BSDF'];i=t.nodes.new('ShaderNodeTexImage');i.image=bpy.data.images.load('/home/claude/art/'+fn+'.png');h=t.nodes.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=sat;h.inputs['Value'].default_value=val;t.links.new(i.outputs[0],h.inputs['Color']);t.links.new(h.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=rough;return m
         pk=K.get('cur')=='pkr';it=K.get('item','');iv=[int(v) for v in K.get('v','0').split(',')]
-        T1,T2,T3=[tex('real-'+n) for n in (('p1000','p500','p100') if pk else ('a50','a20','a10'))];ST=tex('strap',1,.9,.7);G1,G2,G3=[tex('lab-'+n,1,.92,.7) for n in (('10000','5000','1000') if pk else ('1000','500','100'))]
-        TL=T2 if pk else T1
+        T1,T2,T3=[tex('real-'+n) for n in (('n1000','n500','n100') if pk else ('d100','d50','d10'))];ST=tex('strap',1,.9,.7);G1,G2,G3=[tex('lab-'+n,1,.92,.7) for n in (('10000','5000','1000') if pk else ('1000','500','100'))]
+        TL=T2
         P1=mat('p1',**{'Base Color':(.60,.55,.46,1),'Roughness':.9});P2=mat('p2',**{'Base Color':(.37,.35,.35,1),'Roughness':.9})
         q=np.random.RandomState(11);j=lambda v:q.uniform(-v,v)
         def quad(V,m,uv4=((0,0),(1,0),(1,1),(0,1))):
@@ -194,6 +194,15 @@ else:
             if it=='s' and iv[0]>3*k:coins(*[(.40,-.64),(.66,-.58),(.91,-.64),(.17,-.52)][k],min(3,iv[0]-3*k),silv,6+k)
             if it=='G' and iv[0]>3*k:coins(*[(-.60,.28),(-.06,.34),(.48,.28),(0,0)][k],min(3,iv[0]-3*k),gold,3+k)
             if it=='S' and iv[0]>3*k:coins(*[(-.34,-.44),(.20,-.38),(.74,-.44),(0,0)][k],min(3,iv[0]-3*k),silv,6+k)
+        def fan(x,y,z,NF,n=10,sp=112,k=1.16):
+            bw,bh=.84*k,.378*k
+            for i in range(n):
+                t=math.radians(-sp/2+sp*i/(n-1));V=[]
+                for u,v in((0,-.5),(1,-.5),(1,.5),(0,.5)):
+                    r=.10+u*bw;w=-v*bh;px=r*math.sin(t)+w*math.cos(t);pz=r*math.cos(t)-w*math.sin(t);V.append((x+px,y+pz*.20-i*.006,z+pz))
+                quad(V,NF)
+        if it=='SHOW':
+            fan(0,.62,fl+.06,T1);pile(-.53,.30,[big]*3);pile(.50,.30,sm(1,2));coins(-.05,-.10,4,gold,3);coins(.22,-.40,3,silv,6);coins(.48,-.46,2,silv,7)
         ITEMS=[o for o in bpy.data.objects if o not in PRE];orb_=None
         for loc,e_ in(((0,-.2,Hs-.35),26),):
             Ld=bpy.data.lights.new('in','AREA');Ld.size=1.4;Ld.energy=e_;Ld.color=(1,.90,.76);lo=bpy.data.objects.new('in',Ld);C.objects.link(lo);lo.location=loc
