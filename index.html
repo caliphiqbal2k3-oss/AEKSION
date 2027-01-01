@@ -1518,7 +1518,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2027-01-01.191';
+var APP_VERSION='2027-01-01.192';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -4337,7 +4337,7 @@ function gsYearFile(y,list){var tabs=[],sp=0,rc=0,byM={},cats={},catOrder=[];
   var sum=[['Month','Entries','Spent','Received','Left over']];
   Object.keys(byM).map(Number).sort(function(a,b){return a-b}).forEach(function(m){var ts=byM[m].slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)}),s=0,r=0;
     var rows=[['Date','Type','Category','Description','Account','Spent','Received']];
-    ts.forEach(function(t){var v=r2(curVal(t)||+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),tp=top(t.category_id),cn=tp?tp.name:'No category',ty=(ref?'Refund':inc?'Income':'Expense')+(t.budget_only?' (record only)':''),dsc=(t.description||'')+(inBase(t)?' ('+accCur(t.account_id)+' '+plain(+t.amount,2)+')':'')+(typeof fmMoved==='function'&&fmMoved(t)?' (arrived '+(+t.date.slice(8,10))+' '+GS_MON[+t.date.slice(5,7)-1].slice(0,3)+', for '+GS_MON[m]+')':'');
+    ts.forEach(function(t){var v=r2(curVal(t)||+t.amount||0),inc=t.kind==='income',ref=inc&&t.is_refund,a=acc(t.account_id),tp=top(t.category_id),cn=tp?tp.name:'No category',ty=(ref?'Refund':inc?'Income':'Expense')+(t.budget_only?' (record only)':''),dsc=(t.description||'')+(inBase(t)?' ('+accCur(t.account_id)+' '+plain(+t.amount,2)+')':'')+(typeof fmMoved==='function'&&fmMoved(t)?' ('+(inc?'arrived ':'paid ')+(+t.date.slice(8,10))+' '+GS_MON[+t.date.slice(5,7)-1].slice(0,3)+', for '+GS_MON[m]+')':'');
       var spent=ref?-v:inc?'':v,got=inc&&!ref?v:'';if(spent!=='')s=r2(s+spent);if(got!=='')r=r2(r+got);
       var ty2=ref?'Expense':inc?'Income':'Expense',ck=ty2+'|'+cn;if(!cats[ck]){cats[ck]={t:ty2,n:cn,m:{}};catOrder.push(ck)}cats[ck].m[m]=r2((cats[ck].m[m]||0)+(ref?-v:v));
       rows.push([t.date,ty,catLabel(t.category_id),dsc,a?a.name:'',spent,got])});
