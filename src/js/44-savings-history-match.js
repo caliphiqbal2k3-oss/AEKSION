@@ -145,6 +145,7 @@ var FF=[
  ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],
  ['Bills and salary','bills recurring subscriptions salary repeating','Plan → Bills',['goplan','bills']],
  ['Salary split','salary split percent allocate','Plan → Split',['goplan','split']],
+ ['Year books','year book yearly whole year csv download categories months cover','Reports → History',['go','history']],
  ['Your months','shelf months year glass glasses allowance over left history','Reports → History',['go','history']],
  ['Monthly allowance','allowance monthly limit new month','Home, top card',['go','home']],
  ['Savings rate','savings rate kept percent','Home → Savings rate',['go','home']],

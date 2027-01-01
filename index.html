@@ -1530,6 +1530,40 @@ html[data-theme] body.gv .acl-own{display:flex;align-items:center;gap:13px;width
 .acl-own b{display:block;font-size:16px;font-weight:600}.acl-own small{display:block;font-size:13px;color:var(--muted)}
 @media (max-width:350px){html[data-theme] body.gv .acb{padding-left:11px;padding-right:18px;gap:0 7px}.acb-i{width:42px;height:38px}.acb-i.own:not(.clear){width:38px;margin:0 2px}.acb-t b{font-size:16.5px}.acb-a{font-size:17.5px}.acb-a.lg{font-size:15px}.acb-a.xl{font-size:13px}}
 @media (prefers-reduced-motion:reduce){html[data-theme] body.gv .acb{transition:none}}
+/* v194: year books (see 49p-year-books.js) */
+.ybs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:18px 14px;margin-top:12px}
+html[data-theme] body.gv .ybs-b{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font:inherit;text-align:center;-webkit-tap-highlight-color:transparent;transition:transform .16s ease-out}html[data-theme] body.gv .ybs-b:active{transform:scale(.97)}html[data-theme] body.gv .ybs-b:focus-visible{outline:2px solid #E3B95A;outline-offset:5px;border-radius:10px}
+.yb-cv{position:relative;display:block;width:100%;max-width:172px;container-type:inline-size;filter:drop-shadow(0 9px 9px rgba(0,0,0,.4))}.yb-cv img{display:block;width:100%;height:auto;aspect-ratio:780/1018}
+.yb-cv b{position:absolute;left:11%;right:0;top:13.5%;text-align:center;font:600 16.5cqw/1 'Playfair Display',Georgia,serif;letter-spacing:.01em;background:linear-gradient(180deg,#F8DD94 12%,#D9A743 52%,#A87520 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,232,170,.35)) drop-shadow(0 1.5px 1px rgba(20,0,2,.75))}
+.ybs-t{min-width:0;max-width:100%}.ybs-t b{display:block;font-size:16px;font-weight:650;overflow-wrap:anywhere}.ybs-t small{display:block;font-size:13px;color:var(--muted)}
+html.yb-on,html.yb-on body{overflow:hidden}
+.yb{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(90% 60% at 50% 42%,#1A2C50,#050B18);color:#F5DFA6;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.yb.in{animation:ybFade .25s ease-out}@keyframes ybFade{from{opacity:0}}
+html[data-theme] body.gv .yb-x{align-self:flex-end;flex:none;width:44px;height:44px;margin:0 12px 4px;padding:0;border:1px solid rgba(240,212,142,.45);border-radius:50%;background:rgba(12,26,52,.85);color:#F5DFA6;font:400 25px/1 Inter,system-ui,sans-serif}
+.yb-w{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;perspective:1500px}
+.yb-b{position:relative;width:418px;height:603px;flex:none;transform:scale(var(--k,1));margin:-400px;color:#33241A;font-family:Inter,system-ui,sans-serif;filter:drop-shadow(0 20px 24px rgba(0,0,0,.55))}
+.yb-pg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.yb-in{position:absolute;left:11%;right:10%;top:6%;bottom:8%}.yb-in.nx{animation:ybNx .34s cubic-bezier(.2,.7,.3,1)}.yb-in.pv{animation:ybPv .34s cubic-bezier(.2,.7,.3,1)}
+@keyframes ybNx{from{opacity:0;transform:translateX(46px) rotateY(-16deg)}}@keyframes ybPv{from{opacity:0;transform:translateX(-46px) rotateY(16deg)}}
+.yb-cv.turn{position:absolute;left:0;top:3%;width:96%;max-width:none;transform-origin:0 50%;animation:ybCover .95s cubic-bezier(.45,.05,.3,1) .12s both;pointer-events:none}@keyframes ybCover{70%{opacity:1}to{transform:rotateY(-105deg);opacity:0}}
+.yb-fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#A9782A}.yb-bd{position:absolute;inset:21px 21px 20px 22px;display:flex;flex-direction:column}
+html[data-theme] body.gv .yb h3{margin:0;font:600 31px/1.08 'Playfair Display',Georgia,serif;color:#5A1018;text-align:center;letter-spacing:0}html[data-theme] body.gv .yb h4{margin:9px 0 2px;font:600 17px/1.25 'Playfair Display',Georgia,serif;color:#5A1018;letter-spacing:0;text-transform:none}
+.yb-s{display:block;text-align:center;font:italic 500 13.5px/1.3 'Playfair Display',Georgia,serif;opacity:.85;margin-top:4px}.yb-orn{flex:none;display:block;margin:8px auto;fill:none;stroke:#A9782A;stroke-width:1.3}.yb-orn circle{fill:#A9782A}
+.yb-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px dotted rgba(90,50,20,.5);padding:4px 0;font-size:14px;line-height:1.35}.yb-ln>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.yb-ln b{display:flex;font-weight:650;font-size:15.5px;white-space:nowrap;color:#33241A}.yb-cut{display:inline-block;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.yb-bars{display:flex;gap:4px;height:60px;border-bottom:1.5px solid #7B5320}html[data-theme] body.gv .yb-bars>*{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-height:0}.yb-bars i{display:block;width:100%;background:repeating-linear-gradient(115deg,#6E2018 0 2px,#8C3323 2px 4px)}.yb-bars .g i{background:repeating-linear-gradient(115deg,#A87718 0 2px,#C99A35 2px 4px)}
+.yb-mn{display:flex;gap:4px;margin-top:3px;font-size:11.5px;text-align:center}.yb-mn span{flex:1}
+.yb-oth{margin:6px 0 0;font:italic 500 13px/1.35 'Playfair Display',Georgia,serif;color:#5B4630}
+.yb-top{display:flex;align-items:center;gap:13px}.yb-top>div:last-child{flex:1;min-width:0}.yb-o{flex:none;width:86px;text-align:center;font:italic 500 13px/1.25 'Playfair Display',Georgia,serif}.yb-o img{width:82px;display:block;margin:0 auto 2px}
+.yb-br{display:grid;grid-template-columns:20px 92px minmax(0,1fr) auto;align-items:center;gap:7px;padding:4.5px 0;font-size:13.5px;line-height:1.3}.yb-br svg{color:#8A5F12;width:19px;height:19px}.yb-br>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yb-br>i{display:block}.yb-br u{display:block;height:9px;border-radius:2px;background:repeating-linear-gradient(115deg,#6E2018 0 2px,#8C3323 2px 4px);opacity:.9}.yb-br b{font-weight:650;text-align:right;color:#33241A}
+.yb-all{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;outline:none;padding-right:2px;-webkit-overflow-scrolling:touch}
+html[data-theme] body.gv .yb-file{flex:none;align-self:center;margin:8px 0 2px;padding:8px 16px;border:1.4px solid #A9782A;border-radius:99px;background:rgba(169,120,42,.12);color:#5A1018;box-shadow:none;font:600 14px Inter,system-ui,sans-serif}
+.yb-ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:12px}
+.yb-rc{position:relative;width:176px;margin-left:-4px;background:#FFFDF6;color:#222;padding:11px 13px 13px;transform:rotate(-2.5deg);font:500 12px/1.4 ui-monospace,Menlo,monospace;clip-path:polygon(0 0,100% 0,100% 96%,95% 100%,90% 96%,85% 100%,80% 96%,75% 100%,70% 96%,65% 100%,60% 96%,55% 100%,50% 96%,45% 100%,40% 96%,35% 100%,30% 96%,25% 100%,20% 96%,15% 100%,10% 96%,5% 100%,0 96%)}.yb-rc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;margin-bottom:3px;overflow-wrap:anywhere;color:#222}.yb-rc span{display:flex;justify-content:space-between;gap:6px}.yb-rc i{font-style:normal}.yb-rc::before{content:'';position:absolute;left:50%;top:-7px;width:58px;height:16px;margin-left:-29px;background:rgba(214,184,120,.75);transform:rotate(-4deg)}
+.yb-se{flex:none;width:100px;margin-left:auto;text-align:center;font:italic 600 12.5px/1.25 'Playfair Display',Georgia,serif;color:#6B4710}.yb-se img{width:84px;display:block;margin:0 auto;filter:drop-shadow(0 3px 3px rgba(60,30,10,.45))}.yb-se.no{opacity:.85;padding-bottom:12px}
+.yb-no{position:absolute;bottom:-14px;left:0;right:0;text-align:center;font:italic 500 12.5px/1 'Playfair Display',Georgia,serif;opacity:.75}
+.yb-nav{flex:none;display:flex;justify-content:center;align-items:center;gap:9px;padding:10px 10px 0;min-height:56px}html[data-theme] body.gv .yb-nav button{min-width:0;min-height:44px;margin:0;padding:0 15px;border:1px solid rgba(240,212,142,.5);border-radius:99px;background:rgba(12,26,52,.85);box-shadow:none;color:#F5DFA6;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}
+@media (max-width:360px){html[data-theme] body.gv .yb-nav button{padding:0 10px;font-size:13px}.yb-nav{gap:6px}}
+@media (prefers-reduced-motion:reduce){.yb.in,.yb-in.nx,.yb-in.pv{animation:none}.yb-cv.turn{display:none}}
 </style>
 </head>
 <body>
@@ -1555,7 +1589,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2027-01-01.193';
+var APP_VERSION='2027-01-01.194';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1825,6 +1859,7 @@ function render(){
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady&&S.view!=='settings'?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
+  try{ybFit()}catch(e){}
   a11y();wgSync();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500);
   if(ffv&&$('#ff-q')){$('#ff-q').value=ffv;ffSearch(ffv);if(fff)$('#ff-q').focus({preventScroll:true})}
   try{wlDecorate();wlFit()}catch(e){}}
@@ -3135,15 +3170,9 @@ function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c
 function vHistory(){
   var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});
   var months=Object.keys(ms).sort().reverse(),years=[];months.forEach(function(m){if(years.indexOf(m.slice(0,4))<0)years.push(m.slice(0,4))});
-  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+(months.length?shelfCard():'')+histTags();
+  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+(months.length?shelfCard():'')+histTags();
   if(!months.length)return h+'<div class="card"><p class="muted">Nothing recorded yet.</p></div>';
-  years.forEach(function(y){var mm=months.filter(function(m){return m.slice(0,4)===y}),inc=0,sp=0,cat={};
-    var stats=mm.map(function(m){var s=monthStats(m);inc+=s.income;sp+=s.spent;s.cats.forEach(function(c){cat[c.id]=(cat[c.id]||0)+c.amount});return {m:m,s:s,n:stData(m).n}});
-    var cl=Object.keys(cat).map(function(k){return {id:k,v:r2(cat[k])}}).sort(function(a,b){return b.v-a.v});
-    h+='<div class="card"><h2><span>'+y+'</span><button class="linkbtn" data-act="hy-csv" data-y="'+y+'">Download CSV</button></h2><div class="three'+kLong([inc,sp,r2(inc-sp)],0)+'"><div class="kpi k-inc"><span>Income<i class="kcur"> · '+esc(alCur())+'</i></span><b>'+plain(inc,0)+'</b></div><div class="kpi k-out"><span>Spent<i class="kcur"> · '+esc(alCur())+'</i></span><b>'+plain(sp,0)+'</b></div><div class="kpi k-left"><span>Saved<i class="kcur"> · '+esc(alCur())+'</i></span><b class="'+(inc-sp<0?'neg':'pos')+'">'+plain(r2(inc-sp),0)+'</b></div></div>'+
-      '<div class="chips" style="margin:10px 0">'+cl.map(function(c){var cc=C(c.id);return '<span class="chip">'+esc(cc?cc.name:'No category')+' '+plain(c.v,0)+'</span>'}).join('')+'</div><div class="list">'+
-      stats.map(function(x){return '<button class="row" data-act="sm-open" data-m="'+x.m+'"><span class="r-main"><b>'+esc(fmtMonth(x.m))+'</b><small>'+x.n+(x.n===1?' entry':' entries')+' · income '+plain(x.s.income,0)+'</small></span><span class="amt">'+plain(x.s.spent,0)+' <small class="muted">spent</small></span></button>'}).join('')+'</div></div>'});
-  return h}
+  return h+ybShelf(years,months)+ybHtml()}
 
 /* long amounts: shrink the numbers so they fit inside the three boxes */
 function kLong(v,dp){return v.some(function(x){return plain(x,dp).length>9})?' klong':''}
@@ -3200,7 +3229,7 @@ var YACT={
 function histTags(){if(typeof tagsReady!=='function')return '';if(!tagsReady())return '<div class="card"><h2><span>Tags</span><button class="linkbtn" data-act="tags">Set up</button></h2><p class="sm muted">Group entries from different categories for a trip or an event, and see their total here.</p></div>';var gs=tagGroups();if(!gs.length)return '<div class="card"><h2>Tags</h2><p class="sm muted">No tags yet. Add a tag when you save an entry (for a trip or an event), and it shows here with its total.</p></div>';
   var top=gs.slice(0,5);return '<div class="card"><h2><span>Tags</span>'+'<button class="linkbtn" data-act="tags">'+(gs.length>5?'All '+gs.length+' tags':'All tickets')+'</button>'+'</h2><div class="list">'+top.map(function(g){return '<button class="row" data-act="tag-open" data-k="'+esc(g.k)+'"><span class="r-main"><b>'+esc(g.name)+'</b><small>'+g.items.length+(g.items.length===1?' entry':' entries')+'</small></span><span class="amt">'+tagAmt(g.items)+'</span></button>'}).join('')+'</div></div>'}
 /* ---------- events ---------- */
-function go(v){S.view=v;window.scrollTo(0,0);render()}
+function go(v){if(v!=='history'&&v!=='statement')S.yb=null;/* an open year book waits while its entries are shown */S.view=v;window.scrollTo(0,0);render()}
 var ACT={
   retry:function(){startApp()},onboard:function(){doOnboard()},
   add:function(){if(!activeAccounts().length){toast('Add an account first');return}openTx(null)},
@@ -4857,6 +4886,7 @@ var FF=[
  ['Budgets','budget budgets limit category','Plan → Budgets',['goplan','budgets']],
  ['Bills and salary','bills recurring subscriptions salary repeating','Plan → Bills',['goplan','bills']],
  ['Salary split','salary split percent allocate','Plan → Split',['goplan','split']],
+ ['Year books','year book yearly whole year csv download categories months cover','Reports → History',['go','history']],
  ['Your months','shelf months year glass glasses allowance over left history','Reports → History',['go','history']],
  ['Monthly allowance','allowance monthly limit new month','Home, top card',['go','home']],
  ['Savings rate','savings rate kept percent','Home → Savings rate',['go','home']],
@@ -7048,6 +7078,57 @@ Object.assign(ACT,{acv:function(t){openAccPage(t.dataset.id)},'acv-all':function
  'acv-add':function(t){openTx(null,false,{account_id:t.dataset.id})},'acv-move':function(t){if(activeAccounts().length<2){toast('You need two accounts for a transfer');return}openTx(null,false,{account_id:t.dataset.id,kind:'transfer'})},
  'acl-open':function(t){openAclPick(t.dataset.id)},'acl-m':function(t){var f=S.form&&S.form.acl;if(f){f.m=t.dataset.v;aclPick()}},'acl-i':function(t){var f=S.form&&S.form.acl;if(f){f.i=t.dataset.v;aclPick()}},
  'acl-file':function(){var f=$('#acl-file');if(f){f.value='';f.click()}},'acl-save':function(t){aclSave(t)}});
+/* v194: a book for every year, in History. The cover opens to the whole year (totals, a bar for every month), then every category of the year, then a page for every month
+   with its glass, where the money went, the biggest payment as a receipt, and a wax seal when the month is finished: gold = inside the allowance, red = over.
+   The numbers are the same as in History and the statements (monthStats, stData), in the currency of where you are; other currencies are written below, never mixed in.
+   Pictures in pics/book (made with Blender, see pics/art/book.py). S.yb = {y: year, p: page, go: -1 or 1 while a page turns} while a book is open. */
+function ybNum(v){v=r2(v);return plain(v,v%1?2:0,true)}
+function ybMonths(){var ms={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});return Object.keys(ms).sort()}
+function ybYear(y,all){var mm=all.filter(function(m){return m.slice(0,4)===y}),o={y:y,inc:0,sp:0,n:0,cat:{},oth:{},m:mm.map(function(m){return {m:m,s:monthStats(m),d:stData(m)}})};
+  o.m.forEach(function(x){o.inc+=x.s.income;o.sp+=x.s.spent;o.n+=x.d.n;x.d.cats.forEach(function(c){o.cat[c.id]=(o.cat[c.id]||0)+c.sum});othCurs(x.d.pk).forEach(function(c){o.oth[c]=r2((o.oth[c]||0)+othPart(x.d.pk.filter(function(t){return cntCur(t)===c})))})});
+  o.inc=r2(o.inc);o.sp=r2(o.sp);o.cats=Object.keys(o.cat).map(function(k){var c=C(k);return {id:k,name:c?c.name:'No category',v:r2(o.cat[k])}}).filter(function(c){return c.v}).sort(function(a,b){return b.v-a.v});return o}
+function ybCover(y){return '<img src="pics/book/cover.webp" alt="" draggable="false"><b>'+esc(y)+'</b>'}
+/* the books in History */
+function ybShelf(years,months){return '<div class="card ybs"><h2>Your year books</h2><p class="sm muted">Tap a book to open it. Amounts in '+esc(alCur())+'.</p><div class="ybs-g">'+years.map(function(y){var o=ybYear(y,months);
+  return '<button class="ybs-b" data-act="yb-open" data-y="'+y+'" aria-label="Open the book of '+y+'. Spent '+esc(alCur()+' '+plain(o.sp,2))+'"><span class="yb-cv" aria-hidden="true">'+ybCover(y)+'</span><span class="ybs-t"><b>'+money(o.sp,alCur(),o.sp%1?2:0,true)+'</b><small>spent · '+o.n+(o.n===1?' entry':' entries')+'</small></span></button>'}).join('')+'</div></div>'}
+var YB_ORN='<svg class="yb-orn" width="190" height="18" viewBox="0 0 190 18" aria-hidden="true"><path d="M4 9h68M118 9h68"/><path d="M95 1l8 8-8 8-8-8zM88 2h14v14H88z"/><circle cx="76" cy="9" r="2.5"/><circle cx="114" cy="9" r="2.5"/></svg>',
+  YB_FR='<svg class="yb-fr" viewBox="0 0 330 500" preserveAspectRatio="none" aria-hidden="true"><path stroke-width="1.7" d="M20 5H310Q310 20 325 20V480Q310 480 310 495H20Q20 480 5 480V20Q20 20 20 5z"/><path stroke-width=".7" d="M25 10H305Q306 24 320 25V475Q306 476 305 490H25Q24 476 10 475V25Q24 24 25 10z"/></svg>';
+function ybLn(a,b){return '<div class="yb-ln"><span>'+a+'</span><b>'+b+'</b></div>'}
+function ybOth(o){var k=Object.keys(o).filter(function(c){return Math.abs(o[c])>0.004});return k.length?'<p class="yb-oth">Kept separate: '+k.map(function(c){return 'spent '+esc(c)+' '+ybNum(o[c])}).join(', ')+'</p>':''}
+function ybTot(inc,sp){var l=r2(inc-sp);return ybLn('Received',ybNum(inc))+ybLn('Spent',ybNum(sp))+ybLn(l<0?'Overspent':'Left over',ybNum(Math.abs(l)))}
+function ybFront(o){var now=today().slice(0,7),mx=Math.max.apply(null,o.m.map(function(x){return x.s.spent}).concat(1)),done=o.m.filter(function(x){return x.m<now&&x.s.spent>0}),lo=null,hi=null;done.forEach(function(x){if(!lo||x.s.spent<lo.s.spent)lo=x;if(!hi||x.s.spent>hi.s.spent)hi=x});if(done.length<2)lo=hi=null;
+  var bars='',names='';for(var i=1;i<=12;i++){var m=o.y+'-'+String(i).padStart(2,'0'),x=o.m.find(function(q){return q.m===m}),l=monthName(m);names+='<span>'+l.charAt(0)+'</span>';
+    bars+=x?'<button data-act="yb-m" data-m="'+m+'" class="'+(x===lo?'g':'')+'" aria-label="'+esc(l)+', spent '+ybNum(x.s.spent)+'"><i style="height:'+Math.max(3,Math.round(Math.max(0,x.s.spent)/mx*100))+'%"></i></button>':'<span></span>'}
+  var al=done.filter(function(x){return shSet(x.m)}),ok=al.filter(function(x){return allowFor(x.m)-x.s.spent>=-0.004}).length,c=o.cats[0];
+  return '<h3>The Year '+o.y+'</h3><em class="yb-s">'+o.n+(o.n===1?' entry':' entries')+' in '+o.m.length+(o.m.length===1?' month':' months')+', in '+esc(alCur())+'</em>'+YB_ORN+ybTot(o.inc,o.sp)+'<h4>Month by month</h4><div class="yb-bars">'+bars+'</div><div class="yb-mn" aria-hidden="true">'+names+'</div>'+
+   '<h4>To remember</h4>'+(lo?ybLn('Lightest month',esc(monthName(lo.m)))+ybLn('Heaviest month',esc(monthName(hi.m))):'')+(c?ybLn('Most went to','<span class="yb-cut">'+esc(c.name)+'</span>, '+ybNum(c.v)):'')+(al.length?ybLn('Inside the allowance',ok+' of '+al.length+(al.length===1?' month':' months')):'')+ybOth(o.oth)}
+function ybCatIc(id){var c=C(id);return gvSvg(c?ciIcon(c):'dots',19)}
+function ybRow(id,name,v,mx){return '<div class="yb-br">'+ybCatIc(id)+'<span>'+esc(name)+'</span><i><u style="width:'+Math.max(2,Math.round(Math.max(0,v)/mx*100))+'%"></u></i><b>'+ybNum(v)+'</b></div>'}
+function ybCats(o){var mx=o.cats.length?Math.max(o.cats[0].v,1):1;return '<h3>Where it all went</h3><em class="yb-s">'+o.cats.length+(o.cats.length===1?' category':' categories')+' in '+o.y+'</em>'+YB_ORN+'<div class="yb-all" tabindex="0">'+(o.cats.length?o.cats.map(function(c){return ybRow(c.id,c.name,c.v,mx)}).join(''):'<p class="yb-oth">Nothing was spent.</p>')+'</div><button class="yb-file" data-act="hy-csv" data-y="'+o.y+'">Download CSV of '+o.y+'</button>'}
+function ybMonth(x){var now=today().slice(0,7),a=shSet(x.m)?allowFor(x.m):0,left=r2(a-x.s.spent),cs=x.d.cats.filter(function(c){return c.sum>0}),mx=cs.length?cs[0].sum:1,big=null,done=x.m<now,oth={};
+  x.d.cats.forEach(function(c){c.items.forEach(function(t){if(t.kind==='expense'&&(!big||(locVal(t)||0)>(locVal(big)||0)))big=t})});
+  othCurs(x.d.pk).forEach(function(c){oth[c]=othPart(x.d.pk.filter(function(t){return cntCur(t)===c}))});
+  var show=cs.length>5?cs.slice(0,4):cs,rest=cs.length-show.length;
+  return '<h3>'+esc(monthName(x.m))+'</h3>'+YB_ORN+'<div class="yb-top">'+(a?'<div class="yb-o"><img src="widget/v1/'+wgBall({a:a,left:left})+'.png" alt="">'+shAmt(left)+(left<0?' over':' left')+'</div>':'')+'<div>'+ybTot(x.s.income,x.s.spent)+'</div></div>'+
+   '<h4>Where it went</h4>'+(show.length?show.map(function(c){return ybRow(c.id,c.name,c.sum,mx)}).join(''):'<p class="yb-oth">Nothing was spent.</p>')+(rest>0?'<p class="yb-oth">And '+rest+' more, '+ybNum(cs.slice(show.length).reduce(function(s,c){return s+c.sum},0))+' together</p>':'')+ybOth(oth)+
+   '<div class="yb-ft">'+(big?'<div class="yb-rc"><b>'+esc(big.description||catLabel(big.category_id))+'</b><span><i>'+esc(+big.date.slice(8)+' '+monthName(big.date.slice(0,7)).slice(0,3))+'</i><i>'+ybNum(locVal(big)||0)+'</i></span><span>biggest of the month</span></div>':'')+
+   (a&&done?'<div class="yb-se"><img src="pics/book/seal-'+(left<0?'red':'gold')+'.webp" alt="">'+(left<0?'over':'inside')+' allowance</div>':!done?'<div class="yb-se no">still being written</div>':'')+'</div>'}
+function ybHtml(){var b=S.yb;if(!b)return '';var o=ybYear(b.y,ybMonths());if(!o.m.length){S.yb=null;return ''}
+  var last=o.m.length+1;b.p=Math.max(0,Math.min(last,b.p));var p=b.p,x=p>1?o.m[p-2]:null,nm=function(i){return i===0?'The year':i===1?'Categories':monthName(o.m[i-2].m)};
+  var h='<div class="yb'+(b.in?' in':'')+'" role="dialog" aria-modal="true" aria-label="Book of '+o.y+'"><button class="yb-x" data-act="yb-close" aria-label="Close the book">×</button><div class="yb-w"><div class="yb-b"><img class="yb-pg" src="pics/book/page.webp" alt="" draggable="false"><div class="yb-in'+(b.go?b.go>0?' nx':' pv':'')+'">'+YB_FR+'<div class="yb-bd">'+(p===0?ybFront(o):p===1?ybCats(o):ybMonth(x))+'</div><div class="yb-no" aria-hidden="true">'+(p<2?['i','ii'][p]:+x.m.slice(5))+'</div></div>'+(b.in?'<span class="yb-cv turn" aria-hidden="true">'+ybCover(o.y)+'</span>':'')+'</div></div>'+
+   '<div class="yb-nav">'+(p>0?'<button data-act="yb-p" data-v="-1">‹ '+esc(nm(p-1))+'</button>':'<span></span>')+(x?'<button data-act="sm-open" data-m="'+x.m+'">Every entry</button>':'')+(p<last?'<button data-act="yb-p" data-v="1">'+esc(nm(p+1))+' ›</button>':'<span></span>')+'</div></div>';
+  b.in=false;b.go=0;return h}
+/* the page keeps its own size and is made smaller or bigger as one picture, so it looks the same on every phone */
+function ybFit(){var e=document.querySelector('.yb');document.documentElement.classList.toggle('yb-on',!!e);if(!e)return;var w=e.querySelector('.yb-w'),k=Math.min((w.clientWidth-8)/418,w.clientHeight/603,1.25);e.style.setProperty('--k',k>0?k.toFixed(4):1)}
+function ybTurn(d){var b=S.yb;if(!b)return;var p=b.p+d,last=ybYear(b.y,ybMonths()).m.length+1;if(p<0||p>last)return;b.p=p;b.go=d;ybDraw()}
+function ybDraw(){var e=document.querySelector('.yb'),h=ybHtml();if(!e||!h){render();return}e.outerHTML=h;ybFit();var n=document.querySelector('.yb');if(n){n.tabIndex=-1;n.focus({preventScroll:true})}}
+window.addEventListener('resize',function(){try{ybFit()}catch(e){}});
+document.addEventListener('keydown',function(e){if(!S.yb||!document.querySelector('.yb')||isLocked())return;if(e.key==='Escape'){e.preventDefault();ACT['yb-close']()}else if(e.key==='ArrowLeft'){e.preventDefault();ybTurn(-1)}else if(e.key==='ArrowRight'){e.preventDefault();ybTurn(1)}});
+(function(){var s=null;document.addEventListener('pointerdown',function(e){s=e.target.closest&&e.target.closest('.yb-w')?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
+  /* a sideways swipe turns the page; up and down still scrolls the long list of categories */
+  var end=function(e){if(!s||e.pointerId!==s.id)return;var x=e.clientX-s.x,y=e.clientY-s.y;s=null;if(e.type==='pointerup'&&Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.6)ybTurn(x<0?1:-1)};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
+Object.assign(ACT,{'yb-open':function(t){S.yb={y:t.dataset.y,p:0,go:0,in:true};render()},'yb-close':function(){var y=S.yb&&S.yb.y;S.yb=null;var e=document.querySelector('.yb');if(e)e.remove();ybFit();var b=y&&document.querySelector('.ybs-b[data-y="'+y+'"]');if(b)b.focus({preventScroll:true})},
+ 'yb-p':function(t){ybTurn(+t.dataset.v)},'yb-m':function(t){var b=S.yb;if(!b)return;var i=ybYear(b.y,ybMonths()).m.findIndex(function(x){return x.m===t.dataset.m});if(i>=0){b.p=i+2;b.go=1;ybDraw()}}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}

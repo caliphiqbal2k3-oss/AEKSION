@@ -19,6 +19,7 @@ function render(){
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady&&S.view!=='settings'?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
+  try{ybFit()}catch(e){}
   a11y();wgSync();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500);
   if(ffv&&$('#ff-q')){$('#ff-q').value=ffv;ffSearch(ffv);if(fff)$('#ff-q').focus({preventScroll:true})}
   try{wlDecorate();wlFit()}catch(e){}}

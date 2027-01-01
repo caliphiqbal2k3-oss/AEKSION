@@ -1,5 +1,5 @@
 /* ---------- events ---------- */
-function go(v){S.view=v;window.scrollTo(0,0);render()}
+function go(v){if(v!=='history'&&v!=='statement')S.yb=null;/* an open year book waits while its entries are shown */S.view=v;window.scrollTo(0,0);render()}
 var ACT={
   retry:function(){startApp()},onboard:function(){doOnboard()},
   add:function(){if(!activeAccounts().length){toast('Add an account first');return}openTx(null)},

@@ -32,15 +32,9 @@ function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c
 function vHistory(){
   var ms={},ys={};liveTx().forEach(function(t){if(t.is_adjustment||t.kind==='transfer'||fmKept(t))return;ms[txMonth(t)]=1});
   var months=Object.keys(ms).sort().reverse(),years=[];months.forEach(function(m){if(years.indexOf(m.slice(0,4))<0)years.push(m.slice(0,4))});
-  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year. Tap a month to see every entry.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+(months.length?shelfCard():'')+histTags();
+  var h='<div class="pagehead"><div><button class="linkbtn" data-go="reports">‹ Reports</button><h1>History</h1><p>Every month, every year.</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div></div>'+(months.length?shelfCard():'')+histTags();
   if(!months.length)return h+'<div class="card"><p class="muted">Nothing recorded yet.</p></div>';
-  years.forEach(function(y){var mm=months.filter(function(m){return m.slice(0,4)===y}),inc=0,sp=0,cat={};
-    var stats=mm.map(function(m){var s=monthStats(m);inc+=s.income;sp+=s.spent;s.cats.forEach(function(c){cat[c.id]=(cat[c.id]||0)+c.amount});return {m:m,s:s,n:stData(m).n}});
-    var cl=Object.keys(cat).map(function(k){return {id:k,v:r2(cat[k])}}).sort(function(a,b){return b.v-a.v});
-    h+='<div class="card"><h2><span>'+y+'</span><button class="linkbtn" data-act="hy-csv" data-y="'+y+'">Download CSV</button></h2><div class="three'+kLong([inc,sp,r2(inc-sp)],0)+'"><div class="kpi k-inc"><span>Income<i class="kcur"> · '+esc(alCur())+'</i></span><b>'+plain(inc,0)+'</b></div><div class="kpi k-out"><span>Spent<i class="kcur"> · '+esc(alCur())+'</i></span><b>'+plain(sp,0)+'</b></div><div class="kpi k-left"><span>Saved<i class="kcur"> · '+esc(alCur())+'</i></span><b class="'+(inc-sp<0?'neg':'pos')+'">'+plain(r2(inc-sp),0)+'</b></div></div>'+
-      '<div class="chips" style="margin:10px 0">'+cl.map(function(c){var cc=C(c.id);return '<span class="chip">'+esc(cc?cc.name:'No category')+' '+plain(c.v,0)+'</span>'}).join('')+'</div><div class="list">'+
-      stats.map(function(x){return '<button class="row" data-act="sm-open" data-m="'+x.m+'"><span class="r-main"><b>'+esc(fmtMonth(x.m))+'</b><small>'+x.n+(x.n===1?' entry':' entries')+' · income '+plain(x.s.income,0)+'</small></span><span class="amt">'+plain(x.s.spent,0)+' <small class="muted">spent</small></span></button>'}).join('')+'</div></div>'});
-  return h}
+  return h+ybShelf(years,months)+ybHtml()}
 
 /* long amounts: shrink the numbers so they fit inside the three boxes */
 function kLong(v,dp){return v.some(function(x){return plain(x,dp).length>9})?' klong':''}
