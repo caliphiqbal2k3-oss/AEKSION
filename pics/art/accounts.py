@@ -1,5 +1,6 @@
 import bpy,bmesh,math,sys,random,numpy as np
 from mathutils import Vector
+LT=sys.argv[4] if len(sys.argv)>4 else 'A'
 out,name,HH=sys.argv[1],sys.argv[2],float(sys.argv[3]) if len(sys.argv)>3 else .70
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;C=bpy.context.collection;random.seed(3);rs=np.random.RandomState(3)
 WW=3.66;hw,hh=WW/2-.02,HH/2-.02;big=HH>1;LX=-1.47 if not big else -1.38;LY=0 if not big else hh-.42
@@ -43,12 +44,59 @@ def plate(col,h,rim,met_=.5,rough=.28,bump=.35,shade=(.6,.55)):
 def inlay(f,m,w=.006):
     P=[(f(y),y) for y in np.linspace(-hh+.07,hh-.07,40)];cur(P,False,.108,m,0,w)
 fade=np.clip(1.15-R/1.5,.10,1)
+from scipy.spatial import cKDTree
+def cells(px,py,P):
+    d,_=cKDTree(P).query(np.stack([px.ravel(),py.ravel()],1),k=2);return (d[:,1]-d[:,0]).reshape(px.shape)
 def leather(col,pad=.05):
-    m=M('l',**{'Base Color':(*col,1),'Roughness':.40,'Specular IOR Level':.5,'Coat Weight':.45,'Coat Roughness':.2});t=m.node_tree;g=t.nodes.new('ShaderNodeNewGeometry');v=t.nodes.new('ShaderNodeTexVoronoi');v.inputs['Scale'].default_value=34;v.feature='SMOOTH_F1';n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=6;t.links.new(g.outputs['Position'],v.inputs['Vector']);t.links.new(g.outputs['Position'],n.inputs['Vector']);b=t.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.26;b.inputs['Distance'].default_value=.010;t.links.new(v.outputs['Distance'],b.inputs['Height']);b2=t.nodes.new('ShaderNodeBump');b2.inputs['Strength'].default_value=.10;b2.inputs['Distance'].default_value=.04;t.links.new(n.outputs[0],b2.inputs['Height']);t.links.new(b.outputs[0],b2.inputs['Normal']);B=t.nodes['Principled BSDF'];t.links.new(b2.outputs[0],B.inputs['Normal']);r=t.nodes.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=.3;e[0].color=(*[c*.80 for c in col],1);e[1].position=.72;e[1].color=(*[min(1,c*1.15) for c in col],1);t.links.new(n.outputs[0],r.inputs[0]);t.links.new(r.outputs[0],B.inputs['Base Color']);return m
+    col=np.array(col);k=NX/WW;n1=noise(.05*k,.05*k);n2=noise(.05*k,.05*k);big1=noise(.16*k,.16*k);big2=noise(.16*k,.16*k);low=noise(.35*k,.25*k);fine=noise(1.1,1.1)
+    qx=np.abs(X)-(hw-rad);qy=np.abs(Y)-(hh-rad);de=-(np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-rad);edge=np.exp(-np.clip(de,0,9)/.055)
+    def grid(sx,sy,jit,br=0):
+        o=[]
+        for a,y in enumerate(np.arange(-HH/2-sy,HH/2+2*sy,sy)):
+            for x in np.arange(-WW/2-sx,WW/2+2*sx,sx):o.append((x+(a%2)*sx*.5+rs.uniform(-jit,jit)*sx,y+rs.uniform(-jit,jit)*sy))
+        return np.array(o)
+    if LT=='A':
+        g=cells(X+.006*n1,Y+.006*n2,grid(.034,.030,.45));h=np.clip(g/.013,0,1)**.7
+        w=cells(X+.09*big1,Y*.8+.09*big2,grid(.62,.20,.5));mk=np.clip(noise(.22*k,.10*k)*.9-.15,0,1);cr=np.exp(-(w/.007)**2)*mk*.55;soft=np.exp(-(w/.045)**2)*mk
+        H=.55*h+.05*fine-.45*cr-.30*soft+.12*big1;tone=(.66+.46*h)*(1+.20*low+.13*n1+.05*big2)*(1-.30*cr-.14*soft)*(1-.52*edge)*(1+.10*np.clip(-low,0,1));bump,ro,coat=.95,.50,.12
+    elif LT=='B':
+        g=cells(X+.012*n1+.02*big1,Y+.007*n2+.012*big2,grid(.215,.142,.085));h=1-np.exp(-g/.024);rid=.5+.5*np.sin(X*70+3*n1)
+        H=h+.03*rid*h+.05*n1;tone=(.34+.84*h)*(1+.12*low)*(1-.45*edge);bump,ro,coat=.62,.34,.5
+    else:
+        u=(X+Y)*.7071+.0016*n1;v=(X-Y)*.7071+.0016*n2;a=np.abs(np.sin(u*np.pi/.021));b=np.abs(np.sin(v*np.pi/.021));brk=np.clip(.6+.6*noise(3,3),0,1)
+        H=np.maximum(a**.8,b**.8*brk)+.05*fine;tone=(.68+.62*H)*(1+.10*low+.05*n1)*(1-.40*edge);bump,ro,coat=.9,.38,.25
+    H=(H-H.min())/(H.max()-H.min());m=M('l',**{'Roughness':ro,'Specular IOR Level':.5,'Coat Weight':coat,'Coat Roughness':.22});tex(m,np.clip(tone,0.05,2)[...,None]*col,'Base Color','Linear Rec.709');tex(m,H,0,'Non-Color',bump);return m
+def metalbar(col,kind):
+    # coloured metal, every wallet its own finish
+    col=np.array(col);low=noise(70,50);fine=noise(1,1);ro=.30;bump=.6;streak=noise(70,.7)
+    qx=np.abs(X)-(hw-rad);qy=np.abs(Y)-(hh-rad);de=-(np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-rad);edge=np.exp(-np.clip(de,0,9)/.07)
+    def pts(sp,jit):return np.array([(x+(a%2)*sp*.5+rs.uniform(-jit,jit)*sp,y+rs.uniform(-jit,jit)*sp) for a,y in enumerate(np.arange(-HH/2-sp,HH/2+2*sp,sp*.866)) for x in np.arange(-WW/2-sp,WW/2+2*sp,sp)])
+    if kind=='hammer':
+        d,_=cKDTree(pts(.088,.28)).query(np.stack([X.ravel(),Y.ravel()],1),k=1);d=d.reshape(X.shape);H=blur(np.clip((d/.062)**2,0,1.35),3,3);tone=.80+.24*np.clip(H,0,1);ro=.33;bump=.50
+    elif kind=='perl':
+        sp=.118;tone=np.ones_like(X);H=np.zeros_like(X)
+        for a,y in enumerate(np.arange(HH/2+sp,-HH/2-sp,-sp*.74)):
+            for x in np.arange(-WW/2-sp,WW/2+sp,sp*.74):
+                x0,x1=np.searchsorted(X[0],[x-sp*.62,x+sp*.62]);y0,y1=np.searchsorted(Y[:,0],[y-sp*.62,y+sp*.62])
+                if x1<=x0 or y1<=y0:continue
+                dx=X[y0:y1,x0:x1]-x;dy=Y[y0:y1,x0:x1]-y;r_=np.hypot(dx,dy)/(sp*.60);k_=r_<1;t_=np.arctan2(dy,dx);sh=.80+.28*np.abs(np.cos(t_-.9))**3+.05*np.sin(r_*34)-.35*np.clip(r_-.90,0,1)*10*.5
+                tone[y0:y1,x0:x1][k_]=sh[k_];H[y0:y1,x0:x1][k_]=(.5+.5*np.sin(r_*34))[k_]*.35+.5*(1-r_[k_]**6)
+        tone=.98+(tone-1)*1.05;bump=.24;ro=.34
+    elif kind=='damask':
+        w1=noise(95,30);w2=noise(38,16);u=Y*40+2.4*w1+.75*w2;r_=.5+.5*np.sin(u*2.6);H=1/(1+np.exp(-(r_-.5)*5));tone=.60+.66*H+.04*streak;bump=.20;ro=.36
+    elif kind=='stud':
+        sp=.050;a=(X+Y)*.7071/sp;b=(X-Y)*.7071/sp;fa=np.abs(a-np.round(a))*2;fb=np.abs(b-np.round(b))*2;H=1-np.maximum(fa,fb);tone=.68+.52*H;bump=.52;ro=.34
+    elif kind=='sun':
+        T_=np.arctan2(Y+.05,X+.45);R_=np.hypot(X+.45,Y+.05);H=.5+.5*blur(rs.normal(0,1,(1,4096)),2.2,.1).ravel()[((T_+np.pi)/(2*np.pi)*4095).astype(int)]*2.2;H=np.clip(H,0,1);tone=.70+.45*np.abs(np.cos(T_*1.5))**2*np.clip(R_*2,0,1)+.22*(H-.5);bump=.14;ro=.30
+    else:
+        sc=np.clip(noise(26,.6)-1.6,0,1);H=np.clip(.5+.20*streak+.5*sc,0,1);tone=(.86+.075*streak+.05*noise(200,.5)+.05*low+.10*sc);bump=.13;ro=.36
+    tone=np.clip(tone*(1+.07*low)*(1-.42*edge),.06,1.7);H=(H-H.min())/(H.max()-H.min())
+    m=M('wm',**{'Metallic':.92,'Roughness':ro,'Coat Weight':.25,'Coat Roughness':.12});tex(m,np.clip(tone[...,None]*col,0,1),'Base Color','Linear Rec.709');tex(m,H,0,'Non-Color',bump)
+    cur(rr(hw-.02,hh-.02,rad-.02),True,.05,m,.05,.012,True);cur(rr(hw-.014,hh-.014,rad-.012),True,.10,gold,0,.016)
 def stitch(P,cyc,z,m,*a):pass
 def body(m):
     cur(rr(hw-.055,hh-.055,rad-.05),True,.05,m,.012,.05,True)
-    c=m.node_tree.nodes['Color Ramp'].color_ramp.elements[0].color if 'Color Ramp' in m.node_tree.nodes else (.05,.02,.01,1)
+    c=(.05,.02,.01,1)
     dk=M('dk',**{'Base Color':(c[0]*.25,c[1]*.25,c[2]*.25,1),'Roughness':.5})
     cur(rr(hw-.012,hh-.012,rad-.01),True,.055,gold,0,.015)
     cur(rr(hw-.082,hh-.082,rad-.07),True,.104,gold,0,.0042)
@@ -129,7 +177,7 @@ elif mat in('plum','onyx'):
     tex(m,np.array(col)*v*(1-.24*g[...,None])+line*.24*g[...,None],'Base Color','Linear Rec.709');tex(m,g,0,'Non-Color',.14)
     cur(rr(hw-.02,hh-.02,rad-.02),True,.05,m,.05,.005,True);cur(rr(hw-.015,hh-.015,rad-.015),True,.10,cn,0,.019);cur(rr(hw-.065,hh-.065,rad-.06),True,.108,cn,0,.0045)
 else:
-    body(leather({'wine':(.105,.006,.016),'sand':(.15,.108,.068),'tan':(.185,.066,.018),'teal':(.004,.085,.095),'indigo':(.040,.036,.20),'rose':(.25,.060,.085),'slate':(.045,.062,.085)}[mat]))
+    metalbar(*{'wine':((.235,.010,.028),'damask'),'sand':((.265,.215,.155),'brush'),'tan':((.42,.135,.038),'hammer'),'teal':((.008,.155,.17),'perl'),'indigo':((.055,.047,.30),'stud'),'rose':((.42,.12,.16),'sun'),'slate':((.11,.145,.195),'damask')}[mat])
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);C.objects.link(co);S.camera=co;cam.type='ORTHO';cam.ortho_scale=WW;co.location=(0,0,5)
 if kind=='ic':cam.ortho_scale=.54;co.location=(0,0,5)
 def area(loc,e,sx,sy,c,tg=(0,0,0)):

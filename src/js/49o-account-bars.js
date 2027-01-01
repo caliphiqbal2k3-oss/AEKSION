@@ -1,4 +1,4 @@
-/* v193: Accounts as bars in real materials (metal for banks, leather for wallets, banknote lines for cash), each with its own icon.
+/* v193: Accounts as bars in real materials (engraved metal plates for banks, a different metal finish for each wallet, banknote lines for cash), each with its own icon.
    Pictures in pics/acc (made with Blender, see pics/art/accounts.py): s- is the bar, l- is the big one on the account's page, ic- the icons in gold and silver.
    Every account gets a fitting colour and icon by itself. What the user chooses is kept in the allowance map under "_acl":
    {account id: {m:material, i:icon, p:own picture}}. Balances and entries never change because of it. */

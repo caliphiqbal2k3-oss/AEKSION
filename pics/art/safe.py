@@ -187,6 +187,13 @@ else:
         if it=='A6':pile(-.50,.44,[big]*6)
         if it=='B':pile(.47,.46,[big]*iv[0])
         if it=='R':pile(.47,.42,sm(*iv))
+        mid=(T2,G2,.140,24);low_=(T3,G3,.112,19)
+        if it=='M':pile(.47,.46,[mid]*iv[0])
+        if it=='K':pile(-.50,.40,[low_]*iv[0])
+        if it=='L':pile(-.50,-.06,[low_]*iv[0])
+        if it=='F':
+            n_=iv[0]
+            for i in range(n_):u_=i-(n_-1)/2;sheet(-.46+.055*u_,-.55-.030*u_,fl+.012+.007*i,-4-7.5*u_,.016,T3)
         if it=='C':pile(-.50,-.06,sm(*iv))
         if it=='N':sheet(-.42,-.60,fl+.012,-5,.030,TL)
         if it=='g':coins(.02,-.12,iv[0],gold,3)

@@ -97,9 +97,15 @@ elif K['mode']=='seal':
     for j in range(len(R)-1):
         for i in range(n):bm.faces.new((P[j][i],P[j][(i+1)%n],P[j+1][(i+1)%n],P[j+1][i])[::-1])
     bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=1e-4);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);o=obj('w',bm,wax);o.modifiers.clear();o.modifiers.new('s','SUBSURF').render_levels=2
-    fo=bpy.data.fonts.load('/home/claude/art/pf.ttf')
-    for s,y,z in((K['t'],-.02,float(K.get('sz','.62'))),):
-        cu=bpy.data.curves.new('t','FONT');cu.body=s;cu.font=fo;cu.size=z;cu.align_x='CENTER';cu.align_y='CENTER';cu.extrude=.03;cu.bevel_depth=.014;cu.bevel_resolution=3;o=bpy.data.objects.new('t',cu);C.objects.link(o);o.location=(0,y,.08);cu.materials.append(wax)
+    import numpy as np
+    from scipy import ndimage as nd
+    h=np.load('/home/claude/art/logo_h.npy')[40:458,62:442];hh_,ww_=h.shape;bm=bmesh.new();N=260;q=[];sc=1.0/max(hh_,ww_)
+    for b in range(N):
+        for c_ in range(N):
+            v=nd.map_coordinates(h,[[b/(N-1)*(hh_-1)],[c_/(N-1)*(ww_-1)]],order=1)[0];q.append(bm.verts.new(((c_/(N-1)-.5)*ww_*sc+.01,-(b/(N-1)-.5)*hh_*sc,.058+.085*v)))
+    for b in range(N-1):
+        for c_ in range(N-1):bm.faces.new((q[b*N+c_],q[(b+1)*N+c_],q[(b+1)*N+c_+1],q[b*N+c_+1])).smooth=True
+    me=bpy.data.meshes.new('lg');bm.to_mesh(me);bm.free();o=bpy.data.objects.new('lg',me);C.objects.link(o);me.materials.append(wax)
     tube([(.56*math.cos(t/40*math.pi),.56*math.sin(t/40*math.pi),.075) for t in range(80)],.014,wax,True)
     co.location=(0,0,6);tg=None;cam.ortho_scale=2.2;S.render.resolution_x=S.render.resolution_y=320
     sun((-2.4,2.6,2.6),120,1,(1,.95,.88),(0,0,0));sun((3,-2,3),30,2,(.9,.95,1),(0,0,0))

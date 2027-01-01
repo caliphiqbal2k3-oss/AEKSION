@@ -41,7 +41,7 @@ html[data-theme] body.gv .tk{position:relative;display:flex;width:100%;min-heigh
 .sf-s{position:absolute;inset:0;pointer-events:none;transform-origin:50.5% 68.8%}.sf-s.lo{transform:scale(.84)}.sf-s.hi{transform:translateY(-27.9%) scale(.84)}
 .sf-b img{position:absolute;height:auto;pointer-events:none;-webkit-user-drag:none}
 .sf-nm{position:absolute;left:37.8%;width:25.2%;top:19.5%;height:9.7%;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-family:var(--gv-serif);font-size:14px;font-size:3.7cqw;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4E3006;text-shadow:0 1px 0 rgba(255,228,150,.75);transition:opacity .12s}.sf-nm.lg{font-size:10px;font-size:2.65cqw;letter-spacing:.02em}.sf.open .sf-nm{opacity:0}
-.sf-c{position:absolute;left:50%;top:-1%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;background:#0A1D3B;color:#F5DE9A;border:1px solid rgba(232,196,104,.6);opacity:0;transition:opacity .2s}.sf-c.lo,.sf-c.hi{left:77%;transform:none;font-size:11px;white-space:nowrap}.sf-c.hi{top:30%}.sf-c.lo{top:57%}.sf.open .sf-c{opacity:1}
+.sf-in{display:none;margin:8px auto 2px;padding:0 6px;font-size:13px;line-height:1.5;color:var(--muted);text-wrap:balance}.sf-in span{white-space:nowrap}.sf.open .sf-in{display:block}.sf.open:has(.sf-in) .sf-h{margin-bottom:38px}
 .sf-z{position:absolute;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;touch-action:none}.sf.open .sf-z{display:none}/* the wheel turns; from everywhere else the page still scrolls */
 .sf-h{font-size:13px;color:var(--muted);margin:-12% 0 8px}/* under the safe; the open door hangs lower, beside it */
 .tv .row{border-bottom:0}.tv .btn{margin-top:12px}
