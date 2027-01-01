@@ -137,7 +137,7 @@ function searchHtml(q){var all=pbHide(searchTx(q)),max=S.qMax||SQ_STEP,rows=all.
   return '<div class="sq-sum" role="status"><b>'+all.length+(all.length===1?' entry':' entries')+' in all months</b>'+(cs.length?'<span>Spent '+esc(tagAmt(past))+'</span>':'')+'</div>'+
     ord.map(function(m){return '<h3 class="sq-m"><span>'+esc(fmtMonth(m))+'</span>'+(tot[m]?'<small>'+esc(tot[m])+'</small>':'')+'</h3>'+dayList(ms[m])}).join('')+(all.length>max?'<button class="btn" data-act="sq-more">Show more ('+(all.length-max)+' left)</button>':'')}
 function txListHtml(){var q=S.q.trim();if(q)return searchHtml(q);
-  var rows=pbHide(filteredTx());return rows.length?dayList(rows):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
+  var rows=pbHide(filteredTx());return rows.length?fmGroup(rows.filter(fmMoved))+dayList(rows.filter(function(t){return !fmMoved(t)})):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
 function vActivity(){
   var ms=monthStats(S.month),cu=alCur();/* v140: the boxes follow where you are (PKR in Pakistan mode) and say their currency */
   return '<div class="pagehead"><div><h1>Activity</h1></div><div class="mrow">'+monthNav()+'<button class="mtag" data-act="tags" aria-label="Tags"><span aria-hidden="true" style="opacity:.7">#</span>Tags</button></div></div>'+

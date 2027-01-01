@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';require('fs').mkdirSync(dir+'out',{recursive:true});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};const mock=fs.readFileSync(dir+'mock.js','utf8');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/,r=>r.abort());await p.addInitScript({content:mock});await p.goto('file://'+dir+'../index.html');
+await p.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/,r=>r.abort());await p.addInitScript({content:mock});/* fixed day: the made-up data is from December 2026 */await p.clock.setFixedTime(new Date('2026-12-15T09:00:00+04:00'));await p.goto('file://'+dir+'../index.html');
 const txt=async s=>(await p.locator(s||'body').innerText()).replace(/ /g,' ');
 await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','1000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');await p.click('[data-act=pin-later]');
 // seed: Sep, Oct, Nov of this year (assume current month is Nov 2026)

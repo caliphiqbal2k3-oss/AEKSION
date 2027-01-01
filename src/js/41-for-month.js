@@ -5,6 +5,14 @@ function fmReady(){return S.fmCol===true||S.tx.some(function(t){return 'for_mont
 function fmIsPlan(t){return (t.kind==='income'&&!t.is_refund||t.kind==='expense')&&!t.is_adjustment}
 function txMonth(t){return fmIsPlan(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
 function fmMoved(t){return fmIsPlan(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
+/* v191: does an entry belong to these whole months? One paid in December but for January belongs to January, like in the totals */
+function txIn(t,s,e){var d=fmMoved(t)?t.for_month+'-01':t.date;return d>=s&&d<=e}
+/* v191: Activity: entries from the month before that count in this one, in their own group on top. A tap closes it (this phone remembers) */
+function fmShut(){try{return localStorage.getItem('aek-fmg')==='0'}catch(e){return !!S.fmgShut}}
+function fmGroup(rows){if(!rows.length)return '';var shut=fmShut(),pm=rows.every(function(t){return t.date.slice(0,7)===rows[0].date.slice(0,7)})?monthName(rows[0].date.slice(0,7)):'another month',ex=rows.every(function(t){return t.kind==='expense'}),inc=0,sp=0,nIn=0,nSp=0;
+  rows.forEach(function(t){var v=locVal(t);if(v===null||fmKept(t)||t.date>today())return;if(t.kind==='income'){inc+=v;nIn++}else{sp+=v;nSp++}});
+  var tot=(nIn?['+'+money(r2(inc),alCur())]:[]).concat(nSp?['−'+money(r2(sp),alCur())]:[]).join(' · ');
+  return '<section class="fmg"><button type="button" class="fmg-h" data-act="fmg-tog" aria-expanded="'+!shut+'"><span><b>'+(ex?'Paid in ':'From ')+esc(pm)+', counts for '+esc(monthName(S.month))+'</b><small>'+rows.length+' entr'+(rows.length===1?'y':'ies')+(tot?' · '+tot:'')+'</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(shut?'':dayList(rows))+'</section>'}
 function fmKept(t){return t.kind==='income'&&!!t.investment_id&&!!t.budget_only&&!t.is_adjustment}
 function fmKeptTotal(){var ids={};openInvs().forEach(function(v){ids[v.id]=1});return r2(liveTx().filter(function(t){return fmKept(t)&&ids[t.investment_id]}).reduce(function(s,t){return s+(+t.amount_base||0)},0))}
 function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(fmKept(t))b.push('Kept at broker');else if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
@@ -36,6 +44,7 @@ Object.assign(BACT,{
   'div-where':function(t){var v=t.dataset.v;S.form.divWhere=v;document.querySelectorAll('[data-act=div-where]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});var f=$('#d-acct-f');if(f)f.hidden=v!=='bank';var n=$('#d-where-note');if(n)n.textContent=v==='bank'?'Counts as income this month and goes into the account you choose.':'Added to this holding only. Counts in Investments and Net worth, not in your bank balance or monthly income.'},
   'fm-pick':function(t){readForm();S.form.forNext=t.dataset.v==='true';S.form.forTouched=true;redrawForm()},
   'fm-budget':function(){readForm();S.form.budgetOnly=!S.form.budgetOnly;redrawForm()},
+  'fmg-tog':function(){var v=fmShut();S.fmgShut=!v;try{localStorage.setItem('aek-fmg',v?'1':'0')}catch(e){}var y=window.scrollY;render();window.scrollTo(0,y)},
   'fm-setup':function(){openFmSetup()},
   'fm-setup-again':function(){var k=S.fmKeep;openFmSetup();if(k)S.fmKeep=k},
   'fm-copy':function(){fmCopy()},

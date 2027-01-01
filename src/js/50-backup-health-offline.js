@@ -175,7 +175,7 @@ function trendCard(){
   return '<div class="card"><h2>Spending, last '+n+' months</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>Spent</span>'+(done.length?'<span><i style="background:var(--p3)"></i>Average '+money(avg,alCur(),0)+' a month</span>':'')+'</div><p class="sm muted">The lighter bar is this month so far.</p></div>'}
 function paceCard(a){
   var cm=a,pm=shiftMonth(a,-1),isCur=cm===today().slice(0,7),dc=dim2(cm),dp=dim2(pm),upto=isCur?+today().slice(8):dc;
-  var c=spendBy(cm+'-01',cm+'-31',function(t){return +t.date.slice(8)}),p=spendBy(pm+'-01',pm+'-31',function(t){return +t.date.slice(8)});
+  var by=function(m){return spendBy(shiftMonth(m,-1)+'-01',m+'-31',function(t){return txMonth(t)!==m?'x':fmMoved(t)?1:+t.date.slice(8)})},c=by(cm),p=by(pm);/* v191: paid last month but for this one counts from day 1 */
   var ca=[],pa=[],s=0,d;for(d=1;d<=upto;d++){s+=c[d]||0;ca.push(r2(s))}s=0;for(d=1;d<=dp;d++){s+=p[d]||0;pa.push(r2(s))}
   if(!(ca[ca.length-1]>0)&&!(pa[pa.length-1]>0))return '';
   var days=Math.max(dc,dp),mx=Math.max.apply(null,ca.concat(pa).concat([1])),top=niceTop(mx),W=340,H=170,pl=38,pb=22,pt=8,pr=8,pw=W-pl-pr,ph=H-pb-pt,xv=function(day){return pl+(day-1)/(days-1)*pw},yv=function(v){return pt+ph-v/top*ph};

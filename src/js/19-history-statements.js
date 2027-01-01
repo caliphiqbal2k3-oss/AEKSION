@@ -21,7 +21,7 @@ function stData(m){
     if(t.kind==='income'){ref+=v;c.sum-=v}else{exp+=v;c.sum+=v}});
   var list=Object.keys(cats).map(function(k){cats[k].sum=r2(cats[k].sum);return cats[k]}).sort(function(a,b){return b.sum-a.sum});
   return {up:up,rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,pk:pk,n:rows.length-other.length-pk.length}}
-function catItems(id,s,e){return liveTx().filter(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer'||locVal(t)===null)return false;/* v142: only the currency of where you are */if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
+function catItems(id,s,e){return liveTx().filter(function(t){if(!txIn(t,s,e)||t.date>today()||t.is_adjustment||t.kind==='transfer'||locVal(t)===null)return false;/* v142: only the currency of where you are */if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
 
 /* --- category detail sheet --- */
 function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c=C(id),tot=r2(items.reduce(function(a,t){return a+signedBase(t)},0));
@@ -66,7 +66,7 @@ function vStatement(){
   return h}
 function dayList(rows){var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
   return order.map(function(dt){return '<div class="dayhead">'+fmtDay(dt)+'</div><div class="list">'+days[dt].map(txRow).join('')+'</div>'}).join('')}
-function csvRange(s,e,name){var rows=liveTx().filter(function(t){return t.date>=s&&t.date<=e}).sort(stSort).map(function(t){var ac=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,catLabel(t.category_id),t.description,ac?ac.name:'',to?to.name:'',t.amount,ac?ac.currency:'',t.amount_base,t.notes].map(xq).join(',')});
+function csvRange(s,e,name){var rows=liveTx().filter(function(t){return txIn(t,s,e)}).sort(stSort).map(function(t){var ac=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,catLabel(t.category_id),t.description,ac?ac.name:'',to?to.name:'',t.amount,ac?ac.currency:'',t.amount_base,t.notes].map(xq).join(',')});
   download(name+'.csv','﻿'+['Date','Type','Category','Description','Account','To account','Amount','Currency','Amount in '+base(),'Note'].map(xq).join(',')+'\n'+rows.join('\n'),'text/csv');toast('File downloaded')}
 function stText(m){var d=stData(m),t='Statement for '+fmtMonth(m)+' ('+alCur()+')\n';
   t+='Income '+plain(d.income,2)+'  |  Spent '+plain(d.spent,2)+'  |  Saved '+plain(r2(d.income-d.spent),2)+'\n';

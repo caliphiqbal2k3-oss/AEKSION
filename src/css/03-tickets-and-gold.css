@@ -48,3 +48,7 @@ html[data-theme] body.gv .tk{position:relative;display:flex;width:100%;min-heigh
 /* v189: Trip or General on the forms */
 .seg.trp button{min-width:0}.seg.trp span{min-width:0;overflow:hidden;text-overflow:ellipsis}.seg.trp svg{flex:none}
 .cc-pic.tr{background:radial-gradient(85% 120% at 12% 0,rgba(235,150,165,.16),transparent 58%),linear-gradient(140deg,#72243a 0,#4b1526 47%,#260912 100%)}
+/* v191: Activity, entries from last month that count in this one */
+.fmg{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}.fmg:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.fmg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fmg-h span{min-width:0}.fmg-h b{display:block;font-weight:600}.fmg-h small{display:block;color:var(--muted);margin-top:3px}.fmg-h svg{flex:none;color:var(--muted);transition:transform .2s}.fmg-h[aria-expanded=true] svg{transform:rotate(180deg)}

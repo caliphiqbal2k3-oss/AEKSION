@@ -1489,6 +1489,10 @@ html[data-theme] body.gv .tk{position:relative;display:flex;width:100%;min-heigh
 /* v189: Trip or General on the forms */
 .seg.trp button{min-width:0}.seg.trp span{min-width:0;overflow:hidden;text-overflow:ellipsis}.seg.trp svg{flex:none}
 .cc-pic.tr{background:radial-gradient(85% 120% at 12% 0,rgba(235,150,165,.16),transparent 58%),linear-gradient(140deg,#72243a 0,#4b1526 47%,#260912 100%)}
+/* v191: Activity, entries from last month that count in this one */
+.fmg{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}.fmg:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.fmg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fmg-h span{min-width:0}.fmg-h b{display:block;font-weight:600}.fmg-h small{display:block;color:var(--muted);margin-top:3px}.fmg-h svg{flex:none;color:var(--muted);transition:transform .2s}.fmg-h[aria-expanded=true] svg{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -1514,7 +1518,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2026-12-31.190';
+var APP_VERSION='2027-01-01.191';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1902,7 +1906,7 @@ function searchHtml(q){var all=pbHide(searchTx(q)),max=S.qMax||SQ_STEP,rows=all.
   return '<div class="sq-sum" role="status"><b>'+all.length+(all.length===1?' entry':' entries')+' in all months</b>'+(cs.length?'<span>Spent '+esc(tagAmt(past))+'</span>':'')+'</div>'+
     ord.map(function(m){return '<h3 class="sq-m"><span>'+esc(fmtMonth(m))+'</span>'+(tot[m]?'<small>'+esc(tot[m])+'</small>':'')+'</h3>'+dayList(ms[m])}).join('')+(all.length>max?'<button class="btn" data-act="sq-more">Show more ('+(all.length-max)+' left)</button>':'')}
 function txListHtml(){var q=S.q.trim();if(q)return searchHtml(q);
-  var rows=pbHide(filteredTx());return rows.length?dayList(rows):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
+  var rows=pbHide(filteredTx());return rows.length?fmGroup(rows.filter(fmMoved))+dayList(rows.filter(function(t){return !fmMoved(t)})):'<p class="muted" style="padding:10px 0">Nothing here. Tap + to add an entry.</p>'}
 function vActivity(){
   var ms=monthStats(S.month),cu=alCur();/* v140: the boxes follow where you are (PKR in Pakistan mode) and say their currency */
   return '<div class="pagehead"><div><h1>Activity</h1></div><div class="mrow">'+monthNav()+'<button class="mtag" data-act="tags" aria-label="Tags"><span aria-hidden="true" style="opacity:.7">#</span>Tags</button></div></div>'+
@@ -2836,7 +2840,7 @@ function vReports(){
   h+='</div><button class="btn" data-act="rp-csv">Download this '+rp+' as CSV</button>';
   return h}
 function rpCsv(){var a=rpStart(S.ra,S.rp),r=rpRange(a,S.rp),q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  var rows=liveTx().filter(function(t){return t.date>=r.s&&t.date<=r.e}).sort(function(x,y){return x.date<y.date?-1:1}).map(function(t){var ac=acc(t.account_id);return [t.date,t.kind,t.is_adjustment?'adjustment':t.is_refund?'refund':'',catLabel(t.category_id),t.description,ac?ac.name:'',t.amount,ac?ac.currency:'',t.amount_base].map(q).join(',')});
+  var rows=liveTx().filter(function(t){return txIn(t,r.s,r.e)}).sort(function(x,y){return x.date<y.date?-1:1}).map(function(t){var ac=acc(t.account_id);return [t.date,t.kind,t.is_adjustment?'adjustment':t.is_refund?'refund':'',catLabel(t.category_id),t.description,ac?ac.name:'',t.amount,ac?ac.currency:'',t.amount_base].map(q).join(',')});
   download('report-'+rpTitle(a,S.rp).replace(/\s+/g,'-')+'.csv',['Date','Type','Note','Category','Description','Account','Amount','Currency','Amount in '+base()].map(q).join(',')+'\n'+rows.join('\n'),'text/csv');toast('Report downloaded')}
 /* move money between any two funds */
 function openFundXfer(){var fs=activeFunds();if(fs.length<2){toast('Create two funds first');return}S.form={xfer:true};
@@ -3084,7 +3088,7 @@ function stData(m){
     if(t.kind==='income'){ref+=v;c.sum-=v}else{exp+=v;c.sum+=v}});
   var list=Object.keys(cats).map(function(k){cats[k].sum=r2(cats[k].sum);return cats[k]}).sort(function(a,b){return b.sum-a.sum});
   return {up:up,rows:rows,cats:list,income:r2(inc),spent:r2(exp-ref),refunds:r2(ref),incItems:incItems,other:other,pk:pk,n:rows.length-other.length-pk.length}}
-function catItems(id,s,e){return liveTx().filter(function(t){if(t.date<s||t.date>e||t.is_adjustment||t.kind==='transfer'||locVal(t)===null)return false;/* v142: only the currency of where you are */if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
+function catItems(id,s,e){return liveTx().filter(function(t){if(!txIn(t,s,e)||t.date>today()||t.is_adjustment||t.kind==='transfer'||locVal(t)===null)return false;/* v142: only the currency of where you are */if(t.kind==='income'&&!t.is_refund)return false;var tp=top(t.category_id);return (tp?tp.id:'none')===id}).sort(stSort)}
 
 /* --- category detail sheet --- */
 function openCatDetail(id,s,e){S.cd={id:id,s:s,e:e};var items=catItems(id,s,e),c=C(id),tot=r2(items.reduce(function(a,t){return a+signedBase(t)},0));
@@ -3129,7 +3133,7 @@ function vStatement(){
   return h}
 function dayList(rows){var days={},order=[];rows.forEach(function(t){if(!days[t.date]){days[t.date]=[];order.push(t.date)}days[t.date].push(t)});
   return order.map(function(dt){return '<div class="dayhead">'+fmtDay(dt)+'</div><div class="list">'+days[dt].map(txRow).join('')+'</div>'}).join('')}
-function csvRange(s,e,name){var rows=liveTx().filter(function(t){return t.date>=s&&t.date<=e}).sort(stSort).map(function(t){var ac=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,catLabel(t.category_id),t.description,ac?ac.name:'',to?to.name:'',t.amount,ac?ac.currency:'',t.amount_base,t.notes].map(xq).join(',')});
+function csvRange(s,e,name){var rows=liveTx().filter(function(t){return txIn(t,s,e)}).sort(stSort).map(function(t){var ac=acc(t.account_id),to=t.to_account_id&&acc(t.to_account_id);return [t.date,t.is_adjustment?'adjustment':t.is_refund?'refund':t.kind,catLabel(t.category_id),t.description,ac?ac.name:'',to?to.name:'',t.amount,ac?ac.currency:'',t.amount_base,t.notes].map(xq).join(',')});
   download(name+'.csv','﻿'+['Date','Type','Category','Description','Account','To account','Amount','Currency','Amount in '+base(),'Note'].map(xq).join(',')+'\n'+rows.join('\n'),'text/csv');toast('File downloaded')}
 function stText(m){var d=stData(m),t='Statement for '+fmtMonth(m)+' ('+alCur()+')\n';
   t+='Income '+plain(d.income,2)+'  |  Spent '+plain(d.spent,2)+'  |  Saved '+plain(r2(d.income-d.spent),2)+'\n';
@@ -4428,6 +4432,14 @@ function fmReady(){return S.fmCol===true||S.tx.some(function(t){return 'for_mont
 function fmIsPlan(t){return (t.kind==='income'&&!t.is_refund||t.kind==='expense')&&!t.is_adjustment}
 function txMonth(t){return fmIsPlan(t)&&t.for_month&&/^\d{4}-\d{2}$/.test(t.for_month)?t.for_month:t.date.slice(0,7)}
 function fmMoved(t){return fmIsPlan(t)&&!!t.for_month&&t.for_month!==t.date.slice(0,7)}
+/* v191: does an entry belong to these whole months? One paid in December but for January belongs to January, like in the totals */
+function txIn(t,s,e){var d=fmMoved(t)?t.for_month+'-01':t.date;return d>=s&&d<=e}
+/* v191: Activity: entries from the month before that count in this one, in their own group on top. A tap closes it (this phone remembers) */
+function fmShut(){try{return localStorage.getItem('aek-fmg')==='0'}catch(e){return !!S.fmgShut}}
+function fmGroup(rows){if(!rows.length)return '';var shut=fmShut(),pm=rows.every(function(t){return t.date.slice(0,7)===rows[0].date.slice(0,7)})?monthName(rows[0].date.slice(0,7)):'another month',ex=rows.every(function(t){return t.kind==='expense'}),inc=0,sp=0,nIn=0,nSp=0;
+  rows.forEach(function(t){var v=locVal(t);if(v===null||fmKept(t)||t.date>today())return;if(t.kind==='income'){inc+=v;nIn++}else{sp+=v;nSp++}});
+  var tot=(nIn?['+'+money(r2(inc),alCur())]:[]).concat(nSp?['−'+money(r2(sp),alCur())]:[]).join(' · ');
+  return '<section class="fmg"><button type="button" class="fmg-h" data-act="fmg-tog" aria-expanded="'+!shut+'"><span><b>'+(ex?'Paid in ':'From ')+esc(pm)+', counts for '+esc(monthName(S.month))+'</b><small>'+rows.length+' entr'+(rows.length===1?'y':'ies')+(tot?' · '+tot:'')+'</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(shut?'':dayList(rows))+'</section>'}
 function fmKept(t){return t.kind==='income'&&!!t.investment_id&&!!t.budget_only&&!t.is_adjustment}
 function fmKeptTotal(){var ids={};openInvs().forEach(function(v){ids[v.id]=1});return r2(liveTx().filter(function(t){return fmKept(t)&&ids[t.investment_id]}).reduce(function(s,t){return s+(+t.amount_base||0)},0))}
 function fmBadge(t){var b=[];if(fmMoved(t))b.push('For '+esc(monthName(t.for_month)));if(fmKept(t))b.push('Kept at broker');else if(t.budget_only)b.push('Record only');return b.length?b.join(' · ')+' · ':''}
@@ -4459,6 +4471,7 @@ Object.assign(BACT,{
   'div-where':function(t){var v=t.dataset.v;S.form.divWhere=v;document.querySelectorAll('[data-act=div-where]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});var f=$('#d-acct-f');if(f)f.hidden=v!=='bank';var n=$('#d-where-note');if(n)n.textContent=v==='bank'?'Counts as income this month and goes into the account you choose.':'Added to this holding only. Counts in Investments and Net worth, not in your bank balance or monthly income.'},
   'fm-pick':function(t){readForm();S.form.forNext=t.dataset.v==='true';S.form.forTouched=true;redrawForm()},
   'fm-budget':function(){readForm();S.form.budgetOnly=!S.form.budgetOnly;redrawForm()},
+  'fmg-tog':function(){var v=fmShut();S.fmgShut=!v;try{localStorage.setItem('aek-fmg',v?'1':'0')}catch(e){}var y=window.scrollY;render();window.scrollTo(0,y)},
   'fm-setup':function(){openFmSetup()},
   'fm-setup-again':function(){var k=S.fmKeep;openFmSetup();if(k)S.fmKeep=k},
   'fm-copy':function(){fmCopy()},
@@ -7079,7 +7092,7 @@ function trendCard(){
   return '<div class="card"><h2>Spending, last '+n+' months</h2>'+o+'</svg><div class="legend2"><span><i style="background:var(--p1)"></i>Spent</span>'+(done.length?'<span><i style="background:var(--p3)"></i>Average '+money(avg,alCur(),0)+' a month</span>':'')+'</div><p class="sm muted">The lighter bar is this month so far.</p></div>'}
 function paceCard(a){
   var cm=a,pm=shiftMonth(a,-1),isCur=cm===today().slice(0,7),dc=dim2(cm),dp=dim2(pm),upto=isCur?+today().slice(8):dc;
-  var c=spendBy(cm+'-01',cm+'-31',function(t){return +t.date.slice(8)}),p=spendBy(pm+'-01',pm+'-31',function(t){return +t.date.slice(8)});
+  var by=function(m){return spendBy(shiftMonth(m,-1)+'-01',m+'-31',function(t){return txMonth(t)!==m?'x':fmMoved(t)?1:+t.date.slice(8)})},c=by(cm),p=by(pm);/* v191: paid last month but for this one counts from day 1 */
   var ca=[],pa=[],s=0,d;for(d=1;d<=upto;d++){s+=c[d]||0;ca.push(r2(s))}s=0;for(d=1;d<=dp;d++){s+=p[d]||0;pa.push(r2(s))}
   if(!(ca[ca.length-1]>0)&&!(pa[pa.length-1]>0))return '';
   var days=Math.max(dc,dp),mx=Math.max.apply(null,ca.concat(pa).concat([1])),top=niceTop(mx),W=340,H=170,pl=38,pb=22,pt=8,pr=8,pw=W-pl-pr,ph=H-pb-pt,xv=function(day){return pl+(day-1)/(days-1)*pw},yv=function(v){return pt+ph-v/top*ph};

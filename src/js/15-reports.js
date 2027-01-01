@@ -53,7 +53,7 @@ function vReports(){
   h+='</div><button class="btn" data-act="rp-csv">Download this '+rp+' as CSV</button>';
   return h}
 function rpCsv(){var a=rpStart(S.ra,S.rp),r=rpRange(a,S.rp),q=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  var rows=liveTx().filter(function(t){return t.date>=r.s&&t.date<=r.e}).sort(function(x,y){return x.date<y.date?-1:1}).map(function(t){var ac=acc(t.account_id);return [t.date,t.kind,t.is_adjustment?'adjustment':t.is_refund?'refund':'',catLabel(t.category_id),t.description,ac?ac.name:'',t.amount,ac?ac.currency:'',t.amount_base].map(q).join(',')});
+  var rows=liveTx().filter(function(t){return txIn(t,r.s,r.e)}).sort(function(x,y){return x.date<y.date?-1:1}).map(function(t){var ac=acc(t.account_id);return [t.date,t.kind,t.is_adjustment?'adjustment':t.is_refund?'refund':'',catLabel(t.category_id),t.description,ac?ac.name:'',t.amount,ac?ac.currency:'',t.amount_base].map(q).join(',')});
   download('report-'+rpTitle(a,S.rp).replace(/\s+/g,'-')+'.csv',['Date','Type','Note','Category','Description','Account','Amount','Currency','Amount in '+base()].map(q).join(',')+'\n'+rows.join('\n'),'text/csv');toast('Report downloaded')}
 /* move money between any two funds */
 function openFundXfer(){var fs=activeFunds();if(fs.length<2){toast('Create two funds first');return}S.form={xfer:true};
