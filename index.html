@@ -6988,20 +6988,20 @@ Object.assign(BACT,{'trp-set':function(b){var x=trpNow();if(!x)return;var f=S.fo
    Pictures in pics/acc (made with Blender, see pics/art/accounts.py): s- is the bar, l- is the big one on the account's page, ic- the icons in gold and silver.
    Every account gets a fitting colour and icon by itself. What the user chooses is kept in the allowance map under "_acl":
    {account id: {m:material, i:icon, p:own picture}}. Balances and entries never change because of it. */
-var ACL_M={navy:['Navy','#0E2C68','b'],green:['Green','#0A4A2B','b'],copper:['Copper','#7A3A20','b'],steel:['Steel','#5B6470','b',1],wine:['Wine','#55101C','w'],sand:['Sand','#665641','w'],tan:['Tan','#6E421C','w'],teal:['Teal','#0F5055','w'],indigo:['Indigo','#2C2770','w'],rose:['Rose','#7E3F4C','w'],slate:['Slate','#384450','w'],plum:['Plum','#3B0F45','c'],onyx:['Black','#121418','c',1]};
+var ACL_M={navy:['Navy','#0E2C68','b'],green:['Green','#0A4A2B','b'],copper:['Copper','#7A3A20','b'],steel:['Steel','#5B6470','b',1],wine:['Wine','#55101C','w'],sand:['Sand','#665641','w'],tan:['Tan','#6E421C','w'],teal:['Teal','#0F5055','w'],indigo:['Indigo','#2C2770','w'],rose:['Rose','#7E3F4C','w'],slate:['Slate','#384450','w'],char:['Charcoal','#23262B','w'],rosegold:['Rose gold','#8A5048','w'],plum:['Plum','#3B0F45','c'],onyx:['Black','#121418','c',1]};
 var ACL_I={falcon:'Falcon',mountain:'Mountains',book:'Book',phone:'Phone',tap:'Tap to pay',plane:'Paper plane',key:'Key',bolt:'Lightning',notes:'Notes',pouch:'Money bag',coins:'Coins',home:'House',globe:'Globe',star:'Star',dcoin:'Dirham coin',rcoin:'Rupee coin',sib:'SIB'};
 /* pictures with colours of their own: the same on gold and on silver */
 var ACL_1={dcoin:1,rcoin:1,sib:1};
 function aclIc(i,sv){return 'pics/acc/ic-'+i+(ACL_1[i]?'':sv?'-s':'-g')+'.webp'}
-/* the banks and wallets with a look of their own */
-var ACL_N=[[/\badib\b|abu dhabi islamic/,'navy','falcon'],[/\be&|e and money|etisalat/,'wine','phone'],[/\bsib\b|sharjah islamic/,'green','sib'],[/\bdu\b/,'sand','tap'],[/\bubl\b|united bank/,'steel','mountain'],[/naya ?pay/,'tan','plane'],[/sada ?pay/,'teal','key'],[/easy ?paisa/,'indigo','bolt']];
+/* the banks and wallets with a look of their own. The 4th word is the colour they had before v197: saved with an icon, it was never chosen, so the new colour takes its place (v:2 marks a choice made since) */
+var ACL_N=[[/\badib\b|abu dhabi islamic/,'navy','falcon'],[/\be&|e and money|etisalat/,'wine','phone'],[/\bsib\b|sharjah islamic/,'green','sib'],[/\bdu\b/,'sand','tap'],[/\bubl\b|united bank/,'steel','mountain'],[/naya ?pay/,'char','plane','tan'],[/sada ?pay/,'teal','key'],[/easy ?paisa/,'rosegold','bolt','indigo']];
 function aclMap(){var m=allowMap()._acl;return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}
 function aclPicOk(p){return typeof p==='string'&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(p)}
 /* an own picture with a see-through background is a PNG, and is laid straight on the bar; any other picture is a JPEG on a small tile */
 function aclClear(p){return String(p).indexOf('data:image/png')===0}
 /* the look of every account: chosen, then known by name, then the first one still free */
 function aclLooks(){var as=S.accounts.slice().sort(function(a,b){return (a.sort||0)-(b.sort||0)||((a.created_at||'')<(b.created_at||'')?-1:1)}),ch=aclMap(),out={},um={},ui={},todo=[];
-  as.forEach(function(a){var c=ch[a.id]||{},n=String(a.name||'').toLowerCase(),k=a.kind==='cash'?null:ACL_N.find(function(x){return x[0].test(n)}),o={m:ACL_M[c.m]?c.m:'',i:c.i==='own'&&aclPicOk(c.p)?'own':c.i==='letter'||ACL_I[c.i]?c.i:'',p:c.p||''};
+  as.forEach(function(a){var c=ch[a.id]||{},n=String(a.name||'').toLowerCase(),k=a.kind==='cash'?null:ACL_N.find(function(x){return x[0].test(n)}),o={m:ACL_M[c.m]&&!(k&&k[3]&&c.m===k[3]&&!c.v)?c.m:'',i:c.i==='own'&&aclPicOk(c.p)?'own':c.i==='letter'||ACL_I[c.i]?c.i:'',p:c.p||''};
     if(k){if(!o.m&&!um[k[1]])o.m=k[1];if(!o.i&&!ui[k[2]])o.i=k[2]}
     if(o.m)um[o.m]=1;if(o.i)ui[o.i]=1;out[a.id]=o;todo.push(a)});
   var free=function(l,u,s){var f=l.filter(function(x){return !u[x]});var v=f.length?f[0]:l[s%l.length];u[v]=1;return v},ks=Object.keys(ACL_M),of=function(t){return ks.filter(function(x){return ACL_M[x][2]===t})};
@@ -7070,11 +7070,11 @@ function aclCut(im){var W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)throw new
 document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='acl-file'||!t.files||!t.files[0])return;var f=S.form&&S.form.acl,bad=function(){var x=$('#acl-err');if(x){x.textContent='That picture could not be read. Try another one.';x.scrollIntoView({block:'center'})}};if(!f)return;
   wlLoadImg(t.files[0]).then(function(im){var u=aclCut(im);if(!aclPicOk(u))throw new Error('bad');if(!S.form||S.form.acl!==f)return;f.p=u;f.i='own';aclPick();var s=$('#sheet');if(s)s.scrollTop=0}).catch(bad)});
 async function aclSave(t){var f=S.form&&S.form.acl,er=$('#acl-err');if(!f)return;t.disabled=true;
-  try{var mp=Object.assign({},allowMap()),m=Object.assign({},aclMap()),v={m:f.m,i:f.i};if(f.p)v.p=f.p;/* the picture is kept even with another icon */m[f.id]=v;mp._acl=m;await saveSettings({allowance:mp});render();if(S.form&&S.form.acl===f)openAccPage(f.id);toast('Saved')}
+  try{var mp=Object.assign({},allowMap()),m=Object.assign({},aclMap()),v={m:f.m,i:f.i,v:2};if(f.p)v.p=f.p;/* the picture is kept even with another icon */m[f.id]=v;mp._acl=m;await saveSettings({allowance:mp});render();if(S.form&&S.form.acl===f)openAccPage(f.id);toast('Saved')}
   catch(e){t.disabled=false;if(er)er.textContent=friendly(e)}}
 /* a restored backup brings back the looks that are missing (map: old id -> id now) */
 async function aclRestore(al,map){var o=al&&al._acl;if(!o||typeof o!=='object'||!allowReady())return;var m=Object.assign({},aclMap()),n=0;
-  Object.keys(o).forEach(function(k){var id=map[k]||k,v=o[k];if(m[id]||!v||!acc(id)||!ACL_M[v.m])return;var x={m:v.m,i:v.i};if(v.i==='own'){if(!aclPicOk(v.p))return;x.p=v.p}else if(v.i!=='letter'&&!ACL_I[v.i])return;m[id]=x;n++});
+  Object.keys(o).forEach(function(k){var id=map[k]||k,v=o[k];if(m[id]||!v||!acc(id)||!ACL_M[v.m])return;var x={m:v.m,i:v.i};if(v.v)x.v=v.v;if(v.i==='own'){if(!aclPicOk(v.p))return;x.p=v.p}else if(v.i!=='letter'&&!ACL_I[v.i])return;m[id]=x;n++});
   if(n)await saveSettings({allowance:Object.assign({},allowMap(),{_acl:m})})}
 Object.assign(ACT,{acv:function(t){openAccPage(t.dataset.id)},'acv-all':function(t){openAccAll(t.dataset.id)},'acv-more':function(t){openAccAll(t.dataset.id,((S.form&&S.form.acm)||60)+60)},
  'acv-add':function(t){openTx(null,false,{account_id:t.dataset.id})},'acv-move':function(t){if(activeAccounts().length<2){toast('You need two accounts for a transfer');return}openTx(null,false,{account_id:t.dataset.id,kind:'transfer'})},

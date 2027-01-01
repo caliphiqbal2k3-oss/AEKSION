@@ -85,7 +85,7 @@ def metalbar(col,kind):
     elif kind=='damask':
         w1=noise(95,30);w2=noise(38,16);u=Y*40+2.4*w1+.75*w2;r_=.5+.5*np.sin(u*2.6);H=1/(1+np.exp(-(r_-.5)*5));tone=.60+.66*H+.04*streak;bump=.20;ro=.36
     elif kind=='stud':
-        sp=.050;a=(X+Y)*.7071/sp;b=(X-Y)*.7071/sp;fa=np.abs(a-np.round(a))*2;fb=np.abs(b-np.round(b))*2;H=1-np.maximum(fa,fb);tone=.68+.52*H;bump=.52;ro=.34
+        sp=.040;a=(X+Y)*.7071/sp;b=(X-Y)*.7071/sp;fa=np.abs(a-np.round(a))*2;fb=np.abs(b-np.round(b))*2;H=1-np.maximum(fa,fb);tone=.68+.52*H;bump=.52;ro=.34
     elif kind=='sun':
         T_=np.arctan2(Y+.05,X+.45);R_=np.hypot(X+.45,Y+.05);H=.5+.5*blur(rs.normal(0,1,(1,4096)),2.2,.1).ravel()[((T_+np.pi)/(2*np.pi)*4095).astype(int)]*2.2;H=np.clip(H,0,1);tone=.70+.45*np.abs(np.cos(T_*1.5))**2*np.clip(R_*2,0,1)+.22*(H-.5);bump=.14;ro=.30
     else:
@@ -177,7 +177,7 @@ elif mat in('plum','onyx'):
     tex(m,np.array(col)*v*(1-.24*g[...,None])+line*.24*g[...,None],'Base Color','Linear Rec.709');tex(m,g,0,'Non-Color',.14)
     cur(rr(hw-.02,hh-.02,rad-.02),True,.05,m,.05,.005,True);cur(rr(hw-.015,hh-.015,rad-.015),True,.10,cn,0,.019);cur(rr(hw-.065,hh-.065,rad-.06),True,.108,cn,0,.0045)
 else:
-    metalbar(*{'wine':((.235,.010,.028),'damask'),'sand':((.265,.215,.155),'brush'),'tan':((.42,.135,.038),'hammer'),'teal':((.008,.155,.17),'perl'),'indigo':((.055,.047,.30),'stud'),'rose':((.42,.12,.16),'sun'),'slate':((.11,.145,.195),'damask')}[mat])
+    metalbar(*{'wine':((.235,.010,.028),'damask'),'sand':((.265,.215,.155),'brush'),'tan':((.42,.135,.038),'hammer'),'teal':((.008,.155,.17),'perl'),'indigo':((.055,.047,.30),'stud'),'rose':((.42,.12,.16),'sun'),'slate':((.11,.145,.195),'damask'),'char':((.085,.092,.105),'hammer'),'forest':((.016,.105,.045),'stud'),'rosegold':((.37,.135,.115),'stud')}[mat])
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);C.objects.link(co);S.camera=co;cam.type='ORTHO';cam.ortho_scale=WW;co.location=(0,0,5)
 if kind=='ic':cam.ortho_scale=.54;co.location=(0,0,5)
 def area(loc,e,sx,sy,c,tg=(0,0,0)):
