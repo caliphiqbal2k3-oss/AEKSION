@@ -153,7 +153,7 @@ async function rstGo(){var d=S.rst.d,err=$('#rst-err'),btn=$('#rst-go');btn.disa
     await step('salary_split','salary_split',[]);
     if(S.loansOk)await step('loan_payments','loan_payments',[]);if(S.xOk){await step('loan_extras','loan_extras',[]);await step('loan_receipts','loan_receipts',[])}
     var months={};S.snaps.forEach(function(s){months[s.month]=1});var sn=(d.net_worth_history||[]).filter(function(s){return !months[s.month]}).map(clean);if(sn.length)await insertChunks('net_worth_snapshots',sn);
-    try{await ciRestore(((d.settings||{}).allowance||{})._ci,newCats)}catch(x){}try{await trRestore((d.settings||{}).allowance,map)}catch(x){}/* v179: icons he had chosen for the categories that came back */
+    try{await ciRestore(((d.settings||{}).allowance||{})._ci,newCats)}catch(x){}try{await trRestore((d.settings||{}).allowance,map)}catch(x){}try{await aclRestore((d.settings||{}).allowance,map)}catch(x){}/* v179: icons he had chosen for the categories that came back */
     S.rst=null;closeSheet();await startApp();S.view='settings';render();toast('Backup restored')}
   catch(e){err.textContent=friendly(e)+' Nothing was deleted. You can run the restore again.';btn.disabled=false;btn.textContent='Try again'}}
 

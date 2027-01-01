@@ -63,7 +63,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.click('[data-act=pick-cat]:has-text("Food")');await p.fill('#f-desc','Return');await p.click('#f-save');await p.waitForTimeout(200);
   const h2=await __three(p);ok(h2.includes('16,500')&&h2.includes('100'),'refund: income unchanged, spent 100—got '+h2.replace(/\s+/g,' '));
   // reconcile
-  await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=accounts]');await p.click('[data-act=acc]:has-text("Main account")');await p.click('[data-act=reconcile]');
+  await p.click('[data-go=wealth]');await p.click('[data-act=wtab][data-v=accounts]');await p.click('[data-act=acv]:has-text("Main account")');await p.click('[data-act=reconcile]');
   await p.fill('#c-real','20000');await p.dispatchEvent('#c-real','input');
   // app balance: 20379.5+20.5=20400 ; diff -400
   ok((await txt('#c-diff')).includes('400'),'reconcile shows difference 400: '+(await txt('#c-diff')));

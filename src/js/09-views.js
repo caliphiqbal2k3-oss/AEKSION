@@ -146,11 +146,10 @@ function vActivity(){
    '<input type="search" id="q" placeholder="Search every month" value="'+esc(S.q)+'" aria-label="Search every month" autocomplete="off" enterkeyhint="search">'+
    '<div class="card" id="txlist">'+txListHtml()+'</div>'}
 function accountsBody(){
-  var b=balances(),tb=totalBase(b),arch=S.accounts.filter(function(a){return a.archived});
-  var h='<div class="pagehead"><div><p>Total '+money(tb.sum,base())+'</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div><button class="btn primary" data-act="add-account">Add account</button></div>';
-  h+='<div class="stackf">'+activeAccounts().map(function(a){var r=rateFor(a.currency);
-    return '<button class="card row" style="border:1px solid var(--line);border-radius:16px;padding:16px" data-act="acc" data-id="'+esc(a.id)+'"><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+' · '+(a.kind==='cash'?'Cash':a.kind==='wallet'?'Wallet':'Bank')+'</small></span><span class="amt" style="font-size:18px">'+money(b[a.id],a.currency)+(a.currency!==base()&&r?'<small>'+money(b[a.id]*r,base())+'</small>':'')+'</span></button>'}).join('')+'</div>';
-  if(arch.length)h+='<div class="card"><h2>Archived</h2><div class="list">'+arch.map(function(a){return '<button class="row" data-act="acc" data-id="'+esc(a.id)+'"><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+'</span></button>'}).join('')+'</div></div>';
+  var b=balances(),arch=S.accounts.filter(function(a){return a.archived}),as=activeAccounts(),nc=wlCurs(as).length;
+  var h='<div class="pagehead"><div><p>'+as.length+(as.length===1?' account':' accounts')+(nc>1?' in '+nc+' currencies':'')+'</p><button class="linkbtn" data-act="bal-on">Balances on a date ›</button></div><button class="btn primary" data-act="add-account">Add account</button></div>';
+  h+=aclList(b);
+  if(arch.length)h+='<div class="card"><h2>Archived</h2><div class="list">'+arch.map(function(a){return '<button class="row" data-act="acv" data-id="'+esc(a.id)+'"><span class="r-main"><b>'+esc(a.name)+'</b><small>'+esc(a.currency)+'</small></span><span class="amt">'+money(b[a.id],a.currency)+'</span></button>'}).join('')+'</div></div>';
   return h}
 function vSettings(){
   var s=S.settings,cur=[];S.accounts.forEach(function(a){if(a.currency!==base()&&!isSepCur(a.currency)&&cur.indexOf(a.currency)<0)cur.push(a.currency)});

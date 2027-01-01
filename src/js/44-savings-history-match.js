@@ -99,6 +99,7 @@ var FF=[
  ['Bank emails','bank email emails mail gmail capture','Settings → Captured payments',['ml-setup']],
  ['Turn capture on or off','capture pause off on stop apple pay','Settings → Captured payments',['card','Captured payments']],
  ['Accounts','accounts add new bank account cash currency','Wealth → Accounts',['wtab','accounts']],
+ ['Account colours and icons','account colour color icon look picture logo bar design','Wealth → Accounts → tap an account → Change colour or icon',['wtab','accounts']],
  ['Balances on a date','balances on a date past old day net worth on a date','Wealth → Accounts',['bal-on']],
  ['Update investment prices','update prices price investment units worth usd pkr','Wealth → Investments',['prices-all']],
  ['Other assets and debts','assets debts car house property liabilities','Wealth → Net worth',['wtab','networth']],

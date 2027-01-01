@@ -9,7 +9,7 @@ function toast(msg,action,fn){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'<
 function lastAccount(){var w=typeof alCur==='function'?alCur():base(),any=activeAccounts().some(function(a){return a.currency===w}),fit=function(a){return a&&!a.archived&&(!any||a.currency===w)};
   var t=liveTx().sort(txSort).find(function(x){return fit(acc(x.account_id))});if(t)return t.account_id;
   var f=activeAccounts().find(fit);if(f)return f.id;var t0=liveTx().sort(txSort)[0],a=t0&&acc(t0.account_id);return a&&!a.archived?a.id:(activeAccounts()[0]||{}).id||''}
-function openTx(id,dup){
+function openTx(id,dup,o){
   if(id&&String(id).indexOf('tmp-q-')===0){toast('Waiting to upload. You can change it after it uploads.');return}
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
@@ -17,7 +17,7 @@ function openTx(id,dup){
   if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.kind==='transfer'&&t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
     if(!dup&&cntShows(f)){f.cnt=inBase(t)?'aed':'own';if(inBase(t))f.cf=+t.rate}/* v175: an old entry keeps counting where it counted */
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
-  else{var ai=lastAccount(),a1=acc(ai);f={id:null,kind:'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',tag:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
+  else{var ai=o&&acc(o.account_id)?o.account_id:lastAccount(),a1=acc(ai);/* o: opened from an account's page */f={id:null,kind:o&&o.kind||'expense',amount:'',account_id:ai,to_account_id:'',to_amount:'',category_id:'',date:today(),desc:'',notes:'',tag:'',rate:a1&&a1.currency!==base()?String(rateFor(a1.currency)||''):'1',refund:false,adjustment:false}}
   S.form=f;showSheet(txHtml());var el=$('#f-amount');if(el&&!id){var fine=false;try{fine=window.matchMedia('(pointer:fine)').matches}catch(e){}var sgb=fine&&document.querySelector('#sheet .seg button[aria-pressed="true"],#sheet .seg button.on');if(sgb)sgb.focus({preventScroll:true});else el.focus()}}
 function catFreq(){var cut=new Date();cut.setDate(cut.getDate()-90);var c=cut.toLocaleDateString('en-CA'),m={};liveTx().forEach(function(t){if(t.date>=c&&t.category_id){var tp=top(t.category_id);if(tp)m[tp.id]=(m[tp.id]||0)+1}});return m}
 function quickChips(){
