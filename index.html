@@ -1595,7 +1595,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2027-01-01.198';
+var APP_VERSION='2027-01-02.199';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -6912,9 +6912,10 @@ function sfParts(v,cur){var u=Math.floor((cur==='PKR'?v/10:v)+1e-6),o={u:u,n1:0,
   var t=u%100;if(u>=100&&t<=10)t+=100;o.s=t%10||10;var r=(t-o.s)/10;o.f=r<4?0:Math.min(5,r===4?2:r-2);o.g=r-o.f;if(o.g>5){o.f+=o.g-5;o.g=5}
   var b=(u-t)/100;o.n1=Math.floor(b*.06);b-=o.n1*10;if(b>5)o.n2=Math.max(1,Math.floor(b*.168),Math.ceil((b-20)/5));o.n3=b-o.n2*5;return o}
 /* what is inside, in words, under the open safe. It adds up to the exact amount */
-function sfSum(v,cur){var o=sfParts(v,cur),k=cur==='PKR'?10:1,l=[],n=function(c,x){if(c){l.push('<span>'+plain(c,0,true)+' × '+plain(x*k,0,true)+'</span>');v-=c*x*k}};if(o.coins)return '';n(o.n1,1000);n(o.n2,500);n(o.n3,100);n(o.f,10);v=r2(v);return esc(cur)+' '+l.concat(v>0?['<span>'+plain(v,v%1?2:0,true)+' in coins</span>']:[]).join(' + ')}
+function sfSum(v,cur){if(S.gmIn)return '';var o=sfParts(v,cur),k=cur==='PKR'?10:1,l=[],n=function(c,x){if(c){l.push('<span>'+plain(c,0,true)+' × '+plain(x*k,0,true)+'</span>');v-=c*x*k}};if(o.coins)return '';n(o.n1,1000);n(o.n2,500);n(o.n3,100);n(o.f,10);v=r2(v);return esc(cur)+' '+l.concat(v>0?['<span>'+plain(v,v%1?2:0,true)+' in coins</span>']:[]).join(' + ')}
 /* max = how many bundles fit on one pile (6 in the whole safe, 4 on a shelf). The small bundles stand in front, and never hide the big ones behind them */
-function sfItems(v,cur,max){var o=sfParts(v,cur),c=cur==='PKR'?'pkr':'aed',l=[],m=max||6,a=Math.min(m,o.n1);if(o.coins){if(o.g)l.push('G-'+o.g);if(o.s)l.push('S-'+o.s);return l}
+/* in Guest mode (v199) every safe with money in it holds the same full pile, whatever the real amount is */
+function sfItems(v,cur,max){if(S.gmIn)v=cur==='PKR'?87650:8765;var o=sfParts(v,cur),c=cur==='PKR'?'pkr':'aed',l=[],m=max||6,a=Math.min(m,o.n1);if(o.coins){if(o.g)l.push('G-'+o.g);if(o.s)l.push('S-'+o.s);return l}
   if(a)l.push(c+'-A'+a);else if(o.n3)l.push(c+'-K'+Math.min(m,o.n3));if(o.n2)l.push(c+'-M'+Math.min(m,o.n2));if(a&&o.n3)l.push(c+'-L'+Math.min(a<3?1:a<4?2:a<6?3:4,o.n3));
   if(o.f)l.push(c+'-F'+o.f);if(o.g)l.push('g'+o.g);if(o.s)l.push('s-'+o.s);return l}
 function sfImg(n,cls,hide){var r=SF_P[n];return r?'<img class="'+cls+'" data-n="'+n+'" '+(hide?'data-src':'src')+'="pics/safe/'+n+'.webp" alt="" draggable="false" style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%'+(hide?';visibility:hidden':'')+'">':''}
@@ -6934,7 +6935,7 @@ function sfWheel(el,deg){var k=((Math.round(deg/9)%8)+8)%8;if(el._k===k)return;e
 function sfDoor(el,k){/* -1 = shut */var o=k>=0;sfVis(el.querySelector('.sf-0'),!o);if(o)el.querySelectorAll('.sf-w').forEach(function(i){sfVis(i,false)});sfVis(el.querySelector('.sf-x'),o);el.querySelectorAll('.sf-m').forEach(function(i){sfVis(i,o)});el.querySelectorAll('.sf-d').forEach(function(i){sfVis(i,i.dataset.n==='d'+k)});if(!o)el._k=-1,sfWheel(el,0);el.classList.toggle('open',o)}
 function sfCalm(){try{return window.matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function sfRun(ms,f){return new Promise(function(done){if(sfCalm()){f(1);done();return}var t0=0;requestAnimationFrame(function go(t){if(!t0)t0=t;var u=Math.min(1,(t-t0)/ms);f(u*u*(3-2*u));if(u<1)requestAnimationFrame(go);else done()})})}
-async function sfOpen(el,from){if(el.dataset.st!=='shut')return;if(gmOn()){gmNo();return}/* Guest mode: the safe stays closed */el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
+async function sfOpen(el,from){if(el.dataset.st!=='shut')return;el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
   var a=from||0,to=(a<0?-1:1)*(Math.ceil(Math.abs(a)/72)*72+(from?0:216));if(to!==a)await sfRun(from?250:900,function(u){sfWheel(el,a+(to-a)*u)});
   await sfRun(800,function(u){sfDoor(el,Math.min(9,Math.floor(u*9.99)))});el.dataset.st='open';h.textContent=el.dataset.open}
 async function sfShut(el){if(el.dataset.st!=='open')return;el.dataset.st='busy';await sfRun(650,function(u){sfDoor(el,9-Math.min(9,Math.floor(u*9.99)))});sfDoor(el,-1);el.dataset.st='shut';el.querySelector('.sf-h').textContent='Spin the wheel to open'}
