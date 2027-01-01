@@ -45,7 +45,7 @@ function sfWheel(el,deg){var k=((Math.round(deg/9)%8)+8)%8;if(el._k===k)return;e
 function sfDoor(el,k){/* -1 = shut */var o=k>=0;sfVis(el.querySelector('.sf-0'),!o);if(o)el.querySelectorAll('.sf-w').forEach(function(i){sfVis(i,false)});sfVis(el.querySelector('.sf-x'),o);el.querySelectorAll('.sf-m').forEach(function(i){sfVis(i,o)});el.querySelectorAll('.sf-d').forEach(function(i){sfVis(i,i.dataset.n==='d'+k)});if(!o)el._k=-1,sfWheel(el,0);el.classList.toggle('open',o)}
 function sfCalm(){try{return window.matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function sfRun(ms,f){return new Promise(function(done){if(sfCalm()){f(1);done();return}var t0=0;requestAnimationFrame(function go(t){if(!t0)t0=t;var u=Math.min(1,(t-t0)/ms);f(u*u*(3-2*u));if(u<1)requestAnimationFrame(go);else done()})})}
-async function sfOpen(el,from){if(el.dataset.st!=='shut')return;el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
+async function sfOpen(el,from){if(el.dataset.st!=='shut')return;if(gmOn()){gmNo();return}/* Guest mode: the safe stays closed */el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
   var a=from||0,to=(a<0?-1:1)*(Math.ceil(Math.abs(a)/72)*72+(from?0:216));if(to!==a)await sfRun(from?250:900,function(u){sfWheel(el,a+(to-a)*u)});
   await sfRun(800,function(u){sfDoor(el,Math.min(9,Math.floor(u*9.99)))});el.dataset.st='open';h.textContent=el.dataset.open}
 async function sfShut(el){if(el.dataset.st!=='open')return;el.dataset.st='busy';await sfRun(650,function(u){sfDoor(el,9-Math.min(9,Math.floor(u*9.99)))});sfDoor(el,-1);el.dataset.st='shut';el.querySelector('.sf-h').textContent='Spin the wheel to open'}

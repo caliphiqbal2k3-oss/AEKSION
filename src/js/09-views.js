@@ -10,7 +10,10 @@ function render(){
   if(isLocked()&&S.drawn&&!S.encSnap){afterUnlock('draw',render);return}S.drawn=true;
   if(!S.settings||!S.accounts.length){onboarding();return}
   try{if(typeof sheetTick==='function')sheetTick()}catch(e){}
-  try{blTick()}catch(e){}
+  if(!S.gmIn)try{blTick()}catch(e){}
+  gmSee(renderNow)}
+/* one screen, from the records in S (in Guest mode a made-up copy of them) */
+function renderNow(){
   renderTabs();
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   /* v162: a redraw keeps the words typed in Find a feature */
@@ -19,6 +22,7 @@ function render(){
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady&&S.view!=='settings'?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
+  gmEye();
   try{ybFit()}catch(e){}
   a11y();wgSync();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500);
   if(ffv&&$('#ff-q')){$('#ff-q').value=ffv;ffSearch(ffv);if(fff)$('#ff-q').focus({preventScroll:true})}

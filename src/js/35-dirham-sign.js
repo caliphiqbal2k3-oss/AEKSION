@@ -1,13 +1,13 @@
 /* v60: show the official dirham sign instead of the letters "AED" before an amount */
 (function(){
   if((navigator.webdriver||window.__testHooks)&&!(window.__dirhamOn||(window.__testHooks&&window.__testHooks.dirham)))return; /* tests read plain text unless they ask for the sign */
-  var RX=/AED[\s ](?=\d)/,pending=false,busy=false;
+  var RX=/AED[\s ](?=[\d•])/,pending=false,busy=false;
   function skip(n){var p=n.parentNode;if(!p)return true;var t=p.nodeName;if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'||t==='OPTION'||t==='TITLE'||t==='INPUT')return true;if(p.namespaceURI==='http://www.w3.org/2000/svg')return true;return false}
   function fix(root){
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),hits=[],n;
     while((n=w.nextNode())){if(n.nodeValue.indexOf('AED')>-1&&RX.test(n.nodeValue)&&!skip(n))hits.push(n)}
     hits.forEach(function(t){
-      var parts=t.nodeValue.split(/AED[\s ](?=\d)/),f=document.createElement('span');f.className='dhw';
+      var parts=t.nodeValue.split(/AED[\s ](?=[\d•])/),f=document.createElement('span');f.className='dhw';
       parts.forEach(function(s,i){
         if(i>0){var sp=document.createElement('span');sp.className='dh';sp.setAttribute('role','img');sp.setAttribute('aria-label','AED');sp.textContent='\uE000';f.appendChild(sp)}
         if(s)f.appendChild(document.createTextNode(s))});

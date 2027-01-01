@@ -95,7 +95,7 @@ var gsTimer=null,gsBusy=false;
    so the same files go again next time. "Resend all sheets" sends everything (repair). */
 function gsFileHash(f){return gsHash(JSON.stringify(f))}
 async function gsSend(force,all){var c=gsCfg();if(!gsOk(c.url)||gsBusy||!S.settings||!S.loansOk)return;if(S.offline||navigator.onLine===false)return;
-  var d=gsData(),body=JSON.stringify(d),h=gsHash(body);if(!force&&!all&&h===c.hash)return;
+  var d;S.gmReal=true;/* Guest mode hides numbers on the screen, never in the sheets */try{d=gsData()}finally{S.gmReal=false}var body=JSON.stringify(d),h=gsHash(body);if(!force&&!all&&h===c.hash)return;
   var prev=(!all&&c.fh)||{},now={},send=[];d.files.forEach(function(f){var fh=gsFileHash(f);now[f.key]=fh;if(prev[f.key]!==fh)send.push(f)});
   if(!send.length){gsSave({hash:h,fh:Object.assign({},prev,now),err:''});if(force)toast('Already up to date');var s0=$('#gs-status');if(s0)s0.innerHTML=gsStatus();return}
   d.files=send;

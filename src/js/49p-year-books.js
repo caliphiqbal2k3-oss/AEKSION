@@ -41,7 +41,7 @@ function ybHtml(){var b=S.yb;if(!b)return '';var o=ybYear(b.y,ybMonths());if(!o.
 /* the page keeps its own size and is made smaller or bigger as one picture, so it looks the same on every phone */
 function ybFit(){var e=document.querySelector('.yb');document.documentElement.classList.toggle('yb-on',!!e);if(!e)return;var w=e.querySelector('.yb-w'),k=Math.min((w.clientWidth-8)/418,w.clientHeight/603,1.25);e.style.setProperty('--k',k>0?k.toFixed(4):1)}
 function ybTurn(d){var b=S.yb;if(!b)return;var p=b.p+d,last=ybYear(b.y,ybMonths()).m.length+1;if(p<0||p>last)return;b.p=p;b.go=d;ybDraw()}
-function ybDraw(){var e=document.querySelector('.yb'),h=ybHtml();if(!e||!h){render();return}e.outerHTML=h;ybFit();var n=document.querySelector('.yb');if(n){n.tabIndex=-1;n.focus({preventScroll:true})}}
+function ybDraw(){var e=document.querySelector('.yb'),h=gmSee(ybHtml);if(!e||!h){render();return}e.outerHTML=h;ybFit();var n=document.querySelector('.yb');if(n){n.tabIndex=-1;n.focus({preventScroll:true})}}
 window.addEventListener('resize',function(){try{ybFit()}catch(e){}});
 document.addEventListener('keydown',function(e){if(!S.yb||!document.querySelector('.yb')||isLocked())return;if(e.key==='Escape'){e.preventDefault();ACT['yb-close']()}else if(e.key==='ArrowLeft'){e.preventDefault();ybTurn(-1)}else if(e.key==='ArrowRight'){e.preventDefault();ybTurn(1)}});
 (function(){var s=null;document.addEventListener('pointerdown',function(e){s=e.target.closest&&e.target.closest('.yb-w')?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});

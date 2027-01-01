@@ -16,7 +16,7 @@ function openBalOn(){if(!S.boDay)S.boDay=today().slice(0,8)+'01';if(!S.boWhen||S
   showSheet('<h2>Balances on a date</h2><p class="sm muted">What each account had on any day, from your entries in AEKSION.</p><div class="stackf"><div class="field"><label for="bo-day">Day</label><input type="date" id="bo-day" value="'+esc(S.boDay)+'" max="'+today()+'"></div>'+
    '<div class="seg" role="group" aria-label="Time of day"><button type="button" data-act="bo-when" data-v="start" aria-pressed="'+(S.boWhen==='start')+'">Start of the day</button><button type="button" data-act="bo-when" data-v="end" aria-pressed="'+(S.boWhen==='end')+'">End of the day</button></div>'+
    '<div id="bo-out">'+boBody()+'</div></div><div class="actions"><button class="btn" data-act="close">Close</button></div>')}
-function boRefresh(){var o=$('#bo-out');if(o)o.innerHTML=boBody()}
+function boRefresh(){var o=$('#bo-out');if(o)o.innerHTML=gmSee(boBody)}
 Object.assign(ACT,{'bal-on':function(){openBalOn()},'bo-when':function(t){S.boWhen=t.dataset.v;document.querySelectorAll('[data-act="bo-when"]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});boRefresh()}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='bo-day'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){S.boDay=e.target.value>today()?today():e.target.value;if(S.boDay===today()){S.boWhen='end';document.querySelectorAll('[data-act="bo-when"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v==='end'))})}boRefresh()}});
 
@@ -25,7 +25,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='bo-da
    Investments, other assets and debts come from a small record saved once a day (nw_days), so they are their value on that day.
    Days before that record started show the net worth saved for the month instead. */
 var NWD_SQL="create table if not exists public.nw_days (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  day date not null,\n  inv numeric(16,2) not null default 0,\n  other numeric(16,2) not null default 0,\n  debt numeric(16,2) not null default 0,\n  created_at timestamptz not null default now(),\n  unique (user_id, day)\n);\nalter table public.nw_days enable row level security;\ndrop policy if exists \"owner only\" on public.nw_days;\ncreate policy \"owner only\" on public.nw_days for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ngrant select, insert, update, delete on public.nw_days to authenticated;";
-async function nwDaySave(w){if(!S.daysOk||!S.session||!w)return;var d=today(),ex=(S.nwDays||[]).find(function(x){return x.day===d});
+async function nwDaySave(w){if(S.gmIn||!S.daysOk||!S.session||!w)return;var d=today(),ex=(S.nwDays||[]).find(function(x){return x.day===d});
   if(ex&&r2(+ex.inv)===r2(w.inv)&&r2(+ex.other)===r2(w.other)&&r2(+ex.debt)===r2(w.liab-w.owe))return;
   try{var r=await sb.from('nw_days').upsert({user_id:S.session.user.id,day:d,inv:r2(w.inv),other:r2(w.other),debt:r2(w.liab-w.owe)},{onConflict:'user_id,day'}).select();if(r.error)throw r.error;
     S.nwDays=(S.nwDays||[]).filter(function(x){return x.day!==d}).concat(r.data[0])}catch(e){}}

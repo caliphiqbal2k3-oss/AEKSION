@@ -4,7 +4,7 @@ var openInvs=function(){return S.invs.filter(function(v){return v.status==='open
 var ageDays=function(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)};
 var ageText=function(iso){var d=ageDays(iso);return d<=0?'today':d===1?'yesterday':d+' days ago'};
 var sgn=function(n,d){return (n>=0?'+':'−')+money(Math.abs(n),base(),d==null?0:d)};
-var pctTxt=function(x){return (x>=0?'+':'−')+(Math.abs(x)*100).toFixed(1)+'%'};
+var pctTxt=function(x){if(gmHide())return GM_D;return (x>=0?'+':'−')+(Math.abs(x)*100).toFixed(1)+'%'};
 var mShort=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'short'})};
 function invCalc(v){
   var q=+v.quantity||0,cost=r2(q*(+v.buy_price||0)+(+v.fees||0));

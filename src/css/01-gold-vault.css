@@ -494,3 +494,8 @@ body.pin-on #app *,body.pin-on #app *::before,body.pin-on #app *::after{animatio
 /* v175: counts in AED, and the rate on a transfer */
 .cnt-two{margin-top:10px;align-items:end}
 .cnt-val{min-height:46px;display:flex;align-items:center;font-weight:600}
+/* v198: the Guest mode eye in the header */
+html[data-theme] body.gv .pagehead .gmeye{flex:none;align-self:center;display:flex;align-items:center;justify-content:center;padding:0;color:var(--gold-hi)}
+html[data-theme=light][data-theme] body.gv .pagehead .gmeye{color:#8A6118}
+.gmeye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme][data-theme] body.gv .pagehead .gmeye.on{border:0;color:#2A1B05;background:linear-gradient(145deg,#FFE69B,#E0A93A 55%,#B07A22);box-shadow:0 2px 8px rgba(0,0,0,.25)}

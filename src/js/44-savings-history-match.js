@@ -115,6 +115,7 @@ var FF=[
  ['Recently deleted','deleted restore undo trash bin','Settings → Your data',['deleted']],
  ['Can I afford something?','afford buy purchase can i','Home, under Cash in hand',['afford']],
  ['This month\'s statement','statement month pdf share report','Home → Spending and income',['sm-open']],
+ ['Guest mode','guest hide numbers amounts money eye privacy show design friend','The eye at the top of every screen',['go','home']],
  ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
  ['Tags','tags tag label ticket tickets','Activity → # Tags',['tags']],
  ['Trips','trip trips boarding pass travel ticket pakistan budget','Activity → # Tags → New trip',['tags']],

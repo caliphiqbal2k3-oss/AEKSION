@@ -1218,6 +1218,11 @@ body.pin-on #app *,body.pin-on #app *::before,body.pin-on #app *::after{animatio
 /* v175: counts in AED, and the rate on a transfer */
 .cnt-two{margin-top:10px;align-items:end}
 .cnt-val{min-height:46px;display:flex;align-items:center;font-weight:600}
+/* v198: the Guest mode eye in the header */
+html[data-theme] body.gv .pagehead .gmeye{flex:none;align-self:center;display:flex;align-items:center;justify-content:center;padding:0;color:var(--gold-hi)}
+html[data-theme=light][data-theme] body.gv .pagehead .gmeye{color:#8A6118}
+.gmeye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme][data-theme] body.gv .pagehead .gmeye.on{border:0;color:#2A1B05;background:linear-gradient(145deg,#FFE69B,#E0A93A 55%,#B07A22);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 /* v113: the gold wallet on Home */
 .wl{position:relative;z-index:0;isolation:isolate;display:block;width:100%;aspect-ratio:800/778;margin:8px 0 6px;cursor:pointer;container-type:inline-size;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 .wl:focus-visible{outline:2px solid #E3B95A;outline-offset:4px;border-radius:24px}
@@ -1590,7 +1595,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2027-01-01.197';
+var APP_VERSION='2027-01-01.198';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1598,9 +1603,9 @@ var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
 var CURRENCIES='AED PKR SAR USD EUR GBP INR QAR KWD BHD OMR TRY AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB FJD FKP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD PAB PEN PGK PHP PLN PYG RON RSD RUB RWF SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TTD TWD TZS UAH UGX UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'.split(' '),CUR_TOP=12;
 
 /* ---------- formatting ---------- */
-function money(n,cur,dec,whole){cur=cur||base();if(dec===0&&wholeBig())whole=true;var d=dec!=null?dec:(cur==='PKR'?0:2);if(d===0&&cur!=='PKR'&&!whole)d=2;
+function money(n,cur,dec,whole){cur=cur||base();if(gmHide())return cur+'\u00a0'+GM_D;if(dec===0&&wholeBig())whole=true;var d=dec!=null?dec:(cur==='PKR'?0:2);if(d===0&&cur!=='PKR'&&!whole)d=2;
   try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,currencyDisplay:'code',minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}catch(e){return cur+' '+(+n||0).toFixed(d)}}
-function plain(n,d,whole){if(d===0&&wholeBig())whole=true;if(d===0&&!whole)d=2;return new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}
+function plain(n,d,whole){if(gmHide())return GM_D;if(d===0&&wholeBig())whole=true;if(d===0&&!whole)d=2;return new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}
 function rateFor(cur){if(cur===base())return 1;if(typeof isSepCur==='function'&&isSepCur(cur))return null;/* no currency is ever converted (v159) */var r=S.settings&&S.settings.rates&&+S.settings.rates[cur];return r>0?r:null}
 var CUR_NM=null;
 function curName(c){try{if(!CUR_NM)CUR_NM=new Intl.DisplayNames(['en'],{type:'currency'});var n=CUR_NM.of(c);return n&&n!==c?n:''}catch(e){return ''}}
@@ -1647,13 +1652,13 @@ function monthName(m){return new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleD
 /* ---------- data layer ---------- */
 function friendly(e){var m=(e&&e.message)||'';if(/^You are offline/.test(m))return m;if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database did not accept this. Usually your sign-in has expired: close the app fully and open it again, or sign out and sign in. Your data is safe.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
 async function fetchAll(t){var out=[];for(var i=0;;i+=1000){var r=await sb.from(t).select('*').order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break}return out}
-async function insertRows(t,rows){var r=await sb.from(t).insert(rows).select();if(r.error)throw r.error;
+async function insertRows(t,rows){gmStop();var r=await sb.from(t).insert(rows).select();if(r.error)throw r.error;
   /* saving a loan or entry opened from To review marks that text done */
   if(S.capPend&&(t==='loans'||t==='loan_payments'||t==='transactions')){var id=S.capPend;S.capPend=null;try{await capMark(id,'accepted')}catch(e){}}
   return r.data}
-async function updateRow(t,id,patch){var r=await sb.from(t).update(patch).eq('id',id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved');return r.data[0]}
-async function deleteRow(t,id){var r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
-async function saveSettings(patch){
+async function updateRow(t,id,patch){gmStop();var r=await sb.from(t).update(patch).eq('id',id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved');return r.data[0]}
+async function deleteRow(t,id){gmStop();var r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
+async function saveSettings(patch){gmStop();
   var row=Object.assign({user_id:S.session.user.id},patch);
   var r=await sb.from('settings').upsert(row).select();if(r.error)throw r.error;
   S.settings=Object.assign({},S.settings||{},r.data[0])}
@@ -1775,7 +1780,7 @@ async function verifyHash(pin,saltB64,stored){if(!stored)return false;
     var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64d(saltB64),iterations:it,hash:'SHA-256'},key,256);return b64e(new Uint8Array(bits))===pr.slice(2).join(':')}
   return (await hashPin(pin,saltB64))===stored}
 var lockBuf='',hiddenAt=0;
-function lockNow(){if(!S.settings||!S.settings.pin_hash)return;lockBuf='';drawLock('');$('#lock').hidden=false}
+function lockNow(){if(!S.settings||!S.settings.pin_hash)return;S.gmAsk=false;lockBuf='';drawLock('');$('#lock').hidden=false}
 var lockPrev=0;
 /* v160: nothing heavy runs behind the PIN page, so every key answers at once. Refreshes, redraws and the phone copy wait here (each name once, the newest wins) and run right after it opens */
 var lateJobs={};
@@ -1789,9 +1794,9 @@ var LKI={back:'<svg viewBox="0 0 28 22" width="28" height="22" fill="none" strok
  lock:'<svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true"><defs><linearGradient id="lkg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD875"/><stop offset="1" stop-color="#B8862B"/></linearGradient><radialGradient id="lkg5" cx="75" cy="86" r="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E8B84F" stop-opacity=".03"/><stop offset=".6" stop-color="#E8B84F" stop-opacity=".05"/><stop offset=".9" stop-color="#E8B84F" stop-opacity=".2"/><stop offset="1" stop-color="#FFD875" stop-opacity=".3"/></radialGradient><radialGradient id="lkg3" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#E8B84F" stop-opacity=".13"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></radialGradient><linearGradient id="lkg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8B84F" stop-opacity="0"/><stop offset=".5" stop-color="#FFD875"/><stop offset="1" stop-color="#E8B84F" stop-opacity="0"/></linearGradient></defs><path d="M14 86A61 61 0 0 1 136 86Z" fill="url(#lkg5)" mask="url(#lkm)"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="#E8B84F" stroke-opacity=".10" stroke-width="7"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="#FFD875" stroke-opacity=".18" stroke-width="3.2"/><path d="M14 86A61 61 0 0 1 136 86" fill="none" stroke="url(#lkg4)" stroke-width="1.5"/><g transform="translate(7.5 20) scale(.9)"><path d="M63 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lkg2)" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="38" height="31" rx="5" fill="url(#lkg2)"/><circle cx="75" cy="51" r="4" fill="#3a2705"/><rect x="73" y="52" width="4" height="9" rx="2" fill="#3a2705"/></g></svg>'};
 function drawLock(msg){
   var isNew=lockBuf.length>lockPrev;lockPrev=lockBuf.length;var bad=/^Wrong/.test(msg||'');
-  $('#lock').innerHTML=LKW+LKW.replace('lk-wave tr','lk-wave bl').replace(/lkg1/g,'lkg1b')+'<div class="lk-logo">'+LOGO(50)+'</div><div class="lk-lock">'+LKI.lock+'</div><h1>Welcome back</h1><p class="lk-sub">Enter your PIN to access your finances</p><div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
+  $('#lock').innerHTML=LKW+LKW.replace('lk-wave tr','lk-wave bl').replace(/lkg1/g,'lkg1b')+'<div class="lk-logo">'+LOGO(50)+'</div><div class="lk-lock">'+LKI.lock+'</div><h1>'+(S.gmAsk?'Guest mode':'Welcome back')+'</h1><p class="lk-sub">Enter your PIN to '+(S.gmAsk?'show your numbers':'access your finances')+'</p><div class="dots'+(bad?' shake':'')+'">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')+'"></i>'}).join('')+'</div><div class="err" role="alert">'+esc(msg||'')+'</div>'+
   '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-pin="'+n+'" aria-label="'+n+'">'+n+'</button>'}).join('')+'<button data-pin="back" aria-label="Delete">'+LKI.back+'</button><button data-pin="0" aria-label="0">0</button><button data-pin="go" aria-label="Unlock" class="ok">OK</button></div>'+
-  '<button class="linkbtn so" data-act="pin-signout">'+LKI.out+'<span>Sign out instead</span></button>'}
+  (S.gmAsk?'<button class="linkbtn so" data-act="gm-back"><span>Stay in Guest mode</span></button>':'<button class="linkbtn so" data-act="pin-signout">'+LKI.out+'<span>Sign out instead</span></button>')}
 /* v149: a key press only updates the six dots (the screen is not rebuilt) */
 function pinDots(){var d=document.querySelector('#lock .dots');if(!d||$('#lock').hidden)return false;var isNew=lockBuf.length>lockPrev;lockPrev=lockBuf.length;d.classList.remove('shake');
   Array.prototype.forEach.call(d.children,function(el,i){el.className=(i<lockBuf.length?'on':'')+(isNew&&i===lockBuf.length-1?' pop':'')});var er=document.querySelector('#lock .err');if(er)er.textContent='';return true}
@@ -1801,7 +1806,7 @@ async function pinKey(k){
     if(S.encSnap){try{var dr=await decSnap(S.encSnap,lockBuf);S.offKey=dr.key;S.offSalt=dr.salt;applySnap(dr.sn);S.encSnap=null;S.ready=true;S.err=null;S.failedPins=0;lateJobs={};openLock();render();return}
       catch(e){S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;S.encSnap=null;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}}
     var okp=await verifyHash(lockBuf,S.settings.pin_salt,S.settings.pin_hash);
-    if(okp){var pin=lockBuf;S.failedPins=0;openLock();/* v149: open at once; the offline copy's key is made in the background */
+    if(okp){var pin=lockBuf,ask=S.gmAsk;S.failedPins=0;S.gmAsk=false;openLock();if(ask)gmSet(false);/* v149: open at once; the offline copy's key is made in the background */
       (async function(){if(String(S.settings.pin_hash).indexOf('v2:')!==0){try{var ns=b64e(crypto.getRandomValues(new Uint8Array(16)));var nh=await hashV2(pin,ns);await saveSettings({pin_salt:ns,pin_hash:nh})}catch(e){}}
         try{await offKeyFor(pin)}catch(e){}saveSnap(true)})();return}
     S.failedPins++;lockBuf='';if(S.failedPins>=5){S.failedPins=0;await signOut();return}drawLock('Wrong PIN. '+(5-S.failedPins)+' tries left.');return}
@@ -1851,7 +1856,10 @@ function render(){
   if(isLocked()&&S.drawn&&!S.encSnap){afterUnlock('draw',render);return}S.drawn=true;
   if(!S.settings||!S.accounts.length){onboarding();return}
   try{if(typeof sheetTick==='function')sheetTick()}catch(e){}
-  try{blTick()}catch(e){}
+  if(!S.gmIn)try{blTick()}catch(e){}
+  gmSee(renderNow)}
+/* one screen, from the records in S (in Guest mode a made-up copy of them) */
+function renderNow(){
   renderTabs();
   var v={home:vHome,activity:vActivity,plan:vPlan,wealth:vWealth,settings:vSettings,reports:vReports,history:vHistory,statement:vStatement}[S.view]||vHome;
   /* v162: a redraw keeps the words typed in Find a feature */
@@ -1860,6 +1868,7 @@ function render(){
   $('#app').innerHTML=(S.offline?offBanner():'')+(S.updateReady&&S.view!=='settings'?'<div class="note info"><span><b>A new version is ready.</b></span><button class="btn primary" data-act="apply-update">Update</button></div>':'')+v();
   if(S.view!=='settings'&&S.view!=='statement'&&S.view!=='history'){var ph=document.querySelector('#app .pagehead');if(ph){if(/^(home|activity|plan|wealth|reports)$/.test(S.view))ph.classList.add('fixhead');if(S.view==='activity')ph=null}if(ph){/* v96: the photo opens Settings, so no separate settings button */var av=document.createElement('span');av.innerHTML=profBtn();ph.appendChild(av.firstChild)}}
   try{if(typeof gvDecorate==='function')gvDecorate()}catch(e){}
+  gmEye();
   try{ybFit()}catch(e){}
   a11y();wgSync();clearTimeout(snapT);snapT=setTimeout(maybeSnapshot,2500);
   if(ffv&&$('#ff-q')){$('#ff-q').value=ffv;ffSearch(ffv);if(fff)$('#ff-q').focus({preventScroll:true})}
@@ -2254,7 +2263,7 @@ var openInvs=function(){return S.invs.filter(function(v){return v.status==='open
 var ageDays=function(iso){return Math.floor((Date.now()-new Date(iso).getTime())/86400000)};
 var ageText=function(iso){var d=ageDays(iso);return d<=0?'today':d===1?'yesterday':d+' days ago'};
 var sgn=function(n,d){return (n>=0?'+':'−')+money(Math.abs(n),base(),d==null?0:d)};
-var pctTxt=function(x){return (x>=0?'+':'−')+(Math.abs(x)*100).toFixed(1)+'%'};
+var pctTxt=function(x){if(gmHide())return GM_D;return (x>=0?'+':'−')+(Math.abs(x)*100).toFixed(1)+'%'};
 var mShort=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'short'})};
 function invCalc(v){
   var q=+v.quantity||0,cost=r2(q*(+v.buy_price||0)+(+v.fees||0));
@@ -4212,13 +4221,13 @@ Object.assign(BACT,{'oq-sync':function(){if(navigator.onLine===false||S.offline)
 /* v60: show the official dirham sign instead of the letters "AED" before an amount */
 (function(){
   if((navigator.webdriver||window.__testHooks)&&!(window.__dirhamOn||(window.__testHooks&&window.__testHooks.dirham)))return; /* tests read plain text unless they ask for the sign */
-  var RX=/AED[\s ](?=\d)/,pending=false,busy=false;
+  var RX=/AED[\s ](?=[\d•])/,pending=false,busy=false;
   function skip(n){var p=n.parentNode;if(!p)return true;var t=p.nodeName;if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'||t==='OPTION'||t==='TITLE'||t==='INPUT')return true;if(p.namespaceURI==='http://www.w3.org/2000/svg')return true;return false}
   function fix(root){
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),hits=[],n;
     while((n=w.nextNode())){if(n.nodeValue.indexOf('AED')>-1&&RX.test(n.nodeValue)&&!skip(n))hits.push(n)}
     hits.forEach(function(t){
-      var parts=t.nodeValue.split(/AED[\s ](?=\d)/),f=document.createElement('span');f.className='dhw';
+      var parts=t.nodeValue.split(/AED[\s ](?=[\d•])/),f=document.createElement('span');f.className='dhw';
       parts.forEach(function(s,i){
         if(i>0){var sp=document.createElement('span');sp.className='dh';sp.setAttribute('role','img');sp.setAttribute('aria-label','AED');sp.textContent='\uE000';f.appendChild(sp)}
         if(s)f.appendChild(document.createTextNode(s))});
@@ -4452,7 +4461,7 @@ var gsTimer=null,gsBusy=false;
    so the same files go again next time. "Resend all sheets" sends everything (repair). */
 function gsFileHash(f){return gsHash(JSON.stringify(f))}
 async function gsSend(force,all){var c=gsCfg();if(!gsOk(c.url)||gsBusy||!S.settings||!S.loansOk)return;if(S.offline||navigator.onLine===false)return;
-  var d=gsData(),body=JSON.stringify(d),h=gsHash(body);if(!force&&!all&&h===c.hash)return;
+  var d;S.gmReal=true;/* Guest mode hides numbers on the screen, never in the sheets */try{d=gsData()}finally{S.gmReal=false}var body=JSON.stringify(d),h=gsHash(body);if(!force&&!all&&h===c.hash)return;
   var prev=(!all&&c.fh)||{},now={},send=[];d.files.forEach(function(f){var fh=gsFileHash(f);now[f.key]=fh;if(prev[f.key]!==fh)send.push(f)});
   if(!send.length){gsSave({hash:h,fh:Object.assign({},prev,now),err:''});if(force)toast('Already up to date');var s0=$('#gs-status');if(s0)s0.innerHTML=gsStatus();return}
   d.files=send;
@@ -4857,6 +4866,7 @@ var FF=[
  ['Recently deleted','deleted restore undo trash bin','Settings → Your data',['deleted']],
  ['Can I afford something?','afford buy purchase can i','Home, under Cash in hand',['afford']],
  ['This month\'s statement','statement month pdf share report','Home → Spending and income',['sm-open']],
+ ['Guest mode','guest hide numbers amounts money eye privacy show design friend','The eye at the top of every screen',['go','home']],
  ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
  ['Tags','tags tag label ticket tickets','Activity → # Tags',['tags']],
  ['Trips','trip trips boarding pass travel ticket pakistan budget','Activity → # Tags → New trip',['tags']],
@@ -6031,7 +6041,7 @@ function openBalOn(){if(!S.boDay)S.boDay=today().slice(0,8)+'01';if(!S.boWhen||S
   showSheet('<h2>Balances on a date</h2><p class="sm muted">What each account had on any day, from your entries in AEKSION.</p><div class="stackf"><div class="field"><label for="bo-day">Day</label><input type="date" id="bo-day" value="'+esc(S.boDay)+'" max="'+today()+'"></div>'+
    '<div class="seg" role="group" aria-label="Time of day"><button type="button" data-act="bo-when" data-v="start" aria-pressed="'+(S.boWhen==='start')+'">Start of the day</button><button type="button" data-act="bo-when" data-v="end" aria-pressed="'+(S.boWhen==='end')+'">End of the day</button></div>'+
    '<div id="bo-out">'+boBody()+'</div></div><div class="actions"><button class="btn" data-act="close">Close</button></div>')}
-function boRefresh(){var o=$('#bo-out');if(o)o.innerHTML=boBody()}
+function boRefresh(){var o=$('#bo-out');if(o)o.innerHTML=gmSee(boBody)}
 Object.assign(ACT,{'bal-on':function(){openBalOn()},'bo-when':function(t){S.boWhen=t.dataset.v;document.querySelectorAll('[data-act="bo-when"]').forEach(function(b){b.setAttribute('aria-pressed',String(b===t))});boRefresh()}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='bo-day'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){S.boDay=e.target.value>today()?today():e.target.value;if(S.boDay===today()){S.boWhen='end';document.querySelectorAll('[data-act="bo-when"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v==='end'))})}boRefresh()}});
 
@@ -6040,7 +6050,7 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='bo-da
    Investments, other assets and debts come from a small record saved once a day (nw_days), so they are their value on that day.
    Days before that record started show the net worth saved for the month instead. */
 var NWD_SQL="create table if not exists public.nw_days (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,\n  day date not null,\n  inv numeric(16,2) not null default 0,\n  other numeric(16,2) not null default 0,\n  debt numeric(16,2) not null default 0,\n  created_at timestamptz not null default now(),\n  unique (user_id, day)\n);\nalter table public.nw_days enable row level security;\ndrop policy if exists \"owner only\" on public.nw_days;\ncreate policy \"owner only\" on public.nw_days for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());\ngrant select, insert, update, delete on public.nw_days to authenticated;";
-async function nwDaySave(w){if(!S.daysOk||!S.session||!w)return;var d=today(),ex=(S.nwDays||[]).find(function(x){return x.day===d});
+async function nwDaySave(w){if(S.gmIn||!S.daysOk||!S.session||!w)return;var d=today(),ex=(S.nwDays||[]).find(function(x){return x.day===d});
   if(ex&&r2(+ex.inv)===r2(w.inv)&&r2(+ex.other)===r2(w.other)&&r2(+ex.debt)===r2(w.liab-w.owe))return;
   try{var r=await sb.from('nw_days').upsert({user_id:S.session.user.id,day:d,inv:r2(w.inv),other:r2(w.other),debt:r2(w.liab-w.owe)},{onConflict:'user_id,day'}).select();if(r.error)throw r.error;
     S.nwDays=(S.nwDays||[]).filter(function(x){return x.day!==d}).concat(r.data[0])}catch(e){}}
@@ -6924,7 +6934,7 @@ function sfWheel(el,deg){var k=((Math.round(deg/9)%8)+8)%8;if(el._k===k)return;e
 function sfDoor(el,k){/* -1 = shut */var o=k>=0;sfVis(el.querySelector('.sf-0'),!o);if(o)el.querySelectorAll('.sf-w').forEach(function(i){sfVis(i,false)});sfVis(el.querySelector('.sf-x'),o);el.querySelectorAll('.sf-m').forEach(function(i){sfVis(i,o)});el.querySelectorAll('.sf-d').forEach(function(i){sfVis(i,i.dataset.n==='d'+k)});if(!o)el._k=-1,sfWheel(el,0);el.classList.toggle('open',o)}
 function sfCalm(){try{return window.matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function sfRun(ms,f){return new Promise(function(done){if(sfCalm()){f(1);done();return}var t0=0;requestAnimationFrame(function go(t){if(!t0)t0=t;var u=Math.min(1,(t-t0)/ms);f(u*u*(3-2*u));if(u<1)requestAnimationFrame(go);else done()})})}
-async function sfOpen(el,from){if(el.dataset.st!=='shut')return;el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
+async function sfOpen(el,from){if(el.dataset.st!=='shut')return;if(gmOn()){gmNo();return}/* Guest mode: the safe stays closed */el.dataset.st='busy';var h=el.querySelector('.sf-h');await sfLoad(el);if(!el.isConnected)return;
   var a=from||0,to=(a<0?-1:1)*(Math.ceil(Math.abs(a)/72)*72+(from?0:216));if(to!==a)await sfRun(from?250:900,function(u){sfWheel(el,a+(to-a)*u)});
   await sfRun(800,function(u){sfDoor(el,Math.min(9,Math.floor(u*9.99)))});el.dataset.st='open';h.textContent=el.dataset.open}
 async function sfShut(el){if(el.dataset.st!=='open')return;el.dataset.st='busy';await sfRun(650,function(u){sfDoor(el,9-Math.min(9,Math.floor(u*9.99)))});sfDoor(el,-1);el.dataset.st='shut';el.querySelector('.sf-h').textContent='Spin the wheel to open'}
@@ -7123,7 +7133,7 @@ function ybHtml(){var b=S.yb;if(!b)return '';var o=ybYear(b.y,ybMonths());if(!o.
 /* the page keeps its own size and is made smaller or bigger as one picture, so it looks the same on every phone */
 function ybFit(){var e=document.querySelector('.yb');document.documentElement.classList.toggle('yb-on',!!e);if(!e)return;var w=e.querySelector('.yb-w'),k=Math.min((w.clientWidth-8)/418,w.clientHeight/603,1.25);e.style.setProperty('--k',k>0?k.toFixed(4):1)}
 function ybTurn(d){var b=S.yb;if(!b)return;var p=b.p+d,last=ybYear(b.y,ybMonths()).m.length+1;if(p<0||p>last)return;b.p=p;b.go=d;ybDraw()}
-function ybDraw(){var e=document.querySelector('.yb'),h=ybHtml();if(!e||!h){render();return}e.outerHTML=h;ybFit();var n=document.querySelector('.yb');if(n){n.tabIndex=-1;n.focus({preventScroll:true})}}
+function ybDraw(){var e=document.querySelector('.yb'),h=gmSee(ybHtml);if(!e||!h){render();return}e.outerHTML=h;ybFit();var n=document.querySelector('.yb');if(n){n.tabIndex=-1;n.focus({preventScroll:true})}}
 window.addEventListener('resize',function(){try{ybFit()}catch(e){}});
 document.addEventListener('keydown',function(e){if(!S.yb||!document.querySelector('.yb')||isLocked())return;if(e.key==='Escape'){e.preventDefault();ACT['yb-close']()}else if(e.key==='ArrowLeft'){e.preventDefault();ybTurn(-1)}else if(e.key==='ArrowRight'){e.preventDefault();ybTurn(1)}});
 (function(){var s=null;document.addEventListener('pointerdown',function(e){s=e.target.closest&&e.target.closest('.yb-w')?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
@@ -7131,6 +7141,97 @@ document.addEventListener('keydown',function(e){if(!S.yb||!document.querySelecto
   var end=function(e){if(!s||e.pointerId!==s.id)return;var x=e.clientX-s.x,y=e.clientY-s.y;s=null;if(e.type==='pointerup'&&Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.6)ybTurn(x<0?1:-1)};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 Object.assign(ACT,{'yb-open':function(t){S.yb={y:t.dataset.y,p:0,go:0,in:true};render()},'yb-close':function(){var y=S.yb&&S.yb.y;S.yb=null;var e=document.querySelector('.yb');if(e)e.remove();ybFit();var b=y&&document.querySelector('.ybs-b[data-y="'+y+'"]');if(b)b.focus({preventScroll:true})},
  'yb-p':function(t){ybTurn(+t.dataset.v)},'yb-m':function(t){var b=S.yb;if(!b)return;var i=ybYear(b.y,ybMonths()).m.findIndex(function(x){return x.m===t.dataset.m});if(i>=0){b.p=i+2;b.go=1;ybDraw()}}});
+/* v198: Guest mode. The eye in the header hides the money, so the design can be shown to someone. The PIN brings it back.
+   Two walls:
+   1. gmSee(f): while a screen is being drawn, S holds a made-up copy of the records (gmCopy): the same accounts, dates, categories and shops, but every month half spent,
+      every loan the same and every friend "Friend 1, 2, 3". So glasses, bars, charts, the safe and every message come from invented numbers, and nothing real can show through a shape or a colour.
+   2. money() and plain() write dots, so no number is read at all.
+   The real records come back the moment the drawing is done. Nothing can be saved meanwhile (gmStop in the data layer), and only the buttons in GM_OK work.
+   It is kept on this phone only (aek-guest), also after the app is closed. */
+var GM_D='••••',GM_ON=null;
+function gmOn(){if(GM_ON===null)try{GM_ON=localStorage.getItem('aek-guest')==='1'}catch(e){GM_ON=false}return GM_ON}
+/* dots on the screen; the Google Sheet copy asks for the real numbers (S.gmReal) */
+function gmHide(){return gmOn()&&!S.gmReal}
+function gmStop(){if(S.gmIn)throw new Error('Guest mode is on')}
+var GM_OK=('close wtab ptab kind tags goplan tag-open tr-open person person-more acv acv-all acv-more loan loan-feed fund inv inv-all inv-mode inv-sort grp-tog fmg-tog purch-tog sm-open sm-prev sm-next st-tab st-cat cat-detail sq-more '+
+ 'rprev rnext rperiod mprev mnext home-tab hero-info amn-info fc-open sh-y sh-fold yb-open yb-close yb-p yb-m bal-on bo-when wl-open wl-tab rec-open noop pin-signout open-saved go-online retry apply-update').split(' ');
+function gmTap(t){var a=t.dataset.act,g=t.dataset.go;
+  if(a==='gm-eye'||a==='gm-back'){ACT[a](t);return}
+  if(a&&ACT[a]){if(GM_OK.indexOf(a)<0)gmNo();else if(/^(pin-signout|open-saved|go-online|retry|apply-update)$/.test(a))ACT[a](t);else gmSee(function(){ACT[a](t)})}
+  else if(g){if(/^(home|activity|plan|wealth|reports|history|statement)$/.test(g)){closeSheet();go(g)}else gmNo()}}
+function gmNo(){toast('Guest mode is on. Tap the eye at the top and enter your PIN first.')}
+
+var GM_KEYS=['settings','accounts','tx','invs','assets','debts','snaps','nwDays','funds','fmoves','budgets','splits','loans','lpay','lex','lrc','purch','recs','matches','cap','capLast','bl'];
+function gmSee(f){if(!gmOn()||S.gmIn||!S.settings)return f();
+  var c;try{c=gmCopy()}catch(e){c=null}if(!c){/* never fall back to the real numbers */c={};GM_KEYS.forEach(function(k){c[k]=k==='settings'?{pin_hash:S.settings.pin_hash,pin_salt:S.settings.pin_salt,base_currency:S.settings.base_currency,allowance:{}}:k==='accounts'?S.accounts.map(function(a){return Object.assign({},a,{opening_balance:0})}):k==='capLast'||k==='bl'?null:[]})}
+  var real={};GM_KEYS.forEach(function(k){real[k]=S[k];S[k]=c[k]});S.gmIn=true;PBM=null;FXC=null;
+  try{return f()}finally{GM_KEYS.forEach(function(k){S[k]=real[k]});S.gmIn=false;PBM=null;FXC=null;try{gmDots()}catch(e){}}}
+/* what is left are shares and counts of the made-up records. Nobody should take them for real, so they become dots too */
+function gmDots(){['#app','#sheet'].forEach(function(q){var e=$(q);if(!e)return;var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,null),n,v;
+  while((n=w.nextNode())){v=n.nodeValue;if(!/\d/.test(v))continue;var p=n.parentNode,x=v.replace(/\d[\d.,]*\s?%/g,GM_D).replace(/\d[\d.]* of \d+(?= (finished )?months?)/g,GM_D).replace(/\d+(\.\d+)? months covered/,GM_D+' months covered').replace(/goal \d+(\.\d+)?$/,'goal '+GM_D);
+    if(/^\s*[\d.,]+k?\s*$/.test(v)&&(p.getAttribute('text-anchor')==='end'||p.closest('.em-num,.gm-n')))x=GM_D;if(x!==v)n.nodeValue=x}
+  e.querySelectorAll('[aria-label*="%"]').forEach(function(b){b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/\d[\d.,]*\s?%/g,'Hidden'))})})}
+
+/* friends: one number for each person, in the order of the loans */
+function gmNames(){var n={},l=[];S.loans.forEach(function(x){var k=personKey(x.person);if(k&&!n[k]){n[k]='Friend '+(l.length+1);l.push(nameClean(x.person))}});
+  S.tx.forEach(function(t){var m=/^Paid by (.+?),? (?:on my behalf|for me)\b/i.exec(t.notes||'');if(m){var k=personKey(m[1]);if(k&&!n[k]){n[k]='Friend '+(l.length+1);l.push(nameClean(m[1]))}}});
+  /* whole names first, then first names, so "Salman" in a note is hidden too */
+  var w=[];l.forEach(function(p){w.push([p,n[personKey(p)]])});l.forEach(function(p){var f=p.split(/\s+/);if(f.length>1)f.forEach(function(q){if(q.length>2)w.push([q,n[personKey(p)]])})});w.sort(function(a,b){return b[0].length-a[0].length});
+  var m={};w.forEach(function(x){var k=x[0].toLowerCase();if(!m[k])m[k]=x[1]});
+  var re=w.length?new RegExp('(^|[^\\p{L}\\p{N}])('+Object.keys(m).map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')(?![\\p{L}\\p{N}])','giu'):null;
+  return {of:function(p){return n[personKey(p)]||'Friend'},txt:function(s){return s&&re?String(s).replace(re,function(a,b,c){return b+m[c.toLowerCase()]}):s}}}
+/* what you owe is smaller than what friends owe you, so no total is below zero */
+function gmLoan(l){return !l?0:l.direction==='lent'||isAmana(l)?1000:200}
+function gmDim(m){return new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()}
+function gmCopy(){var N=gmNames(),td=today(),now=td.slice(0,7),out={},as=function(r,o){return Object.assign({},r,o)},cnt=function(l,k){var c={};l.forEach(function(x){c[k(x)]=(c[k(x)]||0)+1});return c};
+  /* entries: each month adds up to 500 of an allowance of 1,000 (this month follows the day), shared equally by its entries */
+  var curOf=function(t){return inBase(t)?base():accCur(t.account_id)},key=function(t){return (t.kind==='income'?(t.is_refund?'r':'i'):'e')+txMonth(t)+curOf(t)},
+    plan=function(t){return !t.deleted_at&&!t.is_adjustment&&t.kind!=='transfer'},c=cnt(S.tx.filter(function(t){return plan(t)&&t.date<=td}),key);
+  out.tx=S.tx.map(function(t){var k=key(t),m=txMonth(t),v=!plan(t)?1:t.kind==='income'?(t.is_refund?.01:1000/(c[k]||1)):t.date>td?5:(m===now?900*Math.max(1,+td.slice(8))/gmDim(m):500)/(c[k]||1),own=inBase(t),sep=isSepCur(accCur(t.account_id));v=Math.max(.01,r2(v));
+    return as(t,{amount:v,rate:1,amount_base:own?v:sep?0:v,to_amount:t.kind==='transfer'||own?v:null,description:N.txt(t.description),notes:N.txt(t.notes),tag:t.tag})});
+  /* settings: every allowance that was set is 1,000; the numbers on tickets go, the looks stay */
+  var al={},a0=allowMap();Object.keys(a0).forEach(function(k){al[k]=/^(PKR:)?\d{4}-\d{2}$/.test(k)?(+a0[k]>0?1000:a0[k]):a0[k]});delete al._tv;delete al._bm_skip;
+  if(Array.isArray(al._trips))al._trips=al._trips.map(function(t){var x=as(t,{n:N.txt(t.n)});if(+t.b>0)x.b=5000;if(Array.isArray(t.r))x.r=t.r.map(function(q){return q&&typeof q==='object'?as(q,+q.a?{a:10}:{}):q});return x});
+  out.settings=as(S.settings,{allowance:al,widget:null});
+  out.funds=S.funds.map(function(f){return as(f,{target_amount:+f.target_amount>0?1000:f.target_amount,monthly_plan:+f.monthly_plan>0?100:f.monthly_plan,name:N.txt(f.name)})});
+  var fs={};out.fmoves=S.fmoves.map(function(m){var v=0;if(m.kind==='in'&&!fs[m.fund_id]){fs[m.fund_id]=1;v=500}return as(m,{amount:v,note:N.txt(m.note)})});S.funds.forEach(function(f){if(!fs[f.id])out.fmoves.push({id:'gm'+f.id,fund_id:f.id,kind:'in',amount:500,date:td,created_at:td})});
+  /* every loan is the same: paid back in full, half or not at all, like the real one */
+  out.loans=S.loans.map(function(l){return as(l,{person:N.of(l.person),amount:gmLoan(l)-10*(S.lex||[]).filter(function(x){return x.loan_id===l.id}).length,note:N.txt(l.note)})});
+  out.lex=(S.lex||[]).map(function(x){return as(x,{amount:10,note:N.txt(x.note)})});
+  var done={},lc=cnt(S.lpay,function(p){return p.loan_id}),seen={},byId={};S.loans.forEach(function(l){done[l.id]=loanLeft(l)<=0;byId[l.id]=l});
+  out.lpay=S.lpay.map(function(p){var n=lc[p.loan_id],t=(gmLoan(byId[p.loan_id])||1000)/(done[p.loan_id]?1:2),i=seen[p.loan_id]=(seen[p.loan_id]||0)+1,e=r2(t/n);return as(p,{amount:i===n?r2(t-e*(n-1)):e,note:N.txt(p.note)})});
+  var pc=cnt(S.purch||[],function(p){return p.investment_id});
+  out.invs=S.invs.map(function(v){return as(v,{quantity:10,buy_price:90,current_price:100,fees:0,sale_fees:0,sold_price:v.sold_price==null?null:100,notes:N.txt(v.notes)})});
+  out.purch=(S.purch||[]).map(function(p){return as(p,{quantity:10/pc[p.investment_id],price:90,fees:0})});
+  out.assets=S.assets.map(function(x){return as(x,{value:1000,name:N.txt(x.name)})});out.debts=S.debts.map(function(x){return as(x,{balance:300,min_payment:+x.min_payment>0?10:0,name:N.txt(x.name)})});
+  var sn=S.snaps.slice().sort(function(a,b){return a.month<b.month?-1:1}),ix={};sn.forEach(function(x,i){ix[x.id]=i});
+  out.snaps=S.snaps.map(function(x){var v=10000+500*ix[x.id];return as(x,{assets:v+300,liabilities:300,net_worth:v,details:{}})});
+  out.nwDays=(S.nwDays||[]).map(function(x){return as(x,{inv:1000,other:1000,debt:300})});
+  out.budgets=S.budgets.map(function(b){return as(b,{monthly_limit:1000})});out.splits=S.splits.map(function(x){return as(x,{value:x.mode==='percent'?10:100})});
+  out.recs=S.recs.map(function(r){return as(r,{amount:10,description:N.txt(r.description)})});
+  out.lrc=[];out.matches=[];out.cap=[];out.capLast=null;out.bl=null;
+  /* every account of a currency holds the same today */
+  out.accounts=S.accounts.map(function(a){return as(a,{opening_balance:0,card_last4:a.card_last4?'0000':a.card_last4,name:N.txt(a.name)})});
+  var ra=S.accounts,rt=S.tx,b;S.accounts=out.accounts;S.tx=out.tx;try{b=balances()}finally{S.accounts=ra;S.tx=rt}
+  /* enough for every fund and everything held for others, so cash in hand stays above zero */
+  var each=2000+500*S.funds.length+1000*S.loans.filter(isAmana).length;out.accounts.forEach(function(a){a.opening_balance=r2(each-(b[a.id]||0))});
+  return out}
+
+/* the eye in the header */
+var GM_EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c1.7-3.4 5.2-7 10-7s8.3 3.6 10 7c-1.7 3.4-5.2 7-10 7S3.7 15.4 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  GM_SH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.100A10.4 10.4 0 0 1 12 5c4.8 0 8.3 3.6 10 7a17 17 0 0 1-3 4M6.5 6.600A16 16 0 0 0 2 12c1.7 3.4 5.2 7 10 7 1.9 0 3.6-.6 5-1.400M9.9 9.900a3 3 0 0 0 4.2 4.2"/></svg>';
+function gmBtn(){var o=gmOn();return '<button class="icon-btn gmeye'+(o?' on':'')+'" data-act="gm-eye" aria-pressed="'+o+'" aria-label="'+(o?'Guest mode is on. Show my numbers':'Guest mode: hide my numbers')+'">'+(o?GM_SH:GM_EYE)+'</button>'}
+function gmEye(){if(S.view==='settings')return;var ph=document.querySelector('#app .pagehead');if(!ph||ph.querySelector('.gmeye'))return;var s=document.createElement('span');s.innerHTML=gmBtn();
+  var at=ph.querySelector(':scope>.repbtn')||ph.querySelector(':scope>.avabtn')||ph.querySelector(':scope>.mrow')||ph.querySelector(':scope>.mnav');ph.insertBefore(s.firstChild,at);ph.classList.add('gmh')}
+function gmSet(v){GM_ON=!!v;try{if(v)localStorage.setItem('aek-guest','1');else localStorage.removeItem('aek-guest')}catch(e){}
+  S.yb=null;S.q='';S.sopen={};closeSheet();if(S.view==='settings')S.view='home';render()}
+Object.assign(ACT,{'gm-eye':function(){
+  if(!gmOn()){if(!S.settings||!S.settings.pin_hash){toast('Set a PIN first: Settings, Lock. It brings your numbers back.');return}gmSet(true);window.scrollTo(0,0);toast('Guest mode is on. Your money and your friends’ names are hidden.');return}
+  if(!S.settings||!S.settings.pin_hash){gmSet(false);return}
+  lockNow();S.gmAsk=true;drawLock('')},
+ 'gm-back':function(){if(!S.gmAsk)return;S.gmAsk=false;openLock()}});
+/* boxes do nothing in Guest mode, only the search and the day in Balances on a date */
+['input','change'].forEach(function(ev){document.addEventListener(ev,function(e){if(!gmOn()||!S.ready||!e.target||/^(q|bo-day|em|pw)$/.test(e.target.id||'')||!e.target.closest('#app,#sheet'))return;e.stopImmediatePropagation();e.preventDefault()},true)});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}
@@ -7332,6 +7433,7 @@ var PIN_PD=false,PIN_PT=null;document.addEventListener('pointerdown',function(e)
 document.addEventListener('click',function(e){
   var p=e.target.closest('[data-pin]');if(p){if(!PIN_PD)pinKey(p.dataset.pin);PIN_PD=false;return}
   var t=e.target.closest('[data-act],[data-go]');if(!t)return;
+  if(gmOn()&&S.ready){e.preventDefault();gmTap(t);return}
   if(t.dataset.act&&ACT[t.dataset.act]){e.preventDefault();ACT[t.dataset.act](t)}else if(t.dataset.go){e.preventDefault();closeSheet();go(t.dataset.go)}});
 document.addEventListener('change',function(e){var t=e.target.closest('[data-chg]');if(!t)return;var k=t.dataset.chg;
   if(k==='rate'){var v=num(t.value),c=t.dataset.cur;if(!(v>0)){toast('Enter a rate greater than zero');return}saveSettings({rates:Object.assign({},S.settings.rates,(function(o){o[c]=v;return o})({}))}).then(function(){toast('Rate saved');render()}).catch(function(x){toast(friendly(x))})}
@@ -7339,7 +7441,7 @@ document.addEventListener('change',function(e){var t=e.target.closest('[data-chg
   else if(k==='form-to'){readForm();S.form.trv=null;trCapFix(S.form);redrawForm()}
   else if(k==='form-desc'){readForm();var f=S.form;if(!f.category_id&&f.kind!=='transfer'&&f.desc.trim()){var d=f.desc.trim().toLowerCase(),m=liveTx().sort(txSort).find(function(x){return x.kind===f.kind&&(x.description||'').toLowerCase()===d&&x.category_id});if(m){f.category_id=m.category_id;redrawForm()}}}});
 document.addEventListener('input',function(e){var t=e.target;
-  if(t.id==='q'){S.q=t.value;S.qMax=0;var l=$('#txlist');if(l)l.innerHTML=txListHtml()}
+  if(t.id==='q'){S.q=t.value;S.qMax=0;var l=$('#txlist');if(l)l.innerHTML=gmSee(txListHtml)}
   else if(t.id==='f-amount'||t.id==='f-rate'){var r=num((document.getElementById('f-rate')||{}).value),a=num((document.getElementById('f-amount')||{}).value),el=$('#f-base');if(el)el.textContent=r>0&&a>0?money(a*r,base()):'—'}
   else if(t.id==='sp-amt')splitCalc();
   else if(t.dataset&&t.dataset.chg==='rec')recCalc(t.dataset.id);

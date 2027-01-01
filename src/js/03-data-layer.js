@@ -1,13 +1,13 @@
 /* ---------- data layer ---------- */
 function friendly(e){var m=(e&&e.message)||'';if(/^You are offline/.test(m))return m;if(/JWT|auth|not authenticated/i.test(m))return 'Your session ended. Please sign in again.';if(/permission denied|42501/i.test(m+((e&&e.code)||'')))return 'The database did not accept this. Usually your sign-in has expired: close the app fully and open it again, or sign out and sign in. Your data is safe.';if(/fetch|network|Failed/i.test(m))return 'No connection. Check your internet and try again.';return 'Something went wrong. Please try again.'}
 async function fetchAll(t){var out=[];for(var i=0;;i+=1000){var r=await sb.from(t).select('*').order('id').range(i,i+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break}return out}
-async function insertRows(t,rows){var r=await sb.from(t).insert(rows).select();if(r.error)throw r.error;
+async function insertRows(t,rows){gmStop();var r=await sb.from(t).insert(rows).select();if(r.error)throw r.error;
   /* saving a loan or entry opened from To review marks that text done */
   if(S.capPend&&(t==='loans'||t==='loan_payments'||t==='transactions')){var id=S.capPend;S.capPend=null;try{await capMark(id,'accepted')}catch(e){}}
   return r.data}
-async function updateRow(t,id,patch){var r=await sb.from(t).update(patch).eq('id',id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved');return r.data[0]}
-async function deleteRow(t,id){var r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
-async function saveSettings(patch){
+async function updateRow(t,id,patch){gmStop();var r=await sb.from(t).update(patch).eq('id',id).select();if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('not saved');return r.data[0]}
+async function deleteRow(t,id){gmStop();var r=await sb.from(t).delete().eq('id',id);if(r.error)throw r.error}
+async function saveSettings(patch){gmStop();
   var row=Object.assign({user_id:S.session.user.id},patch);
   var r=await sb.from('settings').upsert(row).select();if(r.error)throw r.error;
   S.settings=Object.assign({},S.settings||{},r.data[0])}

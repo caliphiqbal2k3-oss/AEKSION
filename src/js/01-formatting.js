@@ -1,7 +1,7 @@
 /* ---------- formatting ---------- */
-function money(n,cur,dec,whole){cur=cur||base();if(dec===0&&wholeBig())whole=true;var d=dec!=null?dec:(cur==='PKR'?0:2);if(d===0&&cur!=='PKR'&&!whole)d=2;
+function money(n,cur,dec,whole){cur=cur||base();if(gmHide())return cur+'\u00a0'+GM_D;if(dec===0&&wholeBig())whole=true;var d=dec!=null?dec:(cur==='PKR'?0:2);if(d===0&&cur!=='PKR'&&!whole)d=2;
   try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,currencyDisplay:'code',minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}catch(e){return cur+' '+(+n||0).toFixed(d)}}
-function plain(n,d,whole){if(d===0&&wholeBig())whole=true;if(d===0&&!whole)d=2;return new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}
+function plain(n,d,whole){if(gmHide())return GM_D;if(d===0&&wholeBig())whole=true;if(d===0&&!whole)d=2;return new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0)}
 function rateFor(cur){if(cur===base())return 1;if(typeof isSepCur==='function'&&isSepCur(cur))return null;/* no currency is ever converted (v159) */var r=S.settings&&S.settings.rates&&+S.settings.rates[cur];return r>0?r:null}
 var CUR_NM=null;
 function curName(c){try{if(!CUR_NM)CUR_NM=new Intl.DisplayNames(['en'],{type:'currency'});var n=CUR_NM.of(c);return n&&n!==c?n:''}catch(e){return ''}}
