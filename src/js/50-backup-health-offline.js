@@ -79,12 +79,12 @@ function applySnap(sn){var d=sn.d;S.settings=d.settings;S.accounts=d.accounts;S.
 function isNetErr(e){var m=(e&&e.message)||'';return navigator.onLine===false||/Failed to fetch|NetworkError|Load failed|network/i.test(m)}
 async function offlineStart(e){
   if(!isNetErr(e))return false;
-  try{var sn=await idbGet('snap');if(!sn||!S.session||sn.uid!==S.session.user.id)return false;if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){return false}}
+  try{var sn=await idbGet('snap');if(!sn||!S.session||sn.uid!==S.session.user.id)return false;if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockStart();else earlyOff();render();return true}catch(x){return false}}
 async function offlineBoot(){
   var tok=false;try{for(var i=0;i<localStorage.length;i++){if(/^sb-.*-auth-token$/.test(localStorage.key(i))){tok=true;break}}}catch(e){}
   if(!tok)return false;
-  try{var sn=await idbGet('snap');if(!sn||!sn.uid)return false;S.session={user:{id:sn.uid,email:sn.email||''}};if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockNow();render();return true}catch(x){S.session=null;return false}}
-function lockEnc(){$('#tabbar').hidden=true;$('#app').innerHTML='';lockBuf='';drawLock('');$('#lock').hidden=false}
+  try{var sn=await idbGet('snap');if(!sn||!sn.uid)return false;S.session={user:{id:sn.uid,email:sn.email||''}};if(sn.enc){S.encSnap=sn;lockEnc();return true}applySnap(sn);S.ready=true;S.err=null;if(S.settings&&S.settings.pin_hash)lockStart();else earlyOff();render();return true}catch(x){S.session=null;return false}}
+function lockEnc(){$('#tabbar').hidden=true;$('#app').innerHTML='';if(isLocked()){lockStart();return}lockBuf='';drawLock('');$('#lock').hidden=false}
 function offBanner(){return '<div class="note"><span><b>Offline.</b> Showing your records as saved on '+esc(niceDate(S.snapAt||today()))+'. You can still add entries. They upload when you are online.</span><button class="btn" data-act="go-online">Try again</button></div>'}
 function guardWrites(){var orig=sb.from.bind(sb);
   sb.from=function(t){var q=orig(t);if(!S.offline){['select','insert','update','upsert','delete'].forEach(function(k){var m=q[k];if(typeof m==='function')q[k]=function(){return sessWrap(m.apply(q,arguments))}});return q}

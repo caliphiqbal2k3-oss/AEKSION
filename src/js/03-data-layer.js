@@ -10,7 +10,7 @@ async function deleteRow(t,id){gmStop();var r=await sb.from(t).delete().eq('id',
 async function saveSettings(patch){gmStop();
   var row=Object.assign({user_id:S.session.user.id},patch);
   var r=await sb.from('settings').upsert(row).select();if(r.error)throw r.error;
-  S.settings=Object.assign({},S.settings||{},r.data[0])}
+  S.settings=Object.assign({},S.settings||{},r.data[0]);pinFlag()}
 async function loadAll(){
   var res=await Promise.all([fetchAll('accounts'),fetchAll('categories'),fetchAll('transactions'),sb.from('settings').select('*'),fetchAll('investments'),fetchAll('assets'),fetchAll('liabilities'),fetchAll('net_worth_snapshots'),fetchAll('funds'),fetchAll('fund_moves'),fetchAll('budgets'),fetchAll('salary_split'),fetchAll('loans').catch(function(){return null}),fetchAll('loan_payments').catch(function(){return null}),fetchAll('recurring').catch(function(){return null}),fetchAll('loan_extras').catch(function(){return null}),fetchAll('loan_receipts').catch(function(){return null}),fetchAll('investment_purchases').catch(function(){return null}),fetchAll('nw_days').catch(function(){return null}),Promise.resolve((function(){var q=sb.from('investments').select('logo');return q.limit?q.limit(1):q})()).then(function(r){return !r.error}).catch(function(){return false})]);
   S.accounts=res[0].sort(function(a,b){return a.sort-b.sort||(a.created_at<b.created_at?-1:1)});S.cats=res[1];S.tx=res[2];S.tx.forEach(function(t){if(t.account_id&&isSepCur(accCur(t.account_id)))t.amount_base=inBase(t)?+t.to_amount:0});/* v159: old entries saved with a rate no longer count in AED. v175: unless he chose Counts in AED (inBase) */

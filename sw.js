@@ -1,9 +1,10 @@
 /* AEKSION service worker: reminder notifications and offline copies of the app files.
-   App files are fetched from the network first, so new versions still arrive. The saved copy is only used when there is no internet (or it is very slow). */
+   v204: the page, pictures and fonts open from the copy on the phone at once, and the newest ones are fetched behind it for the next time.
+   The app itself looks for a new version (its request for the page always goes to the network) and shows the Update button. Everything else: network first. */
 var CACHE = 'fcc-files-v4';
 var CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 /* the page checks this file's fingerprint, so it must be saved readable (cors), never as a closed copy */
-var FILES = ['./', 'index.html', 'icon-192.png', 'icon-180.png', 'aeksion-logo.png', 'vault-bg.jpg', 'manifest.webmanifest', 'fonts/inter.woff2', 'fonts/newsreader.woff2', 'fonts/manrope.woff2', 'fonts/montserrat.woff2', 'fonts/playfair-display.woff2', 'wallet-tray.webp', 'wallet-pocket.webp'];
+var FILES = ['./', 'index.html', 'icon-192.png', 'icon-180.png', 'aeksion-logo.png', 'vault-bg.jpg', 'manifest.webmanifest', 'fonts/inter.woff2', 'fonts/newsreader.woff2', 'fonts/manrope.woff2', 'fonts/montserrat.woff2', 'fonts/playfair-display.woff2', 'wallet-tray.webp', 'wallet-pocket.webp', 'pics/door/frame.webp', 'pics/door/door.webp', 'pics/door/wheel.webp'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -32,6 +33,12 @@ function handle(r) {
     });
   });
 }
+/* the page: always one key, so './' and 'index.html' are the same copy */
+function home() { return new Request(new URL('./', self.registration.scope).href); }
+function isPage(r, u) { var b = new URL('./', self.registration.scope).pathname; return u.origin === location.origin && (u.pathname === b || u.pathname === b + 'index.html'); }
+function getPage(r) { return fetch(r).then(function (res) { if (!res || !res.ok) return res; var copy = res.clone(); return caches.open(CACHE).then(function (c) { return c.put(home(), copy); }).then(function () { return res; }, function () { return res; }); }); }
+function savedPage() { return caches.open(CACHE).then(function (c) { return c.match(home()).then(function (x) { return x || c.match('index.html'); }); }); }
+function quick(e, saved, net) { e.waitUntil(net.catch(function () {})); e.respondWith(saved.catch(function () { return null; }).then(function (c) { return c || net; })); }
 function race(net, cached) {
   if (!cached) return net;
   return Promise.race([net.catch(function () { return null; }), timeout(3500)]).then(function (res) {
@@ -44,6 +51,17 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(r.url);
   if (u.origin !== location.origin && u.href !== CDN && u.hostname !== 'fonts.googleapis.com' && u.hostname !== 'fonts.gstatic.com') return;
   if (/\/sw\.js$/.test(u.pathname)) return;
+  if (isPage(r, u)) {
+    if (r.mode === 'navigate') quick(e, savedPage(), getPage(new Request(home().url, { cache: 'no-cache' })));
+    else e.respondWith(getPage(r));
+    return;
+  }
+  if (u.origin === location.origin && /\.(webp|png|jpe?g|svg|woff2)$/.test(u.pathname)) {
+    quick(e, caches.open(CACHE).then(function (c) { return c.match(new Request(u.origin + u.pathname)); }), fetch(r).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); return caches.open(CACHE).then(function (c) { return c.put(new Request(u.origin + u.pathname), copy); }).then(function () { return res; }, function () { return res; }); }
+      return res; }));
+    return;
+  }
   e.respondWith(handle(r));
 });
 

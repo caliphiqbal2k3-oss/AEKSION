@@ -84,12 +84,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(await p.locator('[data-act=pick-cat][aria-pressed=true]').count()>0,'category auto-suggested from description');await p.click('[data-act=close]');
   // PIN
   await p.click('[data-go=home]');await p.click('[data-go=settings]');await p.click('[data-act=pin-set]');await p.fill('#n-pin','1234');await p.fill('#n-pin2','1234');await p.click('[data-act=pin-save]');await p.waitForTimeout(500);
+  await p.waitForFunction(()=>window.__db.settings[0].pin_hash&&document.querySelector('#scrim').hidden,null,{timeout:8000}).catch(()=>{});
   const hs=await p.evaluate(()=>window.__db.settings[0]);ok(hs.pin_hash&&hs.pin_hash!=='1234'&&hs.pin_salt,'PIN stored hashed');
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
   await p.evaluate(()=>{window.__realNow=Date.now;Date.now=()=>window.__realNow()+120000});
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
   await p.waitForTimeout(100);ok(await p.isVisible('#lock'),'locks after a minute away');
-  for(const k of ['9','9','9','9','go'])await p.click('[data-pin="'+k+'"]');await p.waitForTimeout(500);ok((await txt('#lock')).includes('Wrong PIN'),'wrong PIN rejected');
+  for(const k of ['9','9','9','9','go'])await p.click('[data-pin="'+k+'"]');await p.waitForFunction(()=>/Wrong PIN/.test(document.querySelector('#lock').innerText),null,{timeout:8000}).catch(()=>{});ok((await txt('#lock')).includes('Wrong PIN'),'wrong PIN rejected');
   for(const k of ['1','2','3','4','go'])await p.click('[data-pin="'+k+'"]');await p.waitForTimeout(500);ok(!(await p.isVisible('#lock')),'correct PIN unlocks');
   // escaping
   await p.click('.plus');await p.fill('#f-amount','1');await p.fill('#f-desc','<img src=x onerror=window.__xss=1>');await p.click('[data-act=pick-cat]:has-text("Other")');await p.click('#f-save');await p.waitForTimeout(200);

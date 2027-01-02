@@ -8,7 +8,8 @@ async function checkUpdate(manual){
     if(m&&m[1]!==APP_VERSION){S.updateReady=m[1];render()}else if(manual)toast('You have the latest version')}
   catch(e){if(manual)toast('Could not check. Check your internet.')}}
 async function applyUpdate(){var b=document.querySelector('[data-act="apply-update"]');if(b){b.disabled=true;b.textContent='Updating…'}
-  try{await fetch(baseUrl(),{cache:'reload'})}catch(e){}location.reload()}
+  /* the phone opens from its own copy, so the new version must really be here before the page is opened again */
+  try{var r=await fetch(baseUrl(),{cache:'reload'});if(!r.ok)throw 0;await r.text()}catch(e){if(b){b.disabled=false;b.textContent='Update'}toast('The new version could not be downloaded. Check your internet and try again.');return}location.reload()}
 var WACT={
   wtab:function(t){closeSheet();S.view='wealth';S.wtab=t.dataset.v;window.scrollTo(0,0);render()},
   'inv-add':function(){openInvForm(null)},'inv-edit':function(t){openInvForm(t.dataset.id)},inv:function(t){openInv(t.dataset.id)},
