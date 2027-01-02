@@ -117,6 +117,7 @@ var FF=[
  ['This month\'s statement','statement month pdf share report','Home → Spending and income',['sm-open']],
  ['Guest mode','guest hide numbers amounts money eye privacy show design friend','The eye at the top of every screen',['go','home']],
  ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
+ ['Share a tag as PDF','tag pdf share send record home house groceries list print father mother','Activity → # Tags → a tag → Share as PDF',['tags']],
  ['Tags','tags tag label ticket tickets','Activity → # Tags',['tags']],
  ['Trips','trip trips boarding pass travel ticket pakistan budget','Activity → # Tags → New trip',['tags']],
  ['Worth in AED on a ticket','dirham value rupees rate inflation ticket trip tag worth','Activity → # Tags → a ticket in another currency',['tags']],

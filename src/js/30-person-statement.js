@@ -36,6 +36,7 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   var fm=function(n){return money(n,cur)},fp=function(n){return plain(n,2)},fd=function(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
   var use=function(e){d=e;cur=d.cur||base();T=d.am?{pre:'Statement of ',main:'Amana Held',tot:'Total Still Held',c1:'Received ('+cur+')',c2:'Returned',c3:'Still Held'}
    :d.dir==='borrowed'?{pre:'Statement of ',main:'Money Borrowed',tot:'Total You Still Owe',c1:'Borrowed ('+cur+')',c2:'Paid',c3:'Still Owed'}
+   :d.tag?{pre:'Record of ',main:d.name,tot:'Total Spent',c1:'',c2:'Category',c3:'Amount ('+cur+')'}
    :{pre:'Statement of ',main:'Money Lent',tot:'Total Still Owed',c1:'Lent ('+cur+')',c2:'Paid',c3:'Still Owed'}};use(ds[0]);
   var txt=function(t,px,py,f,color,align){x.font=f;x.fillStyle=color||INK;x.textAlign=align||'left';x.fillText(t,px,py)};
   var rr=function(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
@@ -70,7 +71,10 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   var fresh=function(){c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#FDFDFE';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(c);art();y=250};
   var tableHead=function(){
     x.save();rr(M,y,W-2*M,64,16);x.clip();x.fillStyle=NAVY;x.fillRect(M,y,W-2*M,64);x.fillStyle=gold(M,0,W-M,0);x.fillRect(M,y+60,W-2*M,4);x.restore();
-    var hf='700 29px '+SF;txt('Date',col.d,y+41,hf,'#fff');txt('Details',col.n,y+41,hf,'#fff');txt(T.c1,col.a,y+41,hf,'#fff','right');txt(T.c2,col.p,y+41,hf,'#fff','right');txt(T.c3,col.l,y+41,hf,'#fff','right');y+=64};
+    var hf='700 29px '+SF;txt('Date',col.d,y+41,hf,'#fff');txt('Details',col.n,y+41,hf,'#fff');txt(T.c1,col.a,y+41,hf,'#fff','right');txt(T.c2,d.tag?col.p-32:col.p,y+41,hf,'#fff','right');txt(T.c3,col.l,y+41,hf,'#fff','right');y+=64};
+  /* v201, a tag's record: the years on the left, the categories on the right */
+  var tagBlock=function(){var n=Math.max(d.years.length,d.cats.length),w=(W-2*M-40)/2;if(y+70+n*42>H-190)fresh();var y0=y,part=function(l,t,px){txt(t,px+6,y0+30,'700 30px '+SF,NAVY);x.fillStyle=gold(px,0,px+w,0);x.fillRect(px,y0+44,w,2);l.forEach(function(r,i){var yy=y0+82+i*42,nm=r[0];x.font='400 27px '+SF;while(nm.length>3&&x.measureText(nm).width>w-210)nm=nm.slice(0,-2)+'…';txt(nm,px+6,yy,'400 27px '+SF,INK);txt(fp(r[1]),px+w-6,yy,'700 27px '+SF,INK,'right')})};
+    part(d.years,'By year',M);part(d.cats,'By category',M+w+40);y=y0+82+n*42+14};
   fresh();
   /* title */
   var tp=64;x.font='400 '+tp+'px '+SF;var w1=x.measureText(T.pre).width;x.font='700 '+tp+'px '+SF;var w2=x.measureText(T.main).width;
@@ -81,10 +85,10 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   x.strokeStyle=gold(0,0,W,0);x.lineWidth=2;x.beginPath();x.moveTo(tl-4,160);x.lineTo(mid-218,160);x.moveTo(mid+218,160);x.lineTo(tr,160);x.stroke();
   /* details */
   var by=(typeof profName==='function'?profName():'')||'';
-  icoPerson(103,246,38);txt('For:',155,258,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(d.name,155+x.measureText('For:').width+14,258,'700 35px '+SF,NAVY);
+  icoPerson(103,246,38);txt(d.tag?'Tag:':'For:',155,258,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(d.name,155+x.measureText(d.tag?'Tag:':'For:').width+14,258,'700 35px '+SF,NAVY);
   coinStack(103,300,36,'#F1F4F8',INK);txt('From:',155,312,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(by||'—',155+x.measureText('From:').width+14,312,'400 31px '+SF,INK);
   icoCal(103,352,36,INK);txt('Date:',155,364,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(fd(today()),155+x.measureText('Date:').width+14,364,'400 31px '+SF,INK);
-  icoInfo(103,404,36);txt(d.mode==='all'?'Showing: everything, including what is fully paid':(d.mode==='date'?'Showing: from '+fd(d.from)+' (earlier payments are added up in one line)':'Showing: only what is still '+(d.am?'held':'owed')),155,416,'400 29px '+SF,INK);
+  icoInfo(103,404,36);txt(d.tag?'Showing: '+(d.mode==='date'?'from '+fd(d.from):'everything')+', '+d.n+(d.n===1?' item':' items'):d.mode==='all'?'Showing: everything, including what is fully paid':(d.mode==='date'?'Showing: from '+fd(d.from)+' (earlier payments are added up in one line)':'Showing: only what is still '+(d.am?'held':'owed')),155,416,'400 29px '+SF,INK);
   y=464;
   /* summary box */
   x.save();var BH=many?116+ds.length*64:180;rr(M,y,W-2*M,BH,26);x.clip();var sg=x.createLinearGradient(M,y,W-M,y+BH);sg.addColorStop(0,'#E9F4EE');sg.addColorStop(1,'#D9EAE3');x.fillStyle=sg;x.fillRect(M,y,W-2*M,BH);
@@ -95,15 +99,15 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   x.fillStyle=gold(0,y,0,y+BH);x.fillRect(226,y+34,3,BH-68);
   txt(T.tot,268,y+70,'700 36px '+SF,INK);
   ds.forEach(function(e,i){use(e);var yy=many?y+132+i*64:y+142;txt(fm(d.left),268,yy,'700 '+(many?52:68)+'px '+SF,NAVY);
-    if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,many?yy-6:y+70,'400 26px '+SF,MUTE,'right')});
+    if(d.tag)txt(d.rows.length+(d.rows.length===1?' item':' items')+'  ·  '+d.span,W-M-40,many?yy-6:y+70,'400 26px '+SF,MUTE,'right');else if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,many?yy-6:y+70,'400 26px '+SF,MUTE,'right')});
   y+=BH+45;
   ds.forEach(function(e,pi){use(e);
   if(many){if(pi)y+=56;if(y+210>H-190)fresh();var nm=curName(cur);txt('In '+cur,M+4,y+34,'700 36px '+SF,NAVY);x.font='700 36px '+SF;var iw=x.measureText('In '+cur).width;if(nm&&nm!==cur)txt(nm,M+4+iw+16,y+34,'400 27px '+SF,MUTE);y+=54}
-  tableHead();
+  if(d.tag)tagBlock();tableHead();
   /* v95: one list in date order, so a 'paid on my behalf' on 6 Dec sits before a loan on 7 Dec (same day: loans first) */
   var items=d.rows.map(function(r,i){return {r:r,k:0,i:i}}).concat((d.ded||[]).map(function(r,i){return {r:r,k:1,i:i}})).sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:(a.k-b.k)||(a.i-b.i)}).map(function(o){return o.r});
   items.forEach(function(r,ri){
-    x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||(r.ded?'Paid on my behalf':(d.am?'Amana received':(d.dir==='borrowed'?'Money borrowed':'Money lent'))),col.a-col.n-215),sub=[];
+    x.font='400 28px '+SF;var lines=stmtWrap(x,d.tag?r.note:r.note||(r.ded?'Paid on my behalf':(d.am?'Amana received':(d.dir==='borrowed'?'Money borrowed':'Money lent'))),d.tag?370:col.a-col.n-215),sub=[];
     if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx),c:'a'});
     r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount),c:'a'})});
     if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:fp(r.olderPay),c:'p'});
@@ -115,7 +119,7 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
     x.fillStyle=ri%2?'#F3F6FA':'#FFFFFF';x.fillRect(M,y,W-2*M,rh);
     txt(fd(r.date),col.d,y+43,'400 28px '+SF);
     lines.forEach(function(ln,i){txt(ln,col.n,y+43+i*38,'400 28px '+SF,r.note?INK:MUTE)});
-    if(r.ded){txt('−'+fp(r.amount),col.l,y+43,'700 29px '+SF,'#8A5A12','right')}else{
+    if(d.tag){x.font='400 26px '+SF;var ct=r.cat;while(ct.length>3&&x.measureText(ct).width>250)ct=ct.slice(0,-2)+'…';txt(ct,col.p-32,y+43,'400 26px '+SF,MUTE,'right');txt((r.amount<0?'−':'')+fp(Math.abs(r.amount)),col.l,y+43,'700 29px '+SF,NAVY,'right')}else if(r.ded){txt('−'+fp(r.amount),col.l,y+43,'700 29px '+SF,'#8A5A12','right')}else{
     txt(fp(r.amount),col.a,y+43,'400 28px '+SF,INK,'right');
     txt(r.paid>0?fp(r.paid):'–',col.p,y+43,'400 28px '+SF,INK,'right');
     txt(fp(r.left),col.l,y+43,'700 29px '+SF,NAVY,'right')}
@@ -173,10 +177,11 @@ async function stmtMake(key,dir,mode,from,cur){
   var ds=stmtParts(key,dir,mode,from,cur),d=ds[0];if(!d){toast(mode&&mode!=='owed'?'Nothing in that range':'Nothing is owed, so there is nothing to send');return}
   d.sig=sigOn();if(d.sig)await sigLoad();try{await Promise.race([Promise.all([document.fonts.load('400 30px Newsreader'),document.fonts.load('700 30px Newsreader')]),new Promise(function(r){setTimeout(r,2500)})])}catch(e){}
   var blob;try{blob=stmtPdf(stmtPages(ds))}catch(e){toast('Could not make the PDF');return}
-  var fn='Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+(cur?' - '+cur:'')+' - '+today()+'.pdf';
+  await pdfShare(blob,'Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+(cur?' - '+cur:'')+' - '+today()+'.pdf','Statement saved')}
+async function pdfShare(blob,fn,say){
   try{var f=new File([blob],fn,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
-  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast('Statement saved')}
+  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast(say)}
 Object.assign(BACT,{'person-stmt':function(t){openStmtOpt(t.dataset.key,t.dataset.dir)},
  'stm-mode':function(t){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;st.mode=t.dataset.v;openStmtOpt(st.key,st.dir)},
  'stm-cur':function(t){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;st.cur=t.dataset.v;openStmtOpt(st.key,st.dir)},

@@ -39,7 +39,7 @@ function openPfm(name,cur){cur=cur||base();S.form={pfm:true,pfmName:name||'',pfm
    '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div><div id="cntb" data-w="pfm" hidden></div>'+
    '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev();cntLive(true)}
 /* v189: the same tag box as on an entry */
-function pfmTag(){return tagField({kind:'expense',tag:''}).replace(/data-act="pick-tag"/g,'data-act="pfm-tag"').replace('id="f-tag"','id="pf-tag"')}
+function pfmTag(v){return tagField({kind:'expense',tag:v||''}).replace(/data-act="pick-tag"/g,'data-act="pfm-tag"').replace('id="f-tag"','id="pf-tag"')}
 function pfmTagShow(){var v=tagClean(($('#pf-tag')||{}).value).toLowerCase();document.querySelectorAll('[data-act="pfm-tag"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v.toLowerCase()===v))})}
 Object.assign(BACT,{'pfm-tag':function(t){var i=$('#pf-tag');if(!i)return;i.value=tagClean(i.value).toLowerCase()===t.dataset.v.toLowerCase()?'':t.dataset.v;pfmTagShow()}});
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='pf-tag')pfmTagShow()});

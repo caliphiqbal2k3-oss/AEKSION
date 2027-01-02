@@ -1595,7 +1595,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2027-01-02.200';
+var APP_VERSION='2027-01-02.201';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -3401,7 +3401,7 @@ function openTag(k){var g=tagGet(k);if(!g){openTags();return}
   var cs=Object.keys(cat).map(function(id){return {id:id,v:r2(cat[id])}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v}),first=items[items.length-1].date;
   showSheet('<h2>'+esc(g.name)+'</h2><p class="muted">'+esc(fmtDay(first))+(items[0].date!==first?' to '+esc(fmtDay(items[0].date)):'')+'</p><div class="three"><div class="kpi k-out"><span>Total · '+esc(mc)+'</span><b>'+plain(tot,2)+'</b></div><div class="kpi"><span>Entries</span><b>'+items.length+'</b></div><div class="kpi"><span>Average · '+esc(mc)+'</span><b>'+plain(spentN?tot/spentN:0,2)+'</b></div></div>'+oth.map(function(c){return '<p class="sm muted">Also spent in '+esc(c)+': <b>'+esc(money(tagSum(items,c),c,0))+'</b>. Kept separate, not in the '+esc(mc)+' total.</p>'}).join('')+(tvCur(cs0)?tvCard('g:'+k,tvCur(cs0),tagSum(items,tvCur(cs0)),tagSum(items,base())):'')+
    (cs.length?'<div class="card"><h2>By category</h2><div class="list">'+cs.map(function(x){var c=x.id==='none'?null:C(x.id);return '<div class="row"><span class="r-main"><b>'+esc(c?c.name:'No category')+'</b><small>'+(tot>0?Math.round(x.v/tot*100):0)+'% of the total</small></span><span class="amt">'+plain(x.v,2)+'</span></div>'}).join('')+'</div></div>':'')+
-   '<div class="list">'+items.map(txRow).join('')+'</div>'+(allowReady()?ciField('tag',k):'')+'<div class="actions"><button class="btn" data-act="tag-rename" data-k="'+esc(k)+'">Rename</button><button class="btn danger" data-act="tag-remove" data-k="'+esc(k)+'">Remove tag</button></div><div class="actions"><button class="btn" data-act="tags">All tickets</button><button class="btn" data-act="close">Close</button></div>')}
+   '<div class="list">'+items.map(txRow).join('')+'</div>'+(allowReady()?ciField('tag',k):'')+'<button class="btn" data-act="tag-pdf" data-k="'+esc(k)+'">Share as PDF</button><div class="actions"><button class="btn" data-act="tag-rename" data-k="'+esc(k)+'">Rename</button><button class="btn danger" data-act="tag-remove" data-k="'+esc(k)+'">Remove tag</button></div><div class="actions"><button class="btn" data-act="tags">All tickets</button><button class="btn" data-act="close">Close</button></div>')}
 function openTagRename(k,msg,val){var g=tagGet(k);if(!g)return;showSheet('<h2>Rename tag</h2><p class="sm muted">All '+g.items.length+(g.items.length===1?' entry':' entries')+' with this tag will use the new name.</p><div class="field"><label for="tg-name">New name</label><input type="text" id="tg-name" maxlength="40" value="'+esc(val!=null?val:g.name)+'" autocomplete="off"></div><div class="err" id="tg-err" role="alert">'+esc(msg||'')+'</div><div class="actions"><button class="btn" data-act="tag-open" data-k="'+esc(k)+'">Back</button><button class="btn primary" data-act="tag-rename-save" data-k="'+esc(k)+'">Save</button></div>')}
 async function tagRenameSave(k,t){var g=tagGet(k);if(!g)return;var merge=!!t.dataset.merge,n=merge?S.tgNew:tagClean(($('#tg-name')||{}).value),er=$('#tg-err');
   if(!n){if(er)er.textContent='Type a name.';return}
@@ -3838,6 +3838,7 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   var fm=function(n){return money(n,cur)},fp=function(n){return plain(n,2)},fd=function(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
   var use=function(e){d=e;cur=d.cur||base();T=d.am?{pre:'Statement of ',main:'Amana Held',tot:'Total Still Held',c1:'Received ('+cur+')',c2:'Returned',c3:'Still Held'}
    :d.dir==='borrowed'?{pre:'Statement of ',main:'Money Borrowed',tot:'Total You Still Owe',c1:'Borrowed ('+cur+')',c2:'Paid',c3:'Still Owed'}
+   :d.tag?{pre:'Record of ',main:d.name,tot:'Total Spent',c1:'',c2:'Category',c3:'Amount ('+cur+')'}
    :{pre:'Statement of ',main:'Money Lent',tot:'Total Still Owed',c1:'Lent ('+cur+')',c2:'Paid',c3:'Still Owed'}};use(ds[0]);
   var txt=function(t,px,py,f,color,align){x.font=f;x.fillStyle=color||INK;x.textAlign=align||'left';x.fillText(t,px,py)};
   var rr=function(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
@@ -3872,7 +3873,10 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   var fresh=function(){c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#FDFDFE';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';pages.push(c);art();y=250};
   var tableHead=function(){
     x.save();rr(M,y,W-2*M,64,16);x.clip();x.fillStyle=NAVY;x.fillRect(M,y,W-2*M,64);x.fillStyle=gold(M,0,W-M,0);x.fillRect(M,y+60,W-2*M,4);x.restore();
-    var hf='700 29px '+SF;txt('Date',col.d,y+41,hf,'#fff');txt('Details',col.n,y+41,hf,'#fff');txt(T.c1,col.a,y+41,hf,'#fff','right');txt(T.c2,col.p,y+41,hf,'#fff','right');txt(T.c3,col.l,y+41,hf,'#fff','right');y+=64};
+    var hf='700 29px '+SF;txt('Date',col.d,y+41,hf,'#fff');txt('Details',col.n,y+41,hf,'#fff');txt(T.c1,col.a,y+41,hf,'#fff','right');txt(T.c2,d.tag?col.p-32:col.p,y+41,hf,'#fff','right');txt(T.c3,col.l,y+41,hf,'#fff','right');y+=64};
+  /* v201, a tag's record: the years on the left, the categories on the right */
+  var tagBlock=function(){var n=Math.max(d.years.length,d.cats.length),w=(W-2*M-40)/2;if(y+70+n*42>H-190)fresh();var y0=y,part=function(l,t,px){txt(t,px+6,y0+30,'700 30px '+SF,NAVY);x.fillStyle=gold(px,0,px+w,0);x.fillRect(px,y0+44,w,2);l.forEach(function(r,i){var yy=y0+82+i*42,nm=r[0];x.font='400 27px '+SF;while(nm.length>3&&x.measureText(nm).width>w-210)nm=nm.slice(0,-2)+'…';txt(nm,px+6,yy,'400 27px '+SF,INK);txt(fp(r[1]),px+w-6,yy,'700 27px '+SF,INK,'right')})};
+    part(d.years,'By year',M);part(d.cats,'By category',M+w+40);y=y0+82+n*42+14};
   fresh();
   /* title */
   var tp=64;x.font='400 '+tp+'px '+SF;var w1=x.measureText(T.pre).width;x.font='700 '+tp+'px '+SF;var w2=x.measureText(T.main).width;
@@ -3883,10 +3887,10 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   x.strokeStyle=gold(0,0,W,0);x.lineWidth=2;x.beginPath();x.moveTo(tl-4,160);x.lineTo(mid-218,160);x.moveTo(mid+218,160);x.lineTo(tr,160);x.stroke();
   /* details */
   var by=(typeof profName==='function'?profName():'')||'';
-  icoPerson(103,246,38);txt('For:',155,258,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(d.name,155+x.measureText('For:').width+14,258,'700 35px '+SF,NAVY);
+  icoPerson(103,246,38);txt(d.tag?'Tag:':'For:',155,258,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(d.name,155+x.measureText(d.tag?'Tag:':'For:').width+14,258,'700 35px '+SF,NAVY);
   coinStack(103,300,36,'#F1F4F8',INK);txt('From:',155,312,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(by||'—',155+x.measureText('From:').width+14,312,'400 31px '+SF,INK);
   icoCal(103,352,36,INK);txt('Date:',155,364,'400 31px '+SF,INK);x.font='400 31px '+SF;txt(fd(today()),155+x.measureText('Date:').width+14,364,'400 31px '+SF,INK);
-  icoInfo(103,404,36);txt(d.mode==='all'?'Showing: everything, including what is fully paid':(d.mode==='date'?'Showing: from '+fd(d.from)+' (earlier payments are added up in one line)':'Showing: only what is still '+(d.am?'held':'owed')),155,416,'400 29px '+SF,INK);
+  icoInfo(103,404,36);txt(d.tag?'Showing: '+(d.mode==='date'?'from '+fd(d.from):'everything')+', '+d.n+(d.n===1?' item':' items'):d.mode==='all'?'Showing: everything, including what is fully paid':(d.mode==='date'?'Showing: from '+fd(d.from)+' (earlier payments are added up in one line)':'Showing: only what is still '+(d.am?'held':'owed')),155,416,'400 29px '+SF,INK);
   y=464;
   /* summary box */
   x.save();var BH=many?116+ds.length*64:180;rr(M,y,W-2*M,BH,26);x.clip();var sg=x.createLinearGradient(M,y,W-M,y+BH);sg.addColorStop(0,'#E9F4EE');sg.addColorStop(1,'#D9EAE3');x.fillStyle=sg;x.fillRect(M,y,W-2*M,BH);
@@ -3897,15 +3901,15 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
   x.fillStyle=gold(0,y,0,y+BH);x.fillRect(226,y+34,3,BH-68);
   txt(T.tot,268,y+70,'700 36px '+SF,INK);
   ds.forEach(function(e,i){use(e);var yy=many?y+132+i*64:y+142;txt(fm(d.left),268,yy,'700 '+(many?52:68)+'px '+SF,NAVY);
-    if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,many?yy-6:y+70,'400 26px '+SF,MUTE,'right')});
+    if(d.tag)txt(d.rows.length+(d.rows.length===1?' item':' items')+'  ·  '+d.span,W-M-40,many?yy-6:y+70,'400 26px '+SF,MUTE,'right');else if(d.am||d.mode!=='owed')txt((d.am?'Received ':(d.dir==='borrowed'?'Borrowed ':'Lent '))+fm(d.recv)+'  ·  '+(d.am?'Returned ':'Paid ')+fm(d.back),W-M-40,many?yy-6:y+70,'400 26px '+SF,MUTE,'right')});
   y+=BH+45;
   ds.forEach(function(e,pi){use(e);
   if(many){if(pi)y+=56;if(y+210>H-190)fresh();var nm=curName(cur);txt('In '+cur,M+4,y+34,'700 36px '+SF,NAVY);x.font='700 36px '+SF;var iw=x.measureText('In '+cur).width;if(nm&&nm!==cur)txt(nm,M+4+iw+16,y+34,'400 27px '+SF,MUTE);y+=54}
-  tableHead();
+  if(d.tag)tagBlock();tableHead();
   /* v95: one list in date order, so a 'paid on my behalf' on 6 Dec sits before a loan on 7 Dec (same day: loans first) */
   var items=d.rows.map(function(r,i){return {r:r,k:0,i:i}}).concat((d.ded||[]).map(function(r,i){return {r:r,k:1,i:i}})).sort(function(a,b){return a.r.date<b.r.date?-1:a.r.date>b.r.date?1:(a.k-b.k)||(a.i-b.i)}).map(function(o){return o.r});
   items.forEach(function(r,ri){
-    x.font='400 28px '+SF;var lines=stmtWrap(x,r.note||(r.ded?'Paid on my behalf':(d.am?'Amana received':(d.dir==='borrowed'?'Money borrowed':'Money lent'))),col.a-col.n-215),sub=[];
+    x.font='400 28px '+SF;var lines=stmtWrap(x,d.tag?r.note:r.note||(r.ded?'Paid on my behalf':(d.am?'Amana received':(d.dir==='borrowed'?'Money borrowed':'Money lent'))),d.tag?370:col.a-col.n-215),sub=[];
     if(r.olderEx>0)sub.push({t:'Extra charges before '+fd(d.from),v:'+'+fp(r.olderEx),c:'a'});
     r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount),c:'a'})});
     if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:fp(r.olderPay),c:'p'});
@@ -3917,7 +3921,7 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
     x.fillStyle=ri%2?'#F3F6FA':'#FFFFFF';x.fillRect(M,y,W-2*M,rh);
     txt(fd(r.date),col.d,y+43,'400 28px '+SF);
     lines.forEach(function(ln,i){txt(ln,col.n,y+43+i*38,'400 28px '+SF,r.note?INK:MUTE)});
-    if(r.ded){txt('−'+fp(r.amount),col.l,y+43,'700 29px '+SF,'#8A5A12','right')}else{
+    if(d.tag){x.font='400 26px '+SF;var ct=r.cat;while(ct.length>3&&x.measureText(ct).width>250)ct=ct.slice(0,-2)+'…';txt(ct,col.p-32,y+43,'400 26px '+SF,MUTE,'right');txt((r.amount<0?'−':'')+fp(Math.abs(r.amount)),col.l,y+43,'700 29px '+SF,NAVY,'right')}else if(r.ded){txt('−'+fp(r.amount),col.l,y+43,'700 29px '+SF,'#8A5A12','right')}else{
     txt(fp(r.amount),col.a,y+43,'400 28px '+SF,INK,'right');
     txt(r.paid>0?fp(r.paid):'–',col.p,y+43,'400 28px '+SF,INK,'right');
     txt(fp(r.left),col.l,y+43,'700 29px '+SF,NAVY,'right')}
@@ -3975,10 +3979,11 @@ async function stmtMake(key,dir,mode,from,cur){
   var ds=stmtParts(key,dir,mode,from,cur),d=ds[0];if(!d){toast(mode&&mode!=='owed'?'Nothing in that range':'Nothing is owed, so there is nothing to send');return}
   d.sig=sigOn();if(d.sig)await sigLoad();try{await Promise.race([Promise.all([document.fonts.load('400 30px Newsreader'),document.fonts.load('700 30px Newsreader')]),new Promise(function(r){setTimeout(r,2500)})])}catch(e){}
   var blob;try{blob=stmtPdf(stmtPages(ds))}catch(e){toast('Could not make the PDF');return}
-  var fn='Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+(cur?' - '+cur:'')+' - '+today()+'.pdf';
+  await pdfShare(blob,'Statement - '+d.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+(cur?' - '+cur:'')+' - '+today()+'.pdf','Statement saved')}
+async function pdfShare(blob,fn,say){
   try{var f=new File([blob],fn,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
-  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast('Statement saved')}
+  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);toast(say)}
 Object.assign(BACT,{'person-stmt':function(t){openStmtOpt(t.dataset.key,t.dataset.dir)},
  'stm-mode':function(t){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;st.mode=t.dataset.v;openStmtOpt(st.key,st.dir)},
  'stm-cur':function(t){var st=S.form&&S.form.stm;if(!st)return;var f=$('#sm-from');if(f)st.from=f.value;st.cur=t.dataset.v;openStmtOpt(st.key,st.dir)},
@@ -4287,7 +4292,7 @@ function openPfm(name,cur){cur=cur||base();S.form={pfm:true,pfmName:name||'',pfm
    '<div class="field"><label for="pf-acct">Record it in</label><select id="pf-acct">'+accOptions(lastAccount(),null,cur)+'</select><small class="muted">Only used for the record. This account\'s balance does not change.</small></div><div id="cntb" data-w="pfm" hidden></div>'+
    '<div id="pf-prev" class="sm muted" role="status"></div>'+blBox('')+'<div class="err" id="pf-err" role="alert"></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pfm-save">Save</button></div>');pfmPrev();cntLive(true)}
 /* v189: the same tag box as on an entry */
-function pfmTag(){return tagField({kind:'expense',tag:''}).replace(/data-act="pick-tag"/g,'data-act="pfm-tag"').replace('id="f-tag"','id="pf-tag"')}
+function pfmTag(v){return tagField({kind:'expense',tag:v||''}).replace(/data-act="pick-tag"/g,'data-act="pfm-tag"').replace('id="f-tag"','id="pf-tag"')}
 function pfmTagShow(){var v=tagClean(($('#pf-tag')||{}).value).toLowerCase();document.querySelectorAll('[data-act="pfm-tag"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v.toLowerCase()===v))})}
 Object.assign(BACT,{'pfm-tag':function(t){var i=$('#pf-tag');if(!i)return;i.value=tagClean(i.value).toLowerCase()===t.dataset.v.toLowerCase()?'':t.dataset.v;pfmTagShow()}});
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='pf-tag')pfmTagShow()});
@@ -4872,6 +4877,7 @@ var FF=[
  ['This month\'s statement','statement month pdf share report','Home → Spending and income',['sm-open']],
  ['Guest mode','guest hide numbers amounts money eye privacy show design friend','The eye at the top of every screen',['go','home']],
  ['Reports and History','reports history year past months charts','Home → bars button at the top',['go','reports']],
+ ['Share a tag as PDF','tag pdf share send record home house groceries list print father mother','Activity → # Tags → a tag → Share as PDF',['tags']],
  ['Tags','tags tag label ticket tickets','Activity → # Tags',['tags']],
  ['Trips','trip trips boarding pass travel ticket pakistan budget','Activity → # Tags → New trip',['tags']],
  ['Worth in AED on a ticket','dirham value rupees rate inflation ticket trip tag worth','Activity → # Tags → a ticket in another currency',['tags']],
@@ -7265,15 +7271,15 @@ function openBad(id){var l=S.loans.find(function(x){return x.id===id});if(!l||l.
   showSheet('<h2>Not coming back</h2><p class="sm muted">This loan becomes an expense. '+n+' no longer owes you this money, and the loan stays in your record as a bad loan.</p>'+
    '<div class="hero" style="padding:16px"><span class="eyebrow">'+n+' did not pay back</span><div class="hero-num" style="font-size:36px">'+money(am,c)+'</div><p>'+(lnote(l)?esc(lnote(l))+' · ':'')+esc(fmtDay(l.date))+(pd>0.004?' · '+money(pd,c)+' of '+money(loanTotal(l),c)+' was paid':'')+'</p></div>'+
    (a?'':'<p class="sm neg">Add an account in '+esc(c)+' first. The expense needs one for the record.</p>')+
-   '<div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(badGuess(l))+'</select>')+'</div><div id="cntb" data-w="bad" hidden></div>'+
+   '<div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(badGuess(l))+'</select>')+'</div>'+pfmTag()+'<div id="cntb" data-w="bad" hidden></div>'+
    '<div class="note"><span>It counts in <b>'+esc(fmtMonth(l.date.slice(0,7)))+'</b>, the month of this loan. Your account balance does not change, because the money already left.</span></div>'+
    (loanLeft(l)-am>0.004?'<p class="sm muted">The extra charges of '+money(r2(loanLeft(l)-am),c)+' are closed too. They are not part of the expense.</p>':'')+
    (blCard(l.person,c)?'<p class="sm muted">In the budget app the loan is closed too, with the note "Loan closed".</p>':'')+blBox(l.person,c)+
    '<div class="err" id="bd-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="bad-save" id="bd-save">Make it an expense</button></div></div>');cntLive(true);blBoxTick()}
-/* both entries are saved in one go, then the closing payment. x = {acct, cat, to, rate}: to and rate when rupees count in AED */
-async function badMake(l,x){var am=badRest(l),left=loanLeft(l),b={account_id:x.acct,amount:am,date:l.date,loan_id:l.id,notes:null},made=[];
+/* both entries are saved in one go, then the closing payment. x = {acct, cat, tag, to, rate}: to and rate when rupees count in AED */
+async function badMake(l,x){var am=badRest(l),left=loanLeft(l),b={account_id:x.acct,amount:am,date:l.date,loan_id:l.id,notes:null},made=[];if(tagsReady())b.tag=null;
   try{made=await insertRows('transactions',[Object.assign({},b,{kind:'income',rate:txRate(x.acct,1),to_amount:null,description:('Not paid back by '+nameClean(l.person)).slice(0,120),is_adjustment:true,category_id:null}),
-      Object.assign({},b,{kind:'expense',rate:x.to?x.rate:txRate(x.acct,1),to_amount:x.to||null,description:(badNote(l)||'Lent to '+nameClean(l.person)).slice(0,120),is_adjustment:false,category_id:x.cat})]);
+      Object.assign({},b,{kind:'expense',rate:x.to?x.rate:txRate(x.acct,1),to_amount:x.to||null,description:(badNote(l)||'Lent to '+nameClean(l.person)).slice(0,120),is_adjustment:false,category_id:x.cat},tagsReady()?{tag:x.tag||null}:{})]);
     var ct=made.find(function(t){return t.is_adjustment}),p=(await insertRows('loan_payments',[{loan_id:l.id,amount:left,date:l.date,transaction_id:ct.id}]))[0];
     S.tx=S.tx.concat(made);S.lpay=S.lpay.concat(p);PBM=null;return p}
   catch(e){for(var i=0;i<made.length;i++){try{await deleteRow('transactions',made[i].id)}catch(e2){}}throw e}}
@@ -7285,24 +7291,24 @@ async function badUndo(id){var p=badPay(id),t=badTx(id);if(!p)return;
 async function saveBad(){var f=S.form,err=$('#bd-err'),btn=$('#bd-save');if(!f||!f.bad)return;var l=S.loans.find(function(x){return x.id===f.loanId}),cat=$('#bd-cat').value;if(!l)return;
   if(!f.bdAcct){err.textContent='Add an account in '+lcur(l)+' first.';return}if(!cat){err.textContent='Choose a category so this shows up in the right place.';return}
   var row={kind:'expense',account_id:f.bdAcct,amount:badRest(l),date:l.date};if(!cntApply(cntX('bad'),row)){err.textContent=cntErr(lcur(l));return}
-  btn.disabled=true;try{var p=await badMake(l,{acct:f.bdAcct,cat:cat,to:row.to_amount,rate:row.rate});await blMark([p.id]);render();openLoan(l.id);toast('Saved as an expense in '+fmtMonth(l.date.slice(0,7)))}catch(e){err.textContent=friendly(e);btn.disabled=false}}
+  btn.disabled=true;try{var p=await badMake(l,{acct:f.bdAcct,cat:cat,tag:canonTag(($('#pf-tag')||{}).value),to:row.to_amount,rate:row.rate});await blMark([p.id]);render();openLoan(l.id);toast('Saved as an expense in '+fmtMonth(l.date.slice(0,7)))}catch(e){err.textContent=friendly(e);btn.disabled=false}}
 /* the page of a bad loan (openLoan sends it here) */
 function openBadLoan(l){var id=l.id,c=lcur(l),t=badTx(id),ps=realPays(id).sort(function(a,b){return a.date<b.date?1:-1}),pd=r2(ps.reduce(function(s,p){return s+ +p.amount},0)),g=personOf('lent',loanPKey(l)),n=esc(nameClean(l.person));S.form={loanId:id};
   showSheet('<h2>'+n+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">Bad loan</span><div class="hero-num" style="font-size:36px">'+money(badAmt(id),c)+'</div><p>You lent '+money(l.amount,c)+' on '+esc(fmtDay(l.date))+' · '+(pd>0.004?money(pd,c)+' was paid back':'never paid back')+'</p></div>'+
    (lnote(l)?'<p class="sm muted">'+esc(lnote(l))+'</p>':'')+
-   '<div class="note"><span>'+(t?'Counted as <b>'+esc(catLabel(t.category_id))+'</b> in '+esc(fmtMonth(txMonth(t)))+(inBase(t)?', as '+money(t.to_amount,base()):'')+'.':'The expense is missing. Tap Undo, then Not coming back again.')+'</span></div>'+
-   '<div class="actions"><button class="btn primary" data-act="bad-paid">They paid after all</button><button class="btn" data-act="bad-undo">Undo</button></div>'+(t?'<button class="btn" data-act="bad-cat">Change the category</button>':'')+
+   '<div class="note"><span>'+(t?'Counted as <b>'+esc(catLabel(t.category_id))+'</b> in '+esc(fmtMonth(txMonth(t)))+(inBase(t)?', as '+money(t.to_amount,base()):'')+(t.tag?', with the tag <b>'+esc(t.tag)+'</b>':'')+'.':'The expense is missing. Tap Undo, then Not coming back again.')+'</span></div>'+
+   '<div class="actions"><button class="btn primary" data-act="bad-paid">They paid after all</button><button class="btn" data-act="bad-undo">Undo</button></div>'+(t?'<button class="btn" data-act="bad-cat">'+(tagsReady()?'Change category or tag':'Change the category')+'</button>':'')+
    (ps.length?'<div class="card" style="box-shadow:none"><h2>Payments</h2><div class="list">'+ps.map(function(p){return '<div class="row"><span class="r-main"><b>'+money(p.amount,c)+'</b><small>'+esc(fmtDay(p.date))+(payNote(p)?' · '+esc(payNote(p)):'')+'</small></span>'+rcpBtn('payment',p.id)+'</div>'}).join('')+'</div></div>':'')+
    (rcpFor('loan',id).length?rcpBtn('loan',id,true):'')+(g&&g.loans.length>1?'<button class="btn" data-act="person" data-dir="lent" data-key="'+esc(g.key)+'">All of '+esc(g.name)+'\'s loans</button>':'')+
    '<button class="btn" data-act="close">Close</button>')}
 function openBadCat(){var id=S.form&&S.form.loanId,t=id&&badTx(id);if(!t)return;S.form={loanId:id,badCat:true};
-  showSheet('<h2>Change the category</h2><div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(t.category_id)+'</select>')+'</div><div class="err" id="bd-err" role="alert"></div><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="bad-cat-save">Save</button></div>')}
+  showSheet('<h2>'+(tagsReady()?'Category and tag':'Change the category')+'</h2><div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(t.category_id)+'</select>')+'</div>'+pfmTag(t.tag)+'<div class="err" id="bd-err" role="alert"></div><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="bad-cat-save">Save</button></div>')}
 async function saveBadCat(){var id=S.form.loanId,t=badTx(id),v=$('#bd-cat').value;if(!v){$('#bd-err').textContent='Choose a category so this shows up in the right place.';return}
-  try{var u=await updateRow('transactions',t.id,{category_id:v});S.tx=S.tx.map(function(x){return x.id===u.id?u:x});render();openLoan(id);toast('Saved')}catch(e){$('#bd-err').textContent=friendly(e)}}
+  try{var u=await updateRow('transactions',t.id,Object.assign({category_id:v},$('#pf-tag')?{tag:canonTag($('#pf-tag').value)}:{}));S.tx=S.tx.map(function(x){return x.id===u.id?u:x});render();openLoan(id);toast('Saved')}catch(e){$('#bd-err').textContent=friendly(e)}}
 async function undoBad(btn){var id=S.form.loanId;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap again to undo';return}btn.disabled=true;
   try{await badUndo(id);render();openLoan(id);toast('The loan is open again')}catch(e){render();openLoan(id);toast(friendly(e))}}
 /* they paid after all: the expense goes, the payment comes in, and what is still missing stays a bad loan with the same category. Used by savePay */
-async function badPaid(l,amt,date,acct,dest,note){var t=badTx(l.id),op=badPay(l.id),skip=blOn()&&(blCfg().skip||[]).indexOf(op&&op.id)>=0,x=t?{acct:t.account_id,cat:t.category_id,to:inBase(t)?+t.to_amount/+t.amount:0,rate:+t.rate}:null,p;
+async function badPaid(l,amt,date,acct,dest,note){var t=badTx(l.id),op=badPay(l.id),skip=blOn()&&(blCfg().skip||[]).indexOf(op&&op.id)>=0,x=t?{acct:t.account_id,cat:t.category_id,tag:t.tag||null,to:inBase(t)?+t.to_amount/+t.amount:0,rate:+t.rate}:null,p;
   await badUndo(l.id);
   try{p=await payOne(l,amt,date,acct,dest,note)}catch(e){render();e.say='The payment was not saved, and the loan is open again. Check your internet and tap Save again.';throw e}
   if(x&&badRest(l)>0.004){if(x.to)x.to=Math.max(.01,r2(x.to*badRest(l)));try{var q=await badMake(l,x);if(skip)await blSkip([q.id],true)}catch(e2){toast('The payment is saved. The rest is an open loan again.')}}return p}
@@ -7320,6 +7326,27 @@ function finCard(){var o=finLists(),bad=o.bad.length>0&&(S.finTab==='bad'||!o.pa
 Object.assign(ACT,{'bad-open':function(){openBad(S.form&&S.form.loanId)},'bad-save':function(){saveBad()},'bad-undo':function(t){undoBad(t)},'bad-paid':function(){openLoanPay()},'bad-cat':function(){openBadCat()},'bad-cat-save':function(){saveBadCat()},
   'fin-tab':function(t){S.finTab=t.dataset.v;render()}});
 function badWho(t){var l=S.loans.find(function(x){return x.id===t.loan_id});return l?nameClean(l.person):'Loan'}
+/* v201: a tag as a PDF, to show someone what was bought (for example everything for the house). Same paper as the loan statement: stmtPages draws it when a part has tag:true.
+   It is made for other people to read: no account names, and never a word about loans. */
+function tagRecord(k,from){var g=tagGet(k);if(!g)return [];
+  var its=g.items.filter(function(t){return tagIsSpend(t)&&(!from||t.date>=from)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.created_at||'')<(b.created_at||'')?-1:1)});
+  return tagCurs(its).sort(function(a,b){return a===base()?-1:b===base()?1:curSort(a,b)}).map(function(c){var ys={},cs={},rows=its.filter(function(t){return tagVal(t,c)!==null}).map(function(t){
+      var v=r2(tagVal(t,c)*(t.kind==='income'?-1:1)),tp=top(t.category_id),cn=tp?tp.name:'No category',ds=String(t.description||'').trim(),y=t.date.slice(0,4);ys[y]=r2((ys[y]||0)+v);cs[cn]=r2((cs[cn]||0)+v);
+      if(!ds||/^(Lent to|Paid by) /.test(ds))ds=catLabel(t.category_id);return {date:t.date,note:ds+(t.kind==='income'?' (refund)':'')+(inBase(t)?' ('+accCur(t.account_id)+' '+plain(+t.amount,2)+')':''),cat:cn,amount:v,extras:[],pays:[],olderPay:0,olderEx:0}});
+    var cl=Object.keys(cs).map(function(n){return [n,cs[n]]}).sort(function(a,b){return b[1]-a[1]});if(cl.length>12){var rest=r2(cl.slice(11).reduce(function(s,r){return s+r[1]},0));cl=cl.slice(0,11).concat([['Everything else',rest]])}
+    return {tag:true,name:g.name,cur:c,mode:from?'date':'all',from:from,n:its.length,rows:rows,ded:[],years:Object.keys(ys).sort().map(function(y){return [y,ys[y]]}),cats:cl,span:tkDates(rows[0].date,rows[rows.length-1].date),left:r2(rows.reduce(function(s,r){return s+r.amount},0))}})}
+function openTagPdf(k){var g=tagGet(k);if(!g)return;var st=S.form&&S.form.tgp&&S.form.tgp.k===k?S.form.tgp:{k:k,mode:'all',from:''};S.form={tgp:st};var b=function(m,t){return '<button data-act="tag-pdf-mode" data-v="'+m+'" aria-pressed="'+(st.mode===m)+'">'+t+'</button>'};
+  showSheet('<h2>Share '+esc(g.name)+'</h2><p class="sm muted">A PDF with every item, its date and amount, and the totals. It does not show your accounts, and an unpaid loan looks like any other item.</p><div class="seg" role="group" aria-label="What to show">'+b('all','Everything')+b('date','From a date')+'</div>'+
+   (st.mode==='date'?'<div class="field"><label for="tp-from">Start date</label><input type="date" id="tp-from" value="'+esc(st.from)+'" max="'+today()+'"></div>':'')+
+   '<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sm-sig"'+(sigOn()?' checked':'')+'> <span>Add my signature at the bottom</span></label><div class="err" id="tp-err" role="alert"></div>'+
+   '<div class="actions"><button class="btn" data-act="tag-open" data-k="'+esc(k)+'">Back</button><button class="btn primary" data-act="tag-pdf-make">Make PDF</button></div>')}
+function tagPdfRead(){var st=S.form&&S.form.tgp,f=$('#tp-from');if(st&&f)st.from=f.value;return st}
+async function tagPdfMake(btn){var st=tagPdfRead(),er=$('#tp-err');if(!st)return;if(st.mode==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(st.from||'')){er.textContent='Pick the start date.';return}
+  var ds=tagRecord(st.k,st.mode==='date'?st.from:''),sg=$('#sm-sig');if(!ds.length){er.textContent='Nothing was spent in that time.';return}if(sg)lsSet('fcc_sig',sg.checked?'1':'0');ds[0].sig=sigOn();btn.disabled=true;
+  if(ds[0].sig)await sigLoad();try{await Promise.race([Promise.all([document.fonts.load('400 30px Newsreader'),document.fonts.load('700 30px Newsreader')]),new Promise(function(r){setTimeout(r,2500)})])}catch(e){}
+  var blob;try{blob=stmtPdf(stmtPages(ds))}catch(e){btn.disabled=false;er.textContent='Could not make the PDF. If it is very long, choose From a date.';return}
+  if(S.form&&S.form.tgp===st)openTag(st.k);await pdfShare(blob,ds[0].name.replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+today()+'.pdf','PDF saved')}
+Object.assign(ACT,{'tag-pdf':function(t){openTagPdf(t.dataset.k)},'tag-pdf-mode':function(t){var st=tagPdfRead();if(st){st.mode=t.dataset.v;openTagPdf(st.k)}},'tag-pdf-make':function(t){tagPdfMake(t)}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}

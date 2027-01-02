@@ -24,15 +24,15 @@ function openBad(id){var l=S.loans.find(function(x){return x.id===id});if(!l||l.
   showSheet('<h2>Not coming back</h2><p class="sm muted">This loan becomes an expense. '+n+' no longer owes you this money, and the loan stays in your record as a bad loan.</p>'+
    '<div class="hero" style="padding:16px"><span class="eyebrow">'+n+' did not pay back</span><div class="hero-num" style="font-size:36px">'+money(am,c)+'</div><p>'+(lnote(l)?esc(lnote(l))+' · ':'')+esc(fmtDay(l.date))+(pd>0.004?' · '+money(pd,c)+' of '+money(loanTotal(l),c)+' was paid':'')+'</p></div>'+
    (a?'':'<p class="sm neg">Add an account in '+esc(c)+' first. The expense needs one for the record.</p>')+
-   '<div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(badGuess(l))+'</select>')+'</div><div id="cntb" data-w="bad" hidden></div>'+
+   '<div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(badGuess(l))+'</select>')+'</div>'+pfmTag()+'<div id="cntb" data-w="bad" hidden></div>'+
    '<div class="note"><span>It counts in <b>'+esc(fmtMonth(l.date.slice(0,7)))+'</b>, the month of this loan. Your account balance does not change, because the money already left.</span></div>'+
    (loanLeft(l)-am>0.004?'<p class="sm muted">The extra charges of '+money(r2(loanLeft(l)-am),c)+' are closed too. They are not part of the expense.</p>':'')+
    (blCard(l.person,c)?'<p class="sm muted">In the budget app the loan is closed too, with the note "Loan closed".</p>':'')+blBox(l.person,c)+
    '<div class="err" id="bd-err" role="alert"></div><div class="savebar"><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="bad-save" id="bd-save">Make it an expense</button></div></div>');cntLive(true);blBoxTick()}
-/* both entries are saved in one go, then the closing payment. x = {acct, cat, to, rate}: to and rate when rupees count in AED */
-async function badMake(l,x){var am=badRest(l),left=loanLeft(l),b={account_id:x.acct,amount:am,date:l.date,loan_id:l.id,notes:null},made=[];
+/* both entries are saved in one go, then the closing payment. x = {acct, cat, tag, to, rate}: to and rate when rupees count in AED */
+async function badMake(l,x){var am=badRest(l),left=loanLeft(l),b={account_id:x.acct,amount:am,date:l.date,loan_id:l.id,notes:null},made=[];if(tagsReady())b.tag=null;
   try{made=await insertRows('transactions',[Object.assign({},b,{kind:'income',rate:txRate(x.acct,1),to_amount:null,description:('Not paid back by '+nameClean(l.person)).slice(0,120),is_adjustment:true,category_id:null}),
-      Object.assign({},b,{kind:'expense',rate:x.to?x.rate:txRate(x.acct,1),to_amount:x.to||null,description:(badNote(l)||'Lent to '+nameClean(l.person)).slice(0,120),is_adjustment:false,category_id:x.cat})]);
+      Object.assign({},b,{kind:'expense',rate:x.to?x.rate:txRate(x.acct,1),to_amount:x.to||null,description:(badNote(l)||'Lent to '+nameClean(l.person)).slice(0,120),is_adjustment:false,category_id:x.cat},tagsReady()?{tag:x.tag||null}:{})]);
     var ct=made.find(function(t){return t.is_adjustment}),p=(await insertRows('loan_payments',[{loan_id:l.id,amount:left,date:l.date,transaction_id:ct.id}]))[0];
     S.tx=S.tx.concat(made);S.lpay=S.lpay.concat(p);PBM=null;return p}
   catch(e){for(var i=0;i<made.length;i++){try{await deleteRow('transactions',made[i].id)}catch(e2){}}throw e}}
@@ -44,24 +44,24 @@ async function badUndo(id){var p=badPay(id),t=badTx(id);if(!p)return;
 async function saveBad(){var f=S.form,err=$('#bd-err'),btn=$('#bd-save');if(!f||!f.bad)return;var l=S.loans.find(function(x){return x.id===f.loanId}),cat=$('#bd-cat').value;if(!l)return;
   if(!f.bdAcct){err.textContent='Add an account in '+lcur(l)+' first.';return}if(!cat){err.textContent='Choose a category so this shows up in the right place.';return}
   var row={kind:'expense',account_id:f.bdAcct,amount:badRest(l),date:l.date};if(!cntApply(cntX('bad'),row)){err.textContent=cntErr(lcur(l));return}
-  btn.disabled=true;try{var p=await badMake(l,{acct:f.bdAcct,cat:cat,to:row.to_amount,rate:row.rate});await blMark([p.id]);render();openLoan(l.id);toast('Saved as an expense in '+fmtMonth(l.date.slice(0,7)))}catch(e){err.textContent=friendly(e);btn.disabled=false}}
+  btn.disabled=true;try{var p=await badMake(l,{acct:f.bdAcct,cat:cat,tag:canonTag(($('#pf-tag')||{}).value),to:row.to_amount,rate:row.rate});await blMark([p.id]);render();openLoan(l.id);toast('Saved as an expense in '+fmtMonth(l.date.slice(0,7)))}catch(e){err.textContent=friendly(e);btn.disabled=false}}
 /* the page of a bad loan (openLoan sends it here) */
 function openBadLoan(l){var id=l.id,c=lcur(l),t=badTx(id),ps=realPays(id).sort(function(a,b){return a.date<b.date?1:-1}),pd=r2(ps.reduce(function(s,p){return s+ +p.amount},0)),g=personOf('lent',loanPKey(l)),n=esc(nameClean(l.person));S.form={loanId:id};
   showSheet('<h2>'+n+'</h2><div class="hero" style="padding:16px"><span class="eyebrow">Bad loan</span><div class="hero-num" style="font-size:36px">'+money(badAmt(id),c)+'</div><p>You lent '+money(l.amount,c)+' on '+esc(fmtDay(l.date))+' · '+(pd>0.004?money(pd,c)+' was paid back':'never paid back')+'</p></div>'+
    (lnote(l)?'<p class="sm muted">'+esc(lnote(l))+'</p>':'')+
-   '<div class="note"><span>'+(t?'Counted as <b>'+esc(catLabel(t.category_id))+'</b> in '+esc(fmtMonth(txMonth(t)))+(inBase(t)?', as '+money(t.to_amount,base()):'')+'.':'The expense is missing. Tap Undo, then Not coming back again.')+'</span></div>'+
-   '<div class="actions"><button class="btn primary" data-act="bad-paid">They paid after all</button><button class="btn" data-act="bad-undo">Undo</button></div>'+(t?'<button class="btn" data-act="bad-cat">Change the category</button>':'')+
+   '<div class="note"><span>'+(t?'Counted as <b>'+esc(catLabel(t.category_id))+'</b> in '+esc(fmtMonth(txMonth(t)))+(inBase(t)?', as '+money(t.to_amount,base()):'')+(t.tag?', with the tag <b>'+esc(t.tag)+'</b>':'')+'.':'The expense is missing. Tap Undo, then Not coming back again.')+'</span></div>'+
+   '<div class="actions"><button class="btn primary" data-act="bad-paid">They paid after all</button><button class="btn" data-act="bad-undo">Undo</button></div>'+(t?'<button class="btn" data-act="bad-cat">'+(tagsReady()?'Change category or tag':'Change the category')+'</button>':'')+
    (ps.length?'<div class="card" style="box-shadow:none"><h2>Payments</h2><div class="list">'+ps.map(function(p){return '<div class="row"><span class="r-main"><b>'+money(p.amount,c)+'</b><small>'+esc(fmtDay(p.date))+(payNote(p)?' · '+esc(payNote(p)):'')+'</small></span>'+rcpBtn('payment',p.id)+'</div>'}).join('')+'</div></div>':'')+
    (rcpFor('loan',id).length?rcpBtn('loan',id,true):'')+(g&&g.loans.length>1?'<button class="btn" data-act="person" data-dir="lent" data-key="'+esc(g.key)+'">All of '+esc(g.name)+'\'s loans</button>':'')+
    '<button class="btn" data-act="close">Close</button>')}
 function openBadCat(){var id=S.form&&S.form.loanId,t=id&&badTx(id);if(!t)return;S.form={loanId:id,badCat:true};
-  showSheet('<h2>Change the category</h2><div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(t.category_id)+'</select>')+'</div><div class="err" id="bd-err" role="alert"></div><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="bad-cat-save">Save</button></div>')}
+  showSheet('<h2>'+(tagsReady()?'Category and tag':'Change the category')+'</h2><div class="field"><label for="bd-cat">Category</label>'+catBox('<select id="bd-cat">'+pfmCats(t.category_id)+'</select>')+'</div>'+pfmTag(t.tag)+'<div class="err" id="bd-err" role="alert"></div><div class="actions"><button class="btn" data-act="loan" data-id="'+esc(id)+'">Cancel</button><button class="btn primary" data-act="bad-cat-save">Save</button></div>')}
 async function saveBadCat(){var id=S.form.loanId,t=badTx(id),v=$('#bd-cat').value;if(!v){$('#bd-err').textContent='Choose a category so this shows up in the right place.';return}
-  try{var u=await updateRow('transactions',t.id,{category_id:v});S.tx=S.tx.map(function(x){return x.id===u.id?u:x});render();openLoan(id);toast('Saved')}catch(e){$('#bd-err').textContent=friendly(e)}}
+  try{var u=await updateRow('transactions',t.id,Object.assign({category_id:v},$('#pf-tag')?{tag:canonTag($('#pf-tag').value)}:{}));S.tx=S.tx.map(function(x){return x.id===u.id?u:x});render();openLoan(id);toast('Saved')}catch(e){$('#bd-err').textContent=friendly(e)}}
 async function undoBad(btn){var id=S.form.loanId;if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap again to undo';return}btn.disabled=true;
   try{await badUndo(id);render();openLoan(id);toast('The loan is open again')}catch(e){render();openLoan(id);toast(friendly(e))}}
 /* they paid after all: the expense goes, the payment comes in, and what is still missing stays a bad loan with the same category. Used by savePay */
-async function badPaid(l,amt,date,acct,dest,note){var t=badTx(l.id),op=badPay(l.id),skip=blOn()&&(blCfg().skip||[]).indexOf(op&&op.id)>=0,x=t?{acct:t.account_id,cat:t.category_id,to:inBase(t)?+t.to_amount/+t.amount:0,rate:+t.rate}:null,p;
+async function badPaid(l,amt,date,acct,dest,note){var t=badTx(l.id),op=badPay(l.id),skip=blOn()&&(blCfg().skip||[]).indexOf(op&&op.id)>=0,x=t?{acct:t.account_id,cat:t.category_id,tag:t.tag||null,to:inBase(t)?+t.to_amount/+t.amount:0,rate:+t.rate}:null,p;
   await badUndo(l.id);
   try{p=await payOne(l,amt,date,acct,dest,note)}catch(e){render();e.say='The payment was not saved, and the loan is open again. Check your internet and tap Save again.';throw e}
   if(x&&badRest(l)>0.004){if(x.to)x.to=Math.max(.01,r2(x.to*badRest(l)));try{var q=await badMake(l,x);if(skip)await blSkip([q.id],true)}catch(e2){toast('The payment is saved. The rest is an open loan again.')}}return p}
