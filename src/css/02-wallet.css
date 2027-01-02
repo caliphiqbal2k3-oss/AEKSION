@@ -196,7 +196,7 @@ html[data-theme=light] body.gv .sheet .amn-b input:checked+.btn{color:#7A5510;bo
 .wg-pic>span{position:absolute;left:6px;right:6px;bottom:9px;text-align:center;font-size:14px;font-weight:600;white-space:nowrap}
 .wg-pic b{font-size:22px;font-weight:650;letter-spacing:-.03em}.wg-pic small{font-size:11px;color:#B9CEC5}
 .wg-pic.over b,.wg-pic.over small{color:#FF8A80}
-#wg-link{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:14px}#wg-err:empty{display:none}
+#wg-link,#mw-link{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:14px}#wg-err:empty{display:none}
 .wg-pic.ivory{color:#2A2118}.wg-pic.ivory small{color:#7C7060}.wg-pic.ivory.over b,.wg-pic.ivory.over small{color:#B3261E}
 
 /* v182: the shelf of months in History, and the usual amount in the allowance form */

@@ -128,6 +128,8 @@ var FF=[
  ['Export transactions','export csv excel download','Settings → Your data',['export-csv']],
  ['Google Sheet copy','google sheet spreadsheet copy','Settings → Your data',['gsheet']],
  ['Budget app (copy loans)','budget app copy loans friend connect financial independence share','Settings → Your data',['bl-open']],
+ ['Zakat date and moon widget','zakat date islamic hijri ramadan moon widget crescent','Zakat numbers, at the top',['zakat']],
+ ['Key box','key box bills tags unpaid paid this month','Plan → Bills',['goplan','bills']],
  ['Zakat numbers','zakat nisab','Settings → Your data',['zakat']],
  ['Paste from bank statement','paste statement bank lines import','Settings → Bring in entries',['statement']],
  ['Payments to review','apple pay captured review shortcut','Settings → Captured payments',['cap-open']],

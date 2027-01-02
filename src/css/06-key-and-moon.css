@@ -1,0 +1,33 @@
+/* v202: the key box in Bills, and the zakat moon. No filters and no blur: pictures only */
+.kb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kb-h b{font:500 24px/1.25 'Playfair Display',Georgia,serif}
+.kb-h span{font-weight:600;text-align:right}
+.kb{display:flex;gap:14px;align-items:stretch;margin-top:12px}
+.kb-x{position:relative;flex:0 0 45%;margin-left:-8px;container-type:inline-size;align-self:center}
+.kb-x img{width:100%;height:auto;aspect-ratio:720/1000;display:block}
+.kb-x b{position:absolute;transform:translate(-50%,-50%);font:700 7cqw/1 Inter,system-ui;color:#FFEFC8;text-shadow:0 1px 1px rgba(60,0,0,.9)}
+.kb-l{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.kb-l>*{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:5px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;border-radius:0;box-shadow:none}
+.kb-l>*:last-child{border-bottom:0}
+.kb-l i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 Inter,system-ui;background:#A90F1E;color:#FFEFC8;box-shadow:0 0 0 1.5px #D9A941}
+.kb-l .pd i{background:none;box-shadow:none;color:var(--ok,#3E9B6B);font-size:15px}
+.kb-l span{flex:1;min-width:0;font:600 13.5px/1.25 Inter,system-ui;overflow-wrap:anywhere}
+.kb-l small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.kb-l small.neg{color:var(--bad)}
+.kb-l em{font:600 13.5px/1.2 Inter,system-ui;text-align:right;white-space:nowrap}
+.kb-l .pd span,.kb-l .pd em{color:var(--muted);font-weight:500}
+@media (max-width:360px){.kb{gap:10px}.kb-x{flex-basis:40%}.kb-l em{white-space:normal}}
+.zkm{position:relative;display:block;width:100%;min-height:158px;padding:18px;border-radius:20px;overflow:hidden;text-align:left;color:#fff;background:#081226 url(pics/moon/sky.webp) center/cover;border:1px solid rgba(221,170,66,.45);box-sizing:border-box}
+.zkm img{position:absolute;right:-26px;top:50%;width:206px;height:206px;margin-top:-103px}
+.zkm-t{position:relative;display:block;max-width:62%}
+.zkm-t small{display:block;font-size:12.5px;letter-spacing:.04em;color:#A9B7D0}
+.zkm-t strong{display:block;font:500 27px/1.2 'Playfair Display',Georgia,serif;color:#F5D793;margin:2px 0 6px}
+.zkm-t b{display:block;font-size:15px;color:#fff}
+.zkm-t span{display:block;color:#B9C5DA;font-size:13px;margin-top:1px}
+.zkm-t em{display:block;color:#E9C06A;font-weight:600;font-style:normal;font-size:13.5px;margin-top:10px}
+#zkd{display:grid;gap:10px}#zkd p{margin:0}
+#zkd .actions{margin:0}
+.mw-pic{position:relative;flex:none;width:170px;height:170px;margin:6px auto 12px;border-radius:27px;overflow:hidden;background:#081226}
+.mw-pic img{width:100%;height:100%;display:block}
+.mw-pic span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;font-weight:500;color:#DDE3EE}
+@media (max-width:360px){.zkm img{width:176px;height:176px;margin-top:-88px;right:-34px}}

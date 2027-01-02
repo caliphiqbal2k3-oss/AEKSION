@@ -1421,7 +1421,7 @@ html[data-theme=light] body.gv .sheet .amn-b input:checked+.btn{color:#7A5510;bo
 .wg-pic>span{position:absolute;left:6px;right:6px;bottom:9px;text-align:center;font-size:14px;font-weight:600;white-space:nowrap}
 .wg-pic b{font-size:22px;font-weight:650;letter-spacing:-.03em}.wg-pic small{font-size:11px;color:#B9CEC5}
 .wg-pic.over b,.wg-pic.over small{color:#FF8A80}
-#wg-link{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:14px}#wg-err:empty{display:none}
+#wg-link,#mw-link{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:14px}#wg-err:empty{display:none}
 .wg-pic.ivory{color:#2A2118}.wg-pic.ivory small{color:#7C7060}.wg-pic.ivory.over b,.wg-pic.ivory.over small{color:#B3261E}
 
 /* v182: the shelf of months in History, and the usual amount in the allowance form */
@@ -1570,6 +1570,39 @@ html[data-theme] body.gv .yb-file{flex:none;align-self:center;margin:8px 0 2px;p
 .yb-nav{flex:none;display:flex;justify-content:center;align-items:center;gap:9px;padding:10px 10px 0;min-height:56px}html[data-theme] body.gv .yb-nav button{min-width:0;min-height:44px;margin:0;padding:0 15px;border:1px solid rgba(240,212,142,.5);border-radius:99px;background:rgba(12,26,52,.85);box-shadow:none;color:#F5DFA6;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap}
 @media (max-width:360px){html[data-theme] body.gv .yb-nav button{padding:0 10px;font-size:13px}.yb-nav{gap:6px}}
 @media (prefers-reduced-motion:reduce){.yb.in,.yb-in.nx,.yb-in.pv{animation:none}.yb-cv.turn{display:none}}
+/* v202: the key box in Bills, and the zakat moon. No filters and no blur: pictures only */
+.kb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kb-h b{font:500 24px/1.25 'Playfair Display',Georgia,serif}
+.kb-h span{font-weight:600;text-align:right}
+.kb{display:flex;gap:14px;align-items:stretch;margin-top:12px}
+.kb-x{position:relative;flex:0 0 45%;margin-left:-8px;container-type:inline-size;align-self:center}
+.kb-x img{width:100%;height:auto;aspect-ratio:720/1000;display:block}
+.kb-x b{position:absolute;transform:translate(-50%,-50%);font:700 7cqw/1 Inter,system-ui;color:#FFEFC8;text-shadow:0 1px 1px rgba(60,0,0,.9)}
+.kb-l{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.kb-l>*{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:5px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;border-radius:0;box-shadow:none}
+.kb-l>*:last-child{border-bottom:0}
+.kb-l i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 Inter,system-ui;background:#A90F1E;color:#FFEFC8;box-shadow:0 0 0 1.5px #D9A941}
+.kb-l .pd i{background:none;box-shadow:none;color:var(--ok,#3E9B6B);font-size:15px}
+.kb-l span{flex:1;min-width:0;font:600 13.5px/1.25 Inter,system-ui;overflow-wrap:anywhere}
+.kb-l small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.kb-l small.neg{color:var(--bad)}
+.kb-l em{font:600 13.5px/1.2 Inter,system-ui;text-align:right;white-space:nowrap}
+.kb-l .pd span,.kb-l .pd em{color:var(--muted);font-weight:500}
+@media (max-width:360px){.kb{gap:10px}.kb-x{flex-basis:40%}.kb-l em{white-space:normal}}
+.zkm{position:relative;display:block;width:100%;min-height:158px;padding:18px;border-radius:20px;overflow:hidden;text-align:left;color:#fff;background:#081226 url(pics/moon/sky.webp) center/cover;border:1px solid rgba(221,170,66,.45);box-sizing:border-box}
+.zkm img{position:absolute;right:-26px;top:50%;width:206px;height:206px;margin-top:-103px}
+.zkm-t{position:relative;display:block;max-width:62%}
+.zkm-t small{display:block;font-size:12.5px;letter-spacing:.04em;color:#A9B7D0}
+.zkm-t strong{display:block;font:500 27px/1.2 'Playfair Display',Georgia,serif;color:#F5D793;margin:2px 0 6px}
+.zkm-t b{display:block;font-size:15px;color:#fff}
+.zkm-t span{display:block;color:#B9C5DA;font-size:13px;margin-top:1px}
+.zkm-t em{display:block;color:#E9C06A;font-weight:600;font-style:normal;font-size:13.5px;margin-top:10px}
+#zkd{display:grid;gap:10px}#zkd p{margin:0}
+#zkd .actions{margin:0}
+.mw-pic{position:relative;flex:none;width:170px;height:170px;margin:6px auto 12px;border-radius:27px;overflow:hidden;background:#081226}
+.mw-pic img{width:100%;height:100%;display:block}
+.mw-pic span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;font-weight:500;color:#DDE3EE}
+@media (max-width:360px){.zkm img{width:176px;height:176px;margin-top:-88px;right:-34px}}
 </style>
 </head>
 <body>
@@ -1595,7 +1628,7 @@ function shiftMonth(ym,n){var p=ym.split('-').map(Number);var d=new Date(p[0],p[
 var fmtMonth=function(m){var p=m.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
 var fmtDay=function(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 
-var APP_VERSION='2027-01-02.201';
+var APP_VERSION='2027-01-02.202';
 var sb=null;
 var S={session:null,settings:null,accounts:[],cats:[],tx:[],invs:[],assets:[],debts:[],snaps:[],funds:[],fmoves:[],budgets:[],splits:[],loans:[],lpay:[],lex:[],lrc:[],xOk:true,recs:[],recsOk:true,rp:'month',ra:today().slice(0,7),loansOk:true,ptab:'funds',pm:'unit',cm:'unit',wtab:'networth',imode:'own',updateReady:null,ready:false,view:'home',month:today().slice(0,7),kind:'all',q:'',form:null,err:null,showArchived:false,failedPins:0};
 var base=function(){return (S.settings&&S.settings.base_currency)||'AED'};
@@ -1945,7 +1978,7 @@ function vHome(){
   var h='<div class="pagehead hm"><div class="hm-brand">'+LOGO(40)+'<div class="hm-name"><b>AEKSION</b><span>THE ART OF MANAGING WEALTH</span></div></div><button class="icon-btn repbtn" data-go="reports" aria-label="Reports">'+ic('bars',20)+'</button></div><div class="hm-ov"><h2>Overview</h2><p>'+ic('cal',16)+'<span>'+fmtMonth(today().slice(0,7))+'</span></p></div>';
   if(tb.missing.length)h+='<div class="note"><span>Set the '+esc(tb.missing.join(', '))+' exchange rate so those balances count in your total.</span><button class="btn" data-go="settings">Set rate</button></div>';
   h+=oqBanner()+trpBanner()+capBanner()+pkBanner()+backupNudge();var ft=fundsTotal(),ub=upcomingBills(),held=amanaHeld(),safe=r2(tb.sum-ft-held),parts=[];if(ft>0)parts.push(money(ft,base(),0)+' set aside in funds');if(held>0)parts.push(money(held,base(),0)+' held for others');
-  h+=cashNote()+homeAllowance();
+  h+=cashNote()+homeZakat()+homeAllowance();
   /* v138: in Pakistan mode the whole card is in PKR (PKR accounts minus PKR amana); your AED cash shows in a small line */
   var pkm=locPk(),pc=pkCash(),cV=pkm?pc.safe:safe,cC=pkm?'PKR':base(),aV=pkm?pc.accounts:tb.sum,hV=pkm?pc.held:held;
   h+='<section class="hero cash">'+VIC.sw+'<div class="cs-top"><span class="tile">'+VIC.tile+'</span><div><button class="eyebrow hero-i" data-act="hero-info" aria-expanded="false">Cash in hand <span aria-hidden="true">'+VIC.inf+'</span></button><div class="hero-num'+(cV<0?' neg':'')+'">'+money(cV,cC,0)+'</div></div></div><p class="hero-note" id="hero-note" hidden>'+(pkm?'You are set to Pakistan. This is the money in your PKR accounts ('+money(pc.accounts,'PKR',0)+')'+(pc.held>0?' minus '+money(pc.held,'PKR',0)+' held for others':'')+'. Your AED money is not converted. It is shown on the line below.':parts.length?'The money in your accounts ('+money(tb.sum,base(),0)+') that is not set aside in funds. That is '+money(tb.sum,base(),0)+' minus '+parts.join(' and ')+'.':'All the money in your accounts today. Nothing is set aside in funds yet.')+(pkm?'':' "In all accounts" is the total money in every account, funds included.')+'</p><div class="hero-sub"><div class="hs">'+VIC.tr+'<span><small>Spent today</small><b>'+money(daySpent(today()),alCur(),0)+'</b></span></div><i class="vl"></i><div class="hs">'+VIC.lay+'<span><small>'+(pkm?'In PKR accounts':'In all accounts')+'</small><b>'+money(aV,cC,0)+'</b></span></div></div>'+(hV>0?'<div class="hero-sub bills"><span>Includes '+money(hV,cC,0)+' held for others</span><b></b></div>':'')+(pkm?'<div class="hero-sub bills pk-uae"><span>UAE cash in hand</span><b>'+money(safe,base(),0)+'</b></div>':'')+otherCurs().map(function(c){var ob=upcomingBills(c);return ob>0?'<div class="hero-sub bills"><span>Bills still due in '+esc(curPlace(c))+'</span><b>'+money(ob,c,0)+'</b></div>':''}).join('')+(ub>0?'<div class="hero-sub bills"><span>Bills still due this month</span><b>'+money(ub,cC,0)+'</b></div>':'')+'</section>';
@@ -2808,6 +2841,7 @@ function recRow(r){var dt=dueText(r),exp=r.kind==='expense';
   return '<button class="row" data-act="rec-open" data-id="'+esc(r.id)+'"><span class="dot"'+(r.category_id?' data-cat="'+esc(r.category_id)+'"':'')+' style="background:'+(exp?topColor(r.category_id):'var(--accent)')+'"></span><span class="r-main"><b>'+esc(r.description||catLabel(r.category_id))+(r.active?'':' <span class="pill">paused</span>')+'</b><small class="'+(dt.c==='bad'?'neg':'')+'">'+esc(FREQ[r.frequency]||'')+' · '+esc(dt.t)+(r.auto_post?'':' · you add it')+'</small></span><span class="amt '+(exp?'':'income')+'">'+(exp?'−':'+')+money(r.amount,recCur(r))+'</span></button>'}
 function billsBody(){
   var h='',now=dueNow(),act=recAct(),subs=S.recs.filter(function(r){return r.is_subscription&&r.kind==='expense'&&r.active});
+  h+=kbCard();
   if(now.length)h+='<div class="card"><h2>Due now</h2>'+now.map(function(r){return '<div class="bmini"><div class="b-top"><b>'+esc(r.description||catLabel(r.category_id))+'</b><span class="num">'+money(r.amount,recCur(r))+'</span></div><small class="muted">'+esc(dueText(r).t)+'</small><div class="actions"><button class="btn primary" data-act="rec-post" data-id="'+esc(r.id)+'">'+(r.kind==='income'?'Add it':'I paid it')+'</button><button class="btn" data-act="rec-skip" data-id="'+esc(r.id)+'">Skip this time</button></div></div>'}).join('')+'</div>';
   var up=act.filter(function(r){return r.next_date>today()}).sort(function(a,b){return a.next_date<b.next_date?-1:1});
   h+='<div class="card"><h2>Coming up</h2><div class="list">'+(up.length?up.slice(0,8).map(recRow).join(''):'<p class="muted sm">Nothing scheduled. Add your rent, subscriptions and salary here.</p>')+'</div></div>';
@@ -3079,7 +3113,7 @@ function zkCard(z){var ps=zkSums(z);if(!ps.length)return '';return '<div class="
     return '<div class="field"><label for="zk-'+esc(p.cur)+'">'+(st?'1 '+esc(p.cur)+' = how many AED?':'1 AED = how many '+esc(p.cur)+'?')+'</label><input type="text" id="zk-'+esc(p.cur)+'" data-zk="'+esc(p.cur)+'" inputmode="decimal" autocomplete="off" placeholder="Rate" value="'+esc((S.zkr||{})[p.cur]||'')+'"><small class="muted" id="zko-'+esc(p.cur)+'">'+zkOut(p)+'</small></div>'}).join('')+'<div id="zk-tot">'+zkTotHtml(z)+'</div></div>'}
 function zkCalc(t){var z=zakatData(),c=t.dataset.zk;S.zkr=S.zkr||{};S.zkr[c]=t.value.trim();var p=zkSums(z).find(function(x){return x.cur===c}),o=document.getElementById('zko-'+c);if(p&&o)o.textContent=zkOut(p);var b=$('#zk-tot');if(b)b.innerHTML=zkTotHtml(z)}
 function openZakat(){var z=zakatData(),w=z.w,groups={},order=[];z.rows.forEach(function(r){if(!groups[r.g]){groups[r.g]=[];order.push(r.g)}groups[r.g].push(r)});
-  var h='<h2>Zakat numbers</h2><p class="sm muted">As of '+fmtDay(today())+'. These are only your totals. The app does not decide what counts for Zakat. You work that out yourself.</p>';
+  var h='<h2>Zakat numbers</h2><p class="sm muted">As of '+fmtDay(today())+'. These are only your totals. The app does not decide what counts for Zakat. You work that out yourself.</p>'+zkDateCard();
   order.forEach(function(g){var l=groups[g],sum=r2(l.reduce(function(s,x){return s+x.v},0));var cu=l[0].cur||base();h+='<div class="card"><h2>'+esc(g)+' · '+money(sum,cu,0)+'</h2><div class="list">'+l.map(function(x){return '<div class="row"><span class="r-main"><b>'+esc(x.n)+'</b></span><span class="amt">'+money(x.v,cu,0)+'</span></div>'}).join('')+'</div></div>'});
   h+='<div class="card"><div class="row"><span class="r-main"><b>All you own</b></span><span class="amt">'+money(w.assets,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Debts</b></span><span class="amt">'+money(w.liab,base(),0)+'</span></div><div class="row"><span class="r-main"><b>Left after debts</b></span><span class="amt">'+money(w.netWorth,base(),0)+'</span></div></div>';
   if(z.pk.length)h+='<p class="sm muted">Money in other currencies is shown on its own and is not inside the AED totals above.</p>'+zkCard(z);
@@ -4888,6 +4922,8 @@ var FF=[
  ['Export transactions','export csv excel download','Settings → Your data',['export-csv']],
  ['Google Sheet copy','google sheet spreadsheet copy','Settings → Your data',['gsheet']],
  ['Budget app (copy loans)','budget app copy loans friend connect financial independence share','Settings → Your data',['bl-open']],
+ ['Zakat date and moon widget','zakat date islamic hijri ramadan moon widget crescent','Zakat numbers, at the top',['zakat']],
+ ['Key box','key box bills tags unpaid paid this month','Plan → Bills',['goplan','bills']],
  ['Zakat numbers','zakat nisab','Settings → Your data',['zakat']],
  ['Paste from bank statement','paste statement bank lines import','Settings → Bring in entries',['statement']],
  ['Payments to review','apple pay captured review shortcut','Settings → Captured payments',['cap-open']],
@@ -7347,6 +7383,68 @@ async function tagPdfMake(btn){var st=tagPdfRead(),er=$('#tp-err');if(!st)return
   var blob;try{blob=stmtPdf(stmtPages(ds))}catch(e){btn.disabled=false;er.textContent='Could not make the PDF. If it is very long, choose From a date.';return}
   if(S.form&&S.form.tgp===st)openTag(st.k);await pdfShare(blob,ds[0].name.replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+today()+'.pdf','PDF saved')}
 Object.assign(ACT,{'tag-pdf':function(t){openTagPdf(t.dataset.k)},'tag-pdf-mode':function(t){var st=tagPdfRead();if(st){st.mode=t.dataset.v;openTagPdf(st.k)}},'tag-pdf-make':function(t){tagPdfMake(t)}});
+/* v202: the key box in Plan, Bills. One wooden box, one gold key, and for every bill of this month that is not paid yet one small red tag hanging on a thread.
+   The list beside it has the same numbers. Paid: the tag is gone and the list shows a tick. Pictures: pics/keys/k0 to k6 (Blender, pics/art/keybox.py), the places of the tags below. */
+var KB_P=[[],[[38.0,53.3,0]],[[38.0,53.3,0],[63.0,50.3,1]],[[38.0,53.3,0],[32.1,67.2,2],[63.0,50.3,1]],[[38.0,53.3,0],[32.1,67.2,2],[63.0,50.3,1],[69.2,64.3,3]],[[38.0,53.3,0],[32.1,67.2,2],[37.5,80.8,4],[63.0,50.3,1],[69.2,64.3,3]],[[38.0,53.3,0],[32.1,67.2,2],[37.5,80.8,4],[63.0,50.3,1],[69.2,64.3,3],[64.8,77.9,5]]];
+/* this month: what is still to pay (a weekly bill can be there more than once, and a late one from before too) and what was added */
+function kbData(){var m=today().slice(0,7),me=monthEnd(),due=[],paid=[];
+  recAct().forEach(function(r){if(r.kind!=='expense')return;var d=r.next_date,n=0;while(d<=me&&(!r.end_date||d<=r.end_date)&&n++<40){due.push({r:r,d:d,a:+r.amount,c:recCur(r),n:r.description||catLabel(r.category_id)});d=addPeriod(d,r.frequency)}});
+  liveTx().forEach(function(t){if(t.recurring_id&&t.kind==='expense'&&!t.is_adjustment&&t.date.slice(0,7)===m)paid.push({t:t,d:t.date,a:+t.amount,c:accCur(t.account_id),n:t.description||catLabel(t.category_id)})});
+  var by=function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.n<b.n?-1:1};return {due:due.sort(by),paid:paid.sort(by)}}
+function kbSum(l){var o={};l.forEach(function(x){o[x.c]=r2((o[x.c]||0)+x.a)});return Object.keys(o).sort(function(a,b){return a===base()?-1:b===base()?1:curSort(a,b)}).map(function(c){return money(o[c],c,o[c]%1?2:0,true)}).join(' + ')}
+function kbCard(){var D=kbData(),u=D.due,p=D.paid,n=u.length;if(!n&&!p.length)return '';
+  var tags=Math.min(6,n),amt=function(x){return x.c===base()?plain(x.a,x.a%1?2:0,true):money(x.a,x.c,x.a%1?2:0,true)},day=function(d){return tkDay(d)},late=function(d){return d<today()},
+    show=n>6?u.slice(0,5):u,room=Math.max(0,7-Math.min(6,n)),pl=p.length>room?[]:p,
+    row=function(x,i){return '<button data-act="rec-open" data-id="'+esc(x.r.id)+'"><i class="gm-k">'+(i+1)+'</i><span>'+esc(x.n)+'<small'+(late(x.d)?' class="neg"':'')+'>'+(late(x.d)?'Late, '+day(x.d):x.d===today()?'Today':day(x.d))+'</small></span><em>'+amt(x)+'</em></button>'};
+  return '<div class="card kbc"><h2>'+esc(new Date(today()+'T00:00:00').toLocaleDateString('en-GB',{month:'long'}))+' bills</h2><div class="kb-h"><b>'+(n?n+(n===1?' bill':' bills')+' to pay':'All paid')+'</b><span>'+kbSum(n?u:p)+'</span></div>'+
+   '<div class="kb"><div class="kb-x" role="img" aria-label="'+(n?'A key with '+n+(n===1?' tag':' tags')+', one for every bill to pay':'A key without tags, every bill is paid')+'"><img src="pics/keys/k'+tags+'.webp" alt="" width="720" height="1000">'+
+     KB_P[tags].map(function(c,i){/* the left side has 1, 3, 5 and the right side 2, 4, 6 */var k=c[2]+1;return '<b style="left:'+c[0]+'%;top:'+c[1]+'%" aria-hidden="true">'+(n>6&&k===6?'+'+(n-5):k)+'</b>'}).join('')+'</div>'+
+   '<div class="kb-l">'+(p.length&&!pl.length?'<div class="pd"><i>✓</i><span>'+p.length+' paid</span><em>'+kbSum(p)+'</em></div>':pl.map(function(x){return '<button class="pd" data-act="edit" data-id="'+esc(x.t.id)+'"><i>✓</i><span>'+esc(x.n)+'<small>Paid '+day(x.d)+'</small></span><em>'+amt(x)+'</em></button>'}).join(''))+
+     show.map(row).join('')+(n>6?'<div><i>+'+(n-5)+'</i><span>'+(n-5)+' more<small>Listed below</small></span><em>'+kbSum(u.slice(5))+'</em></div>':'')+'</div></div></div>'}
+/* v202: the zakat date and its moon. He enters the Islamic day and month once; the app works out the normal date of every year (Umm al-Qura calendar), and he can move it by one day after the moon is seen.
+   Kept in the allowance map under "_zk": {d:day, m:month, a:{Islamic year: -1 or 1}}. The moon starts from nothing just after the zakat day and is full on the next one, with the real shapes of a real month.
+   Pictures: pics/moon/g0 to g100 (gold, here) and widget/moon/s0 to s100 (silver, on the iPhone), made from NASA's moon map with pics/art/moon.py. The app never works out the zakat itself. */
+var HJ_M=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhira','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'],HJ_F;
+function isoAdd(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function hjFmt(){if(HJ_F===undefined){HJ_F=null;try{var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});if(f.resolvedOptions().calendar==='islamic-umalqura')HJ_F=f}catch(e){}}return HJ_F}
+/* the same calendar by plain counting, for a browser that does not know Umm al-Qura: at most a day or two away, and a start for the search */
+function hjCount(y,m,d){var n=d+Math.ceil(29.5*(m-1))+(y-1)*354+Math.floor((3+11*y)/30)+1948439-2440588;return new Date(n*864e5+432e5).toISOString().slice(0,10)}
+function hjOf(iso){var f=hjFmt();if(f){var o={};f.formatToParts(new Date(iso+'T12:00:00Z')).forEach(function(p){o[p.type]=parseInt(p.value,10)});return {y:o.year,m:o.month,d:o.day}}
+  var y=Math.floor((new Date(iso+'T12:00:00Z')/864e5+2440588-1948439)/354.367)+2;while(hjCount(y,1,1)>iso)y--;var m=12;while(m>1&&hjCount(y,m,1)>iso)m--;return {y:y,m:m,d:Math.round((new Date(iso)-new Date(hjCount(y,m,1)))/864e5)+1}}
+/* the normal date of an Islamic one. The 30th of a month with 29 days is its 29th */
+function hjTo(y,m,d){var s=hjCount(y,m,1);if(hjFmt()){for(var k=-5;k<=5;k++){var t=isoAdd(s,k),h=hjOf(t);if(h.y===y&&h.m===m&&h.d===1){s=t;break}}}var r=isoAdd(s,d-1);return d>29&&hjOf(r).m!==m?isoAdd(r,-1):r}
+function zkSet(){var z=allowMap()._zk;return z&&z.d>=1&&z.d<=30&&z.m>=1&&z.m<=12?z:null}
+function zkOn(z,y){return isoAdd(hjTo(y,z.m,z.d),((z.a||{})[y]|0))}
+/* the next zakat day, today included */
+function zkNext(){var z=zkSet();if(!z)return null;var t=today(),y=hjOf(t).y-1;while(zkOn(z,y)<t)y++;var d=zkOn(z,y),p=zkOn(z,y-1),gap=function(a,b){return Math.round((new Date(b)-new Date(a))/864e5)};return {iso:d,y:y,days:gap(t,d),len:gap(p,d),z:z}}
+function zkLev(x){return x.days===0?100:Math.max(0,Math.min(98,2*Math.round((1-x.days/x.len)*50)))}
+function zkName(x){return x.z.d+' '+HJ_M[x.z.m-1]+' '+x.y}
+function zkDay(iso){return fmtDay(iso).replace(/ \d{4}$/,'')+' '+iso.slice(0,4)}
+function zkMoon(x,act){return '<'+(act?'button data-act="zakat"':'div')+' class="zkm"><img src="pics/moon/g'+zkLev(x)+'.webp" alt="" width="420" height="420"><span class="zkm-t"><small>Zakat</small><strong>'+(x.days===0?'Today':x.days===1?'Tomorrow':'In '+x.days+' days')+'</strong><b>'+esc(zkDay(x.iso))+'</b><span>'+esc(zkName(x))+'</span>'+(act?'<em>See your zakat numbers ›</em>':'')+'</span></'+(act?'button':'div')+'>'}
+/* on Home from 30 days before, until the day. Not in Guest mode: the date is private */
+function homeZakat(){if(S.gmIn)return '';var x=zkNext();return x&&x.days<=30?zkMoon(x,true):''}
+function zkDateCard(){if(!allowReady())return '';var x=zkNext();
+  if(!x)return '<div class="card stackf" id="zkd"><h2>Your zakat date</h2><p class="sm muted">Enter the Islamic date once. The app then shows the normal date every year, and a moon on Home one month before.</p>'+zkFields(1,9)+'<div class="err" id="zkd-err" role="alert"></div><button class="btn primary" data-act="zkd-save">Save the date</button></div>';
+  var a=(x.z.a||{})[x.y]|0;
+  return '<div id="zkd">'+zkMoon(x)+'<div class="actions"><button class="btn" data-act="zkd-adj" data-v="-1"'+(a<0?' disabled':'')+'>One day earlier</button><button class="btn" data-act="zkd-adj" data-v="1"'+(a>0?' disabled':'')+'>One day later</button></div><p class="sm muted">'+(a?'Moved one day '+(a>0?'later':'earlier')+' for this year.':'From the Umm al-Qura calendar. If the moon is seen a day earlier or later, move it here. It changes only this year.')+'</p><div class="actions"><button class="btn" data-act="zkd-form">Change the date</button><button class="btn" data-act="mw-open">Moon widget</button></div></div>'}
+function zkFields(d,m){var o='',q='';for(var i=1;i<=30;i++)o+='<option value="'+i+'"'+(i===d?' selected':'')+'>'+i+'</option>';HJ_M.forEach(function(n,k){q+='<option value="'+(k+1)+'"'+(k+1===m?' selected':'')+'>'+n+'</option>'});
+  return '<div class="two"><div class="field"><label for="zkd-d">Islamic day</label><select id="zkd-d">'+o+'</select></div><div class="field"><label for="zkd-m">Islamic month</label><select id="zkd-m">'+q+'</select></div></div>'}
+function openZkDate(){var z=zkSet()||{d:1,m:9};showSheet('<h2>Your zakat date</h2><p class="sm muted">The Islamic day and month. It comes back every Islamic year.</p>'+zkFields(z.d,z.m)+'<div class="err" id="zkd-err" role="alert"></div><div class="actions"><button class="btn" data-act="zakat">Cancel</button><button class="btn primary" data-act="zkd-save">Save</button></div><button class="btn danger" data-act="zkd-del">Remove the date</button>')}
+async function zkPut(z,say,btn){var mp=Object.assign({},allowMap());if(z)mp._zk=z;else delete mp._zk;btn.disabled=true;try{await saveSettings({allowance:mp});render();openZakat();toast(say)}catch(e){btn.disabled=false;var er=$('#zkd-err');if(er)er.textContent=friendly(e);else toast(friendly(e))}}
+
+/* ---------- the widget: a silver moon and the date, nothing else. It needs no database step: the connect link carries the dates of the next years ---------- */
+function mwDates(){var x=zkNext(),l=[];if(x)for(var y=x.y-1;y<x.y+12;y++)l.push(zkOn(x.z,y));return l}
+function mwLink(){return 'scriptable:///run/AEKSION%20Moon?d='+mwDates().map(function(d){return d.replace(/-/g,'')}).join('.')}
+async function mwLoad(){if(S.mwFile)return;try{var f=await fetch('widget/AEKSION-Moon.js'),t=f.ok?await f.text():'';if(/^\/\/ AEKSION Moon/.test(t))S.mwFile=t}catch(e){}}
+function openMoonW(){var x=zkNext();if(!x){openZakat();return}mwLoad();var L='<ol class="sm cap-steps" style="padding-left:18px;line-height:1.55;margin:6px 0 10px">';
+  showSheet('<h2>Moon widget</h2><p class="sm muted">A silver moon that grows through the year and is full on your zakat day. It shows only the date, so nobody knows what it is for.</p><div class="mw-pic" role="img" aria-label="The widget now"><img src="widget/moon/s'+zkLev(x)+'.jpg" alt=""><span>'+esc(tkDay(x.iso,true))+'</span></div>'+
+   '<h2>1. The widget file</h2>'+L+'<li>Tap <b>Copy widget code</b>.</li><li>In Scriptable tap <b>+</b>, paste, and name it exactly <b>AEKSION Moon</b>.</li></ol><div class="actions"><button class="btn" data-act="mw-copy">Copy widget code</button></div>'+
+   '<h2>2. Give it your date</h2><p class="sm muted">It opens Scriptable and downloads the pictures. Do this with internet. Tap it again if you change or move your date.</p><a class="btn primary" id="mw-link" href="'+esc(mwLink())+'">Send the date to the widget</a>'+
+   '<h2>3. Put it on your screen</h2>'+L+'<li>Swipe right on the Home Screen. Hold an empty place, tap <b>Edit</b>, then <b>Add Widget</b>.</li><li>Choose <b>Scriptable</b>, the small size, and add it.</li><li>Hold the new widget, tap <b>Edit Widget</b>, and choose Script: <b>AEKSION Moon</b>.</li></ol><div class="actions"><button class="btn" data-act="zakat">Back</button><button class="btn" data-act="close">Close</button></div>')}
+Object.assign(ACT,{'zkd-save':function(t){var d=+$('#zkd-d').value,m=+$('#zkd-m').value,z=zkSet();if(z&&z.d===d&&z.m===m){openZakat();return}zkPut({d:d,m:m},'Zakat date saved',t)},'zkd-form':function(){openZkDate()},
+  'zkd-adj':function(t){var x=zkNext();if(!x)return;var z=Object.assign({},x.z,{a:Object.assign({},x.z.a||{})}),v=(z.a[x.y]|0)+ +t.dataset.v;if(v)z.a[x.y]=v;else delete z.a[x.y];zkPut(z,'Moved one day',t)},
+  'zkd-del':function(t){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='Tap again to remove';return}zkPut(null,'Removed',t)},
+  'mw-open':function(){openMoonW()},'mw-copy':async function(){await mwLoad();if(S.mwFile)capCopy(S.mwFile,'Widget code copied');else toast('Could not get the widget code. Check your internet and open this again.')}});
 /* ---------- v17: backup, health check, offline viewing, more charts ---------- */
 function lbKey(){var u=S.session&&S.session.user?S.session.user.id:(lbKey.u||'');if(u)lbKey.u=u;return 'fcc-lastbackup'+(u?'-'+u:'')}
 try{window.__lbKey=lbKey}catch(e){}
