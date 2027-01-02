@@ -38,7 +38,7 @@ await p.click('[data-go=settings]');await p.click('[data-act=zakat]');t=await tx
 t=t.toLowerCase();ok(t.includes('zakat numbers')&&t.includes('money in accounts')&&t.includes('left after debts')&&t.includes('does not decide'),'zakat sheet: '+t.replace(/\s+/g,' ').slice(0,260));
 await p.click('[data-act=zakat-copy]').catch(()=>{});await p.click('[data-act=close]').catch(()=>{});
 // backup export then restore into emptied data
-await p.click('[data-act=export-json]');await p.waitForSelector('[data-act=bk-plain]');const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=bk-plain]')]);const bp=dir+'out/bk.json';await dl.saveAs(bp);
+await p.click('[data-act=export-json]');await p.waitForSelector('[data-act=bk-plain]');const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=bk-plain]')]);const bp=dir+'out/bk8.json';await dl.saveAs(bp);
 await p.screenshot({path:dir+'out/dbg.png'});const counts=await p.evaluate(()=>{const d=window.__db;return {tx:d.transactions.length,acc:d.accounts.length,cat:d.categories.length}});
 await p.evaluate(()=>{const d=window.__db;d.transactions.length=0;d.fund_moves.length=0;d.funds.length=0});
 await relogin();

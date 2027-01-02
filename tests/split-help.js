@@ -1,0 +1,3 @@
+/* v203: fill the split form like a person does. who = [[name, exact amount, note]] */
+exports.who=async(p,l)=>{for(const [n,a,note] of l){const chip=p.locator('[data-act=cs-add]').filter({hasText:new RegExp('^'+n+'$')});if(await chip.count())await chip.first().click();else{await p.click('[data-act=cs-newp]');await p.fill('#cs-new',n);await p.click('[data-act=cs-addnew]')}
+  await p.waitForTimeout(60);const i=await p.locator('[data-act=cs-who]').count();if(a==null)continue;await p.click(`[data-act=cs-row][data-i="${i}"]`);await p.click(`[data-act=cs-kind][data-i="${i}"][data-v=exact]`);await p.fill('#cs-v'+i,String(a));if(note)await p.fill('#cs-n'+i,note)}};

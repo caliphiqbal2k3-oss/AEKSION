@@ -8,7 +8,7 @@ function mxHtml(f){var x=f.extra||[],h='';
     '<div class="field"><label for="f-xc'+i+'">Category</label>'+catBox('<select id="f-xc'+i+'"><option value="">Choose</option>'+mxCatOpts(r.cat)+'</select>')+'</div>'+
     '<div class="field"><label for="f-xd'+i+'">What was it</label><input type="text" id="f-xd'+i+'" maxlength="120" value="'+esc(r.desc)+'" autocomplete="off"></div>'+
     '<div class="actions" style="margin-top:10px"><button class="btn" data-act="mx-del" data-i="'+i+'">Remove this entry</button></div></div>'});
-  h+='<div class="actions"><button class="btn" data-act="mx-add">Add another entry</button></div>';
+  h+='<div class="actions"><button class="btn" data-act="mx-add">Add another entry</button>'+(x.length?'':'<button class="btn" data-act="cs-typed">Split with someone</button>')+'</div>';
   if(x.length)h+='<p class="sm" id="f-total" aria-live="polite" style="font-weight:600">'+esc(mxTotalText(f))+'</p>';
   return h}
 function mxTotalText(f){var a=acc(f.account_id),cur=a?a.currency:base(),t=num(f.amount)||0,n=num(f.amount)>0?1:0;(f.extra||[]).forEach(function(r){var v=num(r.amount);if(v>0){t+=v;n++}});return 'Total: '+money(r2(t),cur)+' ('+n+' entr'+(n===1?'y':'ies')+')'}

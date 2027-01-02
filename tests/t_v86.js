@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+const {chromium}=require('playwright');const {who}=require('./split-help.js');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
@@ -8,22 +8,16 @@ await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.
 await p.fill('#o-open','5000');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();
 const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c);
-ok(await E('APP_VERSION')==='2027-01-02.202','version');
+ok(await E('APP_VERSION')==='2027-01-02.203','version');
 await p.evaluate(()=>{const d=window.__db;const uid=d.accounts[0].user_id;d.loans=d.loans||[];
  d.loans.push({id:'l1',user_id:uid,direction:'lent',person:'Adeel Amjad',amount:50,date:'2026-11-30',due_date:null,note:null,created_at:'2026-11-30T00:00:00Z'},{id:'l2',user_id:uid,direction:'lent',person:'Sohail',amount:20,date:'2026-12-01',due_date:null,note:null,created_at:'2026-12-01T00:00:00Z'},{id:'l3',user_id:uid,direction:'borrowed',person:'Borrow Only',amount:20,date:'2026-12-01',due_date:null,note:null,created_at:'2026-12-01T00:00:00Z'});
  d.captured_payments.push({id:'m1',user_id:uid,amount:100,merchant:'Carrefour',card:'Main',paid_at:'2026-12-03T09:30:00+04:00',source:'shortcut',ref:'rm1',status:'new',created_at:'2026-12-03T09:31:00Z'})});
 await E("loadAll().then(function(){render()})");await p.waitForTimeout(300);
-await E("capLoad().then(function(){openCap()})");await p.waitForSelector('[data-act=cap-split][data-id=m1]');await p.click('[data-act=cap-split][data-id=m1]');await p.waitForSelector('#cs-p0');
-let chips=await p.$$eval('#cs-pc0 [data-act=cs-pick]',b=>b.map(x=>x.dataset.name));
-ok(chips.join()==='Sohail,Adeel Amjad','people lent to, newest first (not borrowed ones): '+chips);
-await p.fill('#cs-p0','ad');await p.waitForTimeout(100);chips=await p.$$eval('#cs-pc0 [data-act=cs-pick]',b=>b.map(x=>x.dataset.name));
-ok(chips.join()==='Adeel Amjad','typing narrows the list');
-await p.fill('#cs-p0','');await p.waitForTimeout(100);
-if(process.env.SHOT){await p.fill('#cs-spend','50');await p.evaluate(()=>{const e=document.getElementById('cs-p0');e.scrollIntoView({block:'center'})});await p.waitForTimeout(200);await p.screenshot({path:'/home/claude/v86_split_names.png'})}
-await p.click('#cs-pc0 [data-act=cs-pick][data-name="Adeel Amjad"]');await p.waitForTimeout(100);
-ok(await p.$eval('#cs-p0',e=>e.value)==='Adeel Amjad','tapping fills the exact name');
-ok(!(await p.$('#cs-pc0 [data-act=cs-pick]')),'list hides after picking');
-await p.fill('#cs-a0','50');await p.fill('#cs-spend','50');const opts=await p.$$eval('#cs-cat option',o=>o.map(x=>x.value).filter(Boolean));await p.selectOption('#cs-cat',opts[0]);
+await E("capLoad().then(function(){openCap()})");await p.waitForSelector('[data-act=cap-split][data-id=m1]');await p.click('[data-act=cap-split][data-id=m1]');await p.waitForSelector('#cs-cat');
+let chips=await p.$$eval('[data-act=cs-add]',b=>b.map(x=>x.dataset.name));
+ok(chips.join()==='Sohail,Adeel Amjad,Borrow Only','people lent to first, newest first: '+chips);
+await who(p,[['Adeel Amjad',50]]);ok(await p.textContent('[data-act=cs-who]')==='Adeel Amjad'&&!(await p.$('[data-act=cs-add][data-name="Adeel Amjad"]')),'tapping uses the exact name, once');
+const opts=await p.$$eval('#cs-cat option',o=>o.map(x=>x.value).filter(Boolean));await p.selectOption('#cs-cat',opts[0]);
 await p.click('#cs-save');await p.waitForTimeout(800);
 const ln=await p.evaluate(()=>window.__db.loans.filter(l=>l.direction==='lent').map(l=>l.person));
 ok(ln.filter(x=>x==='Adeel Amjad').length===2,'new loan joins the same person '+ln);

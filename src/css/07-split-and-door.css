@@ -1,0 +1,14 @@
+/* v203: the split that calculates */
+.sp-c{box-shadow:none!important;padding:14px!important}.sp-c h2{margin:0 0 10px}
+.sp-r{border-top:1px solid var(--line);padding:4px 0}.sp-c .chips+div>.sp-r:first-child{margin-top:12px}
+.sp-h{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:6px 0;border:0;background:none;color:inherit;text-align:left;font:inherit}
+.sp-h span{flex:1;min-width:0}.sp-h b{display:block;font-size:16px}.sp-h small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}.sp-h strong{font-size:18px;font-weight:600;white-space:nowrap}.sp-h i{font-style:normal;color:var(--muted);width:14px;text-align:center}
+.sp-k{margin:4px 0 10px}.sp-r .field{margin-bottom:10px}
+.sp-v{display:flex;align-items:center;gap:10px;margin:0 0 10px}.sp-v label{flex:1;font-size:13.5px;color:var(--muted)}.sp-v input{width:112px;flex:none;text-align:right;margin:0}.sp-new{margin-top:10px}.sp-new input{flex:1;width:auto;text-align:left;min-width:0}.sp-new .btn{flex:none;width:auto;margin:0}
+.sp-say{border-top:1px solid var(--line);padding-top:11px;margin:0;color:var(--muted);line-height:1.5}.sp-say b:not(.neg){color:var(--ink,inherit)}.sp-say:empty{display:none}
+.sp-sw{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit}.sp-c h2+.sp-sw{border-top:0}.sp-sw span{flex:1;min-width:0}.sp-sw b{display:block;font-size:15px}.sp-sw small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.sp-sw i{flex:none;width:46px;height:28px;border-radius:99px;background:rgba(128,140,160,.35);position:relative}.sp-sw i:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}.sp-sw[aria-checked=true] i{background:#C99A3B}.sp-sw[aria-checked=true] i:after{left:21px}
+#cs-mine{display:grid;gap:14px}#cs-mine[hidden]{display:none}#cs-mine>*{margin:0!important}.sp-c .chips+.sm{margin-top:10px}#cs-isay{margin:8px 0 0}
+/* the vault door: a canvas between the app and the PIN page */
+#vdoor{position:fixed;left:0;top:0;width:100vw;height:100%;z-index:79;touch-action:none}#vdoor[hidden]{display:none}
+.lock#lock.go{opacity:0;transition:opacity .22s ease;pointer-events:none;animation:none}

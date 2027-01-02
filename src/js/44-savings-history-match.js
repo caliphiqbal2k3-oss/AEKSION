@@ -129,6 +129,8 @@ var FF=[
  ['Google Sheet copy','google sheet spreadsheet copy','Settings → Your data',['gsheet']],
  ['Budget app (copy loans)','budget app copy loans friend connect financial independence share','Settings → Your data',['bl-open']],
  ['Zakat date and moon widget','zakat date islamic hijri ramadan moon widget crescent','Zakat numbers, at the top',['zakat']],
+ ['Vault door','vault door open opening animation pin lock off slow','Settings → Lock',['card','Lock']],
+ ['Split a bill','split bill share friends equal divide calculate calculator restaurant karak items menu delivery','+ → Split with someone, or To review → Split',['add']],
  ['Key box','key box bills tags unpaid paid this month','Plan → Bills',['goplan','bills']],
  ['Zakat numbers','zakat nisab','Settings → Your data',['zakat']],
  ['Paste from bank statement','paste statement bank lines import','Settings → Bring in entries',['statement']],

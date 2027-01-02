@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
+const {chromium}=require('playwright');const {who}=require('./split-help.js');const fs=require('fs');const dir=__dirname+'/';const mock=fs.readFileSync(dir+'mock2.js','utf8');
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:390,height:844,deviceScaleFactor:2,hasTouch:true,isMobile:true}});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
@@ -29,22 +29,21 @@ await p.click('[data-act=cap-decline][data-id=c2]');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>window.__db.captured_payments.find(x=>x.id==='c2').status)==='declined','declined payment is marked declined');
 ok(Math.abs((await bal())-(b0-51))<0.01,'decline changes no balance');
 // split c3: 20 spending, 25.5 loan to Sami, leave 5.5
-await E("openCap()");await p.waitForSelector('[data-act=cap-split]');await p.click('[data-act=cap-split][data-id=c3]');await p.waitForSelector('#cs-spend');
-await p.fill('#cs-spend','20');const opts=await p.$$eval('#cs-cat option',o=>o.map(x=>x.value).filter(Boolean));await p.selectOption('#cs-cat',opts[0]);
-await p.fill('#cs-p0','Sami');await p.fill('#cs-a0','25.5');await p.waitForTimeout(100);
-ok((await p.textContent('#cs-left')).includes('5.50')&&/not be recorded/.test(await p.textContent('#cs-left')),'left over 5.50 is shown live');
-await p.click('#cs-save');await p.waitForTimeout(300);
-ok(/higher than your bank/.test(await p.textContent('#cs-err')),'first Save warns about the unrecorded part');
-ok(await p.evaluate(()=>window.__db.captured_payments.find(x=>x.id==='c3').status)==='new','nothing saved before confirming');
-await p.click('#cs-save');await p.waitForTimeout(700);
+await E("openCap()");await p.waitForSelector('[data-act=cap-split]');await p.click('[data-act=cap-split][data-id=c3]');await p.waitForSelector('#cs-cat');
+const opts=await p.$$eval('#cs-cat option',o=>o.map(x=>x.value).filter(Boolean));await p.selectOption('#cs-cat',opts[0]);
+await who(p,[['Sami',25.5]]);await p.waitForTimeout(100);ok((await p.textContent('#cs-r0')).includes('25.50'),'my part is what is left of 51');
+await p.click('[data-act=cs-row][data-i="0"]');await p.click('[data-act=cs-kind][data-i="0"][data-v=exact]');await p.fill('#cs-v0','20');await p.click('#cs-save');await p.waitForTimeout(300);
+ok(/5\.50 is left/.test(await p.textContent('#cs-err')),'v203: nothing is saved while 5.50 has no place');
+ok(await p.evaluate(()=>window.__db.captured_payments.find(x=>x.id==='c3').status)==='new','nothing saved yet');
+await p.click('[data-act=cs-kind][data-i="0"][data-v=eq]');await p.click('#cs-save');await p.waitForTimeout(700);
 const st=await p.evaluate(()=>({cap:window.__db.captured_payments.find(x=>x.id==='c3').status,loans:window.__db.loans.map(l=>[l.person,l.amount,l.direction]),tx:window.__db.transactions.filter(t=>t.date==='2026-12-03').map(t=>[t.amount,!!t.loan_id,t.description])}));
 ok(st.cap==='accepted'&&st.loans.length===1&&st.loans[0][0]==='Sami'&&st.loans[0][1]===25.5&&st.loans[0][2]==='lent','split made a 25.5 loan to Sami and marked the payment done '+JSON.stringify(st));
-ok(Math.abs((await bal())-(b0-51-45.5))<0.01,'balance fell by 45.5 more (20 spent + 25.5 lent), 5.5 left out');
+ok(Math.abs((await bal())-(b0-51-51))<0.01,'balance fell by the whole payment');
 ok(await E("personGroups('lent').length")===1,'Sami appears under money lent');
 // too much
 await p.evaluate(()=>{const d=window.__db;d.captured_payments.push({id:'c4',user_id:d.accounts[0].user_id,amount:10,merchant:'X',card:'',paid_at:'2026-12-03T09:30:00Z',source:'shortcut',ref:'r4',status:'new',created_at:'2026-12-03T09:32:00Z'})});
-await E("capLoad()");await E("capSplit('c4')");await p.waitForSelector('#cs-spend');ok(await p.inputValue('#cs-acct')==='','payment with no card info asks for the account');await p.selectOption('#cs-acct',{index:1});await p.fill('#cs-spend','11');await p.click('#cs-save');await p.waitForTimeout(200);
-ok(/more than the payment|Choose a category/.test(await p.textContent('#cs-err')),'amounts above the payment are refused');
+await E("capLoad()");await E("capSplit('c4')");await p.waitForSelector('#cs-cat');ok(await p.inputValue('#cs-acct')==='','payment with no card info asks for the account');await p.selectOption('#cs-acct',{index:1});await who(p,[['Sami',11]]);await p.click('#cs-save');await p.waitForTimeout(200);
+ok(/1\.00 too much/.test(await p.textContent('#cs-err')),'amounts above the payment are refused');
 await E("closeSheet()");
 // import parsing and dedupe
 const pr=await E("(function(){var o=capParse('2026-12-03T09:00:00+04:00|12.50|Shop A|Visa\\nnonsense\\n2026-12-03T09:00:00+04:00|0|Zero|Visa');return {n:o.rows.length,bad:o.bad,amt:o.rows[0]&&o.rows[0].amount}})()");
