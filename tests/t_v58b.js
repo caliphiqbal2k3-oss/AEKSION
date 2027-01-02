@@ -29,7 +29,7 @@ await p.click('[data-go=plan]');await p.waitForTimeout(300);
 const pt=await p.evaluate(()=>document.querySelector('main, #app, .view').innerText.replace(/\s+/g,' '));
 ok(/The fund target is AED 5,000\.00/.test(pt)&&!/AED 3,000\.00; /.test(pt),'emergency fund shows only the fund target: '+(pt.match(/The (fund )?target is[^.]*/)||[''])[0]);
 await p.click('[data-act=ptab][data-v=bills]');await p.waitForTimeout(300);
-const bt=await p.evaluate(()=>document.querySelector('main, #app, .view').innerText.replace(/\s+/g,' '));
+const bt=await p.evaluate(()=>{const k=document.querySelector('.kbc'),a=document.querySelector('main, #app, .view').innerText;return (k?a.replace(k.innerText,''):a).replace(/\s+/g,' ')});/* v202: besides the key box */
 ok((bt.match(/Gym/g)||[]).length===1,'gym is listed once ('+(bt.match(/Gym/g)||[]).length+')');
 ok(p.errs.length===0,'no page errors '+p.errs.join('|'));
 await ctx.close();await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();
