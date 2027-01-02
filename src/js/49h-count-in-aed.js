@@ -15,7 +15,7 @@ function fxFactor(cur,date){var d=date||today(),ts=liveTx().filter(function(t){r
    ex = the entry being edited (left out), prev = rows of the same save that are not in the list yet */
 var FXC=null;
 function fxRows(cur){if(FXC&&FXC.tx===S.tx&&FXC.n===S.tx.length&&FXC.cur===cur)return FXC.l;var ids={},pb=pbMap();S.accounts.forEach(function(a){if(a.currency===cur)ids[a.id]=1});
-  var l=liveTx().filter(function(t){return (ids[t.account_id]||ids[t.to_account_id])&&!t.budget_only&&!pb.by[t.id]&&!pb.hide[t.id]}).sort(stSort);FXC={tx:S.tx,n:S.tx.length,cur:cur,l:l};setTimeout(function(){FXC=null},0);return l}
+  var l=liveTx().filter(function(t){return (ids[t.account_id]||ids[t.to_account_id])&&!t.budget_only&&!pb.by[t.id]&&!pb.hide[t.id]&&!pb.bad[t.id]&&!pb.close[t.id]}).sort(stSort);FXC={tx:S.tx,n:S.tx.length,cur:cur,l:l};setTimeout(function(){FXC=null},0);return l}
 function fxParcels(cur,ex,prev){var ps=[],oth=0,debt=0;S.accounts.forEach(function(a){if(a.currency===cur)oth+=+a.opening_balance||0});
   var eat=function(n){while(n>0.004&&ps.length){var q=Math.min(n,ps[0].left);ps[0].left=r2(ps[0].left-q);n=r2(n-q);if(ps[0].left<0.005)ps.shift()}return n},spare=function(n){var q=Math.min(n,Math.max(0,oth));oth=r2(oth-q);return r2(n-q)};
   fxRows(cur).concat(prev||[]).forEach(function(t){if(ex&&t.id===ex)return;var a=+t.amount||0;
@@ -62,6 +62,7 @@ function cntInner(x){if(!cntShows(x))return '';var s=cntState(x),h='<div class="
 function cntBlock(x,w){return '<div id="cntb" data-w="'+w+'"'+(cntShows(x)?'':' hidden')+'>'+cntInner(x)+'</div>'}
 function cntX(w){var f=S.form,x;if(w==='stm')return S.stm&&(S.stm.cx=S.stm.cx||{kind:'expense',account_id:S.stm.acc,noSum:true});if(!f)return null;
   if(w==='split'){var sp=f.capSplit;if(!sp)return null;x=sp.cx=sp.cx||{kind:'expense'};x.account_id=sp.acct;x.date=capDate(capGet(sp.id)||{});x.amts=sp.spends.map(function(r){return r.amount});return x}
+  if(w==='bad'){var bl=S.loans.find(function(l){return l.id===f.loanId});if(!bl||!f.bdAcct)return null;x=f.cx=f.cx||{kind:'expense',noTake:true};x.account_id=f.bdAcct;x.date=bl.date;x.amts=[String(badRest(bl))];return x}
   if(w==='pfm'){x=f.cx=f.cx||{kind:'expense',noTake:true};var g=function(i){var e=document.getElementById(i);return e?e.value:''};x.account_id=g('pf-acct');x.date=g('pf-date');x.amts=[g('pf-amt')];return x}
   return f}
 function cntLive(all){var b=document.getElementById('cntb');if(!b)return;var w=b.dataset.w;if(w==='f'&&S.form)readForm();if(w==='split')capSplitRead();var x=cntX(w);if(!x)return;

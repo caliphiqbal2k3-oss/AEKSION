@@ -36,7 +36,7 @@ function blEvents(p,D,cur){cur=cur||base();var ks=p.names.map(personKey),out=[];
     D.lpay.forEach(function(x){if(x.loan_id===l.id)out.push({id:x.id,kind:'repay',v:-s* +x.amount,date:x.date,made:x.created_at||'',note:blPayNote(x,D.tx)})});
     D.lex.forEach(function(x){if(x.loan_id===l.id)out.push({id:x.id,kind:'loan',v:s* +x.amount,date:x.date,made:x.created_at||'',note:'Extra charge'+(x.note?': '+x.note:'')})})});
   return out}
-function blPayNote(x,tx){var t=x.transaction_id&&tx.find(function(y){return y.id===x.transaction_id});if(!t)return '';return /^Paid on my behalf/.test(t.description||'')?t.description:(t.notes||'')}
+function blPayNote(x,tx){var t=x.transaction_id&&tx.find(function(y){return y.id===x.transaction_id});if(!t)return '';if(BD_RE.test(t.description||''))return 'Loan closed';return /^Paid on my behalf/.test(t.description||'')?t.description:(t.notes||'')}
 function blSum(l){return r2(l.reduce(function(s,e){return s+e.v},0))}
 function blHere(){return {loans:S.loans,lpay:S.lpay,lex:S.lex||[],tx:S.tx}}
 function blNet(names,cur){return blSum(blEvents({names:names},blHere(),cur))}

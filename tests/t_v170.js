@@ -8,7 +8,7 @@ await p.addInitScript({content:'window.__testHooks={dirham:true};window.__capOn=
 await p.goto('file://'+dir+'../index.html');await p.fill('#em','a@b.c');await p.fill('#pw','good');await p.click('#lbtn');await p.waitForSelector('#o-name');await p.fill('#o-open','500');await p.click('[data-act=onboard]');await p.waitForSelector('.hero');
 const pl=await p.$('[data-act=pin-later]');if(pl)await pl.click();const E=c=>p.evaluate(s=>window.__testHooks.ev(s),c),W=ms=>p.waitForTimeout(ms),tag=look+' '+w+': ';
 const pic=async n=>{if(shot)await p.screenshot({path:SHOT+'/s-'+n+'-'+look+'.png'})};
-if(w===340)ok(await E('APP_VERSION')==='2027-01-02.199','version');
+if(w===340)ok(await E('APP_VERSION')==='2027-01-02.200','version');
 await E("(async function(){await insertRows('loans',[{person:'Sam Friend',amount:20,date:'2026-12-10',direction:'lent'},{person:'Sam Friend',amount:1,date:'2026-12-01',direction:'lent'}]);await loadAll();render()})()");
 const bal0=await E('JSON.stringify(balances())');const zak=await E("S.cats.find(c=>c.name==='Zakat').id"),food=await E("S.cats.find(c=>c.name==='Food'&&!c.parent_id).id");
 // --- the form in his picture

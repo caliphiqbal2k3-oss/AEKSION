@@ -8,7 +8,7 @@ function pfmOwed(name,cur){var k=personKey(name)+(cur&&cur!==base()?'|'+cur:'');
    the expense, with who paid. hide = loan-side lines whose expense is in the list; by = expense -> person. If the two no longer add up
    (one was changed or deleted) nothing is hidden, so a difference is always visible. */
 var PBM=null;
-function pbMap(){if(PBM)return PBM;var m={hide:{},by:{}},re=/^Paid by (.+?),? (?:on my behalf|for me)\b/i,all=liveTx(),ex=all.filter(function(t){return t.kind==='expense'&&!t.is_adjustment&&re.test(t.notes||'')});
+function pbMap(){if(PBM)return PBM;var m={hide:{},by:{},bad:{},close:{},skip:{}},re=/^Paid by (.+?),? (?:on my behalf|for me)\b/i,all=liveTx(),ex=all.filter(function(t){return t.kind==='expense'&&!t.is_adjustment&&re.test(t.notes||'')});
   if(ex.length){var ln={};S.loans.forEach(function(l){ln[l.id]=l});
     var ps=all.filter(function(t){return t.kind==='income'&&t.is_adjustment&&t.loan_id&&ln[t.loan_id]&&(/^Paid on my behalf/.test(t.description||'')||/^Paid on my behalf/.test(ln[t.loan_id].note||''))}),by=function(a,b){return (a.created_at||'')<(b.created_at||'')?-1:(a.created_at||'')>(b.created_at||'')?1:0};
     ps.sort(by);ex.sort(by);
@@ -17,8 +17,14 @@ function pbMap(){if(PBM)return PBM;var m={hide:{},by:{}},re=/^Paid by (.+?),? (?
         var d=/^Paid on my behalf/.test(p.description||'')?p.description:ln[p.loan_id].note;d=String(d).replace(/^Paid on my behalf:? ?/,'');if(exact&&d.slice(0,60)!==(e.description===('Paid by '+who)?'':String(e.description||'').slice(0,60)))return;
         sum=r2(sum+ +p.amount);use.push(p.id)});
       if(use.length&&Math.abs(sum-e.amount)<0.005){m.by[e.id]=who;use.forEach(function(i){m.hide[i]=1})}})})}
+  /* v200: a bad loan. Nothing was ever paid: one line, the expense, stands for the money that left (the "Lent to" line and the closing line are zero together and hidden).
+     A part was paid: every line stays, so they still add up to what moved. close = the closing lines, skip = hidden in lists only */
+  all.forEach(function(t){if(t.loan_id&&!t.is_adjustment&&t.kind==='expense')m.bad[t.id]=t.loan_id});
+  S.tx.forEach(function(t){if(t.loan_id&&t.is_adjustment&&t.kind==='income'&&BD_RE.test(t.description||'')){m.close[t.id]=1}});
+  Object.keys(m.bad).forEach(function(k){var id=m.bad[k],e=all.find(function(t){return t.id===k}),mine=all.filter(function(t){return t.loan_id===id&&t.is_adjustment}),cl=mine.find(function(t){return m.close[t.id]}),out=mine.filter(function(t){return t.kind==='expense'});
+    if(!cl||S.lpay.some(function(p){return p.loan_id===id&&p.transaction_id!==cl.id})||out.some(function(t){return t.account_id!==e.account_id||t.date!==e.date}))return;m.skip[cl.id]=1;out.forEach(function(t){m.skip[t.id]=1})});
   PBM=m;setTimeout(function(){PBM=null},0);return m}
-function pbHide(l){var h=pbMap().hide;return l.filter(function(t){return !h[t.id]})}
+function pbHide(l){var m=pbMap();return l.filter(function(t){return !m.hide[t.id]&&!m.skip[t.id]})}
 /* v95: A to Z, each main category followed by its own subcategories */
 function catAZ(a,b){var A=catLabel(a.id).toLowerCase(),B=catLabel(b.id).toLowerCase();return A<B?-1:A>B?1:0}
 function pfmCats(sel){var cs=S.cats.filter(function(c){return c.kind==='expense'&&!c.archived}).sort(catAZ);return '<option value="">Choose a category</option>'+cs.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(catLabel(c.id))+'</option>'}).join('')}

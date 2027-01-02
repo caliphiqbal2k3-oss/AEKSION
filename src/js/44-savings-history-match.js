@@ -156,6 +156,7 @@ var FF=[
  ['Scale','scale balance coins friend owes you owe','Wealth → Loans → a person',['wtab','loans']],
  ['Gold bars','gold silver bars glass fund savings','Plan → Funds',['goplan','funds']],
  ['Loans and people','loans lent borrowed owed friend person statement pdf','Wealth → Loans',['wtab','loans']],
+ ['Bad loans','bad loan not coming back never paid did not pay write off expense record finished','Wealth → Loans → a loan → Not coming back',['wtab','loans']],
  ['Amana (held for others)','amana held for others trust safekeeping','Wealth → Loans',['wtab','loans']],
  ['He paid on my behalf','paid on my behalf friend paid for me','Wealth → Loans → a person',['wtab','loans']],
  ['Add an entry','add new expense income transfer entry','The + button',['add']]];

@@ -8,7 +8,7 @@ function stmtData(key,dir,mode,from){dir=dir||'lent';mode=mode||'owed';var am=di
     if(l.date>=from)return true;
     return S.lpay.some(function(p){return p.loan_id===l.id&&p.date>=from})||(S.lex||[]).some(function(x){return x.loan_id===l.id&&x.date>=from})};
   var rows=g.loans.filter(inRange).sort(byDate).map(function(l){
-    var pays=S.lpay.filter(function(p){return p.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
+    var bp=badPay(l.id),pays=S.lpay.filter(function(p){return p.loan_id===l.id&&p!==bp}).sort(function(a,b){return a.date<b.date?-1:1}),
         ex=(S.lex||[]).filter(function(x){return x.loan_id===l.id}).sort(function(a,b){return a.date<b.date?-1:1}),
         olderPay=0,olderEx=0;
     var so=pays.filter(function(p){return payBehalf(p)&&(mode!=='date'||p.date>=from)}),soT=r2(so.reduce(function(t,p){return t+(+p.amount)},0));
@@ -16,7 +16,7 @@ function stmtData(key,dir,mode,from){dir=dir||'lent';mode=mode||'owed';var am=di
     if(mode==='date'){
       olderPay=r2(pays.filter(function(p){return p.date<from}).reduce(function(t,p){return t+(+p.amount)},0));pays=pays.filter(function(p){return p.date>=from});
       olderEx=r2(ex.filter(function(x){return x.date<from}).reduce(function(t,x){return t+(+x.amount)},0));ex=ex.filter(function(x){return x.date>=from})}
-    return {date:l.date,note:lnote(l),amount:+l.amount,extras:ex,pays:pays,olderPay:olderPay,olderEx:olderEx,paid:r2(loanPaid(l.id)-soT),total:loanTotal(l),left:r2(loanLeft(l)+soT)}});
+    return {date:l.date,note:lnote(l),amount:+l.amount,extras:ex,pays:pays,olderPay:olderPay,olderEx:olderEx,closed:bp?+bp.amount:0,paid:r2(loanPaid(l.id)-soT-(bp?+bp.amount:0)),total:loanTotal(l),left:r2(loanLeft(l)+soT)}});
   ded.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});var dsum=r2(ded.reduce(function(t,e){return t+e.amount},0));
   return {name:g.name,cur:g.cur||base(),am:am,dir:dir,mode:mode,from:from,rows:rows,ded:ded,recv:r2(rows.reduce(function(s,r){return s+r.total},0)),back:r2(rows.reduce(function(s,r){return s+r.paid},0)+dsum),left:r2(rows.reduce(function(s,r){return s+r.left},0)-dsum)}}
 function stmtWrap(ctx,text,maxW){
@@ -108,6 +108,7 @@ function stmtPages(ds){ds=[].concat(ds);var d=ds[0],many=ds.length>1,last=ds[ds.
     r.extras.forEach(function(e){sub.push({t:'Extra charge'+(e.note?' ('+e.note+')':'')+' '+fd(e.date),v:'+'+fp(+e.amount),c:'a'})});
     if(r.olderPay>0)sub.push({t:(d.am?'Returned':'Paid back')+' before '+fd(d.from),v:fp(r.olderPay),c:'p'});
     r.pays.forEach(function(p){sub.push({t:(d.am?'Returned ':'Paid back ')+fd(p.date)+(payNote(p)?' · '+payNote(p).replace(/^Paid on my behalf:?\s*/,'on my behalf: ').replace(/: $/,'').slice(0,30):''),v:fp(+p.amount),c:'p'})});
+    if(r.closed>0)sub.push({t:'Closed, not paid back',v:fp(r.closed),c:'l'});
     var rh=Math.max(66,Math.max(1,lines.length)*38+24+sub.length*32);
     var tail=(ri===items.length-1)?44+92+((d===last&&ds[0].sig&&SIGIMG)?40+52+Math.round(300*SIGIMG.naturalHeight/SIGIMG.naturalWidth)+78:0):0;
     if(y+rh>H-190||y+rh+tail>H-170){fresh();tableHead()}

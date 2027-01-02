@@ -26,8 +26,8 @@ const rows=await p.evaluate(()=>[...document.querySelectorAll('.card .row, .card
 ok(rows.some(r=>/Adeel Amjad/.test(r)&&/2 loans/.test(r)&&/1,418/.test(r)),'three-loan person shows ONE line with 2 loans and total 1,418 -> '+rows.join(' | '));
 ok(rows.some(r=>/Adeel Amajd/.test(r)&&/28/.test(r)),'the misspelled name stays a separate single loan');
 ok(rows.some(r=>/Basit/.test(r)&&/2 loans/.test(r)&&/500/.test(r)),'borrowed side groups too: Basit 2 loans 500');
-ok(rows.filter(r=>/^Zed/.test(r)).length===1&&rows.some(r=>/^Zed 2 loans/.test(r)&&/Paid/.test(r)),'finished loans of one person are one line');
-ok(rows.some(r=>/^Old/.test(r)&&/Paid/.test(r)),'single finished loan stays as before');
+ok(rows.filter(r=>/^Zed/.test(r)).length===2&&rows.filter(r=>/^Zed/.test(r)).every(r=>/paid /.test(r)),'every finished loan has its own line (v200)',rows);
+ok(rows.some(r=>/^Old/.test(r)&&/paid /.test(r)),'single finished loan too');
 await p.screenshot({path:dir+'out/v38-loans.png'});
 // person screen
 await p.click('[data-act=person][data-key="adeel amjad"]');await p.waitForTimeout(300);

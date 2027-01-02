@@ -10,7 +10,7 @@ function gmOn(){if(GM_ON===null)try{GM_ON=localStorage.getItem('aek-guest')==='1
 /* dots on the screen; the Google Sheet copy asks for the real numbers (S.gmReal) */
 function gmHide(){return gmOn()&&!S.gmReal}
 function gmStop(){if(S.gmIn)throw new Error('Guest mode is on')}
-var GM_OK=('close wtab ptab kind tags goplan tag-open tr-open person person-more acv acv-all acv-more loan loan-feed fund inv inv-all inv-mode inv-sort grp-tog fmg-tog purch-tog sm-open sm-prev sm-next st-tab st-cat cat-detail sq-more '+
+var GM_OK=('close wtab ptab kind tags goplan tag-open tr-open person person-more fin-tab acv acv-all acv-more loan loan-feed fund inv inv-all inv-mode inv-sort grp-tog fmg-tog purch-tog sm-open sm-prev sm-next st-tab st-cat cat-detail sq-more '+
  'rprev rnext rperiod mprev mnext home-tab hero-info amn-info fc-open sh-y sh-fold yb-open yb-close yb-p yb-m bal-on bo-when wl-open wl-tab rec-open noop pin-signout open-saved go-online retry apply-update').split(' ');
 function gmTap(t){var a=t.dataset.act,g=t.dataset.go;
   if(a==='gm-eye'||a==='gm-back'){ACT[a](t);return}

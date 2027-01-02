@@ -14,6 +14,7 @@ function openTx(id,dup,o){
   if(id&&String(id).indexOf('tmp-')===0){toast('Still saving, one moment');return}
   var f,t=id?S.tx.find(function(x){return x.id===id}):null;
   if(t&&(t.investment_id||t.loan_id)&&t.is_adjustment){toast(t.loan_id?'Change this from Wealth, Loans':'Change this from the Investments page');return}
+  if(t&&t.loan_id&&!dup&&badPay(t.loan_id)){openLoan(t.loan_id);return}/* v200: the expense of a bad loan is changed on its loan page */
   if(t){f={id:dup?null:t.id,kind:t.kind,amount:String(t.amount),account_id:t.account_id,to_account_id:t.to_account_id||'',to_amount:t.kind==='transfer'&&t.to_amount!=null?String(t.to_amount):'',category_id:t.category_id||'',date:dup?today():t.date,desc:t.description||'',notes:t.notes||'',tag:t.tag||'',rate:String(t.rate),refund:!!t.is_refund,adjustment:!dup&&!!t.is_adjustment,forNext:!!(t.for_month&&t.for_month!==t.date.slice(0,7)),forTouched:!dup,budgetOnly:!!t.budget_only};
     if(!dup&&cntShows(f)){f.cnt=inBase(t)?'aed':'own';if(inBase(t))f.cf=+t.rate}/* v175: an old entry keeps counting where it counted */
     if(dup){f.adjustment=false;var a0=acc(f.account_id);f.rate=a0&&a0.currency!==base()?String(rateFor(a0.currency)||t.rate):'1'}}
