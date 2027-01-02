@@ -91,7 +91,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
   await p.waitForTimeout(100);ok(await p.isVisible('#lock'),'locks after a minute away');
   for(const k of ['9','9','9','9','go'])await p.click('[data-pin="'+k+'"]');await p.waitForFunction(()=>/Wrong PIN/.test(document.querySelector('#lock').innerText),null,{timeout:8000}).catch(()=>{});ok((await txt('#lock')).includes('Wrong PIN'),'wrong PIN rejected');
-  for(const k of ['1','2','3','4','go'])await p.click('[data-pin="'+k+'"]');await p.waitForTimeout(500);ok(!(await p.isVisible('#lock')),'correct PIN unlocks');
+  for(const k of ['1','2','3','4','go'])await p.click('[data-pin="'+k+'"]');await p.waitForFunction(()=>document.querySelector('#lock').hidden,null,{timeout:8000}).catch(()=>{});ok(!(await p.isVisible('#lock')),'correct PIN unlocks');
   // escaping
   await p.click('.plus');await p.fill('#f-amount','1');await p.fill('#f-desc','<img src=x onerror=window.__xss=1>');await p.click('[data-act=pick-cat]:has-text("Other")');await p.click('#f-save');await p.waitForTimeout(200);
   ok(!(await p.evaluate(()=>window.__xss)),'script in description is not executed');
